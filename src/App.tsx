@@ -40,6 +40,7 @@ const AdminEducation = lazy(() => import("./pages/admin/AdminEducation"));
 const AdminGuestbook = lazy(() => import("./pages/admin/AdminGuestbook"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 const AdminCV = lazy(() => import("./pages/admin/AdminCV"));
+const AdminSocialFeed = lazy(() => import("./pages/admin/AdminSocialFeed"));
 
 // Lightweight loading spinner for route transitions
 const PageLoader = () => (
@@ -120,6 +121,7 @@ const App = () => (
                       <Route path="education" element={<AdminEducation />} />
                       <Route path="guestbook" element={<AdminGuestbook />} />
                       <Route path="cv" element={<AdminCV />} />
+                      <Route path="social-feed" element={<AdminSocialFeed />} />
                     </Route>
 
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

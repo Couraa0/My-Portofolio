@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "./AnimatedSection";
+import { getSocialPosts } from "@/lib/supabase";
 
 // Declare global instgrm for Instagram embed script
 declare global {
@@ -98,14 +99,46 @@ export default function SocialFeed() {
   const [activeTab, setActiveTab] = useState<"linkedin" | "instagram">(
     "linkedin"
   );
-  const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({
-    li1: true,
-    li2: true,
-    li3: true,
-    li4: true,
-    li5: true,
-  });
+  const [dynamicLinkedIn, setDynamicLinkedIn] = useState(linkedInPosts);
+  const [dynamicInstagram, setDynamicInstagram] = useState(instagramPosts);
+  const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
   const [igScriptBlocked, setIgScriptBlocked] = useState(false);
+
+  // Fetch from Supabase; fall back to hardcoded data if empty or error
+  useEffect(() => {
+    getSocialPosts()
+      .then((posts) => {
+        if (posts.length === 0) return; // keep fallback
+        const li = posts
+          .filter((p) => p.platform === 'linkedin')
+          .map((post) => ({
+            id: post.id!,
+            label: post.label,
+            embedId: post.embed_url.match(/ugcPost:(\d+)/)?.[1] || post.id!,
+            url: post.embed_url,
+          }));
+        const ig = posts
+          .filter((p) => p.platform === 'instagram')
+          .map((post) => ({
+            id: post.id!,
+            label: post.label,
+            permalink: post.embed_url,
+            embedHtml: `<blockquote class="instagram-media" data-instgrm-permalink="${post.embed_url}?utm_source=ig_embed&amp;utm_campaign=loading" data-instgrm-version="14" style="background:#FFF; border:0; border-radius:8px; box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15); margin:1px; max-width:540px; min-width:326px; padding:0; width:100%;"><div style="padding:16px; text-align:center;"><a href="${post.embed_url}?utm_source=ig_embed&amp;utm_campaign=loading" target="_blank" style="text-decoration:none; color:#c9c8cd; font-family:Arial,sans-serif; font-size:14px;">Loading Instagram Post...</a></div></blockquote>`,
+          }));
+        if (li.length > 0) setDynamicLinkedIn(li);
+        if (ig.length > 0) setDynamicInstagram(ig);
+      })
+      .catch(() => {
+        // silently keep fallback data
+      });
+  }, []);
+
+  // Reset loading states when dynamicLinkedIn changes
+  useEffect(() => {
+    setLoadingStates(
+      dynamicLinkedIn.reduce((acc, p) => ({ ...acc, [p.id]: true }), {})
+    );
+  }, [dynamicLinkedIn]);
 
   // Monitor if Instagram script fails to load (e.g. blocked by adblocker)
   useEffect(() => {
@@ -402,7 +435,7 @@ export default function SocialFeed() {
                 <div className="relative group/social">
                   <div ref={liEmblaRef} className="overflow-hidden">
                     <div className="flex gap-5">
-                      {linkedInPosts.map((post, i) => {
+                      {dynamicLinkedIn.map((post, i) => {
                         const isActive = liActiveIndex === i;
                         return (
                           <div
@@ -500,7 +533,7 @@ export default function SocialFeed() {
 
                 {/* Dots */}
                 <div className="flex items-center justify-center gap-2">
-                  {linkedInPosts.map((_, i) => (
+                  {dynamicLinkedIn.map((_, i) => (
                     <button
                       key={i}
                       onClick={() => liEmblaApi?.scrollTo(i)}
@@ -548,7 +581,7 @@ export default function SocialFeed() {
                 <div className="relative group/social">
                   <div ref={igEmblaRef} className="overflow-hidden">
                     <div className="flex gap-5">
-                      {instagramPosts.map((post, i) => {
+                      {dynamicInstagram.map((post, i) => {
                         const isActive = igActiveIndex === i;
                         return (
                           <div
@@ -669,7 +702,7 @@ export default function SocialFeed() {
 
                 {/* Dots */}
                 <div className="flex items-center justify-center gap-2">
-                  {instagramPosts.map((_, i) => (
+                  {dynamicInstagram.map((_, i) => (
                     <button
                       key={i}
                       onClick={() => igEmblaApi?.scrollTo(i)}
