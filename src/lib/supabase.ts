@@ -584,4 +584,78 @@ export const deleteCVFile = async (url: string): Promise<void> => {
   }
 };
 
+// ===================== SOCIAL FEED =====================
+
+export interface SocialPost {
+  id?: string;
+  platform: 'linkedin' | 'instagram';
+  label: string;
+  // For LinkedIn: embed URL like https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:XXXXX?collapsed=1
+  // For Instagram: permalink like https://www.instagram.com/p/SHORTCODE/
+  embed_url: string;
+  sort_order?: number;
+  active?: boolean;
+  created_at?: string;
+}
+
+export const getSocialPosts = async (): Promise<SocialPost[]> => {
+  const { data, error } = await supabase
+    .from('social_posts')
+    .select('*')
+    .eq('active', true)
+    .order('sort_order', { ascending: true });
+  if (error) throw error;
+  return data || [];
+};
+
+export const getAllSocialPosts = async (): Promise<SocialPost[]> => {
+  const { data, error } = await supabase
+    .from('social_posts')
+    .select('*')
+    .order('platform', { ascending: true })
+    .order('sort_order', { ascending: true });
+  if (error) throw error;
+  return data || [];
+};
+
+export const createSocialPost = async (post: Omit<SocialPost, 'id' | 'created_at'>): Promise<SocialPost> => {
+  const { data, error } = await supabase
+    .from('social_posts')
+    .insert([post])
+    .select()
+    .single();
+  if (error) throw error;
+  logActivity({
+    category: 'SYSTEM',
+    level: 'SUCCESS',
+    action: `Database: Menambah Social Post "${post.label}" (${post.platform})`,
+  });
+  return data;
+};
+
+export const updateSocialPost = async (id: string, post: Partial<SocialPost>): Promise<SocialPost> => {
+  const { data, error } = await supabase
+    .from('social_posts')
+    .update(post)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
+  logActivity({
+    category: 'SYSTEM',
+    level: 'INFO',
+    action: `Database: Memperbarui Social Post "${data.label}"`,
+  });
+  return data;
+};
+
+export const deleteSocialPost = async (id: string): Promise<void> => {
+  const { error } = await supabase.from('social_posts').delete().eq('id', id);
+  if (error) throw error;
+  logActivity({
+    category: 'SYSTEM',
+    level: 'WARNING',
+    action: `Database: Menghapus Social Post ID "${id}"`,
+  });
+};
 
