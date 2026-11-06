@@ -1,8 +1,24 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
-import { Eye, EyeOff, Lock, Mail, Shield } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+  ArrowLeft,
+  Sparkles,
+  Activity,
+  MessageSquare,
+  FileText,
+  Share2,
+  CheckCircle2,
+  Shield,
+  Zap,
+} from 'lucide-react';
 import { logActivity } from '@/lib/logger';
+import './admin.css';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -24,10 +40,11 @@ export default function AdminLogin() {
       });
 
       if (authError) {
-        const errorMsg = authError.message === "Invalid login credentials" || authError.status === 400
-          ? 'Email atau password salah. Silakan coba lagi.'
-          : (authError.message || 'Gagal masuk. Silakan coba lagi.');
-        
+        const errorMsg =
+          authError.message === 'Invalid login credentials' || authError.status === 400
+            ? 'Email atau password salah. Silakan periksa kembali akun Anda.'
+            : authError.message || 'Gagal masuk. Silakan coba lagi.';
+
         setError(errorMsg);
 
         logActivity({
@@ -52,7 +69,7 @@ export default function AdminLogin() {
         navigate(`/${ADMIN_PATH}/dashboard`);
       }
     } catch (err: any) {
-      setError('Terjadi kesalahan tidak terduga. Silakan coba lagi.');
+      setError('Terjadi kesalahan tidak terduga pada server. Silakan coba lagi.');
       logActivity({
         category: 'SECURITY',
         level: 'ERROR',
@@ -73,87 +90,224 @@ export default function AdminLogin() {
         <div className="login-grid" />
       </div>
 
-      <div className="login-container">
-        <div className="login-card">
-          {/* Header */}
-          <div className="login-header">
-            <div className="login-icon-wrap">
-              <Shield size={32} className="login-icon" />
+      <div className="login-container-dual">
+        {/* Left Side: Login Form */}
+        <div className="login-form-side">
+          <div>
+            {/* Header */}
+            <div className="login-header text-left">
+              <div className="login-badge-pill">
+                <Sparkles size={12} className="text-blue-500 animate-pulse" />
+                <span>Admin Portal • v2.0</span>
+              </div>
+              <div className="flex items-center gap-3 mb-3">
+                <div className="login-icon-wrap !mb-0 !w-12 !h-12 !rounded-xl">
+                  <ShieldCheck size={26} className="login-icon" />
+                </div>
+                <div>
+                  <h1 className="login-title !text-xl">Admin Dashboard</h1>
+                  <p className="text-xs text-slate-500 font-medium">Muhammad Rakha Syamputra</p>
+                </div>
+              </div>
+              <p className="login-subtitle text-xs text-slate-500">
+                Akses pusat kendali terenkripsi untuk mengelola konten, analitik, dan log portofolio.
+              </p>
             </div>
-            <h1 className="login-title">Admin Dashboard</h1>
-            <p className="login-subtitle">Masuk untuk mengelola konten portofolio</p>
+
+            {/* Form */}
+            <form onSubmit={handleLogin} className="login-form">
+              {error && (
+                <div className="login-error">
+                  <Shield size={16} className="shrink-0 text-rose-500" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="admin-email">
+                  <span>Email Akun Admin</span>
+                </label>
+                <div className="input-wrap">
+                  <Mail size={18} className="input-icon" />
+                  <input
+                    id="admin-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@rakhasyamputra.my.id"
+                    className="form-input text-sm"
+                    required
+                    autoComplete="email"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="admin-password">
+                  <span>Kata Sandi / Password</span>
+                </label>
+                <div className="input-wrap">
+                  <Lock size={18} className="input-icon" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Masukkan kata sandi..."
+                    className="form-input text-sm"
+                    required
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={-1}
+                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Security Trust Badges */}
+              <div className="flex items-center gap-2 py-1 text-[11px] text-slate-500 font-medium flex-wrap">
+                <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">
+                  <Lock size={11} className="text-blue-600" /> Supabase JWT
+                </span>
+                <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">
+                  <CheckCircle2 size={11} className="text-emerald-600" /> Row-Level Security
+                </span>
+                <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
+                  <Zap size={11} className="text-blue-600" /> Audit Trail
+                </span>
+              </div>
+
+              <button
+                id="admin-login-btn"
+                type="submit"
+                className="login-btn !mt-2"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="login-spinner" />
+                    <span>Memverifikasi Akses...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck size={18} />
+                    <span>Masuk ke Dashboard</span>
+                  </>
+                )}
+              </button>
+            </form>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleLogin} className="login-form">
-            {error && (
-              <div className="login-error">
-                <span>{error}</span>
-              </div>
-            )}
+          <div className="pt-6 border-t border-slate-100 mt-6 flex flex-col gap-2">
+            <Link to="/" className="login-back-link">
+              <ArrowLeft size={14} />
+              <span>Kembali ke Website Portofolio</span>
+            </Link>
+            <p className="text-[11px] text-slate-400 text-center m-0">
+              © {new Date().getFullYear()} Muhammad Rakha Syamputra • Portfolio CMS
+            </p>
+          </div>
+        </div>
 
-            <div className="form-group">
-              <label className="form-label">Email</label>
-              <div className="input-wrap">
-                <Mail size={18} className="input-icon" />
-                <input
-                  id="admin-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
-                  className="form-input"
-                  required
-                  autoComplete="email"
-                />
+        {/* Right Side: Showcase Panel */}
+        <div className="login-showcase-side">
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <div className="login-showcase-badge">
+                <Sparkles size={13} className="text-amber-300" />
+                <span>Command Center</span>
+              </div>
+              <span className="text-[11px] bg-white/20 text-white font-mono px-2.5 py-0.5 rounded-full border border-white/20">
+                v2.0 Active
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 mb-6">
+              <img
+                src="/Coura - Idea.png"
+                alt="Coura Idea Mascot"
+                className="w-16 h-16 drop-shadow-lg select-none"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+              <div>
+                <h3 className="text-lg font-extrabold text-white leading-tight">
+                  Rakha Portfolio CMS
+                </h3>
+                <p className="text-xs text-blue-100/80 mt-0.5">
+                  Engineered with High-Performance Modern SaaS Architecture
+                </p>
               </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Password</label>
-              <div className="input-wrap">
-                <Lock size={18} className="input-icon" />
-                <input
-                  id="admin-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="form-input"
-                  required
-                  autoComplete="current-password"
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex={-1}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+            <div className="space-y-2.5">
+              <div className="login-feature-item">
+                <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                  <Activity size={16} className="text-cyan-300" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white">Live Telemetry & Logs</h4>
+                  <p className="text-[11px] text-blue-100/80 leading-snug">
+                    Pelacakan pengunjung, audit trail sistem, dan download laporan spreadsheet.
+                  </p>
+                </div>
+              </div>
+
+              <div className="login-feature-item">
+                <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                  <MessageSquare size={16} className="text-amber-300" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white">Direct Guestbook Interaction</h4>
+                  <p className="text-[11px] text-blue-100/80 leading-snug">
+                    Respon langsung pesan apresiasi pengunjung dengan badge verified admin.
+                  </p>
+                </div>
+              </div>
+
+              <div className="login-feature-item">
+                <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                  <FileText size={16} className="text-emerald-300" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white">Dual CV & Resume Engine</h4>
+                  <p className="text-[11px] text-blue-100/80 leading-snug">
+                    Upload & routing otomatis dokumen PDF versi English & Bahasa Indonesia.
+                  </p>
+                </div>
+              </div>
+
+              <div className="login-feature-item">
+                <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                  <Share2 size={16} className="text-pink-300" />
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white">Social Feed Embed Manager</h4>
+                  <p className="text-[11px] text-blue-100/80 leading-snug">
+                    Sematkan postingan LinkedIn dan Instagram langsung ke beranda portofolio.
+                  </p>
+                </div>
               </div>
             </div>
+          </div>
 
-            <button
-              id="admin-login-btn"
-              type="submit"
-              className="login-btn"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="login-spinner" />
-              ) : (
-                'Masuk ke Dashboard'
-              )}
-            </button>
-          </form>
-
-          <p className="login-footer">
-            © 2026 Muhammad Rakha Syamputra
-          </p>
+          <div className="pt-4 border-t border-white/20 mt-6 flex items-center justify-between text-xs text-blue-100">
+            <span className="flex items-center gap-1.5 font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              99.9% Database Uptime
+            </span>
+            <span className="text-[11px] text-white/70">Supabase Connected</span>
+          </div>
         </div>
       </div>
     </div>
   );
 }
-

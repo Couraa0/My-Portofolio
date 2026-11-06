@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search
+  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, GraduationCap
 } from 'lucide-react';
 import {
   getEducation, createEducation, updateEducation, deleteEducation,
@@ -139,7 +139,7 @@ export default function AdminEducation() {
         <div className="page-hero-inner">
           <div className="page-hero-left">
             <div className="page-hero-icon page-hero-icon-emerald">
-              <Search size={24} />
+              <GraduationCap size={24} />
             </div>
             <div>
               <h2 className="page-hero-title">

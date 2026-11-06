@@ -12,6 +12,10 @@ import {
   Copy,
   Upload,
   ExternalLink,
+  Info,
+  CheckCircle2,
+  Sparkles,
+  FileCheck,
 } from 'lucide-react';
 
 export default function AdminCV() {
@@ -88,7 +92,7 @@ export default function AdminCV() {
       const fileName = lang === 'en' ? 'cv-english' : 'cv-indonesia';
       const newUrl = await uploadCV(file, fileName);
       if (oldUrl) await deleteCVFile(oldUrl);
-      setLinks(prev => ({
+      setLinks((prev) => ({
         ...prev,
         [lang === 'en' ? 'cv_en' : 'cv_id']: newUrl,
       }));
@@ -125,19 +129,21 @@ ON CONFLICT (id) DO NOTHING;`;
 
   return (
     <div className="admin-section">
-
       {/* Page Hero Header */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-indigo">
+            <div className="page-hero-icon page-hero-icon-blue">
               <FileText size={24} />
             </div>
             <div>
               <h2 className="page-hero-title">
-                CV / Resume Settings
+                CV & Resume Settings
+                <span className="count-badge">2 Bahasa</span>
               </h2>
-              <p className="page-hero-desc">Kelola link dan file CV untuk versi Bahasa Inggris & Indonesia</p>
+              <p className="page-hero-desc">
+                Kelola tautan file Google Drive / PDF dan unggah langsung resume untuk versi Bahasa Inggris & Indonesia.
+              </p>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -152,34 +158,52 @@ ON CONFLICT (id) DO NOTHING;`;
               disabled={saving || uploadingEn || uploadingId}
             >
               {saving ? <Loader2 size={16} className="spin" /> : <Save size={16} />}
-              {saving ? 'Menyimpan...' : 'Simpan CV'}
+              {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
             </button>
           </div>
         </div>
       </div>
 
+      {/* Info Guide Card */}
+      <div className="p-4 rounded-xl border border-blue-200/80 bg-blue-50/50 flex gap-3 items-start text-xs text-blue-900 shadow-sm">
+        <Info size={18} className="mt-0.5 shrink-0 text-blue-600" />
+        <div className="flex-1">
+          <strong className="text-sm font-bold text-blue-950 block mb-1">Informasi Sinkronisasi CV Portofolio:</strong>
+          <p className="text-blue-800 leading-relaxed">
+            Tombol <span className="font-semibold text-blue-900">"Download CV"</span> di halaman utama dan header website akan otomatis mengarahkan pengunjung ke versi CV yang sesuai dengan pilihan bahasa aktif mereka (<span className="font-semibold text-blue-900">English</span> atau <span className="font-semibold text-blue-900">Bahasa Indonesia</span>).
+          </p>
+        </div>
+      </div>
+
       {/* Content */}
       {loading ? (
-        <div className="loading-wrap"><Loader2 size={32} className="spin" /></div>
+        <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400">
+          <Loader2 size={32} className="spin mx-auto mb-3 text-blue-600" />
+          <p className="font-semibold text-sm">Memuat pengaturan CV...</p>
+        </div>
       ) : tableMissing ? (
-        <div className="table-wrap" style={{ padding: '1.5rem' }}>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', marginBottom: '1.25rem' }}>
-            <div style={{ width: 44, height: 44, borderRadius: 12, background: 'hsl(37 100% 50% / 0.1)', color: 'hsl(37 100% 44%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div className="bg-white rounded-2xl border border-amber-200 p-6 shadow-sm space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
               <AlertTriangle size={22} />
             </div>
             <div>
-              <h3 style={{ fontFamily: 'var(--a-font-head)', fontSize: '0.95rem', fontWeight: 700, color: 'var(--a-text)', margin: '0 0 0.375rem' }}>Tabel Database Belum Dibuat</h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--a-text-sub)', margin: 0 }}>
-                Tabel <code style={{ padding: '2px 6px', borderRadius: 4, background: 'var(--a-surface2)', fontFamily: 'monospace', fontSize: '0.8em' }}>cv_settings</code> tidak ditemukan. Buat terlebih dahulu di Supabase SQL Editor.
+              <h3 className="font-bold text-slate-900 text-base mb-1">Tabel Database Belum Dibuat</h3>
+              <p className="text-sm text-slate-600">
+                Tabel <code className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs border border-slate-200">cv_settings</code> belum ditemukan di Supabase. Silakan jalankan query di bawah pada Supabase SQL Editor.
               </p>
             </div>
           </div>
-          <p style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--a-text-light)', marginBottom: '0.625rem' }}>SQL Query untuk Supabase</p>
-          <div style={{ position: 'relative', borderRadius: 10, overflow: 'hidden', border: '1px solid var(--a-border)', background: '#0f172a', padding: '1rem' }}>
-            <button onClick={copySQL} style={{ position: 'absolute', top: 10, right: 10, padding: '6px 8px', borderRadius: 8, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: '#94a3b8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem' }}>
-              <Copy size={14} /> Salin
+
+          <div className="relative rounded-xl border border-slate-200 bg-slate-900 p-4 text-slate-200">
+            <button
+              onClick={copySQL}
+              className="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-all"
+            >
+              <Copy size={14} /> Salin SQL
             </button>
-            <pre style={{ margin: 0, color: '#e2e8f0', fontFamily: 'monospace', fontSize: '0.8rem', overflowX: 'auto', whiteSpace: 'pre-wrap' }}>{`CREATE TABLE IF NOT EXISTS cv_settings (
+            <pre className="text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap leading-relaxed pr-24">
+{`CREATE TABLE IF NOT EXISTS cv_settings (
   id VARCHAR(50) PRIMARY KEY,
   url TEXT NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -191,105 +215,200 @@ CREATE POLICY "Allow auth all"    ON cv_settings FOR ALL TO authenticated USING 
 INSERT INTO cv_settings (id, url) VALUES
   ('cv_en', 'https://your-cv-link-en'),
   ('cv_id', 'https://your-cv-link-id')
-ON CONFLICT (id) DO NOTHING;`}</pre>
+ON CONFLICT (id) DO NOTHING;`}
+            </pre>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSave}>
-          {error && <div className="form-error">{error}</div>}
+        <form onSubmit={handleSave} className="space-y-6">
+          {error && (
+            <div className="form-error flex items-center gap-2">
+              <AlertTriangle size={18} />
+              <span>{error}</span>
+            </div>
+          )}
 
           {/* 2-Column CV Grid */}
-          <div className="cv-page-grid">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {/* English CV Card */}
-            <div className="cv-card">
-              <div className="cv-card-header">
-                <div className="cv-card-icon cv-card-icon-blue">
-                  <Globe size={22} />
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-blue-300 transition-all flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                      <Globe size={22} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base">CV (English / Default)</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">Digunakan saat pengunjung memilih bahasa Inggris</p>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                    Default
+                  </span>
                 </div>
+
+                <div className="form-group mb-4">
+                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 flex items-center justify-between">
+                    <span>Tautan URL CV *</span>
+                    {links.cv_en && (
+                      <a
+                        href={links.cv_en}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-bold text-xs"
+                      >
+                        <ExternalLink size={12} /> Buka Link
+                      </a>
+                    )}
+                  </label>
+                  <input
+                    type="url"
+                    className="form-input"
+                    value={links.cv_en}
+                    onChange={(e) => setLinks((prev) => ({ ...prev, cv_en: e.target.value }))}
+                    placeholder="https://drive.google.com/file/d/.../view atau URL PDF"
+                    required
+                  />
+                </div>
+
+                {/* Dropzone Upload */}
                 <div>
-                  <h3 className="cv-card-title">CV (English / Default)</h3>
-                  <p className="cv-card-desc">Digunakan saat pengunjung memilih bahasa Inggris</p>
+                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 block">
+                    Unggah File PDF Baru (Otomatis Update Tautan)
+                  </label>
+                  <div
+                    onClick={() => document.getElementById('file-en')?.click()}
+                    className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
+                      uploadingEn
+                        ? 'border-blue-400 bg-blue-50/50'
+                        : 'border-slate-300 hover:border-blue-500 hover:bg-blue-50/30 bg-slate-50/50'
+                    }`}
+                  >
+                    {uploadingEn ? (
+                      <div className="flex flex-col items-center gap-1.5">
+                        <Loader2 size={24} className="spin text-blue-600" />
+                        <p className="text-xs font-bold text-blue-700">Sedang mengunggah file PDF English...</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-1.5">
+                        <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+                          <Upload size={18} />
+                        </div>
+                        <p className="text-xs font-bold text-slate-700">Klik di sini untuk upload PDF baru</p>
+                        <span className="text-[11px] text-slate-400">Format PDF • Maksimal 10MB</span>
+                      </div>
+                    )}
+                  </div>
+                  <input
+                    id="file-en"
+                    type="file"
+                    accept=".pdf"
+                    className="hidden"
+                    onChange={(e) => handleFileUpload(e, 'en')}
+                    disabled={uploadingEn}
+                  />
                 </div>
               </div>
-
-              <div className="form-group">
-                <label className="form-label">Tautan URL CV *</label>
-                <input
-                  type="url"
-                  className="form-input"
-                  value={links.cv_en}
-                  onChange={(e) => setLinks(prev => ({ ...prev, cv_en: e.target.value }))}
-                  placeholder="https://drive.google.com/file/d/.../view"
-                  required
-                />
-                {links.cv_en && (
-                  <a href={links.cv_en} target="_blank" rel="noreferrer" className="link-btn" style={{ marginTop: 6, width: 'auto', padding: '4px 10px', gap: 6, fontSize: '0.78rem', borderRadius: 6 }}>
-                    <ExternalLink size={13} /> Buka Link
-                  </a>
-                )}
-              </div>
-
-              <div className="cv-upload-zone" onClick={() => document.getElementById('file-en')?.click()}>
-                {uploadingEn ? (
-                  <><Loader2 size={20} className="spin" style={{ color: 'var(--a-primary)' }} /><p>Sedang mengunggah...</p></>
-                ) : (
-                  <><Upload size={20} style={{ color: 'var(--a-primary)' }} /><p>Klik untuk upload PDF baru</p></>
-                )}
-              </div>
-              <input id="file-en" type="file" accept=".pdf" className="hidden" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'en')} disabled={uploadingEn} />
 
               {links.cv_en?.includes('/storage/v1/object/public/') && (
-                <div style={{ marginTop: '0.75rem', display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--a-success)', fontWeight: 600 }}>
-                  <Check size={14} /> Terunggah di Supabase Storage
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
+                  <CheckCircle2 size={15} />
+                  <span>File tersimpan aman di Supabase Storage</span>
                 </div>
               )}
             </div>
 
             {/* Indonesian CV Card */}
-            <div className="cv-card">
-              <div className="cv-card-header">
-                <div className="cv-card-icon cv-card-icon-emerald">
-                  <FileText size={22} />
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-emerald-300 transition-all flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                      <FileCheck size={22} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base">CV (Bahasa Indonesia)</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">Digunakan saat pengunjung memilih Bahasa Indonesia</p>
+                    </div>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    ID Version
+                  </span>
                 </div>
+
+                <div className="form-group mb-4">
+                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 flex items-center justify-between">
+                    <span>Tautan URL CV *</span>
+                    {links.cv_id && (
+                      <a
+                        href={links.cv_id}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-800 font-bold text-xs"
+                      >
+                        <ExternalLink size={12} /> Buka Link
+                      </a>
+                    )}
+                  </label>
+                  <input
+                    type="url"
+                    className="form-input"
+                    value={links.cv_id}
+                    onChange={(e) => setLinks((prev) => ({ ...prev, cv_id: e.target.value }))}
+                    placeholder="https://drive.google.com/file/d/.../view atau URL PDF"
+                    required
+                  />
+                </div>
+
+                {/* Dropzone Upload */}
                 <div>
-                  <h3 className="cv-card-title">CV (Bahasa Indonesia)</h3>
-                  <p className="cv-card-desc">Digunakan saat pengunjung memilih Bahasa Indonesia</p>
+                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 block">
+                    Unggah File PDF Baru (Otomatis Update Tautan)
+                  </label>
+                  <div
+                    onClick={() => document.getElementById('file-id')?.click()}
+                    className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
+                      uploadingId
+                        ? 'border-emerald-400 bg-emerald-50/50'
+                        : 'border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/30 bg-slate-50/50'
+                    }`}
+                  >
+                    {uploadingId ? (
+                      <div className="flex flex-col items-center gap-1.5">
+                        <Loader2 size={24} className="spin text-emerald-600" />
+                        <p className="text-xs font-bold text-emerald-700">Sedang mengunggah file PDF Indonesia...</p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-1.5">
+                        <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                          <Upload size={18} />
+                        </div>
+                        <p className="text-xs font-bold text-slate-700">Klik di sini untuk upload PDF baru</p>
+                        <span className="text-[11px] text-slate-400">Format PDF • Maksimal 10MB</span>
+                      </div>
+                    )}
+                  </div>
+                  <input
+                    id="file-id"
+                    type="file"
+                    accept=".pdf"
+                    className="hidden"
+                    onChange={(e) => handleFileUpload(e, 'id')}
+                    disabled={uploadingId}
+                  />
                 </div>
               </div>
-
-              <div className="form-group">
-                <label className="form-label">Tautan URL CV *</label>
-                <input
-                  type="url"
-                  className="form-input"
-                  value={links.cv_id}
-                  onChange={(e) => setLinks(prev => ({ ...prev, cv_id: e.target.value }))}
-                  placeholder="https://drive.google.com/file/d/.../view"
-                  required
-                />
-                {links.cv_id && (
-                  <a href={links.cv_id} target="_blank" rel="noreferrer" className="link-btn" style={{ marginTop: 6, width: 'auto', padding: '4px 10px', gap: 6, fontSize: '0.78rem', borderRadius: 6 }}>
-                    <ExternalLink size={13} /> Buka Link
-                  </a>
-                )}
-              </div>
-
-              <div className="cv-upload-zone" onClick={() => document.getElementById('file-id')?.click()}>
-                {uploadingId ? (
-                  <><Loader2 size={20} className="spin" style={{ color: 'var(--a-success)' }} /><p>Sedang mengunggah...</p></>
-                ) : (
-                  <><Upload size={20} style={{ color: 'var(--a-success)' }} /><p>Klik untuk upload PDF baru</p></>
-                )}
-              </div>
-              <input id="file-id" type="file" accept=".pdf" className="hidden" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'id')} disabled={uploadingId} />
 
               {links.cv_id?.includes('/storage/v1/object/public/') && (
-                <div style={{ marginTop: '0.75rem', display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', color: 'var(--a-success)', fontWeight: 600 }}>
-                  <Check size={14} /> Terunggah di Supabase Storage
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
+                  <CheckCircle2 size={15} />
+                  <span>File tersimpan aman di Supabase Storage</span>
                 </div>
               )}
             </div>
+
           </div>
         </form>
       )}

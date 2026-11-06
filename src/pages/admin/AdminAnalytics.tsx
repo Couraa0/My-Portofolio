@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Save,
   CheckCircle2,
-  PieChart as PieIcon,
   TrendingUp,
   Activity,
   Layers,
@@ -60,7 +59,7 @@ export default function AdminAnalytics() {
     }
   };
 
-  // Auto-refresh analytics every 60 seconds to optimize server performance
+  // Auto-refresh analytics every 60 seconds
   useEffect(() => {
     refreshAnalyticsData();
 
@@ -80,39 +79,42 @@ export default function AdminAnalytics() {
   };
 
   return (
-    <div className="analytics-container">
-      {/* Top Header Banner */}
-      <div className="admin-header-banner">
-        <div className="header-banner-content">
-          <div className="header-banner-left">
-            <div className="header-banner-icon-wrap header-banner-icon-violet">
+    <div className="admin-section">
+      {/* Top Page Hero Banner */}
+      <div className="page-hero">
+        <div className="page-hero-inner">
+          <div className="page-hero-left">
+            <div className="page-hero-icon page-hero-icon-indigo">
               <BarChart3 size={24} />
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="header-banner-title">Google Analytics Dashboard</h2>
-                <span className="live-status-pill">
-                  <span className="live-status-dot animate-ping"></span>
-                  <span className="live-status-dot"></span>
+                <h2 className="page-hero-title">
+                  Google Analytics & Traffic
+                  <span className="count-badge">Real-Time Sync</span>
+                </h2>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   Auto-Sync (60s)
                 </span>
               </div>
-              <p className="header-banner-subtitle">
-                Statistik lalu lintas pengunjung dihitung 100% dari data log website real-time (Sync Terakhir: {lastSync.toLocaleTimeString('id-ID')}).
+              <p className="page-hero-desc">
+                Statistik lalu lintas pengunjung dihitung dari data log website real-time (Sync Terakhir: {lastSync.toLocaleTimeString('id-ID')}).
               </p>
             </div>
           </div>
-          <div className="header-banner-actions flex items-center gap-2">
+          <div className="page-hero-actions">
             <button
               onClick={refreshAnalyticsData}
-              className="btn-secondary !p-2.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all flex items-center justify-center"
+              className="btn-secondary"
               title="Refresh / Muat Ulang Data Analytics"
-              aria-label="Refresh Data Analytics"
+              disabled={loading}
             >
-              <RefreshCw size={18} className={loading ? 'spin' : ''} />
+              <RefreshCw size={16} className={loading ? 'spin' : ''} />
+              Refresh
             </button>
             <select
-              className="analytics-select"
+              className="analytics-select text-xs font-semibold"
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value as any)}
             >
@@ -124,11 +126,11 @@ export default function AdminAnalytics() {
               href="https://analytics.google.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary !p-2.5 rounded-lg transition-all flex items-center justify-center"
+              className="btn-primary"
               title="Buka Console Google Analytics Resmi"
-              aria-label="Buka Console Google Analytics"
             >
-              <ExternalLink size={18} />
+              <ExternalLink size={16} />
+              <span>Console GA</span>
             </a>
           </div>
         </div>
@@ -139,7 +141,7 @@ export default function AdminAnalytics() {
         {/* Realtime Active */}
         <div className="stat-card card-cyan">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap" style={{ background: 'hsl(196 100% 47% / 0.12)', color: 'hsl(196 100% 47%)' }}>
+            <div className="stat-icon-wrap" style={{ background: 'rgba(14, 165, 233, 0.1)', color: '#0ea5e9' }}>
               <Activity size={24} className="spin" style={{ animationDuration: '3s' }} />
             </div>
             <div className="stat-info">
@@ -159,7 +161,7 @@ export default function AdminAnalytics() {
         {/* Total Pageviews */}
         <div className="stat-card card-violet">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
               <Eye size={24} />
             </div>
             <div className="stat-info">
@@ -173,7 +175,7 @@ export default function AdminAnalytics() {
         {/* Unique Visitors */}
         <div className="stat-card card-indigo">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
               <Users size={24} />
             </div>
             <div className="stat-info">
@@ -187,7 +189,7 @@ export default function AdminAnalytics() {
         {/* Avg Session Duration */}
         <div className="stat-card card-amber">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
               <Clock size={24} />
             </div>
             <div className="stat-info">
@@ -223,12 +225,12 @@ export default function AdminAnalytics() {
             <AreaChart data={metrics.trafficTrend} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorPageviews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(250, 84%, 60%)" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="hsl(250, 84%, 60%)" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(196, 100%, 47%)" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="hsl(196, 100%, 47%)" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
@@ -237,9 +239,9 @@ export default function AdminAnalytics() {
               <Tooltip
                 contentStyle={{
                   background: '#ffffff',
-                  border: '1px solid #e2e5f0',
+                  border: '1px solid #e2e8f0',
                   borderRadius: '12px',
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
                   fontSize: '12px',
                   fontWeight: 600,
                 }}
@@ -248,7 +250,7 @@ export default function AdminAnalytics() {
                 type="monotone"
                 dataKey="pageviews"
                 name="Pageviews"
-                stroke="hsl(250, 84%, 60%)"
+                stroke="#2563eb"
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorPageviews)"
@@ -257,7 +259,7 @@ export default function AdminAnalytics() {
                 type="monotone"
                 dataKey="visitors"
                 name="Pengunjung Unik"
-                stroke="hsl(196, 100%, 47%)"
+                stroke="#0ea5e9"
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorVisitors)"
@@ -414,11 +416,12 @@ export default function AdminAnalytics() {
             </div>
             <button
               type="submit"
-              className="btn-primary !p-2.5 rounded-lg transition-all flex items-center justify-center min-w-[42px]"
+              className="btn-primary"
               title={savedSuccess ? 'Tersimpan!' : 'Simpan ID Google Analytics'}
               aria-label="Simpan ID GA"
             >
-              {savedSuccess ? <CheckCircle2 size={18} className="text-emerald-300" /> : <Save size={18} />}
+              {savedSuccess ? <CheckCircle2 size={16} /> : <Save size={16} />}
+              <span>{savedSuccess ? 'Tersimpan' : 'Simpan ID'}</span>
             </button>
           </div>
         </form>
@@ -426,4 +429,3 @@ export default function AdminAnalytics() {
     </div>
   );
 }
-

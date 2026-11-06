@@ -8,10 +8,8 @@ import {
   RefreshCw,
   AlertCircle,
   X,
-  Check,
   BadgeCheck,
   Heart,
-  Filter,
   LayoutGrid,
   Table as TableIcon,
   Sparkles,
@@ -20,6 +18,7 @@ import {
   Clock,
   CornerDownRight,
   Save,
+  Check,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { GenzAvatar, parseNameAndAvatar } from '@/components/GenzAvatars';
@@ -159,37 +158,33 @@ export default function AdminGuestbook() {
   });
 
   return (
-    <div className="analytics-container">
-      {/* Top Header Banner */}
-      <div className="admin-header-banner">
-        <div className="header-banner-content">
-          <div className="header-banner-left">
-            <div className="header-banner-icon-wrap header-banner-icon-rose">
+    <div className="admin-section">
+      {/* Page Hero Header */}
+      <div className="page-hero">
+        <div className="page-hero-inner">
+          <div className="page-hero-left">
+            <div className="page-hero-icon page-hero-icon-rose">
               <MessageSquare size={24} />
             </div>
             <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="header-banner-title">Guestbook Messages</h2>
-                <span className="live-status-pill">
-                  <span className="live-status-dot bg-rose-500 animate-ping"></span>
-                  <span className="live-status-dot bg-rose-500"></span>
-                  Pesan Pengunjung ({totalCount})
-                </span>
-              </div>
-              <p className="header-banner-subtitle">
+              <h2 className="page-hero-title">
+                Guestbook Messages
+                <span className="count-badge">{totalCount} Pesan</span>
+              </h2>
+              <p className="page-hero-desc">
                 Kelola ucapan, tanggapan, dan berikan balasan langsung untuk para pengunjung portofolio Anda.
               </p>
             </div>
           </div>
-          <div className="header-banner-actions flex items-center gap-2">
+          <div className="page-hero-actions">
             <button
               onClick={fetchMessages}
-              className="btn-secondary !p-2.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all flex items-center justify-center"
+              className="btn-secondary"
               title="Refresh / Muat Ulang Pesan"
-              aria-label="Refresh Pesan"
               disabled={loading}
             >
-              <RefreshCw size={18} className={loading ? 'spin' : ''} />
+              <RefreshCw size={16} className={loading ? 'spin' : ''} />
+              Refresh
             </button>
           </div>
         </div>
@@ -199,7 +194,7 @@ export default function AdminGuestbook() {
       <div className="stats-grid">
         <div className="stat-card card-violet">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
               <MessageSquare size={24} />
             </div>
             <div className="stat-info">
@@ -211,7 +206,7 @@ export default function AdminGuestbook() {
 
         <div className="stat-card card-amber">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
               <Clock size={24} />
             </div>
             <div className="stat-info">
@@ -223,7 +218,7 @@ export default function AdminGuestbook() {
 
         <div className="stat-card card-emerald">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
               <CheckCircle2 size={24} />
             </div>
             <div className="stat-info">
@@ -235,38 +230,40 @@ export default function AdminGuestbook() {
 
         <div className="stat-card card-cyan">
           <div className="stat-card-inner">
-            <div className="stat-icon-wrap">
+            <div className="stat-icon-wrap" style={{ background: 'rgba(244, 63, 94, 0.1)', color: '#f43f5e' }}>
               <Heart size={24} />
             </div>
             <div className="stat-info">
               <p className="stat-label">Total Reaksi Suka</p>
-              <p className="stat-value">{totalReactions}</p>
+              <p className="stat-value text-rose-600">{totalReactions}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Toolbar & Filters */}
-      <div className="logs-toolbar flex-wrap">
-        <div className="logs-search-wrap">
-          <Search size={18} className="input-icon text-slate-400" />
+      <div className="page-toolbar">
+        <div className="toolbar-search">
+          <Search size={16} className="search-icon" />
           <input
             type="text"
-            className="form-input"
-            placeholder="Cari pengirim, isi pesan, atau balasan..."
+            className="search-input"
+            placeholder="Cari nama pengirim, isi pesan, atau balasan..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
 
-        <div className="logs-filters flex-wrap gap-2">
+        <div className="flex items-center gap-3 flex-wrap">
           {/* Filter Tabs */}
-          <div className="gb-filter-container">
+          <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
             <button
               type="button"
               onClick={() => setActiveTab('ALL')}
-              className={`gb-tab-btn ${
-                activeTab === 'ALL' ? 'gb-tab-active-all' : 'gb-tab-inactive'
+              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+                activeTab === 'ALL'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Semua ({totalCount})
@@ -274,15 +271,19 @@ export default function AdminGuestbook() {
             <button
               type="button"
               onClick={() => setActiveTab('UNREPLIED')}
-              className={`gb-tab-btn ${
-                activeTab === 'UNREPLIED' ? 'gb-tab-active-unreplied' : 'gb-tab-inactive'
+              className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'UNREPLIED'
+                  ? 'bg-amber-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-amber-700'
               }`}
             >
               <span>Belum Dibalas</span>
               {unrepliedCount > 0 && (
                 <span
-                  className={`gb-pill-badge ${
-                    activeTab === 'UNREPLIED' ? 'gb-pill-badge-active' : 'gb-pill-badge-inactive'
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    activeTab === 'UNREPLIED'
+                      ? 'bg-white/30 text-white'
+                      : 'bg-amber-100 text-amber-800'
                   }`}
                 >
                   {unrepliedCount}
@@ -292,8 +293,10 @@ export default function AdminGuestbook() {
             <button
               type="button"
               onClick={() => setActiveTab('REPLIED')}
-              className={`gb-tab-btn ${
-                activeTab === 'REPLIED' ? 'gb-tab-active-replied' : 'gb-tab-inactive'
+              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
+                activeTab === 'REPLIED'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-emerald-700'
               }`}
             >
               Sudah Dibalas ({repliedCount})
@@ -301,7 +304,7 @@ export default function AdminGuestbook() {
           </div>
 
           {/* View Switcher */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button
               onClick={() => setViewMode('card')}
               className={`p-1.5 rounded-lg transition-all ${
@@ -362,7 +365,9 @@ export default function AdminGuestbook() {
               <div
                 key={msg.id}
                 className={`bg-white rounded-2xl border p-5 transition-all shadow-sm hover:shadow-md relative flex flex-col justify-between ${
-                  isReplied ? 'border-slate-200' : 'border-amber-200 bg-amber-50/20'
+                  isReplied
+                    ? 'border-slate-200'
+                    : 'border-amber-300/80 bg-gradient-to-b from-amber-50/20 to-white'
                 }`}
               >
                 <div>
@@ -371,17 +376,17 @@ export default function AdminGuestbook() {
                     <div className="flex items-center gap-3">
                       <GenzAvatar
                         avatarId={avatarId}
-                        size={40}
+                        size={42}
                         className="rounded-full border border-slate-200 shadow-sm shrink-0"
                       />
                       <div>
-                        <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                        <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5 flex-wrap">
                           <span>{cleanName}</span>
                           <span className="text-[11px] font-mono text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 font-normal">
                             @{cleanName.toLowerCase().replace(/\s+/g, '')}
                           </span>
                         </h4>
-                        <p className="text-xs text-slate-400 font-medium">
+                        <p className="text-xs text-slate-400 font-medium mt-0.5">
                           {new Date(msg.created_at).toLocaleString('id-ID', {
                             dateStyle: 'medium',
                             timeStyle: 'short',
@@ -391,49 +396,57 @@ export default function AdminGuestbook() {
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full text-xs font-semibold border border-rose-100">
-                        <Heart size={12} className="fill-rose-500 text-rose-500" />
+                      <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-600 px-2.5 py-1 rounded-full text-xs font-semibold border border-rose-200/60">
+                        <Heart size={13} className="fill-rose-500 text-rose-500" />
                         {msg.reactions || 0}
                       </span>
                     </div>
                   </div>
 
                   {/* Message Bubble Text */}
-                  <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-sm text-slate-800 leading-relaxed font-sans mb-3 whitespace-pre-wrap">
-                    {msg.text}
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/80 text-sm text-slate-800 leading-relaxed font-sans mb-3 whitespace-pre-wrap">
+                    "{msg.text}"
                   </div>
 
                   {/* Admin Reply Section */}
                   {msg.reply ? (
-                    <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs mb-3 relative">
+                    <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/60 text-xs mb-3 relative">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-1.5 font-bold text-slate-900">
-                          <CornerDownRight size={14} className="text-amber-600" />
+                          <CornerDownRight size={14} className="text-blue-600" />
                           <span>Balasan Anda (Rakha)</span>
-                          <BadgeCheck size={14} className="text-blue-500 fill-blue-500 text-white" />
+                          <BadgeCheck size={14} className="text-blue-600 fill-blue-600 text-white" />
                         </div>
                         <button
                           onClick={() => openReplyModal(msg)}
-                          className="text-[11px] text-amber-700 hover:text-amber-900 underline font-semibold"
+                          className="text-[11px] text-blue-600 hover:text-blue-800 underline font-semibold"
                         >
                           Edit Balasan
                         </button>
                       </div>
-                      <p className="text-slate-700 italic leading-relaxed pl-3 border-l-2 border-amber-400">
+                      <p className="text-slate-700 italic leading-relaxed pl-3 border-l-2 border-blue-400">
                         "{msg.reply}"
                       </p>
                     </div>
                   ) : (
-                    <div className="mb-3 flex items-center gap-2 text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
-                      <Clock size={14} className="shrink-0" />
-                      <span>Pesan ini belum memiliki balasan dari Admin.</span>
+                    <div className="mb-3 flex items-center justify-between gap-2 text-xs text-amber-700 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                      <div className="flex items-center gap-2">
+                        <Clock size={14} className="shrink-0 text-amber-600" />
+                        <span>Menunggu balasan dari Admin.</span>
+                      </div>
+                      <button
+                        onClick={() => openReplyModal(msg)}
+                        className="text-xs font-bold text-amber-800 underline hover:text-amber-950"
+                      >
+                        Balas Sekarang
+                      </button>
                     </div>
                   )}
                 </div>
 
                 {/* Card Action Footer */}
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-500 font-mono select-all break-all" title={msg.id}>
+                  <span className="text-[11px] text-slate-400 font-mono truncate max-w-[150px]" title={msg.id}>
                     ID: {msg.id}
                   </span>
 
@@ -441,19 +454,14 @@ export default function AdminGuestbook() {
                     <button
                       type="button"
                       onClick={() => openReplyModal(msg)}
-                      className={`px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
-                        isReplied ? 'btn-reply-replied' : 'btn-reply-unreplied'
-                      }`}
-                      style={
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                         isReplied
-                          ? { backgroundColor: '#f1f5f9', color: '#1e293b', border: '1px solid #cbd5e1', fontWeight: 700 }
-                          : { backgroundColor: '#d97706', color: '#ffffff', border: '1px solid #b45309', fontWeight: 700 }
-                      }
+                          ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300'
+                          : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                      }`}
                     >
-                      <Reply size={14} style={{ color: isReplied ? '#1e293b' : '#ffffff' }} />
-                      <span style={{ color: isReplied ? '#1e293b' : '#ffffff', fontWeight: 700 }}>
-                        {isReplied ? 'Edit Balasan' : 'Balas Pesan'}
-                      </span>
+                      <Reply size={14} />
+                      <span>{isReplied ? 'Edit Balasan' : 'Balas Pesan'}</span>
                     </button>
 
                     <button
@@ -477,11 +485,11 @@ export default function AdminGuestbook() {
           <table className="data-table">
             <thead>
               <tr>
-                <th className="w-[18%]">Waktu Tanggal</th>
-                <th className="w-[22%]">Pengirim</th>
-                <th>Pesan & Balasan</th>
-                <th className="w-[10%] text-center">Reaksi</th>
-                <th className="w-[12%] text-right">Aksi</th>
+                <th className="w-[150px] whitespace-nowrap">Waktu Tanggal</th>
+                <th className="w-[180px] whitespace-nowrap">Pengirim</th>
+                <th className="min-w-[240px]">Pesan & Balasan</th>
+                <th className="w-[100px] text-center whitespace-nowrap">Reaksi</th>
+                <th className="w-[100px] text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -498,20 +506,21 @@ export default function AdminGuestbook() {
                     </td>
                     <td className="font-semibold text-slate-800">
                       <div className="flex items-center gap-2.5">
-                        <GenzAvatar avatarId={avatarId} size={28} className="rounded-full border border-slate-200" />
+                        <GenzAvatar avatarId={avatarId} size={28} className="rounded-full border border-slate-200 shrink-0" />
                         <div className="truncate max-w-[140px]" title={cleanName}>
-                          <div>{cleanName}</div>
+                          <div className="text-sm font-bold text-slate-900">{cleanName}</div>
+                          <div className="text-[11px] text-slate-400 font-mono">@{cleanName.toLowerCase().replace(/\s+/g, '')}</div>
                         </div>
                       </div>
                     </td>
                     <td>
                       <div className="text-xs text-slate-800 space-y-1">
                         <p className="line-clamp-2 font-medium" title={msg.text}>
-                          {msg.text}
+                          "{msg.text}"
                         </p>
                         {msg.reply && (
-                          <div className="text-[11px] bg-amber-50 text-amber-900 p-2 rounded-lg border border-amber-200 flex items-start gap-1.5">
-                            <BadgeCheck size={13} className="text-blue-500 fill-blue-500 text-white shrink-0 mt-0.5" />
+                          <div className="text-[11px] bg-blue-50 text-blue-900 p-2 rounded-lg border border-blue-200 flex items-start gap-1.5">
+                            <BadgeCheck size={13} className="text-blue-600 fill-blue-600 text-white shrink-0 mt-0.5" />
                             <span className="italic font-normal">"{msg.reply}"</span>
                           </div>
                         )}
@@ -527,17 +536,14 @@ export default function AdminGuestbook() {
                         <button
                           type="button"
                           className={`p-1.5 rounded-lg border transition-all flex items-center justify-center cursor-pointer ${
-                            isMsgReplied ? 'btn-reply-replied' : 'btn-reply-unreplied'
-                          }`}
-                          style={
                             isMsgReplied
-                              ? { backgroundColor: '#f1f5f9', color: '#1e293b', border: '1px solid #cbd5e1' }
-                              : { backgroundColor: '#d97706', color: '#ffffff', border: '1px solid #b45309' }
-                          }
+                              ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
+                              : 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
+                          }`}
                           title={isMsgReplied ? 'Edit Balasan' : 'Balas Pesan'}
                           onClick={() => openReplyModal(msg)}
                         >
-                          <Reply size={16} style={{ color: isMsgReplied ? '#1e293b' : '#ffffff' }} />
+                          <Reply size={15} />
                         </button>
                         <button
                           type="button"
@@ -545,7 +551,7 @@ export default function AdminGuestbook() {
                           title="Hapus Pesan"
                           onClick={() => setDeleteTargetId(msg.id)}
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </div>
                     </td>
@@ -631,7 +637,7 @@ export default function AdminGuestbook() {
               <button
                 type="button"
                 onClick={() => setActiveMessage(null)}
-                className="btn-secondary flex items-center gap-1.5 font-semibold text-xs py-2 px-3.5"
+                className="btn-secondary"
               >
                 <X size={16} />
                 <span>Batal</span>
@@ -639,7 +645,7 @@ export default function AdminGuestbook() {
               <button
                 onClick={handleReplySubmit}
                 disabled={isSubmitting}
-                className="btn-primary flex items-center gap-1.5 font-semibold text-xs py-2 px-4 shadow-sm"
+                className="btn-primary"
               >
                 {isSubmitting ? <RefreshCw size={16} className="spin" /> : <Save size={16} />}
                 <span>{replyInput.trim() ? 'Simpan Balasan' : 'Hapus Balasan'}</span>
@@ -653,24 +659,23 @@ export default function AdminGuestbook() {
       {deleteTargetId && (
         <div className="modal-overlay" onClick={() => setDeleteTargetId(null)}>
           <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
-            <h3 className="confirm-title flex items-center gap-2 text-rose-600">
-              <Trash2 size={20} />
-              <span>Hapus Pesan Guestbook?</span>
-            </h3>
-            <p className="confirm-desc mt-2">
+            <div className="confirm-icon-wrap">
+              <Trash2 size={26} />
+            </div>
+            <h3 className="confirm-title">Hapus Pesan Guestbook?</h3>
+            <p className="confirm-desc">
               Tindakan ini akan menghapus pesan pengunjung secara permanen dari database. Data yang dihapus tidak dapat dikembalikan.
             </p>
-            <div className="confirm-actions flex items-center justify-end gap-2 mt-4">
+            <div className="confirm-actions">
               <button
-                className="btn-secondary flex items-center gap-1.5 font-semibold text-xs py-2 px-3.5"
+                className="btn-secondary"
                 onClick={() => setDeleteTargetId(null)}
                 disabled={isDeleting}
               >
-                <X size={16} />
-                <span>Batal</span>
+                Batal
               </button>
               <button
-                className="btn-danger flex items-center gap-1.5 font-semibold text-xs py-2 px-4 shadow-sm"
+                className="btn-danger"
                 onClick={handleDeleteConfirm}
                 disabled={isDeleting}
               >
