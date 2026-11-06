@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Plus, Pencil, Trash2, X, Loader2, Linkedin, Instagram,
-  Eye, EyeOff, ExternalLink, Info
+  Eye, EyeOff, ExternalLink, Info, Share2, Sparkles
 } from 'lucide-react';
 import {
   getAllSocialPosts,
@@ -118,146 +118,195 @@ export default function AdminSocialFeed() {
   const instagramCount = posts.filter(p => p.platform === 'instagram').length;
 
   return (
-    <div className="dashboard-page">
-      {/* Header */}
-      <div className="dashboard-banner">
-        <div className="banner-content">
-          <div className="banner-text">
-            <h2 className="banner-title">Social Feed Manager 📱</h2>
-            <p className="banner-subtitle">
-              Kelola embed link Instagram dan LinkedIn yang tampil di halaman utama portfolio.
-              Data disimpan di Supabase dan langsung terupdate di website.
-            </p>
+    <div className="admin-section">
+      {/* Page Hero */}
+      <div className="page-hero">
+        <div className="page-hero-inner">
+          <div className="page-hero-left">
+            <div className="page-hero-icon page-hero-icon-cyan">
+              <Share2 size={24} />
+            </div>
+            <div>
+              <h2 className="page-hero-title">
+                Social Feed Manager
+                <span className="count-badge">{posts.length} Post</span>
+              </h2>
+              <p className="page-hero-desc">
+                Kelola embed update LinkedIn dan postingan Instagram yang tampil di landing page portofolio
+              </p>
+            </div>
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="page-hero-actions">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 flex items-center gap-1">
-                <Linkedin size={12} /> {linkedInCount} LinkedIn
+              <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/60 flex items-center gap-1.5">
+                <Linkedin size={13} className="text-blue-600" /> {linkedInCount} LinkedIn
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-pink-100 text-pink-700 flex items-center gap-1">
-                <Instagram size={12} /> {instagramCount} Instagram
+              <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200/60 flex items-center gap-1.5">
+                <Instagram size={13} className="text-pink-600" /> {instagramCount} Instagram
               </span>
+            </div>
+            <button onClick={openCreate} className="btn-primary">
+              <Plus size={18} /> Tambah Post
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Guide Card */}
+      <div className="p-4 rounded-xl border border-blue-200/80 bg-blue-50/50 flex gap-3 items-start text-xs text-blue-900 shadow-sm">
+        <Info size={18} className="mt-0.5 shrink-0 text-blue-600" />
+        <div className="flex-1">
+          <strong className="text-sm font-bold text-blue-950 block mb-1">Panduan Pengaturan Embed:</strong>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-blue-800">
+            <div>
+              <span className="font-semibold text-blue-900">• LinkedIn:</span> Copy URL embed dari menu post (Share → Embed) atau tautan urn format: <code className="bg-blue-100/80 px-1 py-0.5 rounded text-[11px] font-mono text-blue-800">https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:...</code>
+            </div>
+            <div>
+              <span className="font-semibold text-blue-900">• Instagram:</span> Copy permalink post langsung dari browser: <code className="bg-blue-100/80 px-1 py-0.5 rounded text-[11px] font-mono text-blue-800">https://www.instagram.com/p/SHORTCODE/</code>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-5">
+      {/* Toolbar / Filters */}
+      <div className="page-toolbar">
         <div className="flex items-center gap-2">
           {(['all', 'linkedin', 'instagram'] as const).map((p) => (
             <button
               key={p}
               onClick={() => setFilterPlatform(p)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${filterPlatform === p
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                filterPlatform === p
                   ? p === 'linkedin'
-                    ? 'bg-blue-600 text-white border-blue-600'
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
                     : p === 'instagram'
-                      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent'
-                      : 'bg-slate-800 text-white border-slate-800'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
-                }`}
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent shadow-sm'
+                    : 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+              }`}
             >
-              {p === 'all' ? 'Semua' : p === 'linkedin' ? 'LinkedIn' : 'Instagram'}
+              {p === 'all' ? 'Semua Platform' : p === 'linkedin' ? 'LinkedIn' : 'Instagram'}
             </button>
           ))}
         </div>
-        <button onClick={openCreate} className="btn-admin btn-admin-primary ml-auto flex items-center gap-2">
-          <Plus size={16} /> Tambah Post
-        </button>
+        <div className="text-xs text-slate-500 font-medium ml-auto">
+          Menampilkan <strong>{filtered.length}</strong> postingan
+        </div>
       </div>
 
       {error && !showModal && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">{error}</div>
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">{error}</div>
       )}
 
       {/* Posts Grid */}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="animate-spin text-blue-500" size={32} />
+        <div className="flex flex-col items-center justify-center py-24 gap-3">
+          <Loader2 className="animate-spin text-blue-600" size={36} />
+          <p className="text-xs text-slate-500 font-medium">Memuat data feed...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-20 text-slate-400">
-          <div className="text-5xl mb-4">📭</div>
-          <p className="font-medium">Belum ada social post.</p>
-          <p className="text-sm mt-1">Klik "Tambah Post" untuk menambahkan embed LinkedIn atau Instagram.</p>
+        <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+            <Share2 size={28} />
+          </div>
+          <h3 className="font-bold text-slate-800 text-base">Belum ada post di feed</h3>
+          <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+            Klik tombol "Tambah Post" untuk mulai menambahkan embed LinkedIn atau Instagram ke halaman utama.
+          </p>
+          <button onClick={openCreate} className="btn-primary mt-4">
+            <Plus size={16} /> Tambah Post Pertama
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((post) => (
             <div
               key={post.id}
-              className={`relative bg-white rounded-2xl border shadow-sm p-4 flex flex-col gap-3 transition-all duration-200 ${post.active ? 'border-slate-200 opacity-100' : 'border-slate-100 opacity-60'
-                }`}
+              className={`relative bg-white rounded-2xl border shadow-sm p-4 flex flex-col gap-3.5 transition-all duration-200 hover:shadow-md ${
+                post.active ? 'border-slate-200/90' : 'border-slate-200/50 opacity-60 bg-slate-50/50'
+              }`}
             >
               {/* Platform Badge */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 {post.platform === 'linkedin' ? (
-                  <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center">
-                    <Linkedin size={14} className="text-white" />
+                  <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                    <Linkedin size={16} />
                   </div>
                 ) : (
                   <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0"
                     style={{ background: 'linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045)' }}
                   >
-                    <Instagram size={14} className="text-white" />
+                    <Instagram size={16} />
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-slate-800 truncate">{post.label}</p>
-                  <p className="text-[10px] text-slate-400 capitalize">{post.platform} · Order #{post.sort_order ?? 0}</p>
+                  <p className="text-xs font-bold text-slate-900 truncate">{post.label}</p>
+                  <p className="text-[10px] text-slate-400 capitalize font-medium">
+                    {post.platform} • Urutan #{post.sort_order ?? 0}
+                  </p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${post.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    post.active
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-slate-100 text-slate-500 border border-slate-200'
+                  }`}
+                >
                   {post.active ? 'Aktif' : 'Nonaktif'}
                 </span>
               </div>
 
               {/* Embed URL Preview */}
-              <div className="bg-slate-50 rounded-lg p-2 border border-slate-100">
-                <p className="text-[10px] text-slate-400 mb-0.5 font-mono uppercase tracking-wider">Embed URL</p>
+              <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200/60">
+                <p className="text-[10px] text-slate-400 mb-0.5 font-mono uppercase tracking-wider font-semibold">Embed Link</p>
                 <p className="text-[11px] text-slate-600 font-mono break-all leading-relaxed line-clamp-2">
                   {post.embed_url}
                 </p>
               </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-2 mt-auto">
+              {/* Actions Toolbar */}
+              <div className="flex items-center gap-2 mt-auto pt-2 border-t border-slate-100">
                 <button
                   onClick={() => handleToggleActive(post)}
-                  title={post.active ? 'Nonaktifkan' : 'Aktifkan'}
-                  className="p-2 rounded-lg border border-slate-200 hover:border-slate-400 text-slate-500 hover:text-slate-800 transition-colors"
+                  title={post.active ? 'Nonaktifkan tampilan di web' : 'Aktifkan tampilan di web'}
+                  className={`p-2 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-all ${
+                    post.active
+                      ? 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                      : 'border-emerald-200 text-emerald-600 bg-emerald-50 hover:bg-emerald-100'
+                  }`}
                 >
-                  {post.active ? <Eye size={14} /> : <EyeOff size={14} />}
+                  {post.active ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
                 <a
                   href={post.embed_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  title="Buka URL"
-                  className="p-2 rounded-lg border border-slate-200 hover:border-blue-400 text-slate-500 hover:text-blue-600 transition-colors"
+                  title="Buka link asli di tab baru"
+                  className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
                 >
                   <ExternalLink size={14} />
                 </a>
                 <button
                   onClick={() => openEdit(post)}
-                  className="p-2 rounded-lg border border-slate-200 hover:border-blue-400 text-slate-500 hover:text-blue-600 transition-colors"
+                  title="Edit post"
+                  className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition-all"
                 >
                   <Pencil size={14} />
                 </button>
                 {deleteId === post.id ? (
-                  <div className="flex items-center gap-1 ml-auto">
-                    <span className="text-[11px] text-red-500 font-medium">Hapus?</span>
+                  <div className="flex items-center gap-1.5 ml-auto">
+                    <span className="text-[11px] text-red-600 font-bold">Yakin?</span>
                     <button
                       onClick={() => handleDelete(post.id!)}
                       disabled={saving}
-                      className="px-2 py-1 bg-red-500 text-white rounded text-[11px] font-bold hover:bg-red-600 disabled:opacity-50"
+                      className="px-2.5 py-1 bg-red-600 text-white rounded-md text-[11px] font-bold hover:bg-red-700 disabled:opacity-50"
                     >
                       {saving ? '...' : 'Ya'}
                     </button>
                     <button
                       onClick={() => setDeleteId(null)}
-                      className="px-2 py-1 bg-slate-100 text-slate-700 rounded text-[11px] font-bold hover:bg-slate-200"
+                      className="px-2 py-1 bg-slate-100 text-slate-600 rounded-md text-[11px] font-bold hover:bg-slate-200"
                     >
                       Batal
                     </button>
@@ -265,7 +314,8 @@ export default function AdminSocialFeed() {
                 ) : (
                   <button
                     onClick={() => setDeleteId(post.id!)}
-                    className="p-2 rounded-lg border border-slate-200 hover:border-red-400 text-slate-500 hover:text-red-600 transition-colors ml-auto"
+                    title="Hapus post"
+                    className="p-2 rounded-lg border border-slate-200 text-slate-400 hover:border-red-300 hover:text-red-600 hover:bg-red-50 transition-all ml-auto"
                   >
                     <Trash2 size={14} />
                   </button>
@@ -276,42 +326,49 @@ export default function AdminSocialFeed() {
         </div>
       )}
 
-      {/* Modal */}
+      {/* Modern Add / Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold text-slate-800">
-                {editId ? 'Edit Social Post' : 'Tambah Social Post'}
+        <div className="modal-overlay">
+          <div className="modal">
+            <div className="modal-header">
+              <h3 className="modal-title">
+                {editId ? 'Edit Postingan Social Feed' : 'Tambah Postingan Social Feed'}
               </h3>
-              <button onClick={() => setShowModal(false)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+              <button
+                onClick={() => setShowModal(false)}
+                className="modal-close"
+                aria-label="Tutup"
+              >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="space-y-4">
-              {/* Platform */}
+            <div className="modal-body">
+              {/* Platform Selector */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Platform *</label>
+                <label className="form-label">
+                  <span>Platform Sosial Media *</span>
+                </label>
                 <div className="flex gap-3">
-                  {PLATFORM_OPTIONS.map(opt => (
+                  {PLATFORM_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() => setForm(f => ({ ...f, platform: opt.value as 'linkedin' | 'instagram' }))}
-                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-semibold transition-all ${form.platform === opt.value
+                      onClick={() => setForm((f) => ({ ...f, platform: opt.value as 'linkedin' | 'instagram' }))}
+                      className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm font-bold transition-all ${
+                        form.platform === opt.value
                           ? opt.value === 'linkedin'
-                            ? 'bg-blue-600 text-white border-blue-600'
-                            : 'text-white border-transparent'
-                          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
-                        }`}
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
+                            : 'text-white border-transparent shadow-md shadow-pink-500/20'
+                          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                      }`}
                       style={
                         form.platform === opt.value && opt.value === 'instagram'
                           ? { background: 'linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045)', borderColor: 'transparent' }
                           : {}
                       }
                     >
-                      {opt.value === 'linkedin' ? <Linkedin size={15} /> : <Instagram size={15} />}
+                      {opt.value === 'linkedin' ? <Linkedin size={16} /> : <Instagram size={16} />}
                       {opt.label}
                     </button>
                   ))}
@@ -319,79 +376,104 @@ export default function AdminSocialFeed() {
               </div>
 
               {/* Label */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Label *</label>
+              <div className="form-group">
+                <label className="form-label">
+                  <span>Judul / Label Postingan *</span>
+                </label>
                 <input
                   type="text"
                   value={form.label}
-                  onChange={e => setForm(f => ({ ...f, label: e.target.value }))}
+                  onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
                   placeholder={form.platform === 'linkedin' ? 'LinkedIn Update #1' : 'Instagram Post #1'}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                  className="form-input"
                 />
               </div>
 
               {/* Embed URL */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  {form.platform === 'linkedin' ? 'LinkedIn Embed URL *' : 'Instagram Permalink *'}
+              <div className="form-group">
+                <label className="form-label">
+                  <span>{form.platform === 'linkedin' ? 'LinkedIn Embed URL *' : 'Instagram Permalink / Embed URL *'}</span>
                 </label>
                 <input
                   type="url"
                   value={form.embed_url}
-                  onChange={e => setForm(f => ({ ...f, embed_url: e.target.value }))}
+                  onChange={(e) => setForm((f) => ({ ...f, embed_url: e.target.value }))}
                   placeholder={
                     form.platform === 'linkedin'
-                      ? 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:XXXXX?collapsed=1'
-                      : 'https://www.instagram.com/p/SHORTCODE/'
+                      ? 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:...'
+                      : 'https://www.instagram.com/p/...'
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                  className="form-input font-mono text-xs"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-slate-500 mt-1">
                   {form.platform === 'linkedin'
-                    ? '💡 Di LinkedIn: klik Share → Embed → copy URL dari iframe src'
-                    : '💡 Di Instagram: copy URL dari browser saat buka post, contoh: https://www.instagram.com/p/ABC123/'}
+                    ? '💡 LinkedIn: klik Share di post → Embed → copy src URL iframe'
+                    : '💡 Instagram: copy link post di browser, contoh: https://www.instagram.com/p/Dasn4-8z_Gr/'}
                 </p>
               </div>
 
               {/* Sort Order & Active */}
-              <div className="flex gap-3">
-                <div className="flex-1">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Sort Order</label>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">
+                    <span>Urutan Tampilan (Sort Order)</span>
+                  </label>
                   <input
                     type="number"
                     value={form.sort_order ?? 0}
-                    onChange={e => setForm(f => ({ ...f, sort_order: parseInt(e.target.value) || 0 }))}
+                    onChange={(e) => setForm((f) => ({ ...f, sort_order: parseInt(e.target.value) || 0 }))}
                     min={0}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+                    className="form-input"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">Angka kecil = tampil lebih dulu</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Angka lebih kecil tampil di urutan pertama</p>
                 </div>
-                <div className="flex flex-col justify-center">
-                  <label className="block text-xs font-semibold text-slate-700 mb-2">Aktif</label>
-                  <button
-                    type="button"
-                    onClick={() => setForm(f => ({ ...f, active: !f.active }))}
-                    className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${form.active ? 'bg-emerald-500' : 'bg-slate-300'}`}
-                  >
-                    <span
-                      className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${form.active ? 'translate-x-5' : 'translate-x-0'}`}
-                    />
-                  </button>
+                <div className="form-group justify-center">
+                  <label className="form-label">
+                    <span>Status Publikasi</span>
+                  </label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <button
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, active: !f.active }))}
+                      className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${
+                        form.active ? 'bg-blue-600' : 'bg-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200 ${
+                          form.active ? 'translate-x-6' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                    <span className="text-xs font-semibold text-slate-700">
+                      {form.active ? 'Tampil di Website' : 'Disembunyikan'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {error && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">{error}</div>
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                  {error}
+                </div>
               )}
             </div>
 
-            <div className="flex gap-3 mt-6">
-              <button onClick={() => setShowModal(false)} className="btn-admin btn-admin-secondary flex-1">
+            <div className="modal-footer">
+              <button
+                onClick={() => setShowModal(false)}
+                className="btn-secondary"
+                disabled={saving}
+              >
                 Batal
               </button>
-              <button onClick={handleSave} disabled={saving} className="btn-admin btn-admin-primary flex-1 flex items-center justify-center gap-2">
-                {saving ? <Loader2 size={15} className="animate-spin" /> : null}
-                {saving ? 'Menyimpan...' : editId ? 'Simpan Perubahan' : 'Tambah Post'}
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="btn-primary"
+              >
+                {saving ? <Loader2 size={16} className="animate-spin" /> : null}
+                <span>{saving ? 'Menyimpan...' : editId ? 'Simpan Perubahan' : 'Tambahkan ke Feed'}</span>
               </button>
             </div>
           </div>

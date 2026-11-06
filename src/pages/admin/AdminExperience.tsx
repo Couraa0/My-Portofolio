@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search
+  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, Briefcase
 } from 'lucide-react';
 import {
   getExperiences, createExperience, updateExperience, deleteExperience,
@@ -164,7 +164,7 @@ export default function AdminExperience() {
         <div className="page-hero-inner">
           <div className="page-hero-left">
             <div className="page-hero-icon page-hero-icon-indigo">
-              <Search size={24} />
+              <Briefcase size={24} />
             </div>
             <div>
               <h2 className="page-hero-title">

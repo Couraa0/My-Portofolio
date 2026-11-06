@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, ExternalLink, FileText
+  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, ExternalLink, FileText, Trophy
 } from 'lucide-react';
 import {
   getAchievements, createAchievement, updateAchievement, deleteAchievement,
@@ -157,7 +157,7 @@ export default function AdminAchievements() {
         <div className="page-hero-inner">
           <div className="page-hero-left">
             <div className="page-hero-icon page-hero-icon-amber">
-              <FileText size={24} />
+              <Trophy size={24} />
             </div>
             <div>
               <h2 className="page-hero-title">

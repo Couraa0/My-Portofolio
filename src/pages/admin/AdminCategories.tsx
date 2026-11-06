@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, X, Check, Loader2, Search } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Check, Loader2, Search, FolderOpen } from 'lucide-react';
 import {
   getProjectCategories,
   createProjectCategory,
@@ -92,7 +92,7 @@ export default function AdminCategories() {
         <div className="page-hero-inner">
           <div className="page-hero-left">
             <div className="page-hero-icon page-hero-icon-cyan">
-              <Loader2 size={24} />
+              <FolderOpen size={24} />
             </div>
             <div>
               <h2 className="page-hero-title">

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
 import { logActivity } from '@/lib/logger';
+import './admin.css';
 import {
   LayoutDashboard,
   Trophy,
@@ -18,20 +19,47 @@ import {
   BarChart3,
   ScrollText,
   Share2,
+  ExternalLink,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 
-const navItems = [
-  { to: `/${ADMIN_PATH}/dashboard`, icon: LayoutDashboard, label: 'Dashboard' },
-  { to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, label: 'Google Analytics' },
-  { to: `/${ADMIN_PATH}/logs`, icon: ScrollText, label: 'Website Logs' },
-  { to: `/${ADMIN_PATH}/social-feed`, icon: Share2, label: 'Social Feed' },
-  { to: `/${ADMIN_PATH}/projects`, icon: FolderOpen, label: 'Projects' },
-  { to: `/${ADMIN_PATH}/achievements`, icon: Trophy, label: 'Achievements' },
-  { to: `/${ADMIN_PATH}/experience`, icon: Briefcase, label: 'Experience' },
-  { to: `/${ADMIN_PATH}/competitions`, icon: Trophy, label: 'Competitions' },
-  { to: `/${ADMIN_PATH}/education`, icon: GraduationCap, label: 'Education' },
-  { to: `/${ADMIN_PATH}/guestbook`, icon: MessageSquare, label: 'Guestbook' },
-  { to: `/${ADMIN_PATH}/cv`, icon: FileText, label: 'CV / Resume' },
+interface NavGroup {
+  group: string;
+  items: {
+    to: string;
+    icon: any;
+    label: string;
+  }[];
+}
+
+const navGroups: NavGroup[] = [
+  {
+    group: 'Overview & Telemetri',
+    items: [
+      { to: `/${ADMIN_PATH}/dashboard`, icon: LayoutDashboard, label: 'Dashboard' },
+      { to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, label: 'Google Analytics' },
+      { to: `/${ADMIN_PATH}/logs`, icon: ScrollText, label: 'Website Logs' },
+    ],
+  },
+  {
+    group: 'Konten Portofolio',
+    items: [
+      { to: `/${ADMIN_PATH}/projects`, icon: FolderOpen, label: 'Projects' },
+      { to: `/${ADMIN_PATH}/achievements`, icon: Trophy, label: 'Achievements' },
+      { to: `/${ADMIN_PATH}/experience`, icon: Briefcase, label: 'Experience' },
+      { to: `/${ADMIN_PATH}/competitions`, icon: Trophy, label: 'Competitions' },
+      { to: `/${ADMIN_PATH}/education`, icon: GraduationCap, label: 'Education' },
+    ],
+  },
+  {
+    group: 'Media & Interaksi',
+    items: [
+      { to: `/${ADMIN_PATH}/social-feed`, icon: Share2, label: 'Social Feed' },
+      { to: `/${ADMIN_PATH}/guestbook`, icon: MessageSquare, label: 'Guestbook' },
+      { to: `/${ADMIN_PATH}/cv`, icon: FileText, label: 'CV / Resume' },
+    ],
+  },
 ];
 
 export default function AdminLayout() {
@@ -66,10 +94,10 @@ export default function AdminLayout() {
     navigate(`/${ADMIN_PATH}`);
   };
 
-  const getPageTitle = () => {
-    const item = navItems.find((n) => location.pathname === n.to);
-    return item?.label || 'Dashboard';
-  };
+  const allItems = navGroups.flatMap((g) => g.items);
+  const currentItem = allItems.find((n) => location.pathname === n.to);
+  const pageTitle = currentItem?.label || (location.pathname.includes('/categories') ? 'Categories' : 'Dashboard');
+  const CurrentIcon = currentItem?.icon || (location.pathname.includes('/categories') ? FolderOpen : LayoutDashboard);
 
   return (
     <div className="admin-layout">
@@ -85,29 +113,42 @@ export default function AdminLayout() {
             <span className="sidebar-logo-icon">R</span>
             <div>
               <p className="sidebar-logo-title">Admin Panel</p>
-              <p className="sidebar-logo-sub">Portfolio CMS</p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <p className="sidebar-logo-sub">Portfolio CMS v2.0</p>
+              </div>
             </div>
           </div>
-          <button className="sidebar-close" onClick={() => setSidebarOpen(false)}>
-            <X size={20} />
+          <button
+            className="sidebar-close"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Tutup Menu"
+          >
+            <X size={18} />
           </button>
         </div>
 
         <nav className="sidebar-nav">
-          <p className="sidebar-nav-label">Navigation</p>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
-              }
-              onClick={() => setSidebarOpen(false)}
-            >
-              <item.icon size={20} className="sidebar-link-icon" />
-              <span>{item.label}</span>
-              <ChevronRight size={16} className="sidebar-link-arrow" />
-            </NavLink>
+          {navGroups.map((group, groupIdx) => (
+            <div key={group.group} className="mb-2">
+              <p className="sidebar-section-title">{group.group}</p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
+                    }
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    <item.icon size={18} className="sidebar-link-icon" />
+                    <span>{item.label}</span>
+                    <ChevronRight size={14} className="sidebar-link-arrow" />
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 
@@ -116,16 +157,19 @@ export default function AdminLayout() {
             <div className="sidebar-user-avatar">
               <User size={16} />
             </div>
-            <div className="sidebar-user-info">
-              <p className="sidebar-user-name">Muhammad Rakha</p>
+            <div className="sidebar-user-info flex-1 min-w-0">
+              <div className="flex items-center gap-1">
+                <p className="sidebar-user-name truncate">Rakha Syamputra</p>
+                <ShieldCheck size={12} className="text-blue-500 shrink-0" />
+              </div>
               <p className="sidebar-user-email" title={adminEmail}>
                 {adminEmail.length > 20 ? adminEmail.slice(0, 20) + '...' : adminEmail}
               </p>
             </div>
           </div>
           <button id="admin-logout-btn" className="sidebar-logout" onClick={handleLogout}>
-            <LogOut size={18} />
-            <span>Logout</span>
+            <LogOut size={16} />
+            <span>Keluar Akun</span>
           </button>
         </div>
       </aside>
@@ -139,22 +183,46 @@ export default function AdminLayout() {
               id="sidebar-toggle-btn"
               className="topbar-menu-btn"
               onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Buka Menu"
             >
-              <Menu size={22} />
+              <Menu size={20} />
             </button>
             <div>
-              <h1 className="topbar-title">{getPageTitle()}</h1>
+              <div className="flex items-center gap-2">
+                <CurrentIcon size={18} className="text-blue-600 hidden sm:block" />
+                <h1 className="topbar-title">{pageTitle}</h1>
+              </div>
               <p className="topbar-breadcrumb">
-                Admin / {getPageTitle()}
+                <span>CMS</span>
+                <span>/</span>
+                <span className="text-blue-600 font-semibold">{pageTitle}</span>
               </p>
             </div>
           </div>
           <div className="topbar-right">
-            <div className="topbar-time">
+            {/* Direct preview website */}
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="topbar-preview-btn"
+              title="Buka Website Portofolio Publik di Tab Baru"
+            >
+              <ExternalLink size={14} />
+              <span className="hidden sm:inline">Lihat Web</span>
+            </a>
+
+            <div className="topbar-time" title="Waktu Lokal Sistem">
               {currentTime.toLocaleTimeString('id-ID')}
             </div>
-            <button className="topbar-logout-btn" onClick={handleLogout} title="Logout">
-              <LogOut size={18} />
+
+            <button
+              className="topbar-logout-btn"
+              onClick={handleLogout}
+              title="Keluar dari Admin Dashboard"
+              aria-label="Logout"
+            >
+              <LogOut size={16} />
             </button>
           </div>
         </header>
@@ -167,4 +235,3 @@ export default function AdminLayout() {
     </div>
   );
 }
-

@@ -16,7 +16,6 @@ import { useLocation } from "react-router-dom";
 import { initGA, trackPageView } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
 import { ADMIN_PATH } from "./lib/supabase";
-import "./pages/admin/admin.css";
 
 // Lazy-loaded public pages
 const AboutPage = lazy(() => import("./pages/AboutPage"));
