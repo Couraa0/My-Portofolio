@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useCVLink } from "@/hooks/useCVLink";
 import { useEffect, useState } from "react";
 import { getEducation, getExperiences, type Education as DBEdu, type Experience as DBExp } from "@/lib/supabase";
+import InteractiveLanyard from "./InteractiveLanyard";
 
 interface Education {
   id: string;
@@ -63,10 +64,10 @@ const cards = [
   },
 ];
 
-const bars = [
-  { label: "Project + Product Management", pct: 90, color: "linear-gradient(90deg, hsl(215 100% 55%), hsl(196 100% 47%))", trail: "hsl(215 100% 55% / 0.12)" },
-  { label: "Web Development", pct: 85, color: "linear-gradient(90deg, hsl(196 100% 47%), hsl(158 80% 40%))", trail: "hsl(196 100% 47% / 0.12)" },
-  { label: "Team Leadership", pct: 92, color: "linear-gradient(90deg, hsl(270 90% 60%), hsl(220 90% 56%))", trail: "hsl(220 90% 56% / 0.12)" },
+const capabilities = [
+  { label: "Project & Product Management", category: "Agile Leadership", useCase: "Cross-functional Sprints & Scope Governance" },
+  { label: "Fullstack Web Engineering", category: "Fullstack Architecture", useCase: "Scalable APIs, React/Next.js & Cloud DB" },
+  { label: "Technical Team Leadership", category: "People & Strategy", useCase: "Engineering Mentorship & High-Velocity Delivery" },
 ];
 
 const About = () => {
@@ -157,55 +158,9 @@ const About = () => {
             <AnimatedSection delay={0.05} className="w-full">
               <div className="space-y-6 w-full">
                 
-                {/* Photo frame */}
-                <div className="relative p-3.5 rounded-3xl border border-border bg-card shadow-sm w-full transition-all duration-500 hover:shadow-[0_0_20px_rgba(59,130,246,0.12)]">
-                  
-                  {/* Tech brackets for HUD look */}
-                  <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-blue-500 rounded-tl" />
-                  <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-blue-500 rounded-tr" />
-                  <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-blue-500 rounded-bl" />
-                  <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-blue-500 rounded-br" />
-
-                  <div className="relative rounded-2xl overflow-hidden bg-muted aspect-[4/5] w-full"
-                    style={{ boxShadow: "0 10px 30px hsl(215 100% 55% / 0.08)" }}>
-
-                    {/* Horizontal scanner glow animation */}
-                    <motion.div 
-                      className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-95 pointer-events-none z-20 shadow-[0_0_8px_rgba(59,130,246,0.9)]"
-                      animate={{ top: ["0%", "100%", "0%"] }}
-                      transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                    />
-
-                    {/* Photo */}
-                    <img
-                      src="/Rakha-Formal-NoBg.png"
-                      alt="Muhammad Rakha Syamputra"
-                      className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
-                      loading="lazy"
-                      draggable={false}
-                    />
-
-                    {/* Bottom gradient fade */}
-                    <div className="absolute bottom-0 left-0 right-0 h-16 z-10"
-                      style={{ background: "linear-gradient(to top, hsl(var(--background)) 15%, transparent)" }} />
-                  </div>
-
-                  {/* Cyber Diagnostic Data Overlay */}
-                  <div className="mt-4 pt-3.5 border-t border-border/60 text-left font-mono text-[9px] space-y-1.5 text-slate-500 dark:text-slate-400">
-                    <div className="flex justify-between items-center">
-                      <span className="flex items-center gap-1"><ShieldCheck size={10} className="text-emerald-500" /> SYSTEM_STATUS:</span>
-                      <span className="text-emerald-500 font-bold">ONLINE [NOMINAL]</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>BIO_SECTOR:</span>
-                      <span>WEST_JAVA_IDN</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>AUTHORIZED:</span>
-                      <span>LVL_4_DEV_PM</span>
-                    </div>
-                  </div>
-
+                {/* Interactive Flippable & Draggable 3D Lanyard */}
+                <div className="w-full transition-all duration-500">
+                  <InteractiveLanyard />
                 </div>
 
                 {/* Mini stats cards grid */}
@@ -233,31 +188,28 @@ const About = () => {
                   <Download size={13} /> {t("Download CV")}
                 </motion.a>
 
-                {/* Skill bars (Core Proficiencies) */}
-                <div className="space-y-4 pt-4 border-t border-border/40 w-full">
+                {/* Core Proficiencies (Badge & Use-Case based) */}
+                <div className="space-y-3 pt-4 border-t border-border/40 w-full">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-1.5">
-                    <Settings size={12} className="text-slate-400 animate-spin" style={{ animationDuration: '4s' }} />
+                    <Settings size={12} className="text-primary animate-spin" style={{ animationDuration: '6s' }} />
                     {t("Core Proficiencies")}
                   </p>
 
-                  {bars.map((s) => (
-                    <div key={s.label} className="space-y-1.5 text-left">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-medium text-foreground">{s.label}</span>
-                        <span className="font-bold text-blue-600">{s.pct}%</span>
+                  <div className="space-y-2.5">
+                    {capabilities.map((s) => (
+                      <div key={s.label} className="p-3 rounded-xl bg-card border border-border/70 text-left space-y-1 shadow-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-foreground">{s.label}</span>
+                          <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0">
+                            {s.category}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground font-medium leading-snug">
+                          <span className="font-semibold text-foreground/80">Use Case: </span>{s.useCase}
+                        </p>
                       </div>
-                      <div className="h-2.5 rounded-full p-0.5 bg-slate-100 dark:bg-slate-900 shadow-inner">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          whileInView={{ width: `${s.pct}%` }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 1.1, ease: "easeOut" }}
-                          className="h-full rounded-full"
-                          style={{ background: s.color }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
 
               </div>

@@ -7,6 +7,8 @@ import CursorSpotlight from "./CursorSpotlight";
 import Chatbot from "./Chatbot";
 import MusicPopup from "./MusicPopup";
 import MobileBottomBar from "./MobileBottomBar";
+import NightModeToast from "./NightModeToast";
+import CommandPalette from "./CommandPalette";
 
 const Layout = () => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -37,14 +39,14 @@ const Layout = () => {
   const toggleAudio = () => setIsPlaying(prev => !prev);
 
   return (
-    <div className="min-h-screen relative bg-background flex flex-col transition-all duration-500 ease-in-out overflow-x-hidden">
+    <div className="min-h-screen relative bg-background flex flex-col transition-colors duration-500 ease-in-out overflow-x-hidden">
       <CursorSpotlight />
       <ScrollProgress />
 
       <Navbar isPlaying={isPlaying} toggleAudio={toggleAudio} />
       <MusicPopup isPlaying={isPlaying} toggleAudio={toggleAudio} />
 
-      {/* Main Content Area — extra bottom padding on mobile for bottom bar clearance */}
+      {/* Main Content Area */}
       <main className="relative z-10 flex-1 flex flex-col min-w-0 transition-all duration-300 pb-16 lg:pb-0">
         <Outlet />
       </main>
@@ -52,6 +54,8 @@ const Layout = () => {
       <Footer />
       <Chatbot />
       <MobileBottomBar />
+      <CommandPalette />
+      <NightModeToast />
     </div>
   );
 };

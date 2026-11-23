@@ -1,6 +1,6 @@
-import { Sun, Moon, VolumeX, Volume2 } from "lucide-react";
+import { VolumeX, Volume2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "./theme-provider";
+import { EclipseThemeToggle } from "./EclipseThemeToggle";
 
 interface ToolbarProps {
   className?: string;
@@ -33,10 +33,10 @@ const IDFlag = () => (
 
 export const Toolbar = ({ className = "", isPlaying, toggleAudio }: ToolbarProps) => {
   const { i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+      {/* Language Switcher */}
       <div className="flex p-0.5 rounded-full border border-border bg-card shadow-sm h-10 w-[96px] shrink-0">
         <button
           onClick={() => i18n.changeLanguage('en')}
@@ -66,26 +66,10 @@ export const Toolbar = ({ className = "", isPlaying, toggleAudio }: ToolbarProps
         {isPlaying ? <Volume2 size={16} className="text-primary" /> : <VolumeX size={16} />}
       </button>
 
-      {/* Theme Toggle (Simplified to Sun/Moon) */}
-      <div className="flex p-0.5 rounded-full border border-border bg-card shadow-sm h-10 shrink-0">
-        <button
-          onClick={() => setTheme('light')}
-          className={`h-full px-4 flex items-center justify-center rounded-full transition-all ${
-            theme === 'light' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-          }`}
-        >
-          <Sun size={15} />
-        </button>
-        <button
-          onClick={() => setTheme('dark')}
-          className={`h-full px-4 flex items-center justify-center rounded-full transition-all ${
-            theme === 'dark' ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-          }`}
-        >
-          <Moon size={15} />
-        </button>
-      </div>
-
+      {/* Eclipse Theme Toggle with Circular Radial Wipe */}
+      <EclipseThemeToggle showLabel={true} />
     </div>
   );
 };
+
+export default Toolbar;
