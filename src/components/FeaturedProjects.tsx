@@ -20,6 +20,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "./AnimatedSection";
 import { getProjects, type Project as DBProject } from "@/lib/supabase";
 import { adaptProject, type Project, colorMap } from "./Projects";
+import SpatialTiltCard from "./SpatialTiltCard";
 
 
 interface FeaturedProjectsProps {
@@ -183,23 +184,24 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
                           key={project.id}
                           className="flex-[0_0_85%] sm:flex-[0_0_45%] md:flex-[0_0_100%] min-w-0 cursor-pointer"
                         >
-                          {/* Slide Card */}
-                          <motion.div
-                            animate={{
-                              scale: isActive ? 1 : 0.97,
-                              opacity: isActive ? 1 : 0.75,
-                            }}
-                            transition={{ duration: 0.35, ease: "easeOut" }}
-                            className="relative rounded-2xl overflow-hidden bg-card border border-border/60 cursor-pointer perspective-container entry-shimmer flex flex-col md:block h-full"
-                            onClick={(e) => {
-                              if (!isActive) {
-                                e.stopPropagation();
-                                emblaApi?.scrollTo(i);
-                              } else {
-                                setSelectedProject(project);
-                              }
-                            }}
-                          >
+                          <SpatialTiltCard maxTilt={5} className="w-full h-full">
+                            {/* Slide Card */}
+                            <motion.div
+                              animate={{
+                                scale: isActive ? 1 : 0.97,
+                                opacity: isActive ? 1 : 0.75,
+                              }}
+                              transition={{ duration: 0.35, ease: "easeOut" }}
+                              className="relative rounded-2xl overflow-hidden bento-card cursor-pointer perspective-container entry-shimmer flex flex-col md:block h-full"
+                              onClick={(e) => {
+                                if (!isActive) {
+                                  e.stopPropagation();
+                                  emblaApi?.scrollTo(i);
+                                } else {
+                                  setSelectedProject(project);
+                                }
+                              }}
+                            >
                             {/* Image Side */}
                             <div className="relative h-[200px] sm:h-[260px] md:h-[420px] overflow-hidden shrink-0">
                               {project.image && isLoaded ? (
@@ -331,7 +333,8 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
                               </div>
                             </div>
                           </motion.div>
-                        </div>
+                        </SpatialTiltCard>
+                      </div>
                       );
                     })}
                   </div>

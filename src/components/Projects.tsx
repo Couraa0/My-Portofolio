@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github, FolderKanban, Star, ChevronLeft, Loader2, Cpu, Terminal, Sparkles } from "lucide-react";
+import { ExternalLink, Github, FolderKanban, Star, ChevronLeft, Loader2, Cpu, Terminal, Sparkles, Search, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "./AnimatedSection";
 import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
 import { FeaturedProjects } from "./FeaturedProjects";
+import SpatialTiltCard from "./SpatialTiltCard";
 
 export interface Project {
   id: string;
@@ -56,6 +57,7 @@ export const colorMap: Record<string, { bg: string; text: string; border: string
 const Projects = () => {
   const { t } = useTranslation();
   const [filter, setFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [categories, setCategories] = useState<string[]>(["All"]);
@@ -117,7 +119,15 @@ const Projects = () => {
     };
   }, [selectedProject]);
 
-  const filtered = filter === "All" ? projects : projects.filter((p) => (p.category || []).includes(filter));
+  const filtered = projects.filter((p) => {
+    const matchCategory = filter === "All" || (p.category || []).includes(filter);
+    const matchSearch =
+      searchQuery.trim() === "" ||
+      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.tech || []).some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    return matchCategory && matchSearch;
+  });
 
   return (
     <section id="projects" className="py-24 bg-background relative z-10 min-h-screen text-left">
@@ -125,15 +135,35 @@ const Projects = () => {
         {/* Main Projects Page Title Header */}
         <AnimatedSection>
           <div className="mb-8 pb-6 border-b border-border/60 relative">
-            <h2 className="font-heading text-2xl md:text-3xl font-bold flex items-center gap-3 mb-3 text-foreground">
-              <FolderKanban size={28} className="text-blue-500" />
-              {t("Projects")}
+            <h2 className="font-heading text-2xl md:text-3xl font-black flex items-center gap-3 mb-2 text-foreground tracking-tight">
+              <FolderKanban size={28} className="text-primary" />
+              <span>{t("Projects")}</span>
             </h2>
-            <p className="text-muted-foreground text-sm max-w-2xl">
+            <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
               {t("Projects Header Desc")}
             </p>
 
-            {/* Coura Peak mascot - peeking from the side */}
+            {/* Interactive Telemetry Metrics */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              <div className="p-3 rounded-xl bento-card border border-border/80">
+                <span className="text-[10px] font-mono text-muted-foreground font-bold uppercase">Total Indexed</span>
+                <p className="text-xl font-heading font-black text-foreground">{projects.length}</p>
+              </div>
+              <div className="p-3 rounded-xl bento-card border border-border/80">
+                <span className="text-[10px] font-mono text-primary font-bold uppercase">Featured Core</span>
+                <p className="text-xl font-heading font-black text-primary">{projects.filter(p => p.featured).length}</p>
+              </div>
+              <div className="p-3 rounded-xl bento-card border border-border/80">
+                <span className="text-[10px] font-mono text-emerald-500 font-bold uppercase">Live Deployments</span>
+                <p className="text-xl font-heading font-black text-emerald-500">{projects.filter(p => p.liveUrl).length}</p>
+              </div>
+              <div className="p-3 rounded-xl bento-card border border-border/80">
+                <span className="text-[10px] font-mono text-amber-500 font-bold uppercase">Domains / Sectors</span>
+                <p className="text-xl font-heading font-black text-amber-500">{categories.length - 1}</p>
+              </div>
+            </div>
+
+            {/* Coura Peak mascot */}
             <motion.img
               src="/Coura - Peak.png"
               alt="Coura mascot peeking"
@@ -148,45 +178,67 @@ const Projects = () => {
           </div>
         </AnimatedSection>
 
-        {/* Featured Projects Slide Banner (Hidden on mobile) */}
-        <div className="mb-12 hidden md:block">
+        {/* Featured Projects Slide Banner */}
+        <div className="mb-10 hidden md:block">
           <FeaturedProjects hideHeader={true} />
         </div>
 
-        {/* Redesigned Interactive Category Filter */}
+        {/* Search Bar + Category Filter */}
         <AnimatedSection delay={0.1}>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 p-2 rounded-2xl bg-secondary/50 border border-border/60 backdrop-blur-sm shadow-sm">
-            {/* Category Filter Pills — Horizontal swipe row on mobile */}
-            <div className="relative flex overflow-x-auto no-scrollbar scroll-smooth gap-1.5 w-full sm:w-auto justify-start items-center py-1 flex-nowrap sm:flex-wrap shrink-0">
-              {categories.map((f) => (
+          <div className="space-y-3 mb-8">
+            {/* Live Search Bar */}
+            <div className="relative w-full">
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari proyek berdasarkan judul, stack teknologi, atau kata kunci..."
+                className="w-full pl-11 pr-10 py-3 rounded-2xl bg-card border border-border/80 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary transition-colors shadow-xs"
+              />
+              {searchQuery && (
                 <button
-                  key={f}
-                  onClick={() => setFilter(f)}
-                  className={`relative flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors duration-300 shrink-0 whitespace-nowrap ${
-                    filter === f
-                      ? "text-white"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
                 >
-                  {filter === f && (
-                    <motion.div
-                      layoutId="projectFilterPill"
-                      className="absolute inset-0 rounded-xl bg-blue-600 shadow-md shadow-blue-500/20 z-0"
-                      transition={{ type: "spring", stiffness: 400, damping: 35 }}
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {f === "All" ? <Sparkles size={13} /> : <FolderKanban size={13} />}
-                    {t(f)}
-                  </span>
+                  <X size={15} />
                 </button>
-              ))}
+              )}
             </div>
 
-            {/* Results counter badge */}
-            <div className="text-xs text-muted-foreground font-mono font-bold flex items-center gap-2 px-3.5 py-2 rounded-xl bg-background border border-border/60 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
-              <span>Showing {filtered.length} {t("projects") || "projects"}</span>
+            {/* Interactive Category Filter Pills */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-2 rounded-2xl bg-secondary/50 border border-border/60 backdrop-blur-sm shadow-sm">
+              <div className="relative flex overflow-x-auto no-scrollbar scroll-smooth gap-1.5 w-full sm:w-auto justify-start items-center py-1 flex-nowrap sm:flex-wrap shrink-0">
+                {categories.map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`relative flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-colors duration-300 shrink-0 whitespace-nowrap ${
+                      filter === f
+                        ? "text-primary-foreground font-black"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {filter === f && (
+                      <motion.div
+                        layoutId="projectFilterPill"
+                        className="absolute inset-0 rounded-xl bg-primary shadow-md shadow-primary/20 z-0"
+                        transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-1.5">
+                      {f === "All" ? <Sparkles size={13} /> : <FolderKanban size={13} />}
+                      {t(f)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Results counter badge */}
+              <div className="text-xs text-muted-foreground font-mono font-bold flex items-center gap-2 px-3.5 py-2 rounded-xl bg-background border border-border/60 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
+                <span>Showing {filtered.length} {t("projects") || "projects"}</span>
+              </div>
             </div>
           </div>
         </AnimatedSection>
@@ -413,12 +465,12 @@ export const ProjectCard = ({ project, index, onClick }: { project: Project; ind
   const theme = colorMap[project.color || "default"] || colorMap["default"];
   
   return (
-    <AnimatedSection delay={index * 0.05}>
-      <motion.div
-        whileHover={{ y: -4 }}
-        onClick={onClick}
-        className={`group flex flex-col h-full rounded-2xl bg-card border border-border/60 overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer relative ${theme.hoverBorder}`}
-      >
+    <AnimatedSection delay={index * 0.04}>
+      <SpatialTiltCard maxTilt={6} className="h-full">
+        <motion.div
+          onClick={onClick}
+          className="group flex flex-col h-full rounded-2xl bento-card overflow-hidden hover:shadow-xl transition-all duration-300 cursor-pointer relative"
+        >
         
         {/* HUD Absolute Corner Indicators on card hover */}
         <div className="absolute top-1 left-1 w-2.5 h-2.5 border-t border-l border-blue-500/0 group-hover:border-blue-500/50 transition-colors duration-300 z-10" />
@@ -494,6 +546,7 @@ export const ProjectCard = ({ project, index, onClick }: { project: Project; ind
           </div>
         </div>
       </motion.div>
+      </SpatialTiltCard>
     </AnimatedSection>
   );
 };
