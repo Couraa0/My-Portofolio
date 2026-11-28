@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
+    "deploy:cf": "npm run build && npx wrangler pages deploy dist",
     "test": "vitest run",
     "test:watch": "vitest"
   },

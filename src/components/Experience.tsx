@@ -3,7 +3,6 @@ import { Briefcase, Loader2, MapPin, Terminal, Calendar, ChevronRight, Trophy, S
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "./AnimatedSection";
 import { useEffect, useState } from "react";
-import SpatialTiltCard from "./SpatialTiltCard";
 import {
   getExperiences,
   getCompetitions,
@@ -204,9 +203,9 @@ const ExperienceComponent = () => {
                             <div
                               onClick={() => setActiveCareerIndex((prev) => (prev === idx ? null : idx))}
                               onDoubleClick={() => setActiveCareerIndex(null)}
-                              className={`group relative p-4 rounded-2xl bento-card transition-all duration-300 cursor-pointer flex flex-col ${isActive
-                                ? "border-primary ring-2 ring-primary/20 shadow-lg shadow-primary/10 scale-[1.01]"
-                                : "hover:border-primary/40"
+                              className={`group relative p-4 rounded-2xl glass-card-premium transition-all duration-300 cursor-pointer flex flex-col ${isActive
+                                ? "border-blue-500 ring-2 ring-blue-500/20 shadow-lg shadow-blue-500/10 scale-[1.01]"
+                                : "hover:border-blue-500/40"
                                 }`}
                             >
                               {/* HUD Corners */}
@@ -340,7 +339,7 @@ const ExperienceComponent = () => {
                             <div
                               onClick={() => setActiveCompIndex((prev) => (prev === idx ? null : idx))}
                               onDoubleClick={() => setActiveCompIndex(null)}
-                              className={`group relative p-4 rounded-2xl bento-card transition-all duration-300 cursor-pointer flex flex-col w-full min-w-0 overflow-hidden ${isActive
+                              className={`group relative p-4 rounded-2xl glass-card-premium transition-all duration-300 cursor-pointer flex flex-col w-full min-w-0 overflow-hidden ${isActive
                                 ? "border-amber-500 ring-2 ring-amber-500/20 shadow-lg shadow-amber-500/10 scale-[1.01]"
                                 : "hover:border-amber-500/40"
                                 }`}

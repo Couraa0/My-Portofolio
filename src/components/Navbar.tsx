@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { Toolbar } from "./Toolbar";
@@ -19,18 +20,28 @@ interface NavbarProps {
   toggleAudio: () => void;
 }
 
-export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
+const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { t } = useTranslation();
+  const [modalOpen, setModalOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const { i18n, t } = useTranslation();
   const location = useLocation();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const onModalState = (e: any) => setModalOpen(e.detail);
+
+    window.addEventListener("scroll", onScroll);
+    window.addEventListener("modalState", onModalState);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("modalState", onModalState);
+    };
   }, []);
 
+  // Scroll to top when navigating to a new page
   useEffect(() => {
     if (!location.hash) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -63,27 +74,25 @@ export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
     <motion.nav
       initial={{ y: -80 }}
       animate={{ y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-background/90 shadow-sm backdrop-blur-md border-b border-border py-2 sm:py-3"
-          : "bg-background/70 backdrop-blur-sm py-3 lg:py-4"
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled || modalOpen
+          ? "bg-background/90 shadow-sm backdrop-blur-md border-b border-border"
+          : "bg-background/70 backdrop-blur-sm"
       }`}
     >
-      <div className="container mx-auto flex items-center justify-between px-4 sm:px-6">
-        {/* Brand Logo with Coura Mascot */}
+      <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3 lg:py-4">
+        {/* Brand Logo */}
         <Link
           to="/"
-          className="font-heading text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-1.5 group select-none shrink-0"
+          className="font-heading text-xl font-bold tracking-tight flex items-center gap-1.5 group/logo shrink-0"
         >
-          <span className="text-foreground transition-colors group-hover:text-primary">
-            Rakha
-          </span>
-          <span className="text-primary">.</span>
+          <span className="text-gradient">Rakha</span>
+          <span className="text-muted-foreground/50">.</span>
           <motion.img
             src="/Coura - Halo.png"
-            alt="Coura mascot"
-            className="w-7 h-7 object-contain drop-shadow-sm select-none opacity-85 group-hover:opacity-100 transition-opacity"
+            alt="Coura mini mascot"
+            className="w-7 h-7 object-contain drop-shadow-sm select-none opacity-80 group-hover/logo:opacity-100 transition-opacity"
             animate={{ rotate: [0, 8, -8, 0], y: [0, -2, 2, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
             draggable={false}
@@ -91,7 +100,7 @@ export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
         </Link>
 
         {/* Desktop Nav Links */}
-        <ul className="hidden lg:flex items-center gap-1 xl:gap-2">
+        <ul className="hidden lg:flex items-center gap-0.5 xl:gap-1">
           {navLinks.map((link) => {
             const active = isActive(link.to);
             return (
@@ -99,32 +108,39 @@ export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 <Link
                   to={link.to}
                   onClick={() => handleNavClick(link.to)}
-                  className={`relative px-3.5 py-2 text-xs font-semibold transition-colors duration-200 rounded-lg flex items-center justify-center ${
+                  className={`group px-3 xl:px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-lg flex items-center justify-center ${
                     active
-                      ? "text-primary font-bold"
+                      ? "text-primary"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <span>{t(link.label)}</span>
-                  {active && (
-                    <motion.div
-                      layoutId="navIndicator"
-                      className="absolute -bottom-1 left-2 right-2 h-0.5 rounded-full bg-primary"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
+                  <span className="relative">
+                    {t(link.label)}
+                    {active ? (
+                      <motion.div
+                        layoutId="navIndicator"
+                        className="absolute -bottom-1 left-0 w-full h-0.5 rounded-full"
+                        style={{
+                          background:
+                            "linear-gradient(90deg, hsl(var(--primary)), hsl(var(--cyan)))",
+                        }}
+                      />
+                    ) : (
+                      <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary/20 rounded-full transition-all duration-300 group-hover:w-full group-hover:left-0 group-hover:translate-x-0" />
+                    )}
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
 
-        {/* Desktop Controls (Toolbar with Eclipse Toggle, Audio, Lang) */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+        {/* Desktop Controls */}
+        <div className="hidden lg:flex items-center gap-4 shrink-0">
           <Toolbar isPlaying={isPlaying} toggleAudio={toggleAudio} />
         </div>
 
-        {/* Mobile Header Right Controls: Hamburger */}
+        {/* Mobile Header Right Controls: Menu Toggle */}
         <div className="flex lg:hidden items-center gap-2">
           <button
             aria-label="Toggle Menu"
@@ -146,7 +162,7 @@ export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
             transition={{ duration: 0.25, ease: "easeInOut" }}
             className="lg:hidden border-t border-border bg-background/95 backdrop-blur-xl overflow-hidden shadow-2xl"
           >
-            <div className="px-4 py-4 space-y-4">
+            <div className="px-4 py-5 space-y-4">
               {/* Navigation Links Grid (2 columns) */}
               <div className="grid grid-cols-2 gap-2">
                 {navLinks.map((link) => {
@@ -159,7 +175,7 @@ export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                       className={`rounded-xl py-2.5 px-3 text-xs font-semibold text-center transition-all duration-200 border ${
                         active
                           ? "text-primary bg-primary/10 border-primary/30 font-bold shadow-sm"
-                          : "text-muted-foreground hover:text-foreground bg-card/60 border-border/80"
+                          : "text-muted-foreground hover:text-foreground bg-card/50 border-border/60"
                       }`}
                     >
                       {t(link.label)}
@@ -168,9 +184,9 @@ export const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 })}
               </div>
 
-              {/* Toolbar in Mobile Drawer */}
+              {/* Toolbar controls in Mobile Drawer */}
               <div className="pt-2 flex justify-center">
-                <Toolbar className="scale-95" isPlaying={isPlaying} toggleAudio={toggleAudio} />
+                <Toolbar className="scale-90" isPlaying={isPlaying} toggleAudio={toggleAudio} />
               </div>
             </div>
           </motion.div>
