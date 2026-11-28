@@ -79,12 +79,19 @@ export default function AdminGuestbook() {
 
     try {
       setIsDeleting(true);
-      const { error: err } = await supabase
+      const { data, error: err } = await supabase
         .from('guestbook')
         .delete()
-        .eq('id', deleteTargetId);
+        .eq('id', deleteTargetId)
+        .select();
 
       if (err) throw err;
+
+      if (!data || data.length === 0) {
+        throw new Error(
+          'Penghapusan diblokir oleh Row Level Security (RLS) di Supabase. Silakan jalankan script SQL Policy DELETE di Supabase SQL Editor.'
+        );
+      }
 
       toast.success('Pesan guestbook berhasil dihapus!');
       setMessages((prev) => prev.filter((m) => m.id !== deleteTargetId));
