@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
+import { Helmet } from "react-helmet-async";
 import { useCVLink } from "@/hooks/useCVLink";
 import { HeroBanner } from "@/components/HeroBanner";
 import LazyViewportSection from "@/components/LazyViewportSection";
@@ -90,6 +91,14 @@ const Index = () => {
 
   return (
     <>
+      <Helmet>
+        <title>Muhammad Rakha Syamputra — IT Project Manager & Software Developer</title>
+        <meta name="description" content="Portofolio resmi Muhammad Rakha Syamputra, seorang IT Project Manager dan Software Developer berpengalaman dari Indonesia. Spesialis manajemen proyek IT dan pengembangan aplikasi web modern." />
+        <link rel="canonical" href="https://www.mrakha.my.id/" />
+        <meta property="og:title" content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer" />
+        <meta property="og:description" content="Portofolio resmi Muhammad Rakha Syamputra. Spesialis manajemen proyek teknologi dan pengembangan perangkat lunak modern." />
+        <meta property="og:url" content="https://www.mrakha.my.id/" />
+      </Helmet>
       {/* ═══════════════ HERO SECTION ═══════════════ */}
       <section className={`relative min-h-screen flex items-center overflow-hidden ${layoutMode === "sidebar" ? "pt-10" : "pt-24 sm:pt-28"} pb-12 sm:pb-16 lg:pb-0 bg-background`}>
         {/* Mesh gradient overlay in blue theme */}

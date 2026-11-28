@@ -16,15 +16,41 @@ const ExperiencePage = () => {
           {`
             {
               "@context": "https://schema.org",
-              "@type": "ProfilePage",
-              "name": "Professional Experience of Muhammad Rakha Syamputra",
-              "description": "Work history and professional experience in IT Project Management and Software Development.",
-              "url": "https://www.mrakha.my.id/experience",
-              "mainEntity": {
-                "@type": "Person",
-                "name": "Muhammad Rakha Syamputra",
-                "jobTitle": "IT Project Manager & Software Developer"
-              }
+              "@graph": [
+                {
+                  "@type": "ProfilePage",
+                  "@id": "https://www.mrakha.my.id/experience#webpage",
+                  "name": "Professional Experience of Muhammad Rakha Syamputra",
+                  "description": "Riwayat karier dan pengalaman profesional dalam IT Project Management dan Software Development.",
+                  "url": "https://www.mrakha.my.id/experience",
+                  "isPartOf": {
+                    "@id": "https://www.mrakha.my.id/#website"
+                  },
+                  "mainEntity": {
+                    "@type": "Person",
+                    "name": "Muhammad Rakha Syamputra",
+                    "jobTitle": "IT Project Manager & Software Developer"
+                  }
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "@id": "https://www.mrakha.my.id/experience#breadcrumb",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "Beranda",
+                      "item": "https://www.mrakha.my.id/"
+                    },
+                    {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Pengalaman",
+                      "item": "https://www.mrakha.my.id/experience"
+                    }
+                  ]
+                }
+              ]
             }
           `}
         </script>
