@@ -19,21 +19,47 @@ const AboutPage = () => {
           {`
             {
               "@context": "https://schema.org",
-              "@type": "AboutPage",
-              "name": "About Muhammad Rakha Syamputra",
-              "description": "Biography and background of Muhammad Rakha Syamputra.",
-              "url": "https://www.mrakha.my.id/about",
-              "mainEntity": {
-                "@type": "Person",
-                "name": "Muhammad Rakha Syamputra",
-                "jobTitle": "IT Project Manager & Software Developer",
-                "url": "https://www.mrakha.my.id/",
-                "sameAs": [
-                  "https://www.linkedin.com/in/rakha05/",
-                  "https://github.com/Couraa0",
-                  "https://www.instagram.com/couraa0"
-                ]
-              }
+              "@graph": [
+                {
+                  "@type": "AboutPage",
+                  "@id": "https://www.mrakha.my.id/about#webpage",
+                  "name": "About Muhammad Rakha Syamputra",
+                  "description": "Biografi, latar belakang, dan keahlian Muhammad Rakha Syamputra.",
+                  "url": "https://www.mrakha.my.id/about",
+                  "isPartOf": {
+                    "@id": "https://www.mrakha.my.id/#website"
+                  },
+                  "mainEntity": {
+                    "@type": "Person",
+                    "name": "Muhammad Rakha Syamputra",
+                    "jobTitle": "IT Project Manager & Software Developer",
+                    "url": "https://www.mrakha.my.id/",
+                    "sameAs": [
+                      "https://www.linkedin.com/in/rakha05/",
+                      "https://github.com/Couraa0",
+                      "https://www.instagram.com/couraa0"
+                    ]
+                  }
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "@id": "https://www.mrakha.my.id/about#breadcrumb",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "Beranda",
+                      "item": "https://www.mrakha.my.id/"
+                    },
+                    {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Tentang Saya",
+                      "item": "https://www.mrakha.my.id/about"
+                    }
+                  ]
+                }
+              ]
             }
           `}
         </script>

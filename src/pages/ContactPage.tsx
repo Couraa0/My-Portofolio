@@ -16,22 +16,48 @@ const ContactPage = () => {
           {`
             {
               "@context": "https://schema.org",
-              "@type": "ContactPage",
-              "name": "Contact Muhammad Rakha Syamputra",
-              "description": "Get in touch with Muhammad Rakha Syamputra for IT Project Management and Software Development opportunities.",
-              "url": "https://www.mrakha.my.id/contact",
-              "mainEntity": {
-                "@type": "Person",
-                "name": "Muhammad Rakha Syamputra",
-                "email": "muhammadrakhasyamputra@gmail.com",
-                "url": "https://www.mrakha.my.id/",
-                "jobTitle": "IT Project Manager & Software Developer",
-                "sameAs": [
-                  "https://www.linkedin.com/in/rakha05/",
-                  "https://github.com/Couraa0",
-                  "https://www.instagram.com/couraa0"
-                ]
-              }
+              "@graph": [
+                {
+                  "@type": "ContactPage",
+                  "@id": "https://www.mrakha.my.id/contact#webpage",
+                  "name": "Contact Muhammad Rakha Syamputra",
+                  "description": "Hubungi Muhammad Rakha Syamputra untuk peluang kerja sama, konsultasi IT, dan manajemen proyek.",
+                  "url": "https://www.mrakha.my.id/contact",
+                  "isPartOf": {
+                    "@id": "https://www.mrakha.my.id/#website"
+                  },
+                  "mainEntity": {
+                    "@type": "Person",
+                    "name": "Muhammad Rakha Syamputra",
+                    "email": "muhammadrakhasyamputra@gmail.com",
+                    "url": "https://www.mrakha.my.id/",
+                    "jobTitle": "IT Project Manager & Software Developer",
+                    "sameAs": [
+                      "https://www.linkedin.com/in/rakha05/",
+                      "https://github.com/Couraa0",
+                      "https://www.instagram.com/couraa0"
+                    ]
+                  }
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "@id": "https://www.mrakha.my.id/contact#breadcrumb",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "Beranda",
+                      "item": "https://www.mrakha.my.id/"
+                    },
+                    {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Kontak",
+                      "item": "https://www.mrakha.my.id/contact"
+                    }
+                  ]
+                }
+              ]
             }
           `}
         </script>

@@ -16,15 +16,41 @@ const AchievementPage = () => {
           {`
             {
               "@context": "https://schema.org",
-              "@type": "ProfilePage",
-              "name": "Achievements of Muhammad Rakha Syamputra",
-              "description": "Awards and certifications of Muhammad Rakha Syamputra.",
-              "url": "https://www.mrakha.my.id/achievements",
-              "mainEntity": {
-                "@type": "Person",
-                "name": "Muhammad Rakha Syamputra",
-                "jobTitle": "IT Project Manager & Software Developer"
-              }
+              "@graph": [
+                {
+                  "@type": "ProfilePage",
+                  "@id": "https://www.mrakha.my.id/achievements#webpage",
+                  "name": "Achievements & Certifications of Muhammad Rakha Syamputra",
+                  "description": "Daftar sertifikasi profesional, penghargaan, dan pencapaian teknologi Muhammad Rakha Syamputra.",
+                  "url": "https://www.mrakha.my.id/achievements",
+                  "isPartOf": {
+                    "@id": "https://www.mrakha.my.id/#website"
+                  },
+                  "mainEntity": {
+                    "@type": "Person",
+                    "name": "Muhammad Rakha Syamputra",
+                    "jobTitle": "IT Project Manager & Software Developer"
+                  }
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "@id": "https://www.mrakha.my.id/achievements#breadcrumb",
+                  "itemListElement": [
+                    {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "Beranda",
+                      "item": "https://www.mrakha.my.id/"
+                    },
+                    {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Prestasi",
+                      "item": "https://www.mrakha.my.id/achievements"
+                    }
+                  ]
+                }
+              ]
             }
           `}
         </script>
