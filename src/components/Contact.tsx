@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, Instagram, Linkedin, Github, ExternalLink, Terminal, ShieldAlert, Cpu, Loader2, MessageSquare, Copy, Check, Sparkles } from "lucide-react";
+import { Mail, Instagram, Linkedin, Github, ExternalLink, Terminal, ShieldAlert, Cpu, Loader2, MessageSquare } from "lucide-react";
 import AnimatedSection from "./AnimatedSection";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { toast } from "sonner";
 import GuestbookFeed from "./GuestbookFeed";
 import { motion } from "framer-motion";
 import { logActivity } from "@/lib/logger";
-import SpatialTiltCard from "./SpatialTiltCard";
 
 const Contact = () => {
   const { t } = useTranslation();
@@ -84,16 +83,6 @@ const Contact = () => {
 
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState("idle");
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("muhammadrakhasyamputra@gmail.com");
-    setCopiedEmail(true);
-    toast.success("Email copied to clipboard!", {
-      description: "muhammadrakhasyamputra@gmail.com",
-    });
-    setTimeout(() => setCopiedEmail(false), 2500);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,31 +166,15 @@ const Contact = () => {
         {/* Header */}
         <AnimatedSection>
           <div className="mb-10 pb-6 border-b border-border/60 relative">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>OPEN FOR CONSULTATION & COLLABORATION</span>
-              </span>
-
-              {/* 1-Click Copy Email Pill */}
-              <button
-                onClick={handleCopyEmail}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/25 hover:bg-primary hover:text-white transition-all shadow-xs"
-              >
-                {copiedEmail ? <Check size={13} /> : <Copy size={13} />}
-                <span>{copiedEmail ? "Email Tersalin!" : "Salin Email"}</span>
-              </button>
-            </div>
-
-            <h2 className="font-heading text-2xl md:text-3xl font-black flex items-center gap-3 mb-2 text-foreground tracking-tight">
-              <Mail size={28} className="text-primary" />
-              <span>{t("Contact")}</span>
+            <h2 className="font-heading text-2xl md:text-3xl font-bold flex items-center gap-3 mb-3 text-foreground">
+              <Mail size={28} className="text-blue-500" />
+              {t("Contact")}
             </h2>
-            <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+            <p className="text-muted-foreground text-sm max-w-2xl">
               {t("Contact Subtitle")}
             </p>
 
-            {/* Coura Love mascot */}
+            {/* Coura Love mascot - love pose near contact */}
             <motion.img
               src="/Coura- Love.png"
               alt="Coura mascot showing love"
@@ -220,55 +193,54 @@ const Contact = () => {
           
           {/* LEFT SIDE: Port sockets (5 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
-            <h3 className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              COMMUNICATION_CHANNELS
+            <h3 className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              SOCIAL_PORT_CONNECTIONS
             </h3>
             
             {socialLinks.map((link) => {
               const Icon = link.icon;
               return (
-                <SpatialTiltCard key={link.id} maxTilt={6} className={link.colSpan}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Visit my ${link.title}`}
-                    className={`bento-card p-5 rounded-2xl border ${link.textColor} relative overflow-hidden group flex flex-col justify-between h-full`}
-                    style={{ minHeight: "150px" }}
-                  >
-                    <div className="relative z-10 w-full">
-                      {/* Socket Port Code Header */}
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="font-mono text-[9px] text-muted-foreground font-bold bg-muted/60 p-1 px-1.5 border border-border/40 rounded">
-                          {link.port}
-                        </span>
-                        
-                        {/* Live port stats */}
-                        <div className="flex items-center gap-2 font-mono text-[8px] text-muted-foreground font-bold">
-                          <span>LATENCY: {link.ping}</span>
-                          <span>UPTIME: {link.uptime}</span>
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 mb-2">
-                        <Icon className={`w-5 h-5 ${link.iconColor} shrink-0`} aria-hidden="true" />
-                        <h4 className="font-bold text-base leading-none text-foreground">{link.title}</h4>
-                      </div>
-                      
-                      <p className="text-muted-foreground text-xs mb-5 line-clamp-2 leading-relaxed">
-                        {link.desc}
-                      </p>
-                    </div>
-
-                    <div className="relative z-10">
-                      <span className={`${link.btnBg} text-[10px] font-bold py-1.5 px-3 rounded-lg transition-colors duration-200 inline-flex items-center gap-1.5`}>
-                        {link.btnText}
-                        <ExternalLink size={12} aria-hidden="true" />
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Visit my ${link.title}`}
+                  className={`${link.colSpan} ${link.bgColor} p-5 rounded-2xl border ${link.textColor} relative overflow-hidden group hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between`}
+                  style={{ minHeight: "150px" }}
+                >
+                  <div className="relative z-10 w-full">
+                    {/* Socket Port Code Header */}
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="font-mono text-[9px] text-slate-400 font-bold bg-muted/60 p-1 px-1.5 border border-border/40 rounded">
+                        {link.port}
                       </span>
+                      
+                      {/* Live port stats */}
+                      <div className="flex items-center gap-2 font-mono text-[8px] text-slate-500 font-bold">
+                        <span>LATENCY: {link.ping}</span>
+                        <span>UPTIME: {link.uptime}</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      </div>
                     </div>
-                  </a>
-                </SpatialTiltCard>
+
+                    <div className="flex items-center gap-3 mb-2">
+                      <Icon className={`w-5 h-5 ${link.iconColor} shrink-0`} aria-hidden="true" />
+                      <h4 className="font-bold text-base leading-none">{link.title}</h4>
+                    </div>
+                    
+                    <p className="text-muted-foreground text-xs mb-5 line-clamp-2 leading-relaxed">
+                      {link.desc}
+                    </p>
+                  </div>
+
+                  <div className="relative z-10">
+                    <span className={`${link.btnBg} text-[10px] font-bold py-1.5 px-3 rounded-lg transition-colors duration-200 inline-flex items-center gap-1.5`}>
+                      {link.btnText}
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </span>
+                  </div>
+                </a>
               );
             })}
           </div>
@@ -303,7 +275,7 @@ const Contact = () => {
               </p>
             </div>
             
-            <div className="rounded-2xl border border-border/80 bento-card p-6 relative overflow-hidden flex flex-col justify-between shadow-lg">
+            <div className="rounded-2xl border border-border bg-slate-50/50 dark:bg-slate-900/10 backdrop-blur-sm p-6 relative overflow-hidden flex flex-col justify-between">
               
               {/* Grid backdrop */}
               <div className="absolute inset-0 bg-grid opacity-[0.08] pointer-events-none" />

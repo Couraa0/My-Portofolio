@@ -41,7 +41,6 @@ export default defineConfig({
             "@radix-ui/react-popover",
             "@radix-ui/react-slot",
           ],
-          "vendor-three": ["three", "@react-three/fiber", "@react-three/drei"],
           "vendor-charts": ["recharts"],
           "vendor-embla": ["embla-carousel-react"],
           "vendor-query": ["@tanstack/react-query"],

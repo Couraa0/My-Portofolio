@@ -19,9 +19,8 @@ import {
 import { useState, useEffect, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useCVLink } from "@/hooks/useCVLink";
+import { HeroBanner } from "@/components/HeroBanner";
 import LazyViewportSection from "@/components/LazyViewportSection";
-import Hero3DObject from "@/components/Hero3DObject";
-import HeroBentoGrid from "@/components/HeroBentoGrid";
 
 const FeaturedProjects = lazy(() => import("@/components/FeaturedProjects"));
 const Skills = lazy(() => import("@/components/Skills"));
@@ -91,119 +90,202 @@ const Index = () => {
 
   return (
     <>
-      {/* ═══════════════ HERO SECTION (REDESIGNED DUAL-THEME 3D) ═══════════════ */}
-      <section className="relative min-h-[92vh] flex flex-col justify-center overflow-hidden pt-28 sm:pt-32 pb-16 bg-background">
-        {/* Subtle dot-grid pattern for Daylight Studio / Midnight System */}
-        <div className="absolute inset-0 bg-grid opacity-35 pointer-events-none" />
+      {/* ═══════════════ HERO SECTION ═══════════════ */}
+      <section className={`relative min-h-screen flex items-center overflow-hidden ${layoutMode === "sidebar" ? "pt-10" : "pt-24 sm:pt-28"} pb-12 sm:pb-16 lg:pb-0 bg-background`}>
+        {/* Mesh gradient overlay in blue theme */}
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: "radial-gradient(circle at 10% 20%, hsl(215 100% 55% / 0.04) 0%, transparent 40%), radial-gradient(circle at 90% 80%, hsl(196 100% 47% / 0.03) 0%, transparent 45%)"
+        }} />
 
-        {/* Ambient Glow Orbs */}
-        <div className="absolute top-1/4 right-[12%] w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] rounded-full opacity-20 dark:opacity-30 blur-[120px] pointer-events-none bg-blue-500 dark:bg-cyan-500 animate-float-slow" />
-        <div className="absolute bottom-1/4 left-[6%] w-[260px] sm:w-[420px] h-[260px] sm:h-[420px] rounded-full opacity-15 dark:opacity-25 blur-[100px] pointer-events-none bg-amber-500 dark:bg-emerald-500 animate-float" />
+        {/* Background grid paper */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-[0.6] bg-graph-paper pointer-events-none"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
+            }}
+          />
 
-        <div className="container mx-auto px-4 sm:px-6 relative z-10 w-full max-w-6xl">
-          {/* Main Hero Split Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* ── LEFT: TYPOGRAPHY & ACTIONS ── */}
+          {/* Animated Glow Orbs (Sky Blue & Blue) */}
+          <div className="absolute top-1/4 right-[10%] w-[280px] sm:w-[500px] h-[280px] sm:h-[500px] rounded-full opacity-[0.25] blur-[120px] pointer-events-none animate-float-slow"
+            style={{
+              background: "radial-gradient(circle, hsl(215 100% 55%) 0%, transparent 70%)"
+            }}
+          />
+          <div className="absolute bottom-1/4 left-[5%] w-[220px] sm:w-[400px] h-[220px] sm:h-[400px] rounded-full opacity-[0.15] blur-[100px] pointer-events-none animate-float"
+            style={{
+              background: "radial-gradient(circle, hsl(196 100% 47%) 0%, transparent 70%)"
+            }}
+          />
+        </div>
+
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 w-full">
+          
+          {/* Mobile-only Headline (visible on mobile, hidden on desktop) */}
+          <div className="lg:hidden text-center space-y-4 mb-6">
+            <div>
+              <span
+                className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border"
+                style={{
+                  background: "hsl(var(--primary) / 0.08)",
+                  borderColor: "hsl(var(--primary) / 0.25)",
+                  color: "hsl(var(--primary))",
+                  boxShadow: "0 0 15px hsl(var(--primary) / 0.08)",
+                }}
+              >
+                <Sparkles size={12} className="animate-pulse text-sky-400" />
+                {t("Available for Work")}
+              </span>
+            </div>
+            
+            <h1 className="font-heading text-3xl sm:text-[2.2rem] font-extrabold leading-[1.15] tracking-tight text-foreground">
+              {t("Hii👋🏻,")}{" "}
+              <span className="block mt-1 bg-gradient-to-r from-primary via-blue-800 to-indigo-900 bg-clip-text text-transparent pb-1 break-words text-2xl sm:text-4xl">
+                I'm Muhammad Rakha Syamputra
+              </span>
+            </h1>
+
+            {/* Typing Roles Container (mobile version) */}
+            <div className="flex justify-center mt-3">
+              <div
+                className="rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-2.5 backdrop-blur-sm border"
+                style={{
+                  background: "hsl(var(--primary) / 0.1)",
+                  borderColor: "hsl(var(--primary) / 0.22)",
+                  color: "hsl(var(--primary))",
+                }}
+              >
+                <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
+                <span className="min-w-[150px] text-left">
+                  <TypingRoles roles={typingRoles} />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className={`grid ${layoutMode === "navbar" ? "lg:grid-cols-12" : "grid-cols-1 md:-mt-10"} gap-8 lg:gap-8 items-center`}>
+
+            {/* ═════ LEFT: TYPOGRAPHY & HERO CONTENT ═════ */}
             <motion.div
               variants={container}
               initial="hidden"
               animate="show"
-              className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left order-2 lg:order-1"
+              className={`space-y-5 sm:space-y-6 text-center order-2 lg:order-1 ${layoutMode === "navbar" ? "lg:text-left lg:col-span-6 xl:col-span-5" : "mx-auto w-full max-w-4xl"}`}
             >
-              {/* Status Badge */}
-              <motion.div variants={fadeUp} className="inline-flex items-center justify-center lg:justify-start">
-                <span className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border bg-primary/10 border-primary/25 text-primary shadow-sm shadow-primary/10">
-                  <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-                  <span>Status: <strong className="font-bold">Available for Work</strong></span>
+              {/* Hiring Badge (hidden on mobile, visible on desktop) */}
+              <motion.div variants={fadeUp} className="hidden lg:block">
+                <span
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border transition-all duration-300 hover:scale-105"
+                  style={{
+                    background: "hsl(var(--primary) / 0.08)",
+                    borderColor: "hsl(var(--primary) / 0.25)",
+                    color: "hsl(var(--primary))",
+                    boxShadow: "0 0 15px hsl(var(--primary) / 0.08)",
+                  }}
+                >
+                  <Sparkles size={12} className="animate-pulse text-sky-400" />
+                  {t("Available for Work")}
                 </span>
               </motion.div>
 
-              {/* Bold Dynamic Headline */}
-              <motion.div variants={fadeUp}>
-                <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.08] tracking-tight text-foreground uppercase">
-                  Muhammad <br />
-                  <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 dark:from-cyan-400 dark:via-teal-300 dark:to-emerald-400 bg-clip-text text-transparent">
-                    Rakha Syamputra
+              {/* Main Headline (hidden on mobile, visible on desktop) */}
+              <motion.div variants={fadeUp} className="hidden lg:block">
+                <h1 className="font-heading text-3xl sm:text-[3.2rem] lg:text-[4rem] font-extrabold leading-[1.15] tracking-tight text-foreground transition-all">
+                  {t("Hii👋🏻,")}{" "}
+                  <span className="block mt-1 sm:mt-2 bg-gradient-to-r from-primary via-blue-800 to-indigo-900 bg-clip-text text-transparent pb-1 break-words">
+                    I'm Muhammad Rakha Syamputra
                   </span>
                 </h1>
               </motion.div>
 
-              {/* Subtitle & Dynamic Roles */}
-              <motion.div variants={fadeUp} className="space-y-2">
-                <div className="text-base sm:text-xl font-bold text-foreground/90 flex flex-wrap items-center justify-center lg:justify-start gap-2">
-                  <span>IT Project Manager</span>
-                  <span className="text-primary">•</span>
-                  <span className="text-primary">Fullstack AI Developer</span>
-                </div>
-
-                <div className="flex justify-center lg:justify-start">
-                  <div className="rounded-full px-3.5 py-1 text-xs font-mono font-semibold inline-flex items-center gap-2 bg-muted/60 border border-border/80 text-muted-foreground">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="min-w-[170px] text-left">
-                      <TypingRoles roles={typingRoles} />
-                    </span>
-                  </div>
+              {/* Typing Roles Container (hidden on mobile, visible on desktop) */}
+              <motion.div variants={fadeUp} className={`hidden lg:flex justify-center ${layoutMode === "navbar" ? "lg:justify-start" : ""}`}>
+                <div
+                  className="rounded-full px-4 py-2 text-xs font-semibold inline-flex items-center gap-2.5 backdrop-blur-sm border"
+                  style={{
+                    background: "hsl(var(--primary) / 0.1)",
+                    borderColor: "hsl(var(--primary) / 0.22)",
+                    color: "hsl(var(--primary))",
+                  }}
+                >
+                  <span className="w-2 h-2 rounded-full bg-sky-400 animate-ping" />
+                  <span className="min-w-[150px] text-left">
+                    <TypingRoles roles={typingRoles} />
+                  </span>
                 </div>
               </motion.div>
 
-              {/* Bio Summary */}
+              {/* Bio Paragraph */}
               <motion.p
                 variants={fadeUp}
-                className="text-xs sm:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto lg:mx-0"
+                className={`text-xs sm:text-base md:text-lg text-muted-foreground leading-relaxed transition-all ${layoutMode === "navbar" ? "max-w-xl mx-auto lg:mx-0" : "max-w-3xl mx-auto"}`}
               >
                 {t("Hero Description")}
               </motion.p>
 
-              {/* CTA Action Buttons */}
+              {/* CTA Buttons */}
               <motion.div
                 variants={fadeUp}
-                className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2 justify-center lg:justify-start"
+                className={`flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-2 justify-center ${layoutMode === "navbar" ? "lg:justify-start" : ""}`}
               >
-                {/* Explore Projects Button */}
                 <Link
                   to="/projects"
-                  className="rounded-full px-6 py-3 text-sm font-bold text-white transition-all duration-300 hover:scale-[1.03] shadow-lg shadow-primary/25 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 dark:from-cyan-500 dark:via-teal-500 dark:to-emerald-500"
+                  className="group rounded-full px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:scale-[1.03] shadow-lg inline-flex items-center justify-center gap-2 hover:shadow-primary/25 w-full sm:w-auto"
+                  style={{
+                    background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--cyan)))"
+                  }}
                 >
-                  <span>Explore Projects</span>
-                  <ArrowRight size={16} />
+                  {t("View My Projects")}
+                  <ArrowRight
+                    size={16}
+                    className="group-hover:translate-x-1 transition-transform"
+                  />
                 </Link>
 
-                {/* Ask Coura AI Button */}
-                <button
-                  onClick={() => window.dispatchEvent(new CustomEvent("openChatbot"))}
-                  className="rounded-full border px-6 py-3 text-sm font-bold transition-all duration-300 hover:scale-[1.03] bg-card/80 hover:bg-muted text-foreground border-border/80 hover:border-primary/50 shadow-sm flex items-center justify-center gap-2 group"
-                >
-                  <Sparkles size={16} className="text-primary group-hover:rotate-12 transition-transform" />
-                  <span>Ask Coura AI</span>
-                </button>
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <a
+                    href={cvLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border px-6 py-3 text-sm font-semibold transition-all duration-300 hover:scale-[1.03] bg-background/50 backdrop-blur-md border-border text-foreground hover:text-blue-500 hover:border-blue-500 hover:bg-blue-500/10 flex items-center justify-center gap-2 flex-1 sm:flex-initial"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" x2="12" y1="15" y2="3" />
+                    </svg>
+                    {t("Resume")}
+                  </a>
 
-                {/* Resume Link */}
-                <a
-                  href={cvLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border px-5 py-3 text-sm font-semibold transition-all duration-300 hover:scale-[1.03] bg-transparent text-muted-foreground hover:text-foreground border-border/70 flex items-center justify-center gap-2"
-                >
-                  <Briefcase size={15} />
-                  <span>{t("Resume")}</span>
-                </a>
+                  <Link
+                    to="/contact"
+                    className="rounded-full border px-6 py-3 text-sm font-semibold transition-all duration-300 hover:scale-[1.03] bg-background/50 backdrop-blur-md border-border text-foreground hover:text-sky-500 hover:border-sky-500 hover:bg-sky-500/10 flex-1 sm:flex-initial text-center"
+                  >
+                    {t("Contact Me")}
+                  </Link>
+                </div>
               </motion.div>
 
               {/* Social Links */}
               <motion.div
                 variants={fadeUp}
-                className="flex items-center gap-3 pt-2 justify-center lg:justify-start"
+                className={`flex items-center gap-4 pt-4 justify-center ${layoutMode === "navbar" ? "lg:justify-start" : ""}`}
               >
                 {[
                   {
                     href: "https://github.com/Couraa0",
-                    icon: <Github size={17} />,
+                    icon: <Github size={18} />,
                     label: "GitHub",
+                    color: "hsl(215 100% 55%)",
                   },
                   {
                     href: "https://www.linkedin.com/in/rakha05/",
-                    icon: <Linkedin size={17} />,
+                    icon: <Linkedin size={18} />,
                     label: "LinkedIn",
+                    color: "hsl(196 100% 47%)",
                   },
                 ].map((s, i) => (
                   <a
@@ -212,7 +294,17 @@ const Index = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="w-10 h-10 rounded-full border border-border/80 bg-card/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-all duration-300 hover:scale-105"
+                    className="w-11 h-11 rounded-full border border-border flex items-center justify-center text-muted-foreground transition-all duration-300 hover:scale-110 hover:bg-background/80"
+                    onMouseEnter={(e) => {
+                      (e.currentTarget as HTMLElement).style.color = s.color;
+                      (e.currentTarget as HTMLElement).style.borderColor = s.color;
+                      (e.currentTarget as HTMLElement).style.boxShadow = `0 0 15px ${s.color}25`;
+                    }}
+                    onMouseLeave={(e) => {
+                      (e.currentTarget as HTMLElement).style.color = "";
+                      (e.currentTarget as HTMLElement).style.borderColor = "";
+                      (e.currentTarget as HTMLElement).style.boxShadow = "";
+                    }}
                   >
                     {s.icon}
                   </a>
@@ -220,27 +312,56 @@ const Index = () => {
               </motion.div>
             </motion.div>
 
-            {/* ── RIGHT: 3D INTERACTIVE HERO OBJECT (CANVAS) ── */}
+            {/* ═════ RIGHT: HERO SLIDE BANNER (PROJECT & ACHIEVEMENT HIGHLIGHTS) ═════ */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="lg:col-span-5 flex items-center justify-center order-1 lg:order-2"
+              initial={{ opacity: 0, scale: 0.95, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.25, ease: [0.25, 0.4, 0.25, 1] }}
+              className={`flex relative flex-col items-center justify-center mt-6 lg:mt-0 lg:-translate-y-8 order-1 lg:order-2 ${
+                layoutMode === "navbar"
+                  ? "lg:col-span-6 xl:col-span-7"
+                  : "w-full max-w-2xl mx-auto mt-12"
+              }`}
             >
-              <Hero3DObject />
+              <HeroBanner />
             </motion.div>
           </div>
+        </div>
 
-          {/* ── HERO BOTTOM BENTO METRIC CARDS ── */}
+        {/* Scroll indicator with blue accent */}
+        <div className="absolute bottom-10 left-0 right-0 hidden sm:flex justify-center pointer-events-none">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.35 }}
-            className="mt-12 sm:mt-16 w-full"
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="flex flex-col items-center gap-1.5 text-muted-foreground"
           >
-            <HeroBentoGrid />
+            <span className="text-[9px] font-bold tracking-widest uppercase text-slate-500">
+              Scroll
+            </span>
+            <ArrowRight
+              size={14}
+              className="rotate-90 text-blue-500"
+            />
           </motion.div>
         </div>
+
+        {/* Coura Mascot - Floating wave decoration */}
+        <motion.div
+          initial={{ opacity: 0, y: -40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.2 }}
+          className="absolute top-28 right-6 sm:right-12 hidden lg:block pointer-events-none z-20"
+        >
+          <motion.img
+            src="/Coura - Halo.png"
+            alt="Coura mascot waving hello"
+            className="w-20 lg:w-24 h-auto drop-shadow-lg select-none"
+            loading="lazy"
+            animate={{ y: [0, -8, 0], rotate: [0, 3, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            draggable={false}
+          />
+        </motion.div>
       </section>
 
       {/* ═══════════════ SKILLS (inline) ═══════════════ */}
