@@ -50,6 +50,8 @@ export default function AdminLogs() {
   const [showConfirmClear, setShowConfirmClear] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedIp, setCopiedIp] = useState(false);
+  // Default to hiding the Halaman column in the main view for a clean, responsive layout
+  const [showPageColumn, setShowPageColumn] = useState(false);
 
   const fetchLogs = async () => {
     setLoading(true);
@@ -379,6 +381,21 @@ export default function AdminLogs() {
             <option value="WARNING">WARNING</option>
             <option value="ERROR">ERROR</option>
           </select>
+
+          {/* Toggle Halaman Column */}
+          <button
+            type="button"
+            onClick={() => setShowPageColumn(!showPageColumn)}
+            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              showPageColumn
+                ? 'bg-blue-50 border-blue-200 text-blue-700 shadow-sm'
+                : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600'
+            }`}
+            title={showPageColumn ? 'Sembunyikan Kolom Halaman di Tabel Utama' : 'Tampilkan Kolom Halaman di Tabel Utama'}
+          >
+            <Eye size={13} className={showPageColumn ? 'text-blue-600' : 'text-slate-400'} />
+            <span>{showPageColumn ? 'Halaman Ditampilkan' : 'Tampilkan Halaman'}</span>
+          </button>
         </div>
       </div>
 
@@ -392,21 +409,21 @@ export default function AdminLogs() {
               <th className="w-[125px] whitespace-nowrap">Kategori</th>
               <th className="w-[110px] whitespace-nowrap">Status Level</th>
               <th className="min-w-[220px]">Aktivitas & Catatan</th>
-              <th className="w-[140px] whitespace-nowrap">Halaman</th>
+              {showPageColumn && <th className="w-[140px] whitespace-nowrap">Halaman Target</th>}
               <th className="w-[80px] text-right whitespace-nowrap">Aksi</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={7} className="text-center py-12 text-slate-400">
+                <td colSpan={showPageColumn ? 7 : 6} className="text-center py-12 text-slate-400">
                   <RefreshCw size={24} className="spin mx-auto mb-2 text-blue-600" />
                   <p className="text-xs font-semibold">Memuat catatan log website...</p>
                 </td>
               </tr>
             ) : logs.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-12 text-slate-400">
+                <td colSpan={showPageColumn ? 7 : 6} className="text-center py-12 text-slate-400">
                   <ScrollText size={32} className="mx-auto mb-2 text-slate-300" />
                   <p className="font-bold text-slate-700 text-sm mb-0.5">Tidak Ada Log Ditemukan</p>
                   <p className="text-xs text-slate-400">Tidak ada catatan aktivitas yang cocok dengan filter aktif.</p>
@@ -436,11 +453,13 @@ export default function AdminLogs() {
                       </div>
                     )}
                   </td>
-                  <td>
-                    <code className="text-xs bg-blue-50 px-2 py-0.5 rounded text-blue-600 font-semibold border border-blue-100">
-                      {log.page_url || '/'}
-                    </code>
-                  </td>
+                  {showPageColumn && (
+                    <td>
+                      <code className="text-xs bg-blue-50 px-2 py-0.5 rounded text-blue-600 font-semibold border border-blue-100">
+                        {log.page_url || '/'}
+                      </code>
+                    </td>
+                  )}
                   <td className="text-right">
                     <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <button
