@@ -9,7 +9,7 @@ const resources = {
       "Contact Me": "Contact Me",
       "View My Projects": "View My Projects",
       "Resume": "Resume",
-      "Hero Description": "Information Systems student with a 3.97 GPA, passionate about leading technology projects — from AI solutions to Smart Village Ecosystems.",
+      "Hero Description": "Information Systems student with a 3.97 GPA, passionate about leading technology projects from AI solutions to Smart Village Ecosystems.",
       "Who I Am": "Who I Am",
       "About Me": "About Me",
       "GPA": "GPA",
