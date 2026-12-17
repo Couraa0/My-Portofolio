@@ -17,10 +17,10 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
     try {
       await navigator.clipboard.writeText(BIO_PROFILE.bioUrl);
       setCopied(true);
-      toast.success("Link berhasil disalin!");
+      toast.success("Link copied to clipboard!");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Gagal menyalin link.");
+      toast.error("Failed to copy link.");
     }
   };
 
@@ -71,7 +71,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
 
             <button
               onClick={onClose}
-              aria-label="Tutup modal QR"
+              aria-label="Close QR modal"
               className="absolute top-4 left-4 w-8 h-8 rounded-full border border-border bg-background/70 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
               <X size={16} />
@@ -82,10 +82,10 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                 {BIO_PROFILE.domain}
               </span>
               <h3 className="font-heading font-bold text-lg text-foreground mt-2.5">
-                Scan untuk Terhubung
+                Scan to Connect
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
-                Bagikan QR Code ini di event, CV, atau presentasi
+                Share this QR code at events, on your CV, or in slides
               </p>
 
               {/* QR Code Wrapper */}
@@ -112,7 +112,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                   className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold border border-border bg-background/80 hover:bg-muted transition-all active:scale-95"
                 >
                   {copied ? <Check size={14} style={{ color: "#10b981" }} /> : <Copy size={14} />}
-                  {copied ? "Tersalin!" : "Copy URL"}
+                  {copied ? "Copied!" : "Copy URL"}
                 </button>
                 <button
                   onClick={handleNativeShare}
@@ -120,7 +120,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                   style={{ background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)" }}
                 >
                   <Share2 size={14} />
-                  Bagikan
+                  Share
                 </button>
               </div>
 
@@ -130,7 +130,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors"
               >
-                Kunjungi mrakha.my.id <ExternalLink size={11} />
+                Visit mrakha.my.id <ExternalLink size={11} />
               </a>
             </div>
           </motion.div>

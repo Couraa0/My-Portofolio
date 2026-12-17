@@ -56,7 +56,7 @@ export const BIO_PROFILE = {
 export const DEFAULT_MASCOT_MOOD: MascotMood = {
   image: "/Coura - Halo.png",
   alt: "Coura mascot waving hello",
-  bubble: "Halo! Arahkan kursor ke kartu atau ketuk aku untuk interaksi seru!",
+  bubble: "Hi! Hover over any card or tap me for a fun fact!",
   tag: "Coura Ready",
 };
 
@@ -64,31 +64,31 @@ export const MASCOT_QUOTES: MascotMood[] = [
   {
     image: "/Coura - Halo.png",
     alt: "Coura waving",
-    bubble: "Halo! Selamat datang di official link hub Muhammad Rakha Syamputra!",
+    bubble: "Hi there! Welcome to Muhammad Rakha Syamputra's official link hub!",
     tag: "Greeting",
   },
   {
     image: "/Coura - Idea.png",
     alt: "Coura with hologram idea",
-    bubble: "Fun fact: Rakha sudah memimpin & membangun 20+ project IT & AI!",
+    bubble: "Fun fact: Rakha has led and built 20+ IT & AI projects!",
     tag: "Fun Fact",
   },
   {
     image: "/Coura - Peace.png",
     alt: "Coura celebrating",
-    bubble: "Juara 1 National Business Competition & Top 10 AI Impact Challenge!",
+    bubble: "1st Place National Business Competition & Top 10 AI Impact Challenge!",
     tag: "Achievement",
   },
   {
     image: "/Coura- Love.png",
     alt: "Coura heart eyes",
-    bubble: "Terbuka untuk kolaborasi project, konsultasi IT, atau diskusi produk!",
+    bubble: "Open for project collaborations, IT consulting & product discussions!",
     tag: "Open to Work",
   },
   {
     image: "/Coura - Peak.png",
     alt: "Coura peeking",
-    bubble: "Cek portofolio lengkap Rakha di mrakha.my.id — ada mini game terminalnya juga!",
+    bubble: "Check out mrakha.my.id — there's even a retro terminal hacking mini-game!",
     tag: "Pro Tip",
   },
 ];
@@ -108,7 +108,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Idea.png",
       alt: "Coura presenting portfolio",
-      bubble: "Intip 20+ project, pengalaman & sertifikasi lengkap di mrakha.my.id!",
+      bubble: "Explore 20+ projects, experience & certifications at mrakha.my.id!",
       tag: "Portfolio",
     },
   },
@@ -126,7 +126,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Peace.png",
       alt: "Coura cheering on LinkedIn",
-      bubble: "Yuk bangun koneksi profesional bareng Rakha di LinkedIn!",
+      bubble: "Let's connect professionally with Rakha on LinkedIn!",
       tag: "LinkedIn",
     },
   },
@@ -144,7 +144,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Hmm.png",
       alt: "Coura inspecting code",
-      bubble: "Kepoin repository, commit history & eksperimen kode @Couraa0!",
+      bubble: "Browse repositories, commits & code experiments at @Couraa0!",
       tag: "GitHub",
     },
   },
@@ -162,7 +162,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura- Love.png",
       alt: "Coura loving Instagram",
-      bubble: "Follow @couraa0 buat update aktivitas, event & keseharian Rakha!",
+      bubble: "Follow @couraa0 for behind-the-scenes, events & daily updates!",
       tag: "Instagram",
     },
   },
@@ -180,7 +180,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Peak.png",
       alt: "Coura peeking for WhatsApp",
-      bubble: "Butuh respon cepat soal project atau kerja sama? Langsung chat WA!",
+      bubble: "Need a quick reply about a project or collab? Message on WhatsApp!",
       tag: "WhatsApp",
     },
   },
@@ -198,7 +198,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura.png",
       alt: "Coura ready for email",
-      bubble: "Kirim email resmi atau klik Copy untuk menyalin alamat Gmail Rakha!",
+      bubble: "Send an email directly or click Copy to grab Rakha's Gmail address!",
       tag: "Gmail",
     },
   },

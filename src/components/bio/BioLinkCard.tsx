@@ -78,12 +78,12 @@ function Icon3DBadge({
 
 const liquidGlassLight = {
   background:
-    "linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.62) 100%)",
-  backdropFilter: "blur(24px) saturate(155%)",
-  WebkitBackdropFilter: "blur(24px) saturate(155%)",
-  border: "1.5px solid rgba(255, 255, 255, 0.92)",
+    "linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.91) 100%)",
+  backdropFilter: "blur(20px)",
+  WebkitBackdropFilter: "blur(20px)",
+  border: "1.5px solid rgba(255, 255, 255, 1)",
   boxShadow:
-    "0 18px 40px -14px rgba(3, 105, 161, 0.25), inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 0 24px rgba(255, 255, 255, 0.45)",
+    "0 18px 40px -14px rgba(3, 105, 161, 0.25), inset 0 1.5px 1px rgba(255, 255, 255, 1)",
 };
 
 const liquidGlassDark = {
@@ -138,8 +138,8 @@ export function FeaturedPortfolioCard({
           <div
             className="relative z-10 flex items-center justify-between gap-2 px-4 py-2.5 border-b"
             style={{
-              borderColor: isDark ? "rgba(125, 211, 252, 0.15)" : "rgba(255, 255, 255, 0.72)",
-              backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(255, 255, 255, 0.48)",
+              borderColor: isDark ? "rgba(125, 211, 252, 0.15)" : "#e2e8f0",
+              backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(248, 250, 252, 0.95)",
             }}
           >
             <div className="flex items-center gap-1.5">
@@ -242,10 +242,10 @@ export function BioLinkCard({
     try {
       await navigator.clipboard.writeText(copyValue);
       setCopied(true);
-      toast.success(`${copyValue} berhasil disalin!`);
+      toast.success(`${copyValue} copied to clipboard!`);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Gagal menyalin ke clipboard.");
+      toast.error("Failed to copy to clipboard.");
     }
   };
 
