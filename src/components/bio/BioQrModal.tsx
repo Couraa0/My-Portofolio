@@ -29,7 +29,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
       try {
         await navigator.share({
           title: `${BIO_PROFILE.name} — Official Links`,
-          text: "Terhubung dengan Muhammad Rakha Syamputra di",
+          text: "Connect with Muhammad Rakha Syamputra at",
           url: BIO_PROFILE.bioUrl,
         });
       } catch {
