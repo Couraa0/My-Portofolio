@@ -116,8 +116,8 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                 </button>
                 <button
                   onClick={handleNativeShare}
-                  className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition-all hover:opacity-95 active:scale-95"
-                  style={{ background: "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%))" }}
+                  className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
+                  style={{ background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)" }}
                 >
                   <Share2 size={14} />
                   Bagikan

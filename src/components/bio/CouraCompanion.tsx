@@ -27,7 +27,7 @@ export function CouraCompanion({ mood, onPoke, pokeCount }: CouraCompanionProps)
           }
         }}
         title="Klik Coura untuk melihat fun fact!"
-        className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none border border-blue-200/90 dark:border-sky-400/20 bg-blue-50/75 dark:bg-sky-950/35 hover:border-blue-400/70 dark:hover:border-sky-400/40 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-blue-500/10"
+        className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none border border-blue-200/80 dark:border-sky-400/20 bg-gradient-to-r from-blue-50 via-sky-50/90 to-indigo-50/90 dark:from-slate-950/85 dark:to-sky-950/45 hover:border-blue-400/80 dark:hover:border-sky-400/50 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-blue-500/10"
       >
         {/* Mascot Avatar with soft glow */}
         <div className="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-blue-200/80 dark:border-sky-400/20 flex items-center justify-center overflow-visible shadow-sm">
