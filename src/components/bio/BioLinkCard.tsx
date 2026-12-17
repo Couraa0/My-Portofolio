@@ -61,16 +61,14 @@ function Icon3DBadge({
       className={`relative ${dim} rounded-2xl text-white flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3`}
       style={{
         background: iconBg,
-        transform: "translateZ(20px)",
-        boxShadow: `0 12px 24px -6px ${accentHex}75, inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 1.5px 1px rgba(255,255,255,0.55)`,
+        boxShadow: `0 12px 24px -6px ${accentHex}80, inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 1.5px 1px rgba(255,255,255,0.6)`,
       }}
     >
-      {/* Top glossy reflection */}
       <div
         className="pointer-events-none absolute inset-x-1 top-1 h-1/2 rounded-t-xl"
         style={{
           background:
-            "linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0) 100%)",
+            "linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)",
         }}
       />
       <span className="relative z-10 drop-shadow-sm">{ICON_MAP[id]}</span>
@@ -78,8 +76,29 @@ function Icon3DBadge({
   );
 }
 
+const liquidGlassLight = {
+  background:
+    "linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.34) 100%)",
+  backdropFilter: "blur(24px) saturate(180%)",
+  WebkitBackdropFilter: "blur(24px) saturate(180%)",
+  border: "1px solid rgba(255, 255, 255, 0.68)",
+  boxShadow:
+    "0 20px 45px -14px rgba(3, 105, 161, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25)",
+};
+
+const liquidGlassDark = {
+  background:
+    "linear-gradient(135deg, rgba(15, 36, 74, 0.65) 0%, rgba(8, 22, 48, 0.45) 100%)",
+  backdropFilter: "blur(24px) saturate(165%)",
+  WebkitBackdropFilter: "blur(24px) saturate(165%)",
+  border: "1px solid rgba(125, 211, 252, 0.22)",
+  boxShadow:
+    "0 20px 45px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+};
+
 interface FeaturedPortfolioCardProps {
   item: BioLinkItem;
+  isDark: boolean;
   onHover: (item: BioLinkItem | null) => void;
   visited?: boolean;
   onVisit?: (id: BioLinkId) => void;
@@ -87,6 +106,7 @@ interface FeaturedPortfolioCardProps {
 
 export function FeaturedPortfolioCard({
   item,
+  isDark,
   onHover,
   visited = false,
   onVisit,
@@ -99,7 +119,7 @@ export function FeaturedPortfolioCard({
     >
       <TiltGlassCard
         maxTilt={4.5}
-        glowColor="rgba(56, 189, 248, 0.34)"
+        glowColor="rgba(255, 255, 255, 0.38)"
         className="rounded-3xl"
       >
         <a
@@ -111,27 +131,30 @@ export function FeaturedPortfolioCard({
           onMouseLeave={() => onHover(null)}
           onFocus={() => onHover(item)}
           onBlur={() => onHover(null)}
-          className="group relative block rounded-3xl overflow-hidden bg-white/80 dark:bg-slate-900/75 backdrop-blur-2xl border border-white/85 dark:border-sky-400/25 shadow-[0_20px_50px_-14px_rgba(12,74,110,0.28)] hover:border-white transition-all duration-300 cursor-pointer"
-          style={{
-            boxShadow:
-              "0 20px 50px -14px rgba(12, 74, 110, 0.28), inset 0 1px 0 rgba(255,255,255,0.85)",
-          }}
+          className="group relative block rounded-3xl overflow-hidden transition-all duration-300 cursor-pointer"
+          style={isDark ? liquidGlassDark : liquidGlassLight}
         >
-          {/* Mini Glass Browser Header Bar */}
-          <div className="relative z-10 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-900/[0.06] dark:border-white/10 bg-white/45 dark:bg-slate-950/45">
+          {/* Mini Frosted Glass Browser Header */}
+          <div
+            className="relative z-10 flex items-center justify-between gap-2 px-4 py-2.5 border-b"
+            style={{
+              borderColor: isDark ? "rgba(125, 211, 252, 0.15)" : "rgba(255, 255, 255, 0.45)",
+              backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(255, 255, 255, 0.35)",
+            }}
+          >
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#fb7185" }} />
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#fbbf24" }} />
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#34d399" }} />
             </div>
 
-            <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-sky-400/20 text-[10px] font-mono text-slate-600 dark:text-sky-300">
-              <Lock size={9} className="text-blue-600 dark:text-sky-400" />
+            <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/70 dark:bg-slate-900/75 border border-white/80 dark:border-sky-400/25 text-[10px] font-mono text-slate-800 dark:text-sky-300 shadow-sm">
+              <Lock size={9} className="text-blue-700 dark:text-sky-400" />
               <span>https://{item.handle}</span>
             </div>
 
             <span
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider shadow-sm"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider shadow-sm"
               style={{
                 background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #4338ca 100%)",
                 color: "#ffffff",
@@ -154,16 +177,16 @@ export function FeaturedPortfolioCard({
 
               <div className="min-w-0 text-left">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-heading font-extrabold text-base sm:text-lg text-foreground leading-tight group-hover:text-blue-700 dark:group-hover:text-sky-400 transition-colors">
+                  <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-tight group-hover:text-blue-800 dark:group-hover:text-sky-300 transition-colors">
                     {item.title}
                   </h2>
                   {visited && (
-                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-sky-300">
+                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-white/70 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300">
                       Visited ✓
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-slate-800/85 dark:text-slate-200/90 mt-1 line-clamp-2 leading-relaxed font-medium">
                   {item.subtitle}
                 </p>
               </div>
@@ -178,7 +201,7 @@ export function FeaturedPortfolioCard({
                 className="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-md group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 select-none pointer-events-none"
                 draggable={false}
               />
-              <div className="w-9 h-9 rounded-xl border border-slate-200/80 dark:border-sky-400/25 bg-white/80 dark:bg-slate-950/70 flex items-center justify-center text-slate-600 dark:text-slate-300 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-sm">
+              <div className="w-9 h-9 rounded-xl border border-white/75 dark:border-sky-400/25 bg-white/65 dark:bg-slate-950/60 flex items-center justify-center text-slate-800 dark:text-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-sm">
                 <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
             </div>
@@ -191,6 +214,7 @@ export function FeaturedPortfolioCard({
 
 interface BioLinkCardProps {
   item: BioLinkItem;
+  isDark: boolean;
   index: number;
   onHover: (item: BioLinkItem | null) => void;
   fullWidth?: boolean;
@@ -201,6 +225,7 @@ interface BioLinkCardProps {
 
 export function BioLinkCard({
   item,
+  isDark,
   index,
   onHover,
   fullWidth = false,
@@ -233,7 +258,7 @@ export function BioLinkCard({
     >
       <TiltGlassCard
         maxTilt={fullWidth ? 3.5 : 6}
-        glowColor={`${item.accentHex}38`}
+        glowColor="rgba(255, 255, 255, 0.36)"
         className="rounded-2xl h-full"
       >
         <a
@@ -245,23 +270,20 @@ export function BioLinkCard({
           onMouseLeave={() => onHover(null)}
           onFocus={() => onHover(item)}
           onBlur={() => onHover(null)}
-          className="group relative h-full overflow-hidden rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-2xl border border-white/85 dark:border-sky-400/20 hover:border-white p-4 cursor-pointer flex flex-col justify-between transition-all duration-300"
-          style={{
-            boxShadow:
-              "0 14px 32px -12px rgba(12, 74, 110, 0.24), inset 0 1px 0 rgba(255,255,255,0.85)",
-          }}
+          className="group relative h-full overflow-hidden rounded-2xl p-4 cursor-pointer flex flex-col justify-between transition-all duration-300"
+          style={isDark ? liquidGlassDark : liquidGlassLight}
         >
           {/* Platform-specific subtle background texture */}
           {item.id === "github" && (
             <div
-              className="pointer-events-none absolute right-3 bottom-3 grid grid-cols-4 gap-1 opacity-20 group-hover:opacity-40 transition-opacity"
+              className="pointer-events-none absolute right-3 bottom-3 grid grid-cols-4 gap-1 opacity-25 group-hover:opacity-45 transition-opacity"
               aria-hidden="true"
             >
               {[0.3, 0.8, 0.5, 1, 0.6, 0.2, 0.9, 0.4].map((op, i) => (
                 <span
                   key={i}
                   className="w-2 h-2 rounded-[2px]"
-                  style={{ backgroundColor: "#6366f1", opacity: op }}
+                  style={{ backgroundColor: isDark ? "#818cf8" : "#3730a3", opacity: op }}
                 />
               ))}
             </div>
@@ -269,7 +291,7 @@ export function BioLinkCard({
 
           {item.id === "gmail" && (
             <div
-              className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] opacity-60"
+              className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] opacity-75"
               style={{
                 background:
                   "repeating-linear-gradient(135deg, #2563eb 0 10px, transparent 10px 16px, #0ea5e9 16px 26px, transparent 26px 32px)",
@@ -294,16 +316,18 @@ export function BioLinkCard({
 
               <div className="min-w-0 text-left">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h3 className="font-heading font-bold text-sm sm:text-[15px] text-foreground truncate">
+                  <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 dark:text-white truncate">
                     {item.title}
                   </h3>
                   {item.id === "whatsapp" ? (
                     <span
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold shrink-0"
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0"
                       style={{
-                        backgroundColor: "rgba(16, 185, 129, 0.14)",
-                        color: "#059669",
-                        border: "1px solid rgba(16, 185, 129, 0.3)",
+                        backgroundColor: isDark
+                          ? "rgba(16, 185, 129, 0.2)"
+                          : "rgba(255, 255, 255, 0.72)",
+                        color: isDark ? "#34d399" : "#047857",
+                        border: "1px solid rgba(16, 185, 129, 0.35)",
                       }}
                     >
                       <span
@@ -312,7 +336,7 @@ export function BioLinkCard({
                       >
                         <span
                           className="absolute inset-0 rounded-full animate-ping"
-                          style={{ backgroundColor: "rgba(16, 185, 129, 0.55)" }}
+                          style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
                         />
                         <svg
                           width="6"
@@ -331,8 +355,10 @@ export function BioLinkCard({
                       <span
                         className="hidden xs:inline-flex text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md"
                         style={{
-                          backgroundColor: `${item.accentHex}15`,
-                          color: item.accentHex,
+                          backgroundColor: isDark
+                            ? `${item.accentHex}30`
+                            : "rgba(255, 255, 255, 0.65)",
+                          color: isDark ? "#bae6fd" : item.accentHex,
                         }}
                       >
                         {item.badge}
@@ -340,7 +366,7 @@ export function BioLinkCard({
                     )
                   )}
                 </div>
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                <p className="text-[11px] font-mono text-slate-800/80 dark:text-slate-300 truncate mt-0.5 font-medium">
                   {item.handle}
                 </p>
               </div>
@@ -353,12 +379,12 @@ export function BioLinkCard({
                   onClick={handleCopy}
                   title={`Copy ${copyValue}`}
                   aria-label={`Copy ${copyValue}`}
-                  className="h-8 px-2.5 rounded-xl border border-slate-200/80 dark:border-sky-400/20 bg-white/80 dark:bg-slate-950/70 hover:bg-white text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-foreground inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
+                  className="h-8 px-2.5 rounded-xl border border-white/80 dark:border-sky-400/25 bg-white/70 dark:bg-slate-950/65 hover:bg-white text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
                 >
                   {copied ? (
                     <>
                       <Check size={12} style={{ color: "#10b981" }} />
-                      <span style={{ color: "#059669" }}>Copied</span>
+                      <span style={{ color: "#047857" }}>Copied</span>
                     </>
                   ) : (
                     <>
@@ -369,10 +395,7 @@ export function BioLinkCard({
                 </button>
               )}
 
-              {/* Mini 3D mascot pop + Arrow */}
-              <div className="relative w-8 h-8 rounded-xl border border-slate-200/80 dark:border-sky-400/20 bg-white/80 dark:bg-slate-950/70 flex items-center justify-center text-slate-500 dark:text-slate-300 group-hover:text-white transition-all duration-300 overflow-visible shadow-sm"
-                style={{}}
-              >
+              <div className="relative w-8 h-8 rounded-xl border border-white/80 dark:border-sky-400/25 bg-white/65 dark:bg-slate-950/60 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:text-white transition-all duration-300 shadow-sm">
                 <div
                   className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   style={{ background: item.iconBg }}
@@ -387,10 +410,10 @@ export function BioLinkCard({
 
           {/* Bottom Row: Subtitle + Mini Mascot Sticker on Hover */}
           <div className="relative z-10 mt-3 flex items-end justify-between gap-2">
-            <p className="text-xs text-slate-600 dark:text-slate-300 text-left leading-relaxed">
+            <p className="text-xs text-slate-800/85 dark:text-slate-200/90 text-left leading-relaxed font-medium">
               {item.subtitle}
               {visited && (
-                <span className="ml-1.5 text-[10px] font-mono text-blue-600 dark:text-sky-400 font-semibold">
+                <span className="ml-1.5 text-[10px] font-mono text-blue-800 dark:text-sky-300 font-bold">
                   · Visited ✓
                 </span>
               )}
