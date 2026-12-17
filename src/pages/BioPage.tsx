@@ -114,28 +114,39 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
         <meta property="og:url" content="https://bio.mrakha.my.id/" />
       </Helmet>
 
-      <div className="min-h-screen relative bg-background text-foreground flex flex-col justify-between overflow-x-hidden noise-overlay transition-colors duration-300">
+      <div
+        className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-hidden noise-overlay transition-colors duration-300"
+        style={{
+          background: isDark
+            ? "linear-gradient(160deg, #040b1a 0%, #07142b 50%, #0a1b38 100%)"
+            : "linear-gradient(160deg, #eff6ff 0%, #dbeafe 48%, #e0f2fe 100%)",
+        }}
+      >
         <CursorSpotlight />
 
-        {/* Graph Paper Grid + Ambient Glow Orbs matching portfolio */}
+        {/* Graph Paper Grid + Ambient Glow Orbs matching light-blue theme */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
           <div
-            className="absolute inset-0 opacity-75 bg-graph-paper"
+            className="absolute inset-0"
             style={{
-              maskImage: "radial-gradient(ellipse at 50% 35%, black 35%, transparent 90%)",
-              WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 35%, transparent 90%)",
+              backgroundSize: "38px 38px",
+              backgroundImage: isDark
+                ? "linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px)"
+                : "linear-gradient(to right, rgba(37, 99, 235, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 99, 235, 0.08) 1px, transparent 1px)",
+              maskImage: "radial-gradient(ellipse at 50% 35%, black 40%, transparent 92%)",
+              WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 40%, transparent 92%)",
             }}
           />
           <div
-            className="absolute -top-28 right-[-80px] w-[420px] h-[420px] rounded-full opacity-20 dark:opacity-25 blur-[110px] animate-float"
+            className="absolute -top-28 right-[-80px] w-[420px] h-[420px] rounded-full opacity-35 dark:opacity-25 blur-[110px] animate-float"
             style={{
-              background: "radial-gradient(circle, hsl(215 100% 55%), transparent 70%)",
+              background: "radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 70%)",
             }}
           />
           <div
-            className="absolute bottom-[-100px] left-[-80px] w-[380px] h-[380px] rounded-full opacity-15 dark:opacity-20 blur-[110px] animate-float-reverse"
+            className="absolute bottom-[-100px] left-[-80px] w-[380px] h-[380px] rounded-full opacity-30 dark:opacity-20 blur-[110px] animate-float-reverse"
             style={{
-              background: "radial-gradient(circle, hsl(196 100% 47%), transparent 70%)",
+              background: "radial-gradient(circle, rgba(59, 130, 246, 0.45), transparent 70%)",
             }}
           />
         </div>
@@ -147,7 +158,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           transition={{ duration: 0.4 }}
           className="fixed top-0 left-0 right-0 z-40 px-4 pt-3 sm:pt-4 pointer-events-none"
         >
-          <div className="max-w-[528px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-background/85 dark:bg-slate-950/85 backdrop-blur-2xl border border-border/80 dark:border-white/15 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
+          <div className="max-w-[528px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-white/80 dark:bg-slate-950/85 backdrop-blur-2xl border border-blue-200/80 dark:border-sky-400/20 shadow-lg shadow-blue-900/5 dark:shadow-black/40">
             <div className="flex items-center gap-2 pl-1.5">
               {!isSubdomain ? (
                 <Link
@@ -207,7 +218,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.05 }}
-            className="relative rounded-3xl glass-card-premium p-5 sm:p-6 shadow-xl shadow-blue-500/[0.06] overflow-hidden"
+            className="relative rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl border border-blue-200/80 dark:border-sky-400/20 p-5 sm:p-6 shadow-xl shadow-blue-500/10 overflow-hidden"
           >
             {/* Rainbow accent bar matching portfolio Hero */}
             <div
@@ -310,11 +321,11 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             </div>
 
             {/* Mini Stat Pills Row */}
-            <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-border/70">
+            <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-blue-200/70 dark:border-sky-400/15">
               {BIO_PROFILE.stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl py-2 px-2 text-center bg-background/60 dark:bg-slate-900/60 border border-border/60"
+                  className="rounded-xl py-2 px-2 text-center bg-blue-50/85 dark:bg-slate-950/60 border border-blue-200/75 dark:border-sky-400/15"
                 >
                   <p className="font-heading font-extrabold text-sm sm:text-base text-foreground leading-none">
                     {stat.value}
@@ -365,7 +376,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </section>
 
           {/* Footer with Yawning Coura */}
-          <footer className="mt-8 pt-5 border-t border-border/60 flex flex-col items-center gap-2 text-center">
+          <footer className="mt-8 pt-5 border-t border-blue-200/70 dark:border-sky-400/15 flex flex-col items-center gap-2 text-center">
             <div className="flex items-center gap-2">
               <img
                 src="/Coura - Yawn.png"

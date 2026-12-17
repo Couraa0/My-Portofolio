@@ -64,7 +64,7 @@ export function FeaturedPortfolioCard({ item, onHover }: FeaturedPortfolioCardPr
       onBlur={() => onHover(null)}
       className="group relative block rounded-3xl gradient-border-spin p-[1px] shadow-xl shadow-blue-500/10 cursor-pointer"
     >
-      <div className="relative rounded-[calc(1.5rem-1px)] p-4 sm:p-5 overflow-hidden bg-card/95 backdrop-blur-xl">
+      <div className="relative rounded-[calc(1.5rem-1px)] p-4 sm:p-5 overflow-hidden bg-white/90 dark:bg-slate-900/85 backdrop-blur-xl border border-blue-200/80 dark:border-sky-400/20">
         {/* Ambient corner glow */}
         <div
           className="absolute -right-12 -top-12 w-44 h-44 rounded-full opacity-20 blur-3xl group-hover:opacity-35 transition-opacity duration-500 pointer-events-none"
@@ -167,7 +167,7 @@ export function BioLinkCard({
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(item)}
       onBlur={() => onHover(null)}
-      className={`group relative overflow-hidden rounded-2xl glass-card-premium p-4 cursor-pointer flex flex-col justify-between shadow-sm ${
+      className={`group relative overflow-hidden rounded-2xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-blue-200/75 dark:border-sky-400/15 hover:border-blue-400/70 dark:hover:border-sky-400/40 p-4 cursor-pointer flex flex-col justify-between shadow-sm hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 ${
         fullWidth ? "col-span-1 sm:col-span-2" : "col-span-1"
       }`}
     >
