@@ -40,9 +40,18 @@ export function BioMusicPill() {
       title="Amazing — Rex Orange County"
       className={`group flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border text-xs font-medium transition-all duration-300 ${
         isPlaying
-          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shadow-sm shadow-emerald-500/15"
+          ? "shadow-sm"
           : "border-border bg-card/80 text-muted-foreground hover:text-foreground hover:border-primary/40"
       }`}
+      style={
+        isPlaying
+          ? {
+              borderColor: "rgba(16, 185, 129, 0.4)",
+              backgroundColor: "rgba(16, 185, 129, 0.1)",
+              color: "#10b981",
+            }
+          : undefined
+      }
     >
       <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-border/60">
         <motion.img
@@ -67,7 +76,8 @@ export function BioMusicPill() {
           {[0.7, 1, 0.55].map((h, idx) => (
             <motion.span
               key={idx}
-              className="w-[2px] rounded-full bg-emerald-500"
+              className="w-[2px] rounded-full"
+              style={{ backgroundColor: "#10b981" }}
               animate={{ height: ["30%", `${h * 100}%`, "35%"] }}
               transition={{ duration: 0.65 + idx * 0.12, repeat: Infinity, ease: "easeInOut" }}
             />
