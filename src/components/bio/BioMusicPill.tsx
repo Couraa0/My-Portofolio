@@ -1,0 +1,79 @@
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { Pause, Play, Music2 } from "lucide-react";
+
+export function BioMusicPill() {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio("/Music.mp3");
+    audio.loop = true;
+    audio.volume = 0.45;
+    audio.preload = "none";
+    audioRef.current = audio;
+
+    return () => {
+      audio.pause();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  };
+
+  return (
+    <button
+      onClick={toggleAudio}
+      aria-label={isPlaying ? "Pause music" : "Play background music"}
+      title="Amazing — Rex Orange County"
+      className={`group flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border text-xs font-medium transition-all duration-300 ${
+        isPlaying
+          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 shadow-sm shadow-emerald-500/15"
+          : "border-border bg-card/80 text-muted-foreground hover:text-foreground hover:border-primary/40"
+      }`}
+    >
+      <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-border/60">
+        <motion.img
+          src="/Amazing.jpg"
+          alt="Amazing track art"
+          animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
+          transition={isPlaying ? { duration: 4, repeat: Infinity, ease: "linear" } : { duration: 0.3 }}
+          className="w-full h-full object-cover"
+        />
+        <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
+          {isPlaying ? <Pause size={10} /> : <Play size={10} className="ml-0.5" />}
+        </span>
+      </div>
+
+      <span className="hidden sm:inline text-[11px] font-semibold tracking-tight max-w-[90px] truncate">
+        {isPlaying ? "Amazing" : "Vibe"}
+      </span>
+      {!isPlaying && <Music2 size={12} className="sm:hidden" />}
+
+      {isPlaying && (
+        <span className="flex items-end gap-[2px] h-3">
+          {[0.7, 1, 0.55].map((h, idx) => (
+            <motion.span
+              key={idx}
+              className="w-[2px] rounded-full bg-emerald-500"
+              animate={{ height: ["30%", `${h * 100}%`, "35%"] }}
+              transition={{ duration: 0.65 + idx * 0.12, repeat: Infinity, ease: "easeInOut" }}
+            />
+          ))}
+        </span>
+      )}
+    </button>
+  );
+}

@@ -22,6 +22,11 @@ const ExperiencePage = lazy(() => import("./pages/ExperiencePage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const AchievementPage = lazy(() => import("./pages/AchievementPage"));
+const BioPage = lazy(() => import("./pages/BioPage"));
+
+const isBioSubdomain =
+  typeof window !== "undefined" &&
+  window.location.hostname.toLowerCase().startsWith("bio.");
 
 // Lazy-loaded admin pages
 const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
@@ -89,41 +94,54 @@ const App = () => (
               <PageTracker>
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
-                    <Route element={<Layout />}>
-                      <Route path="/" element={<Index />} />
-                      <Route path="/about" element={<AboutPage />} />
-                      <Route path="/experience" element={<ExperiencePage />} />
-                      <Route path="/projects" element={<ProjectsPage />} />
-                      <Route path="/achievements" element={<AchievementPage />} />
-                      <Route path="/contact" element={<ContactPage />} />
-                    </Route>
+                    {isBioSubdomain ? (
+                      <>
+                        <Route path="/" element={<BioPage isSubdomain />} />
+                        <Route path="/bio" element={<BioPage isSubdomain />} />
+                        <Route path="*" element={<BioPage isSubdomain />} />
+                      </>
+                    ) : (
+                      <>
+                        <Route element={<Layout />}>
+                          <Route path="/" element={<Index />} />
+                          <Route path="/about" element={<AboutPage />} />
+                          <Route path="/experience" element={<ExperiencePage />} />
+                          <Route path="/projects" element={<ProjectsPage />} />
+                          <Route path="/achievements" element={<AchievementPage />} />
+                          <Route path="/contact" element={<ContactPage />} />
+                        </Route>
 
-                    {/* Admin Routes */}
-                    <Route path={`/${ADMIN_PATH}`} element={<AdminLogin />} />
-                    <Route
-                      path={`/${ADMIN_PATH}`}
-                      element={
-                        <AdminGuard>
-                          <AdminLayout />
-                        </AdminGuard>
-                      }
-                    >
-                      <Route path="dashboard" element={<AdminDashboard />} />
-                      <Route path="analytics" element={<AdminAnalytics />} />
-                      <Route path="logs" element={<AdminLogs />} />
-                      <Route path="categories" element={<AdminCategories />} />
-                      <Route path="projects" element={<AdminProjects />} />
-                      <Route path="achievements" element={<AdminAchievements />} />
-                      <Route path="experience" element={<AdminExperience />} />
-                      <Route path="competitions" element={<AdminCompetitions />} />
-                      <Route path="education" element={<AdminEducation />} />
-                      <Route path="guestbook" element={<AdminGuestbook />} />
-                      <Route path="cv" element={<AdminCV />} />
-                      <Route path="social-feed" element={<AdminSocialFeed />} />
-                    </Route>
+                        {/* Dedicated Linktree / Bio Hub */}
+                        <Route path="/bio" element={<BioPage />} />
 
-                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                    <Route path="*" element={<NotFound />} />
+                        {/* Admin Routes */}
+                        <Route path={`/${ADMIN_PATH}`} element={<AdminLogin />} />
+                        <Route
+                          path={`/${ADMIN_PATH}`}
+                          element={
+                            <AdminGuard>
+                              <AdminLayout />
+                            </AdminGuard>
+                          }
+                        >
+                          <Route path="dashboard" element={<AdminDashboard />} />
+                          <Route path="analytics" element={<AdminAnalytics />} />
+                          <Route path="logs" element={<AdminLogs />} />
+                          <Route path="categories" element={<AdminCategories />} />
+                          <Route path="projects" element={<AdminProjects />} />
+                          <Route path="achievements" element={<AdminAchievements />} />
+                          <Route path="experience" element={<AdminExperience />} />
+                          <Route path="competitions" element={<AdminCompetitions />} />
+                          <Route path="education" element={<AdminEducation />} />
+                          <Route path="guestbook" element={<AdminGuestbook />} />
+                          <Route path="cv" element={<AdminCV />} />
+                          <Route path="social-feed" element={<AdminSocialFeed />} />
+                        </Route>
+
+                        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                        <Route path="*" element={<NotFound />} />
+                      </>
+                    )}
                   </Routes>
                 </Suspense>
               </PageTracker>
