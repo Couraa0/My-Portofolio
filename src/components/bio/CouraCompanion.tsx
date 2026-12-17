@@ -32,15 +32,13 @@ export function CouraCompanion({ mood, isDark, onPoke, pokeCount }: CouraCompani
         style={{
           background: isDark
             ? "linear-gradient(135deg, rgba(12, 30, 64, 0.65) 0%, rgba(7, 20, 46, 0.48) 100%)"
-            : "linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.36) 100%)",
-          backdropFilter: "blur(18px) saturate(170%)",
-          WebkitBackdropFilter: "blur(18px) saturate(170%)",
+            : "#f8fafc",
           border: isDark
             ? "1px solid rgba(125, 211, 252, 0.2)"
-            : "1px solid rgba(255, 255, 255, 0.78)",
+            : "1px solid #e2e8f0",
           boxShadow: isDark
             ? "inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 20px -8px rgba(0, 0, 0, 0.4)"
-            : "inset 0 1px 0 rgba(255,255,255,0.9), 0 8px 20px -8px rgba(3, 105, 161, 0.18)",
+            : "0 6px 18px -8px rgba(15, 23, 42, 0.1)",
         }}
       >
         {/* 3D Glass Mascot Avatar Container */}

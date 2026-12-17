@@ -12,10 +12,12 @@ import {
   Copy,
   Check,
   ExternalLink,
+  FileText,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useTheme } from "@/components/theme-provider";
+import { useCVLink } from "@/hooks/useCVLink";
 import CursorSpotlight from "@/components/CursorSpotlight";
 import {
   BIO_LINKS,
@@ -72,6 +74,7 @@ interface BioPageProps {
 
 export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const { theme, setTheme } = useTheme();
+  const { cvLink } = useCVLink();
   const [hoveredLink, setHoveredLink] = useState<BioLinkItem | null>(null);
   const [quoteIdx, setQuoteIdx] = useState<number>(-1);
   const [pokeCount, setPokeCount] = useState(0);
@@ -131,38 +134,37 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const heroGlassStyle = isDark
     ? {
         background:
-          "linear-gradient(145deg, rgba(14, 34, 70, 0.68) 0%, rgba(7, 20, 44, 0.5) 100%)",
-        backdropFilter: "blur(26px) saturate(170%)",
-        WebkitBackdropFilter: "blur(26px) saturate(170%)",
+          "linear-gradient(145deg, rgba(14, 34, 70, 0.78) 0%, rgba(7, 20, 44, 0.68) 100%)",
+        backdropFilter: "blur(24px) saturate(170%)",
+        WebkitBackdropFilter: "blur(24px) saturate(170%)",
         border: "1px solid rgba(125, 211, 252, 0.24)",
         boxShadow:
           "0 26px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
       }
     : {
-        background:
-          "linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%)",
-        backdropFilter: "blur(26px) saturate(185%)",
-        WebkitBackdropFilter: "blur(26px) saturate(185%)",
-        border: "1px solid rgba(255, 255, 255, 0.75)",
+        background: "rgba(255, 255, 255, 0.96)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        border: "1px solid rgba(255, 255, 255, 1)",
         boxShadow:
-          "0 26px 60px -15px rgba(3, 105, 161, 0.35), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.25)",
+          "0 24px 55px -15px rgba(3, 105, 161, 0.3), inset 0 1px 0 rgba(255, 255, 255, 1)",
       };
 
   const navGlassStyle = isDark
     ? {
-        background: "rgba(9, 24, 52, 0.68)",
+        background: "rgba(9, 24, 52, 0.8)",
         backdropFilter: "blur(22px) saturate(170%)",
         WebkitBackdropFilter: "blur(22px) saturate(170%)",
         border: "1px solid rgba(125, 211, 252, 0.24)",
         boxShadow: "0 14px 36px -8px rgba(0, 0, 0, 0.55)",
       }
     : {
-        background: "rgba(255, 255, 255, 0.58)",
-        backdropFilter: "blur(22px) saturate(185%)",
-        WebkitBackdropFilter: "blur(22px) saturate(185%)",
-        border: "1px solid rgba(255, 255, 255, 0.75)",
+        background: "rgba(255, 255, 255, 0.95)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        border: "1px solid rgba(255, 255, 255, 1)",
         boxShadow:
-          "0 14px 36px -8px rgba(3, 105, 161, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+          "0 14px 36px -8px rgba(3, 105, 161, 0.25), inset 0 1px 0 rgba(255, 255, 255, 1)",
       };
 
   return (
@@ -330,36 +332,48 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 className="relative rounded-[2rem] overflow-hidden"
                 style={heroGlassStyle}
               >
-                {/* Top Refractive Hero Stage Banner */}
+                {/* Top White/Slate Hero Stage Banner */}
                 <div
                   className="relative h-28 sm:h-32 w-full overflow-hidden border-b"
                   style={{
                     borderColor: isDark
                       ? "rgba(125, 211, 252, 0.16)"
-                      : "rgba(255, 255, 255, 0.55)",
+                      : "#e2e8f0",
                     background: isDark
-                      ? "linear-gradient(120deg, rgba(29, 78, 216, 0.5) 0%, rgba(14, 165, 233, 0.3) 50%, rgba(99, 102, 241, 0.4) 100%)"
-                      : "linear-gradient(120deg, rgba(37, 99, 235, 0.78) 0%, rgba(14, 165, 233, 0.72) 55%, rgba(79, 70, 229, 0.78) 100%)",
+                      ? "linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.4) 100%)"
+                      : "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
                   }}
                 >
-                  {/* Subtle grid texture inside banner */}
+                  {/* Signature Rainbow Top Accent Bar */}
                   <div
-                    className="absolute inset-0 opacity-20 pointer-events-none"
+                    className="absolute top-0 left-12 right-12 h-1 rounded-b-full"
                     style={{
-                      backgroundSize: "22px 22px",
-                      backgroundImage:
-                        "linear-gradient(to right, rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.4) 1px, transparent 1px)",
+                      background:
+                        "linear-gradient(90deg, hsl(250 84% 60%), hsl(196 100% 47%), hsl(344 85% 60%), hsl(37 100% 50%))",
+                    }}
+                  />
+
+                  {/* Subtle dot/grid texture inside white banner */}
+                  <div
+                    className="absolute inset-0 opacity-45 pointer-events-none"
+                    style={{
+                      backgroundSize: "20px 20px",
+                      backgroundImage: isDark
+                        ? "radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px)"
+                        : "radial-gradient(rgba(148, 163, 184, 0.35) 1px, transparent 1px)",
                     }}
                   />
 
                   {/* Top Row Badges inside Banner */}
-                  <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-3.5">
+                  <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-4">
                     <span
                       className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold border shadow-sm"
                       style={{
-                        backgroundColor: "rgba(255, 255, 255, 0.9)",
-                        borderColor: "rgba(255, 255, 255, 0.95)",
-                        color: "#047857",
+                        backgroundColor: isDark
+                          ? "rgba(16, 185, 129, 0.15)"
+                          : "rgba(16, 185, 129, 0.1)",
+                        borderColor: "rgba(16, 185, 129, 0.3)",
+                        color: isDark ? "#34d399" : "#047857",
                       }}
                     >
                       <span
@@ -383,8 +397,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       Available for Work
                     </span>
 
-                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-white/20 backdrop-blur-md text-white border border-white/35">
-                      <MapPin size={10} />
+                    <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-sky-400/25 shadow-sm">
+                      <MapPin size={10} className="text-slate-500 dark:text-sky-400" />
                       {BIO_PROFILE.location}
                     </span>
                   </div>
@@ -430,12 +444,12 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-[1.75rem] p-[3px] shadow-2xl"
                         style={{
                           background:
-                            "linear-gradient(135deg, #ffffff 0%, #7dd3fc 50%, #2563eb 100%)",
+                            "linear-gradient(135deg, #e2e8f0 0%, #ffffff 50%, #cbd5e1 100%)",
                           boxShadow:
-                            "0 18px 36px -10px rgba(3, 105, 161, 0.45)",
+                            "0 16px 34px -10px rgba(15, 23, 42, 0.22)",
                         }}
                       >
-                        <div className="w-full h-full rounded-[calc(1.75rem-3px)] bg-gradient-to-b from-sky-100 via-blue-50 to-white dark:from-slate-800 dark:to-slate-950 overflow-hidden flex items-end justify-center relative">
+                        <div className="w-full h-full rounded-[calc(1.75rem-3px)] bg-slate-50 dark:bg-slate-900 overflow-hidden flex items-end justify-center relative">
                           <img
                             src="/Rakha-Formal-NoBg.png"
                             alt={BIO_PROFILE.name}
@@ -520,23 +534,15 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         <ExternalLink size={12} />
                       </a>
 
-                      <button
-                        type="button"
-                        onClick={handleCopyBioUrl}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-white/75 dark:bg-slate-950/65 border border-white/85 dark:border-sky-400/25 hover:bg-white transition-all active:scale-95 shadow-sm"
+                      <a
+                        href={cvLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-white dark:bg-slate-950/75 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-50 dark:hover:bg-slate-900 transition-all active:scale-95 shadow-sm"
                       >
-                        {copiedUrl ? (
-                          <>
-                            <Check size={12} style={{ color: "#10b981" }} />
-                            <span>Copied URL!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={12} />
-                            <span>Copy Bio Link</span>
-                          </>
-                        )}
-                      </button>
+                        <FileText size={13} className="text-blue-600 dark:text-sky-400" />
+                        <span>Lihat Resume</span>
+                      </a>
                     </div>
                   </div>
 

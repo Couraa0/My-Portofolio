@@ -56,7 +56,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
             exit={{ opacity: 0, scale: 0.92, y: 12 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-sm rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-blue-200/80 dark:border-sky-400/20 p-6 shadow-2xl overflow-visible"
+            className="relative w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-sky-400/20 p-6 shadow-2xl overflow-visible"
           >
             {/* Coura peeking decoration */}
             <motion.img
