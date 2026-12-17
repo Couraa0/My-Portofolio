@@ -27,10 +27,10 @@ export function CouraCompanion({ mood, onPoke, pokeCount }: CouraCompanionProps)
           }
         }}
         title="Klik Coura untuk melihat fun fact!"
-        className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none border border-blue-500/20 dark:border-sky-400/15 bg-gradient-to-r from-blue-500/[0.06] via-sky-500/[0.05] to-indigo-500/[0.06] hover:border-blue-500/40 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-blue-500/10"
+        className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none border border-blue-200/90 dark:border-sky-400/20 bg-blue-50/75 dark:bg-sky-950/35 hover:border-blue-400/70 dark:hover:border-sky-400/40 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-blue-500/10"
       >
         {/* Mascot Avatar with soft glow */}
-        <div className="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/85 dark:bg-slate-900/90 border border-border/80 flex items-center justify-center overflow-visible shadow-sm">
+        <div className="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-blue-200/80 dark:border-sky-400/20 flex items-center justify-center overflow-visible shadow-sm">
           <div
             className="absolute inset-0 rounded-xl opacity-40 blur-md pointer-events-none"
             style={{ background: "radial-gradient(circle, hsl(215 100% 55% / 0.4), transparent 70%)" }}
@@ -49,7 +49,7 @@ export function CouraCompanion({ mood, onPoke, pokeCount }: CouraCompanionProps)
             />
           </AnimatePresence>
           <span
-            className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-card shadow-sm z-20"
+            className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-900 shadow-sm z-20"
             style={{ backgroundColor: "#10b981" }}
           />
         </div>
@@ -61,7 +61,7 @@ export function CouraCompanion({ mood, onPoke, pokeCount }: CouraCompanionProps)
               <Sparkles size={11} className="animate-pulse" />
               Coura AI Mascot
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-background/80 dark:bg-slate-900/80 border border-border/70 text-muted-foreground">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/85 dark:bg-slate-900/80 border border-blue-200/70 dark:border-sky-400/20 text-muted-foreground">
               {pokeCount > 0 ? `${mood.tag} · Tap` : mood.tag}
             </span>
           </div>

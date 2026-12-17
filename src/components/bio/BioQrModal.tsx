@@ -17,7 +17,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
     try {
       await navigator.clipboard.writeText(BIO_PROFILE.bioUrl);
       setCopied(true);
-      toast.success("Link bio.mrakha.my.id berhasil disalin!");
+      toast.success("Link berhasil disalin!");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Gagal menyalin link.");
@@ -29,7 +29,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
       try {
         await navigator.share({
           title: `${BIO_PROFILE.name} — Official Links`,
-          text: "Terhubung dengan Muhammad Rakha Syamputra di bio.mrakha.my.id",
+          text: "Terhubung dengan Muhammad Rakha Syamputra di",
           url: BIO_PROFILE.bioUrl,
         });
       } catch {
@@ -56,7 +56,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
             exit={{ opacity: 0, scale: 0.92, y: 12 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-sm rounded-3xl bg-card/95 backdrop-blur-2xl border border-border p-6 shadow-2xl overflow-visible"
+            className="relative w-full max-w-sm rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-blue-200/80 dark:border-sky-400/20 p-6 shadow-2xl overflow-visible"
           >
             {/* Coura peeking decoration */}
             <motion.img
