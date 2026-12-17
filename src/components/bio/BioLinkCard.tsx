@@ -78,12 +78,12 @@ function Icon3DBadge({
 
 const liquidGlassLight = {
   background:
-    "linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.34) 100%)",
+    "linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.32) 100%)",
   backdropFilter: "blur(24px) saturate(180%)",
   WebkitBackdropFilter: "blur(24px) saturate(180%)",
-  border: "1px solid rgba(255, 255, 255, 0.68)",
+  border: "1px solid rgba(255, 255, 255, 0.72)",
   boxShadow:
-    "0 20px 45px -14px rgba(3, 105, 161, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25)",
+    "0 20px 45px -14px rgba(3, 105, 161, 0.32), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.25)",
 };
 
 const liquidGlassDark = {
@@ -139,7 +139,7 @@ export function FeaturedPortfolioCard({
             className="relative z-10 flex items-center justify-between gap-2 px-4 py-2.5 border-b"
             style={{
               borderColor: isDark ? "rgba(125, 211, 252, 0.15)" : "rgba(255, 255, 255, 0.45)",
-              backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(255, 255, 255, 0.35)",
+              backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(255, 255, 255, 0.34)",
             }}
           >
             <div className="flex items-center gap-1.5">
