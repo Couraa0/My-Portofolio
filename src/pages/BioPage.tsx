@@ -16,11 +16,16 @@ import {
   FileText,
   RotateCw,
   Share2,
+  Linkedin,
+  UserPlus,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useTheme } from "@/components/theme-provider";
 import { useCVLink } from "@/hooks/useCVLink";
+import { trackEvent } from "@/lib/ga";
+import { logActivity } from "@/lib/logger";
+import { downloadRakhaVCard } from "@/lib/vcard";
 import CursorSpotlight from "@/components/CursorSpotlight";
 import {
   BIO_LINKS,
@@ -35,6 +40,36 @@ import { FeaturedPortfolioCard, BioLinkCard } from "@/components/bio/BioLinkCard
 import { BioQrModal } from "@/components/bio/BioQrModal";
 import { BioMusicPill } from "@/components/bio/BioMusicPill";
 import { BioHalftoneBackground } from "@/components/bio/BioHalftoneBackground";
+import { FeaturedHighlightStrip } from "@/components/bio/FeaturedHighlightStrip";
+
+type QrTargetKey = "linkedin" | "bio" | "whatsapp";
+
+const QR_TARGETS: Record<
+  QrTargetKey,
+  { label: string; handle: string; title: string; url: string; accent: string }
+> = {
+  linkedin: {
+    label: "LinkedIn",
+    handle: "linkedin.com/in/rakha05",
+    title: "Connect on LinkedIn",
+    url: BIO_LINKS.linkedin.url,
+    accent: "linear-gradient(135deg, #0A66C2 0%, #0284c7 100%)",
+  },
+  bio: {
+    label: "Bio Hub",
+    handle: "bio.mrakha.my.id",
+    title: "Share Bio Hub",
+    url: BIO_PROFILE.bioUrl,
+    accent: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+  },
+  whatsapp: {
+    label: "WhatsApp",
+    handle: "wa.me/6287871310560",
+    title: "Chat on WhatsApp",
+    url: BIO_LINKS.whatsapp.url,
+    accent: "linear-gradient(135deg, #16a34a 0%, #10b981 100%)",
+  },
+};
 
 function TypingRole({ roles }: { roles: string[] }) {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -81,8 +116,10 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const [quoteIdx, setQuoteIdx] = useState<number>(-1);
   const [pokeCount, setPokeCount] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [qrTarget, setQrTarget] = useState<QrTargetKey>("linkedin");
   const [qrOpen, setQrOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedQr, setCopiedQr] = useState(false);
   const [visitedIds, setVisitedIds] = useState<Set<BioLinkId>>(() => new Set());
 
   const isDark =
@@ -107,20 +144,53 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
     }
   };
 
-  const handleNativeShare = async (e: React.MouseEvent) => {
+  const activeQr = QR_TARGETS[qrTarget];
+
+  const trackBioClick = (label: string, targetUrl: string) => {
+    trackEvent("bio_link_click", "Bio Hub", label);
+    logActivity({
+      category: "VISITOR",
+      level: "INFO",
+      action: `Bio Link Click: ${label}`,
+      details: `Target: ${targetUrl}`,
+      page_url: typeof window !== "undefined" ? window.location.pathname : "/bio",
+    });
+  };
+
+  const handleSaveContact = () => {
+    downloadRakhaVCard();
+    toast.success("Contact card (.vcf) downloaded!");
+    trackBioClick("Save Contact vCard", "Muhammad_Rakha_Syamputra.vcf");
+  };
+
+  const handleCopyQrUrl = async (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(activeQr.url);
+      setCopiedQr(true);
+      toast.success(`${activeQr.label} URL copied to clipboard!`);
+      trackBioClick(`Copy QR (${activeQr.label})`, activeQr.url);
+      setTimeout(() => setCopiedQr(false), 2000);
+    } catch {
+      toast.error("Failed to copy URL.");
+    }
+  };
+
+  const handleShareQr = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    trackBioClick(`Share QR (${activeQr.label})`, activeQr.url);
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${BIO_PROFILE.name} — Official Links`,
-          text: "Connect with Muhammad Rakha Syamputra at bio.mrakha.my.id",
-          url: BIO_PROFILE.bioUrl,
+          title: `${BIO_PROFILE.name} — ${activeQr.label}`,
+          text: `Connect with Muhammad Rakha Syamputra (${activeQr.label})`,
+          url: activeQr.url,
         });
       } catch {
         // Cancelled
       }
     } else {
-      handleCopyBioUrl();
+      handleCopyQrUrl();
     }
   };
 
@@ -137,6 +207,10 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
   const markVisited = (id: BioLinkId) => {
     setVisitedIds((prev) => new Set(prev).add(id));
+    const item = BIO_LINKS[id];
+    if (item) {
+      trackBioClick(item.title, item.url);
+    }
   };
 
   const activeMood = hoveredLink
@@ -257,7 +331,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400">
               Tap Hero Card
             </p>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">Flip to QR Code ↻</p>
+            <p className="text-xs font-bold text-slate-900 dark:text-white">Flip to LinkedIn QR ↻</p>
           </div>
         </motion.div>
 
@@ -338,16 +412,11 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
         {/* Main Centered Hub */}
         <main className="relative z-10 w-full max-w-[560px] mx-auto px-4 pt-20 pb-10 sm:pt-24 sm:pb-12">
-          {/* Simple Modern 3D Flippable Hero Card (Click to Flip to QR Code) */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05 }}
-            style={{ perspective: 1400 }}
-          >
+          {/* Simple Modern 3D Flippable Hero Card (Click to Flip to LinkedIn QR Code) */}
+          <div style={{ perspective: 1400 }}>
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
-              transition={{ type: "spring", stiffness: 220, damping: 24 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformStyle: "preserve-3d" }}
               className="relative w-full"
             >
@@ -362,7 +431,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     setIsFlipped(true);
                   }
                 }}
-                aria-label="Rakha profile card — click to flip to QR code"
+                aria-label="Rakha profile card — click to flip to LinkedIn QR code"
                 className="relative rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none overflow-hidden"
                 style={{
                   ...heroCardStyle,
@@ -413,9 +482,9 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     Available for Work
                   </span>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
-                    <QrCode size={11} className="text-blue-600 dark:text-sky-400" />
-                    <span>Flip QR</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
+                    <Linkedin size={11} className="text-[#0A66C2] dark:text-sky-400" />
+                    <span>LinkedIn QR</span>
                     <RotateCw size={10} />
                   </span>
                 </div>
@@ -441,9 +510,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       </div>
                     </div>
 
-                    <motion.div
-                      animate={{ y: [0, -4, 0] }}
-                      transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                    <div
                       className="w-9 h-9 rounded-full overflow-hidden absolute -bottom-1 -right-1 border-2 border-white dark:border-slate-900 shadow-md bg-white pointer-events-none select-none"
                     >
                       <video
@@ -454,7 +521,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         playsInline
                         className="w-full h-full object-cover"
                       />
-                    </motion.div>
+                    </div>
                   </div>
 
                   {/* Name & Verified */}
@@ -494,7 +561,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       href={BIO_PROFILE.portfolioUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
+                      onClick={() => trackBioClick("Hero: Explore Portfolio", BIO_PROFILE.portfolioUrl)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
                       style={{
                         background:
                           "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)",
@@ -508,11 +576,21 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       href={cvLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
+                      onClick={() => trackBioClick("Hero: View Resume", cvLink)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
                     >
                       <FileText size={13} className="text-blue-600 dark:text-sky-400" />
                       <span>View Resume</span>
                     </a>
+
+                    <button
+                      type="button"
+                      onClick={handleSaveContact}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
+                    >
+                      <UserPlus size={13} className="text-blue-600 dark:text-sky-400" />
+                      <span>Save Contact</span>
+                    </button>
                   </div>
                 </div>
 
@@ -527,7 +605,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 </div>
               </section>
 
-              {/* ═════ BACK FACE: QR CODE SHARE CARD ═════ */}
+              {/* ═════ BACK FACE: MULTI-QR SHARE CARD ═════ */}
               <section
                 onClick={() => setIsFlipped(false)}
                 role="button"
@@ -538,7 +616,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     setIsFlipped(false);
                   }
                 }}
-                aria-label="QR Code bio.mrakha.my.id — click to flip back to profile"
+                aria-label={`${activeQr.label} QR Code — click to flip back to profile`}
                 className="absolute inset-0 rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none flex flex-col justify-between overflow-hidden"
                 style={{
                   ...heroCardStyle,
@@ -551,16 +629,13 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 {/* Thin Top Accent Bar */}
                 <div
                   className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, hsl(196 100% 47%), hsl(250 84% 60%), hsl(196 100% 47%))",
-                  }}
+                  style={{ background: activeQr.accent }}
                 />
 
                 {/* Top Header Row */}
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
-                    {BIO_PROFILE.domain}
+                    {activeQr.handle}
                   </span>
 
                   <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
@@ -569,74 +644,106 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   </span>
                 </div>
 
+                {/* Multi-QR Switcher Pills */}
+                <div
+                  className="mx-auto mt-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 inline-flex items-center gap-1"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
+                    const active = qrTarget === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setQrTarget(key);
+                          setCopiedQr(false);
+                        }}
+                        className={`px-3 py-1 rounded-full text-[10px] font-bold transition-all ${
+                          active
+                            ? "text-white shadow-sm"
+                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                        }`}
+                        style={active ? { background: QR_TARGETS[key].accent } : undefined}
+                      >
+                        {QR_TARGETS[key].label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {/* Centered QR Code Display */}
-                <div className="flex flex-col items-center justify-center text-center my-auto py-2">
+                <div className="flex flex-col items-center justify-center text-center my-auto py-1.5">
                   <div className="relative">
-                    <motion.img
+                    <img
                       src="/Coura - Peak.png"
                       alt="Coura peeking at QR"
-                      animate={{ y: [0, -3, 0] }}
-                      transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-                      className="w-14 h-auto absolute -top-9 -right-7 drop-shadow-md pointer-events-none select-none"
+                      className="w-12 h-auto absolute -top-7 -right-6 drop-shadow-md pointer-events-none select-none"
                       draggable={false}
                     />
-                    <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-lg">
+                    <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-lg">
                       <QRCodeSVG
-                        value={BIO_PROFILE.bioUrl}
-                        size={172}
+                        value={activeQr.url}
+                        size={156}
                         bgColor="#ffffff"
                         fgColor="#0f172a"
                         level="H"
                         imageSettings={{
                           src: "/letter-r.png",
-                          height: 34,
-                          width: 34,
+                          height: 30,
+                          width: 30,
                           excavate: true,
                         }}
                       />
                     </div>
                   </div>
 
-                  <h2 className="mt-3.5 font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">
-                    Scan to Connect
+                  <h2 className="mt-3 font-heading font-extrabold text-base text-slate-900 dark:text-white">
+                    {activeQr.title}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Share this QR code or tap card to flip back
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Scan QR code or tap card to flip back
                   </p>
                 </div>
 
                 {/* Bottom Share Actions */}
                 <div
-                  className="grid grid-cols-2 gap-2.5 pt-2"
+                  className="grid grid-cols-2 gap-2.5 pt-1"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
                     type="button"
-                    onClick={handleCopyBioUrl}
+                    onClick={handleCopyQrUrl}
                     className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
                   >
-                    {copiedUrl ? (
+                    {copiedQr ? (
                       <Check size={14} style={{ color: "#10b981" }} />
                     ) : (
                       <Copy size={14} />
                     )}
-                    <span>{copiedUrl ? "Copied!" : "Copy URL"}</span>
+                    <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
                   </button>
                   <button
                     type="button"
-                    onClick={handleNativeShare}
+                    onClick={handleShareQr}
                     className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
-                    style={{
-                      background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                    }}
+                    style={{ background: activeQr.accent }}
                   >
                     <Share2 size={14} />
-                    <span>Share</span>
+                    <span>Share {activeQr.label}</span>
                   </button>
                 </div>
               </section>
             </motion.div>
-          </motion.div>
+          </div>
+
+          {/* Live Highlight Strip — Latest Featured Project */}
+          <div className="mt-4">
+            <FeaturedHighlightStrip
+              isDark={isDark}
+              onTrackClick={(title, url) => trackBioClick(title, url)}
+            />
+          </div>
 
           {/* Link Hub Section — Frosted Glass Bento Cards */}
           <section className="mt-4 space-y-3.5" aria-label="Official Links">
