@@ -62,9 +62,9 @@ export function FeaturedPortfolioCard({ item, onHover }: FeaturedPortfolioCardPr
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(item)}
       onBlur={() => onHover(null)}
-      className="group relative block rounded-3xl gradient-border-spin p-[1px] shadow-xl shadow-blue-500/10 cursor-pointer"
+      className="group relative block rounded-3xl gradient-border-spin p-[1.5px] shadow-[0_16px_40px_-14px_rgba(37,99,235,0.24)] cursor-pointer"
     >
-      <div className="relative rounded-[calc(1.5rem-1px)] p-4 sm:p-5 overflow-hidden bg-white/90 dark:bg-slate-900/85 backdrop-blur-xl border border-blue-200/80 dark:border-sky-400/20">
+      <div className="relative rounded-[calc(1.5rem-1.5px)] p-4 sm:p-5 overflow-hidden bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl">
         {/* Ambient corner glow */}
         <div
           className="absolute -right-12 -top-12 w-44 h-44 rounded-full opacity-20 blur-3xl group-hover:opacity-35 transition-opacity duration-500 pointer-events-none"
@@ -74,7 +74,7 @@ export function FeaturedPortfolioCard({ item, onHover }: FeaturedPortfolioCardPr
         <div className="relative z-10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
             <div
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform duration-300"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-blue-500/30 group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300"
               style={{ background: item.iconBg }}
             >
               <Globe size={24} />
@@ -161,33 +161,33 @@ export function BioLinkCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.2 + index * 0.06 }}
-      whileHover={{ y: -3 }}
+      whileHover={{ y: -4, scale: 1.01 }}
       whileTap={{ scale: 0.985 }}
       onMouseEnter={() => onHover(item)}
       onMouseLeave={() => onHover(null)}
       onFocus={() => onHover(item)}
       onBlur={() => onHover(null)}
-      className={`group relative overflow-hidden rounded-2xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-blue-200/75 dark:border-sky-400/15 hover:border-blue-400/70 dark:hover:border-sky-400/40 p-4 cursor-pointer flex flex-col justify-between shadow-sm hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 ${
+      className={`group relative overflow-hidden rounded-2xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl border border-white/90 dark:border-sky-400/20 hover:border-blue-400/70 dark:hover:border-sky-400/50 p-4 cursor-pointer flex flex-col justify-between shadow-[0_12px_30px_-12px_rgba(30,64,175,0.16)] hover:shadow-[0_18px_36px_-12px_rgba(30,64,175,0.24)] transition-all duration-300 ${
         fullWidth ? "col-span-1 sm:col-span-2" : "col-span-1"
       }`}
     >
-      {/* Subtle hover border & corner radial accent */}
+      {/* Subtle hover corner radial accent & bottom highlight bar */}
       <div
         className="absolute -right-8 -top-8 w-28 h-28 rounded-full opacity-0 group-hover:opacity-25 blur-2xl transition-opacity duration-300 pointer-events-none"
         style={{ background: item.accentHex }}
       />
       <div
-        className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-current opacity-20 transition-colors pointer-events-none"
-        style={{ color: item.accentHex }}
+        className="absolute bottom-0 left-6 right-6 h-[2px] rounded-t-full opacity-0 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none"
+        style={{ background: item.iconBg }}
       />
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform duration-300"
+            className="w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300"
             style={{
               background: item.iconBg,
-              boxShadow: `0 6px 18px -4px ${item.accentHex}55`,
+              boxShadow: `0 8px 20px -4px ${item.accentHex}55`,
             }}
           >
             {ICON_MAP[item.id]}

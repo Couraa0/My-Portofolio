@@ -117,14 +117,12 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
       <div
         className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-hidden noise-overlay transition-colors duration-300"
         style={{
-          background: isDark
-            ? "linear-gradient(160deg, #040b1a 0%, #07142b 50%, #0a1b38 100%)"
-            : "linear-gradient(160deg, #eff6ff 0%, #dbeafe 48%, #e0f2fe 100%)",
+          backgroundColor: isDark ? "#08142b" : "#dbeafe",
         }}
       >
         <CursorSpotlight />
 
-        {/* Graph Paper Grid + Ambient Glow Orbs matching light-blue theme */}
+        {/* Crisp Graph Paper Grid matching solid light-blue background */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
           <div
             className="absolute inset-0"
@@ -133,20 +131,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               backgroundImage: isDark
                 ? "linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px)"
                 : "linear-gradient(to right, rgba(37, 99, 235, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 99, 235, 0.08) 1px, transparent 1px)",
-              maskImage: "radial-gradient(ellipse at 50% 35%, black 40%, transparent 92%)",
-              WebkitMaskImage: "radial-gradient(ellipse at 50% 35%, black 40%, transparent 92%)",
-            }}
-          />
-          <div
-            className="absolute -top-28 right-[-80px] w-[420px] h-[420px] rounded-full opacity-35 dark:opacity-25 blur-[110px] animate-float"
-            style={{
-              background: "radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute bottom-[-100px] left-[-80px] w-[380px] h-[380px] rounded-full opacity-30 dark:opacity-20 blur-[110px] animate-float-reverse"
-            style={{
-              background: "radial-gradient(circle, rgba(59, 130, 246, 0.45), transparent 70%)",
+              maskImage: "radial-gradient(ellipse at 50% 40%, black 45%, transparent 95%)",
+              WebkitMaskImage: "radial-gradient(ellipse at 50% 40%, black 45%, transparent 95%)",
             }}
           />
         </div>
@@ -158,7 +144,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           transition={{ duration: 0.4 }}
           className="fixed top-0 left-0 right-0 z-40 px-4 pt-3 sm:pt-4 pointer-events-none"
         >
-          <div className="max-w-[528px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-white/80 dark:bg-slate-950/85 backdrop-blur-2xl border border-blue-200/80 dark:border-sky-400/20 shadow-lg shadow-blue-900/5 dark:shadow-black/40">
+          <div className="max-w-[528px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-blue-300/70 dark:border-sky-500/25 shadow-md shadow-blue-900/5 dark:shadow-black/40">
             <div className="flex items-center gap-2 pl-1.5">
               {!isSubdomain ? (
                 <Link
@@ -218,9 +204,9 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.05 }}
-            className="relative rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl border border-blue-200/80 dark:border-sky-400/20 p-5 sm:p-6 shadow-xl shadow-blue-500/10 overflow-hidden"
+            className="relative rounded-3xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-2xl border border-white/90 dark:border-sky-400/20 p-5 sm:p-6 shadow-[0_20px_50px_-15px_rgba(30,64,175,0.18)] dark:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)] overflow-hidden"
           >
-            {/* Rainbow accent bar matching portfolio Hero */}
+            {/* Signature Rainbow Accent Bar matching Portfolio Hero */}
             <div
               className="absolute top-0 left-10 right-10 h-1 rounded-b-full"
               style={{
@@ -230,16 +216,16 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             />
 
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 pt-1">
-              {/* Avatar Portrait with Animated Halo */}
+              {/* Avatar Portrait with Gradient Halo */}
               <div className="relative shrink-0">
                 <div
-                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl p-[2px] shadow-lg shadow-blue-500/20"
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl p-[2.5px] shadow-lg shadow-blue-500/25"
                   style={{
                     background:
-                      "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%), hsl(250 84% 60%))",
+                      "linear-gradient(135deg, #2563eb 0%, #06b6d4 50%, #7c3aed 100%)",
                   }}
                 >
-                  <div className="w-full h-full rounded-[calc(1.5rem-2px)] bg-gradient-to-b from-sky-50 to-blue-100/80 dark:from-slate-900 dark:to-slate-950 overflow-hidden flex items-end justify-center relative">
+                  <div className="w-full h-full rounded-[calc(1.5rem-2.5px)] bg-gradient-to-b from-sky-50 via-blue-50 to-blue-100/90 dark:from-slate-900 dark:to-slate-950 overflow-hidden flex items-end justify-center relative">
                     <img
                       src="/Rakha-Formal-NoBg.png"
                       alt={BIO_PROFILE.name}
@@ -320,21 +306,36 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               </div>
             </div>
 
-            {/* Mini Stat Pills Row */}
-            <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-blue-200/70 dark:border-sky-400/15">
-              {BIO_PROFILE.stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl py-2 px-2 text-center bg-blue-50/85 dark:bg-slate-950/60 border border-blue-200/75 dark:border-sky-400/15"
-                >
-                  <p className="font-heading font-extrabold text-sm sm:text-base text-foreground leading-none">
-                    {stat.value}
-                  </p>
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
+            {/* Mini Stat Pills Row with Subtle Color Accents */}
+            <div className="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-slate-200/80 dark:border-sky-400/15">
+              {BIO_PROFILE.stats.map((stat, idx) => {
+                const accents = [
+                  { bg: "rgba(99, 102, 241, 0.07)", border: "rgba(99, 102, 241, 0.22)", dot: "#6366f1" },
+                  { bg: "rgba(14, 165, 233, 0.08)", border: "rgba(14, 165, 233, 0.24)", dot: "#0ea5e9" },
+                  { bg: "rgba(16, 185, 129, 0.08)", border: "rgba(16, 185, 129, 0.24)", dot: "#10b981" },
+                ][idx % 3];
+                return (
+                  <div
+                    key={stat.label}
+                    className="rounded-2xl py-2.5 px-2 text-center transition-transform duration-200 hover:-translate-y-0.5"
+                    style={{
+                      backgroundColor: isDark ? "rgba(15, 23, 42, 0.7)" : accents.bg,
+                      border: `1px solid ${isDark ? "rgba(56, 189, 248, 0.16)" : accents.border}`,
+                    }}
+                  >
+                    <p className="font-heading font-extrabold text-sm sm:text-base text-foreground leading-none flex items-center justify-center gap-1.5">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: accents.dot }}
+                      />
+                      {stat.value}
+                    </p>
+                    <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">
+                      {stat.label}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Interactive Coura Mascot Companion */}
@@ -376,24 +377,24 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </section>
 
           {/* Footer with Yawning Coura */}
-          <footer className="mt-8 pt-5 border-t border-blue-200/70 dark:border-sky-400/15 flex flex-col items-center gap-2 text-center">
+          <footer className="mt-8 pt-5 border-t border-blue-300/70 dark:border-sky-500/20 flex flex-col items-center gap-2 text-center">
             <div className="flex items-center gap-2">
               <img
                 src="/Coura - Yawn.png"
                 alt="Coura mascot resting"
-                className="w-9 h-auto opacity-80 hover:opacity-100 hover:scale-110 transition-all duration-300 select-none"
+                className="w-9 h-auto opacity-85 hover:opacity-100 hover:scale-110 transition-all duration-300 select-none"
                 draggable={false}
               />
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 © {new Date().getFullYear()} {BIO_PROFILE.name}
               </span>
             </div>
-            <p className="text-[11px] font-mono text-muted-foreground/80">
+            <p className="text-[11px] font-mono">
               <a
                 href={BIO_PROFILE.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 dark:text-sky-400 hover:underline"
+                className="text-blue-700 dark:text-sky-400 font-semibold hover:underline"
               >
                 mrakha.my.id
               </a>
