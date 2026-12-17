@@ -47,7 +47,7 @@ import { BioMusicPill } from "@/components/bio/BioMusicPill";
 import { BioHalftoneBackground } from "@/components/bio/BioHalftoneBackground";
 import { FeaturedHighlightStrip } from "@/components/bio/FeaturedHighlightStrip";
 
-type QrTargetKey = "linkedin" | "instagram" | "whatsapp";
+type QrTargetKey = "linkedin" | "instagram" | "portfolio";
 
 const QR_TARGETS: Record<
   QrTargetKey,
@@ -67,12 +67,12 @@ const QR_TARGETS: Record<
     url: BIO_LINKS.instagram.url,
     accent: "linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #8b5cf6 100%)",
   },
-  whatsapp: {
-    label: "WhatsApp",
-    handle: "wa.me/6287871310560",
-    title: "Chat on WhatsApp",
-    url: BIO_LINKS.whatsapp.url,
-    accent: "linear-gradient(135deg, #16a34a 0%, #10b981 100%)",
+  portfolio: {
+    label: "Portfolio",
+    handle: "mrakha.my.id",
+    title: "Visit Web Portfolio",
+    url: BIO_PROFILE.portfolioUrl,
+    accent: "linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%)",
   },
 };
 

@@ -3,11 +3,8 @@ import useEmblaCarousel from "embla-carousel-react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
-  Award,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
-  Github,
   Layers,
   Sparkles,
   Trophy,
@@ -380,7 +377,7 @@ export function FeaturedHighlightStrip({
         )}
       </div>
 
-      {/* Highlight Detail Modal */}
+      {/* Highlight Detail Modal — Title & Image Only */}
       <AnimatePresence>
         {selectedSlide && (
           <motion.div
@@ -388,7 +385,7 @@ export function FeaturedHighlightStrip({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedSlide(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -396,134 +393,47 @@ export function FeaturedHighlightStrip({
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-sky-400/25 shadow-2xl overflow-hidden text-left"
+              className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-sky-400/25 shadow-2xl overflow-hidden text-center"
             >
-              {/* Cover Image */}
-              {selectedSlide.image && (
-                <div className="relative h-44 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <img
-                    src={selectedSlide.image}
-                    alt={selectedSlide.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(to top, rgba(15, 23, 42, 0.65), transparent 60%)",
-                    }}
-                  />
-                </div>
-              )}
-
               <button
                 type="button"
                 onClick={() => setSelectedSlide(null)}
                 aria-label="Close detail modal"
-                className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-sky-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white transition-colors shadow-md"
+                className="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-sky-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white transition-colors shadow-md"
               >
                 <X size={16} />
               </button>
 
-              <div className="p-5 sm:p-6">
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
-                  style={{
-                    backgroundColor:
-                      selectedSlide.kind === "award"
-                        ? "rgba(245, 158, 11, 0.14)"
-                        : "rgba(37, 99, 235, 0.12)",
-                    color: selectedSlide.kind === "award" ? "#d97706" : "#1d4ed8",
-                  }}
-                >
-                  {selectedSlide.kind === "award" ? <Award size={11} /> : <Layers size={11} />}
-                  {selectedSlide.badge}
-                </span>
-
-                <h3 className="font-heading font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white mt-2">
-                  {selectedSlide.title}
-                </h3>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
-                  {selectedSlide.meta}
-                </p>
-
-                {selectedSlide.credentialId && (
-                  <p className="text-[11px] font-mono text-blue-700 dark:text-sky-400 mt-1.5">
-                    Credential ID: {selectedSlide.credentialId}
-                  </p>
-                )}
-
-                <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 mt-3 leading-relaxed">
-                  {selectedSlide.description}
-                </p>
-
-                {selectedSlide.extraDescription && (
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                    {selectedSlide.extraDescription}
-                  </p>
-                )}
-
-                {selectedSlide.outputs && selectedSlide.outputs.length > 0 && (
-                  <ul className="mt-3 space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
-                    {selectedSlide.outputs.slice(0, 3).map((out, i) => (
-                      <li key={i}>{out}</li>
-                    ))}
-                  </ul>
-                )}
-
-                {selectedSlide.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mt-4">
-                    {selectedSlide.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-sky-400/20 text-slate-700 dark:text-slate-300"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+              <div className="w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                {selectedSlide.image ? (
+                  <img
+                    src={selectedSlide.image}
+                    alt={selectedSlide.title}
+                    className="w-full max-h-72 object-contain sm:object-cover"
+                  />
+                ) : (
+                  <div
+                    className="h-44 w-full flex items-center justify-center"
+                    style={{
+                      background:
+                        selectedSlide.kind === "award"
+                          ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)"
+                          : "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                    }}
+                  >
+                    {selectedSlide.kind === "award" ? (
+                      <Trophy size={44} className="text-white" />
+                    ) : (
+                      <Layers size={44} className="text-white" />
+                    )}
                   </div>
                 )}
+              </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {selectedSlide.primaryUrl && (
-                    <a
-                      href={selectedSlide.primaryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        onTrackClick?.(
-                          `Modal CTA: ${selectedSlide.title}`,
-                          selectedSlide.primaryUrl!
-                        )
-                      }
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-blue-500/25 hover:opacity-95 transition-opacity"
-                      style={{
-                        background: "linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%)",
-                      }}
-                    >
-                      <span>{selectedSlide.primaryLabel || "Open Details"}</span>
-                      <ExternalLink size={13} />
-                    </a>
-                  )}
-
-                  {selectedSlide.githubUrl && selectedSlide.githubUrl !== "#" && (
-                    <a
-                      href={selectedSlide.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() =>
-                        onTrackClick?.(
-                          `Modal GitHub: ${selectedSlide.title}`,
-                          selectedSlide.githubUrl!
-                        )
-                      }
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3.5 text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-200/70 transition-colors"
-                    >
-                      <Github size={14} />
-                      <span>Code</span>
-                    </a>
-                  )}
-                </div>
+              <div className="px-5 py-4 sm:px-6 sm:py-5">
+                <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
+                  {selectedSlide.title}
+                </h3>
               </div>
             </motion.div>
           </motion.div>
