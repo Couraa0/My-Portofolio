@@ -17,6 +17,7 @@ import { CouraCompanion } from "@/components/bio/CouraCompanion";
 import { FeaturedPortfolioCard, BioLinkCard } from "@/components/bio/BioLinkCard";
 import { BioQrModal } from "@/components/bio/BioQrModal";
 import { BioMusicPill } from "@/components/bio/BioMusicPill";
+import { BioHalftoneBackground } from "@/components/bio/BioHalftoneBackground";
 
 function TypingRole({ roles }: { roles: string[] }) {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -117,25 +118,13 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
       <div
         className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-hidden noise-overlay transition-colors duration-300"
         style={{
-          backgroundColor: isDark ? "#08142b" : "#dbeafe",
+          backgroundColor: isDark ? "#071b36" : "#17adf2",
         }}
       >
         <CursorSpotlight />
 
-        {/* Crisp Graph Paper Grid matching solid light-blue background */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundSize: "38px 38px",
-              backgroundImage: isDark
-                ? "linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px)"
-                : "linear-gradient(to right, rgba(37, 99, 235, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(37, 99, 235, 0.08) 1px, transparent 1px)",
-              maskImage: "radial-gradient(ellipse at 50% 40%, black 45%, transparent 95%)",
-              WebkitMaskImage: "radial-gradient(ellipse at 50% 40%, black 45%, transparent 95%)",
-            }}
-          />
-        </div>
+        {/* Vibrant Sky-Blue Halftone Dot-Matrix Background Elements */}
+        <BioHalftoneBackground isDark={isDark} />
 
         {/* Fixed Floating Utility Bar */}
         <motion.header
@@ -377,15 +366,15 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </section>
 
           {/* Footer with Yawning Coura */}
-          <footer className="mt-8 pt-5 border-t border-blue-300/70 dark:border-sky-500/20 flex flex-col items-center gap-2 text-center">
+          <footer className="mt-8 pt-5 border-t border-white/30 dark:border-sky-500/20 flex flex-col items-center gap-2 text-center">
             <div className="flex items-center gap-2">
               <img
                 src="/Coura - Yawn.png"
                 alt="Coura mascot resting"
-                className="w-9 h-auto opacity-85 hover:opacity-100 hover:scale-110 transition-all duration-300 select-none"
+                className="w-9 h-auto opacity-90 hover:opacity-100 hover:scale-110 transition-all duration-300 select-none drop-shadow-sm"
                 draggable={false}
               />
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <span className="text-xs font-semibold text-white dark:text-slate-300 drop-shadow-sm">
                 © {new Date().getFullYear()} {BIO_PROFILE.name}
               </span>
             </div>
@@ -394,7 +383,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 href={BIO_PROFILE.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-700 dark:text-sky-400 font-semibold hover:underline"
+                className="text-white/95 dark:text-sky-400 font-semibold hover:underline drop-shadow-sm"
               >
                 mrakha.my.id
               </a>
