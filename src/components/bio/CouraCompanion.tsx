@@ -27,7 +27,7 @@ export function CouraCompanion({ mood, isDark, onPoke, pokeCount }: CouraCompani
             onPoke();
           }
         }}
-        title="Klik Coura untuk melihat fun fact!"
+        title="Tap Coura for a fun fact!"
         className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none transition-all duration-300"
         style={{
           background: isDark
