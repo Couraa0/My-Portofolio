@@ -133,6 +133,7 @@ export interface AnalyticsSummary {
 
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Beranda — Portfolio',
+  '/bio': 'Link Hub — bio.mrakha.my.id',
   '/projects': 'Halaman Proyek & Portfolio',
   '/experience': 'Pengalaman Kerja & Karir',
   '/achievements': 'Prestasi & Sertifikasi',
