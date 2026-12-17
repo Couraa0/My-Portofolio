@@ -18,6 +18,11 @@ import {
   Share2,
   Linkedin,
   UserPlus,
+  ArrowUp,
+  Github,
+  Instagram,
+  Mail,
+  Globe,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -42,7 +47,7 @@ import { BioMusicPill } from "@/components/bio/BioMusicPill";
 import { BioHalftoneBackground } from "@/components/bio/BioHalftoneBackground";
 import { FeaturedHighlightStrip } from "@/components/bio/FeaturedHighlightStrip";
 
-type QrTargetKey = "linkedin" | "bio" | "whatsapp";
+type QrTargetKey = "linkedin" | "instagram" | "whatsapp";
 
 const QR_TARGETS: Record<
   QrTargetKey,
@@ -55,12 +60,12 @@ const QR_TARGETS: Record<
     url: BIO_LINKS.linkedin.url,
     accent: "linear-gradient(135deg, #0A66C2 0%, #0284c7 100%)",
   },
-  bio: {
-    label: "Bio Hub",
-    handle: "bio.mrakha.my.id",
-    title: "Share Bio Hub",
-    url: BIO_PROFILE.bioUrl,
-    accent: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+  instagram: {
+    label: "Instagram",
+    handle: "instagram.com/couraa0",
+    title: "Follow on Instagram",
+    url: BIO_LINKS.instagram.url,
+    accent: "linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #8b5cf6 100%)",
   },
   whatsapp: {
     label: "WhatsApp",
@@ -331,7 +336,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400">
               Tap Hero Card
             </p>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">Flip to LinkedIn QR ↻</p>
+            <p className="text-xs font-bold text-slate-900 dark:text-white">Flip Card for QR ↻</p>
           </div>
         </motion.div>
 
@@ -483,9 +488,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   </span>
 
                   <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
-                    <Linkedin size={11} className="text-[#0A66C2] dark:text-sky-400" />
-                    <span>LinkedIn QR</span>
-                    <RotateCw size={10} />
+                    <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
+                    <span>Flip Card</span>
                   </span>
                 </div>
 
@@ -534,11 +538,11 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     />
                   </h1>
 
-                  {/* Role & Location */}
-                  <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                    <div className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300">
-                      <Sparkles size={11} className="text-blue-600 dark:text-sky-400" />
-                      <span className="min-w-[140px] text-left">
+                  {/* Fixed-width Role Pill & Location (prevents layout shift while typing) */}
+                  <div className="mt-2.5 flex flex-col items-center gap-1.5">
+                    <div className="inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300">
+                      <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                      <span className="inline-block w-[158px] text-center whitespace-nowrap overflow-hidden">
                         <TypingRole roles={BIO_PROFILE.roles} />
                       </span>
                     </div>
@@ -737,14 +741,6 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             </motion.div>
           </div>
 
-          {/* Live Highlight Strip — Latest Featured Project */}
-          <div className="mt-4">
-            <FeaturedHighlightStrip
-              isDark={isDark}
-              onTrackClick={(title, url) => trackBioClick(title, url)}
-            />
-          </div>
-
           {/* Link Hub Section — Frosted Glass Bento Cards */}
           <section className="mt-4 space-y-3.5" aria-label="Official Links">
             {/* 1. Featured Spotlight Browser Card: Portfolio */}
@@ -784,29 +780,92 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             </div>
           </section>
 
-          {/* Footer with Yawning Coura */}
-          <footer className="mt-8 pt-5 border-t border-white/35 dark:border-sky-500/20 flex flex-col items-center gap-2 text-center">
-            <div className="flex items-center gap-2">
-              <img
-                src="/Coura - Yawn.png"
-                alt="Coura mascot resting"
-                className="w-9 h-auto opacity-95 hover:opacity-100 hover:scale-110 transition-all duration-300 select-none drop-shadow-sm"
-                draggable={false}
-              />
-              <span className="text-xs font-semibold text-white dark:text-slate-300 drop-shadow-sm">
-                © {new Date().getFullYear()} {BIO_PROFILE.name}
-              </span>
+          {/* Swipeable Featured Projects & Awards Highlight Carousel (Placed after Gmail) */}
+          <div className="mt-4">
+            <FeaturedHighlightStrip
+              isDark={isDark}
+              onTrackClick={(title, url) => trackBioClick(title, url)}
+            />
+          </div>
+
+          {/* Upgraded Modern Footer Card */}
+          <footer
+            className="mt-6 rounded-3xl p-4 sm:p-5 relative overflow-hidden"
+            style={heroCardStyle}
+          >
+            <div
+              className="absolute top-0 left-12 right-12 h-[2px] rounded-b-full opacity-75"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent, #2563eb, #0ea5e9, transparent)",
+              }}
+            />
+
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              {/* Brand & Mascot */}
+              <div className="flex items-center gap-3">
+                <img
+                  src="/Coura - Yawn.png"
+                  alt="Coura mascot resting"
+                  className="w-11 h-auto opacity-95 hover:scale-110 transition-transform duration-300 select-none drop-shadow-sm"
+                  draggable={false}
+                />
+                <div className="text-left">
+                  <div className="flex items-center gap-2">
+                    <span className="font-heading font-extrabold text-base text-gradient">
+                      {BIO_PROFILE.shortName}
+                    </span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
+                      {BIO_PROFILE.domain}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    © {new Date().getFullYear()} {BIO_PROFILE.name}
+                  </p>
+                </div>
+              </div>
+
+              {/* Quick Social Icons + Back to Top */}
+              <div className="flex items-center gap-1.5">
+                {[
+                  { icon: Globe, url: BIO_PROFILE.portfolioUrl, label: "Portfolio" },
+                  { icon: Linkedin, url: BIO_LINKS.linkedin.url, label: "LinkedIn" },
+                  { icon: Github, url: BIO_LINKS.github.url, label: "GitHub" },
+                  { icon: Instagram, url: BIO_LINKS.instagram.url, label: "Instagram" },
+                  { icon: Mail, url: BIO_LINKS.gmail.url, label: "Gmail" },
+                ].map((s) => {
+                  const Icon = s.icon;
+                  return (
+                    <a
+                      key={s.label}
+                      href={s.url}
+                      target={s.url.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={s.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      aria-label={s.label}
+                      title={s.label}
+                      onClick={() => trackBioClick(`Footer: ${s.label}`, s.url)}
+                      className="w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/20 bg-slate-50 dark:bg-slate-800/80 hover:bg-blue-600 hover:text-white hover:border-blue-600 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all"
+                    >
+                      <Icon size={13} />
+                    </a>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  aria-label="Back to top"
+                  title="Back to top"
+                  className="ml-1 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[10px] font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition-all"
+                  style={{
+                    background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                  }}
+                >
+                  <ArrowUp size={12} />
+                  <span>Top</span>
+                </button>
+              </div>
             </div>
-            <p className="text-[11px] font-mono">
-              <a
-                href={BIO_PROFILE.portfolioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white/95 dark:text-sky-400 font-semibold hover:underline drop-shadow-sm"
-              >
-                mrakha.my.id
-              </a>
-            </p>
           </footer>
         </main>
 
