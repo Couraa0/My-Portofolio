@@ -6,6 +6,8 @@ export type BioLinkId =
   | "whatsapp"
   | "gmail";
 
+export type BioCategory = "all" | "social" | "contact";
+
 export interface MascotMood {
   image: string;
   alt: string;
@@ -15,11 +17,13 @@ export interface MascotMood {
 
 export interface BioLinkItem {
   id: BioLinkId;
+  category: Exclude<BioCategory, "all">;
   title: string;
   handle: string;
   subtitle: string;
   url: string;
   badge?: string;
+  ctaLabel: string;
   accentHex: string;
   iconBg: string;
   mascot: MascotMood;
@@ -43,16 +47,16 @@ export const BIO_PROFILE = {
   tagline: "Building digital solutions that make an impact.",
   location: "Indonesia",
   stats: [
-    { label: "GPA", value: "3.97" },
-    { label: "Projects", value: "20+" },
-    { label: "Yrs Exp", value: "3+" },
+    { label: "GPA", value: "3.97", dotHex: "#6366f1" },
+    { label: "Projects", value: "20+", dotHex: "#0ea5e9" },
+    { label: "Yrs Exp", value: "3+", dotHex: "#10b981" },
   ],
 };
 
 export const DEFAULT_MASCOT_MOOD: MascotMood = {
   image: "/Coura - Halo.png",
   alt: "Coura mascot waving hello",
-  bubble: "Halo! Aku Coura, asisten virtual Rakha. Pilih link di bawah buat terhubung!",
+  bubble: "Halo! Arahkan kursor ke kartu atau ketuk aku untuk interaksi seru!",
   tag: "Coura Ready",
 };
 
@@ -92,11 +96,13 @@ export const MASCOT_QUOTES: MascotMood[] = [
 export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
   portfolio: {
     id: "portfolio",
+    category: "social",
     title: "Official Portfolio",
     handle: "mrakha.my.id",
     subtitle: "Explore 20+ projects, certifications, AI chatbot & interactive showcase",
     url: "https://mrakha.my.id",
     badge: "MAIN WEBSITE",
+    ctaLabel: "Explore Site",
     accentHex: "#1a75ff",
     iconBg: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #4f46e5 100%)",
     mascot: {
@@ -108,11 +114,13 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
   },
   linkedin: {
     id: "linkedin",
+    category: "social",
     title: "LinkedIn",
     handle: "/in/rakha05",
-    subtitle: "Professional career & network",
+    subtitle: "Professional career, achievements & network",
     url: "https://www.linkedin.com/in/rakha05/",
-    badge: "CONNECT",
+    badge: "PRO NETWORK",
+    ctaLabel: "Connect",
     accentHex: "#0A66C2",
     iconBg: "linear-gradient(135deg, #0A66C2 0%, #0284c7 100%)",
     mascot: {
@@ -124,13 +132,15 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
   },
   github: {
     id: "github",
+    category: "social",
     title: "GitHub",
     handle: "@Couraa0",
     subtitle: "Source code & open-source repos",
     url: "https://github.com/Couraa0",
-    badge: "CODE",
-    accentHex: "#7c3aed",
-    iconBg: "linear-gradient(135deg, #1e293b 0%, #4f46e5 55%, #7c3aed 100%)",
+    badge: "CODE LAB",
+    ctaLabel: "View Repos",
+    accentHex: "#6366f1",
+    iconBg: "linear-gradient(135deg, #0f172a 0%, #3730a3 55%, #6366f1 100%)",
     mascot: {
       image: "/Coura - Hmm.png",
       alt: "Coura inspecting code",
@@ -140,11 +150,13 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
   },
   instagram: {
     id: "instagram",
+    category: "social",
     title: "Instagram",
     handle: "@couraa0",
     subtitle: "Behind the scenes & daily updates",
     url: "https://www.instagram.com/couraa0",
-    badge: "SOCIAL",
+    badge: "SOCIAL FEED",
+    ctaLabel: "Follow",
     accentHex: "#e11d48",
     iconBg: "linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #8b5cf6 100%)",
     mascot: {
@@ -156,11 +168,13 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
   },
   whatsapp: {
     id: "whatsapp",
+    category: "contact",
     title: "WhatsApp",
     handle: "0878-7131-0560",
     subtitle: "Fast chat for collaboration & inquiry",
     url: "https://wa.me/6287871310560",
     badge: "FAST REPLY",
+    ctaLabel: "Chat Now",
     accentHex: "#10b981",
     iconBg: "linear-gradient(135deg, #22c55e 0%, #10b981 55%, #0d9488 100%)",
     mascot: {
@@ -172,11 +186,13 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
   },
   gmail: {
     id: "gmail",
+    category: "contact",
     title: "Gmail",
     handle: "muhammadrakhasyamputra@gmail.com",
     subtitle: "Direct email for formal proposals, hiring & business inquiries",
     url: "mailto:muhammadrakhasyamputra@gmail.com",
     badge: "DIRECT MAIL",
+    ctaLabel: "Send Mail",
     accentHex: "#0284c7",
     iconBg: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)",
     mascot: {
