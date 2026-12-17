@@ -134,37 +134,39 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const heroGlassStyle = isDark
     ? {
         background:
-          "linear-gradient(145deg, rgba(14, 34, 70, 0.78) 0%, rgba(7, 20, 44, 0.68) 100%)",
-        backdropFilter: "blur(24px) saturate(170%)",
-        WebkitBackdropFilter: "blur(24px) saturate(170%)",
+          "linear-gradient(145deg, rgba(14, 34, 70, 0.74) 0%, rgba(7, 20, 44, 0.58) 100%)",
+        backdropFilter: "blur(24px) saturate(165%)",
+        WebkitBackdropFilter: "blur(24px) saturate(165%)",
         border: "1px solid rgba(125, 211, 252, 0.24)",
         boxShadow:
           "0 26px 60px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
       }
     : {
-        background: "rgba(255, 255, 255, 0.96)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255, 255, 255, 1)",
+        background:
+          "linear-gradient(145deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.6) 100%)",
+        backdropFilter: "blur(24px) saturate(155%)",
+        WebkitBackdropFilter: "blur(24px) saturate(155%)",
+        border: "1.5px solid rgba(255, 255, 255, 0.92)",
         boxShadow:
-          "0 24px 55px -15px rgba(3, 105, 161, 0.3), inset 0 1px 0 rgba(255, 255, 255, 1)",
+          "0 24px 55px -15px rgba(3, 105, 161, 0.28), inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 0 28px rgba(255, 255, 255, 0.5)",
       };
 
   const navGlassStyle = isDark
     ? {
-        background: "rgba(9, 24, 52, 0.8)",
-        backdropFilter: "blur(22px) saturate(170%)",
-        WebkitBackdropFilter: "blur(22px) saturate(170%)",
+        background: "rgba(9, 24, 52, 0.76)",
+        backdropFilter: "blur(22px) saturate(165%)",
+        WebkitBackdropFilter: "blur(22px) saturate(165%)",
         border: "1px solid rgba(125, 211, 252, 0.24)",
         boxShadow: "0 14px 36px -8px rgba(0, 0, 0, 0.55)",
       }
     : {
-        background: "rgba(255, 255, 255, 0.95)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255, 255, 255, 1)",
+        background:
+          "linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.7) 100%)",
+        backdropFilter: "blur(22px) saturate(160%)",
+        WebkitBackdropFilter: "blur(22px) saturate(160%)",
+        border: "1.5px solid rgba(255, 255, 255, 0.92)",
         boxShadow:
-          "0 14px 36px -8px rgba(3, 105, 161, 0.25), inset 0 1px 0 rgba(255, 255, 255, 1)",
+          "0 14px 36px -8px rgba(3, 105, 161, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 18px rgba(255, 255, 255, 0.4)",
       };
 
   return (
@@ -328,20 +330,119 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               glowColor="rgba(255, 255, 255, 0.32)"
               className="rounded-[2rem]"
             >
-              <section
-                className="relative rounded-[2rem] overflow-hidden"
-                style={heroGlassStyle}
-              >
-                {/* Top White/Slate Hero Stage Banner */}
+              <section className="relative rounded-[2rem] overflow-hidden">
+                {/* Random Stabilo / Highlighter Marker Scratches Layer Behind Frosted Glass */}
+                <div
+                  className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[2rem]"
+                  aria-hidden="true"
+                >
+                  <svg
+                    className="w-full h-full"
+                    viewBox="0 0 560 480"
+                    preserveAspectRatio="xMidYMid slice"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    {/* Stabilo Yellow zig-zag swipe top-left */}
+                    <path
+                      d="M-15 62 C45 36, 95 78, 165 44 C205 25, 235 62, 265 46"
+                      fill="none"
+                      stroke="#fde047"
+                      strokeWidth="26"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={isDark ? 0.35 : 0.85}
+                    />
+                    <path
+                      d="M18 96 C78 72, 138 110, 198 82"
+                      fill="none"
+                      stroke="#facc15"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.28 : 0.7}
+                    />
+
+                    {/* Stabilo Pink / Coral scratch behind right / Coura */}
+                    <path
+                      d="M340 28 C395 54, 445 14, 515 48 C545 62, 575 34, 585 52"
+                      fill="none"
+                      stroke="#fb7185"
+                      strokeWidth="22"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.32 : 0.75}
+                    />
+                    <path
+                      d="M378 86 L498 52 L418 112 L548 82"
+                      fill="none"
+                      stroke="#f472b6"
+                      strokeWidth="14"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity={isDark ? 0.25 : 0.65}
+                    />
+
+                    {/* Stabilo Cyan / Sky slash behind center portrait */}
+                    <path
+                      d="M150 132 C220 105, 305 148, 390 112"
+                      fill="none"
+                      stroke="#38bdf8"
+                      strokeWidth="28"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.35 : 0.72}
+                    />
+
+                    {/* Stabilo Lime / Mint marker scribble mid-left */}
+                    <path
+                      d="M-10 250 C48 228, 92 272, 154 242 C188 225, 212 260, 245 246"
+                      fill="none"
+                      stroke="#4ade80"
+                      strokeWidth="22"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.28 : 0.7}
+                    />
+
+                    {/* Stabilo Violet accent slash mid-right & bottom */}
+                    <path
+                      d="M365 268 C425 245, 488 288, 568 254"
+                      fill="none"
+                      stroke="#a78bfa"
+                      strokeWidth="24"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.3 : 0.68}
+                    />
+                    <path
+                      d="M65 398 C155 372, 245 418, 345 385 C405 365, 465 408, 520 390"
+                      fill="none"
+                      stroke="#fde047"
+                      strokeWidth="24"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.22 : 0.65}
+                    />
+                    <path
+                      d="M210 432 C280 412, 340 448, 430 422"
+                      fill="none"
+                      stroke="#38bdf8"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      opacity={isDark ? 0.22 : 0.55}
+                    />
+                  </svg>
+                </div>
+
+                {/* Frosted Milky White Glass Overlay over Stabilo Scratches */}
+                <div
+                  className="relative z-10 rounded-[2rem]"
+                  style={heroGlassStyle}
+                >
+                {/* Top Frosted Hero Stage Banner */}
                 <div
                   className="relative h-28 sm:h-32 w-full overflow-hidden border-b"
                   style={{
                     borderColor: isDark
                       ? "rgba(125, 211, 252, 0.16)"
-                      : "#e2e8f0",
+                      : "rgba(255, 255, 255, 0.75)",
                     background: isDark
-                      ? "linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.4) 100%)"
-                      : "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
+                      ? "linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.2) 100%)"
+                      : "linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.18) 100%)",
                   }}
                 >
                   {/* Signature Rainbow Top Accent Bar */}
@@ -574,6 +675,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     onPoke={handlePokeCoura}
                     pokeCount={pokeCount}
                   />
+                </div>
                 </div>
               </section>
             </TiltGlassCard>
