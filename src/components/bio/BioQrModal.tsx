@@ -111,7 +111,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                   onClick={handleCopy}
                   className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold border border-border bg-background/80 hover:bg-muted transition-all active:scale-95"
                 >
-                  {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                  {copied ? <Check size={14} style={{ color: "#10b981" }} /> : <Copy size={14} />}
                   {copied ? "Tersalin!" : "Copy URL"}
                 </button>
                 <button

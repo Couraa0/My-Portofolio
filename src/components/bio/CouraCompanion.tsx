@@ -27,7 +27,7 @@ export function CouraCompanion({ mood, onPoke, pokeCount }: CouraCompanionProps)
           }
         }}
         title="Klik Coura untuk melihat fun fact!"
-        className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none border border-blue-500/20 dark:border-sky-400/15 bg-gradient-to-r from-blue-500/[0.06] via-sky-500/[0.05] to-violet-500/[0.06] hover:border-blue-500/40 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-blue-500/10"
+        className="group relative flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5 cursor-pointer select-none border border-blue-500/20 dark:border-sky-400/15 bg-gradient-to-r from-blue-500/[0.06] via-sky-500/[0.05] to-indigo-500/[0.06] hover:border-blue-500/40 transition-all duration-300 shadow-sm hover:shadow-md hover:shadow-blue-500/10"
       >
         {/* Mascot Avatar with soft glow */}
         <div className="relative shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white/85 dark:bg-slate-900/90 border border-border/80 flex items-center justify-center overflow-visible shadow-sm">
@@ -48,7 +48,10 @@ export function CouraCompanion({ mood, onPoke, pokeCount }: CouraCompanionProps)
               draggable={false}
             />
           </AnimatePresence>
-          <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-card shadow-sm z-20" />
+          <span
+            className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-card shadow-sm z-20"
+            style={{ backgroundColor: "#10b981" }}
+          />
         </div>
 
         {/* Speech Bubble Content */}

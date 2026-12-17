@@ -21,7 +21,7 @@ export interface BioLinkItem {
   url: string;
   badge?: string;
   accentHex: string;
-  accentGradient: string;
+  iconBg: string;
   mascot: MascotMood;
 }
 
@@ -98,7 +98,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     url: "https://mrakha.my.id",
     badge: "MAIN WEBSITE",
     accentHex: "#1a75ff",
-    accentGradient: "from-blue-600 via-sky-500 to-indigo-600",
+    iconBg: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #4f46e5 100%)",
     mascot: {
       image: "/Coura - Idea.png",
       alt: "Coura presenting portfolio",
@@ -114,7 +114,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     url: "https://www.linkedin.com/in/rakha05/",
     badge: "CONNECT",
     accentHex: "#0A66C2",
-    accentGradient: "from-[#0A66C2] to-sky-500",
+    iconBg: "linear-gradient(135deg, #0A66C2 0%, #0284c7 100%)",
     mascot: {
       image: "/Coura - Peace.png",
       alt: "Coura cheering on LinkedIn",
@@ -130,7 +130,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     url: "https://github.com/Couraa0",
     badge: "CODE",
     accentHex: "#7c3aed",
-    accentGradient: "from-violet-600 to-indigo-600",
+    iconBg: "linear-gradient(135deg, #1e293b 0%, #4f46e5 55%, #7c3aed 100%)",
     mascot: {
       image: "/Coura - Hmm.png",
       alt: "Coura inspecting code",
@@ -146,7 +146,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     url: "https://www.instagram.com/couraa0",
     badge: "SOCIAL",
     accentHex: "#e11d48",
-    accentGradient: "from-rose-500 via-pink-500 to-amber-500",
+    iconBg: "linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #8b5cf6 100%)",
     mascot: {
       image: "/Coura- Love.png",
       alt: "Coura loving Instagram",
@@ -162,7 +162,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     url: "https://wa.me/6287871310560",
     badge: "FAST REPLY",
     accentHex: "#10b981",
-    accentGradient: "from-emerald-500 to-teal-500",
+    iconBg: "linear-gradient(135deg, #22c55e 0%, #10b981 55%, #0d9488 100%)",
     mascot: {
       image: "/Coura - Peak.png",
       alt: "Coura peeking for WhatsApp",
@@ -178,7 +178,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     url: "mailto:muhammadrakhasyamputra@gmail.com",
     badge: "DIRECT MAIL",
     accentHex: "#0284c7",
-    accentGradient: "from-sky-500 to-blue-600",
+    iconBg: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)",
     mascot: {
       image: "/Coura.png",
       alt: "Coura ready for email",

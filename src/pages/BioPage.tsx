@@ -140,15 +140,14 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           />
         </div>
 
-        {/* Main Centered Hub */}
-        <main className="relative z-10 w-full max-w-[560px] mx-auto px-4 pt-5 pb-10 sm:pt-8 sm:pb-12">
-          {/* Top Floating Utility Bar */}
-          <motion.header
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="flex items-center justify-between gap-2 mb-5 px-3 py-2 rounded-full glass shadow-sm"
-          >
+        {/* Fixed Floating Utility Bar */}
+        <motion.header
+          initial={{ opacity: 0, y: -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="fixed top-0 left-0 right-0 z-40 px-4 pt-3 sm:pt-4 pointer-events-none"
+        >
+          <div className="max-w-[528px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-background/85 dark:bg-slate-950/85 backdrop-blur-2xl border border-border/80 dark:border-white/15 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
             <div className="flex items-center gap-2 pl-1.5">
               {!isSubdomain ? (
                 <Link
@@ -194,10 +193,14 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
                 className="w-8 h-8 rounded-full border border-border bg-background/70 hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
               >
-                {isDark ? <Sun size={15} className="text-amber-400" /> : <Moon size={15} />}
+                {isDark ? <Sun size={15} style={{ color: "#fbbf24" }} /> : <Moon size={15} />}
               </button>
             </div>
-          </motion.header>
+          </div>
+        </motion.header>
+
+        {/* Main Centered Hub */}
+        <main className="relative z-10 w-full max-w-[560px] mx-auto px-4 pt-20 pb-10 sm:pt-24 sm:pb-12">
 
           {/* Profile Hero Card */}
           <motion.section
@@ -252,13 +255,30 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   <span
                     className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold border"
                     style={{
-                      background: "hsl(158 80% 42% / 0.1)",
-                      borderColor: "hsl(158 80% 42% / 0.25)",
-                      color: "hsl(158 75% 38%)",
+                      backgroundColor: "rgba(16, 185, 129, 0.12)",
+                      borderColor: "rgba(16, 185, 129, 0.3)",
+                      color: isDark ? "#34d399" : "#059669",
                     }}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="dark:text-emerald-400">Available for Work</span>
+                    <span
+                      className="relative inline-flex items-center justify-center shrink-0"
+                      style={{ width: 10, height: 10 }}
+                    >
+                      <span
+                        className="absolute inset-0 rounded-full animate-ping"
+                        style={{ backgroundColor: "rgba(16, 185, 129, 0.55)" }}
+                      />
+                      <svg
+                        width="8"
+                        height="8"
+                        viewBox="0 0 8 8"
+                        className="relative block"
+                        aria-hidden="true"
+                      >
+                        <circle cx="4" cy="4" r="4" fill="#10b981" />
+                      </svg>
+                    </span>
+                    <span>Available for Work</span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                     <MapPin size={11} className="text-blue-500" />
@@ -358,7 +378,6 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               </span>
             </div>
             <p className="text-[11px] font-mono text-muted-foreground/80">
-              Powered by Coura ·{" "}
               <a
                 href={BIO_PROFILE.portfolioUrl}
                 target="_blank"
