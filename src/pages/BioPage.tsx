@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { QRCodeSVG } from "qrcode.react";
@@ -121,6 +121,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const [quoteIdx, setQuoteIdx] = useState<number>(-1);
   const [pokeCount, setPokeCount] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [panTilt, setPanTilt] = useState(0);
+  const heroSwipedRef = useRef(false);
   const [qrTarget, setQrTarget] = useState<QrTargetKey>("linkedin");
   const [qrOpen, setQrOpen] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -417,17 +419,40 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
         {/* Main Centered Hub */}
         <main className="relative z-10 w-full max-w-[560px] mx-auto px-4 pt-20 pb-10 sm:pt-24 sm:pb-12">
-          {/* Simple Modern 3D Flippable Hero Card (Click to Flip to LinkedIn QR Code) */}
+          {/* Simple Modern 3D Flippable & Swipeable Hero Card */}
           <div style={{ perspective: 1400 }}>
             <motion.div
-              animate={{ rotateY: isFlipped ? 180 : 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformStyle: "preserve-3d" }}
+              animate={{ rotateY: (isFlipped ? 180 : 0) + panTilt }}
+              transition={
+                panTilt !== 0
+                  ? { duration: 0.05 }
+                  : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
+              }
+              onPan={(_e, info) => {
+                if (Math.abs(info.offset.x) > 8) {
+                  const clamped = Math.max(-28, Math.min(28, info.offset.x * 0.22));
+                  setPanTilt(clamped);
+                }
+              }}
+              onPanEnd={(_e, info) => {
+                setPanTilt(0);
+                if (Math.abs(info.offset.x) >= 48 || Math.abs(info.velocity.x) >= 350) {
+                  heroSwipedRef.current = true;
+                  setIsFlipped((prev) => !prev);
+                  setTimeout(() => {
+                    heroSwipedRef.current = false;
+                  }, 160);
+                }
+              }}
+              style={{ transformStyle: "preserve-3d", touchAction: "pan-y" }}
               className="relative w-full"
             >
               {/* ═════ FRONT FACE: SIMPLE MODERN HERO ═════ */}
               <section
-                onClick={() => setIsFlipped(true)}
+                onClick={() => {
+                  if (heroSwipedRef.current) return;
+                  setIsFlipped(true);
+                }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -436,7 +461,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     setIsFlipped(true);
                   }
                 }}
-                aria-label="Rakha profile card — click to flip to LinkedIn QR code"
+                aria-label="Rakha profile card — click or swipe to flip to QR code"
                 className="relative rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none overflow-hidden"
                 style={{
                   ...heroCardStyle,
@@ -489,7 +514,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
                   <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
                     <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
-                    <span>Flip Card</span>
+                    <span>Tap / Swipe Flip</span>
                   </span>
                 </div>
 
@@ -538,7 +563,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     />
                   </h1>
 
-                  {/* Fixed-width Role Pill & Location (prevents layout shift while typing) */}
+                  {/* Fixed-width Role Pill & Location */}
                   <div className="mt-2.5 flex flex-col items-center gap-1.5">
                     <div className="inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300">
                       <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
@@ -556,7 +581,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     {BIO_PROFILE.tagline}
                   </p>
 
-                  {/* Primary Action CTAs (Stop Propagation so click opens link instead of flipping) */}
+                  {/* Primary Action CTAs */}
                   <div
                     className="mt-4 flex flex-wrap items-center justify-center gap-2.5"
                     onClick={(e) => e.stopPropagation()}
@@ -611,7 +636,10 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
               {/* ═════ BACK FACE: MULTI-QR SHARE CARD ═════ */}
               <section
-                onClick={() => setIsFlipped(false)}
+                onClick={() => {
+                  if (heroSwipedRef.current) return;
+                  setIsFlipped(false);
+                }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -780,7 +808,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             </div>
           </section>
 
-          {/* Swipeable Featured Projects & Awards Highlight Carousel (Placed after Gmail) */}
+          {/* Swipeable Featured Projects & Awards Highlight Carousel */}
           <div className="mt-4">
             <FeaturedHighlightStrip
               isDark={isDark}
