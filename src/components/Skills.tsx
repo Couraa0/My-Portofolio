@@ -13,6 +13,7 @@ import {
   Sparkles,
   Search,
 } from "lucide-react";
+import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 
 /* ── Icon Utilities ────────────────────────────────── */
 const getIconUrl = (slug: string, hex: string) => {
@@ -288,26 +289,7 @@ const Skills = () => {
       : toolIcons.filter((item) => item.tag === selectedTag);
 
   return (
-    <section
-      id="skills"
-      className="py-24 bg-background relative overflow-hidden text-left border-t border-border/30"
-    >
-      {/* Top decorative line */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[700px] h-px z-20"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, hsl(215 100% 55% / 0.2), transparent)",
-        }}
-      />
-
-      {/* Ambient Orbs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-70">
-        <div className="absolute top-10 left-[10%] w-[350px] h-[350px] rounded-full bg-blue-500/5 blur-[90px]" />
-        <div className="absolute bottom-10 right-[10%] w-[300px] h-[300px] rounded-full bg-sky-500/5 blur-[80px]" />
-      </div>
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10 max-w-6xl">
+    <BioSectionFrame id="skills">
         {/* Header */}
         <AnimatedSection>
           <div className="text-center mb-14 relative">
@@ -582,8 +564,7 @@ const Skills = () => {
             )}
           </AnimatePresence>
         </div>
-      </div>
-    </section>
+    </BioSectionFrame>
   );
 };
 

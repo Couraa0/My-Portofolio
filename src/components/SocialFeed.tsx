@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "./AnimatedSection";
+import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { getSocialPosts } from "@/lib/supabase";
 
 // Declare global instgrm for Instagram embed script
@@ -308,27 +309,7 @@ export default function SocialFeed() {
   }, [activeTab]);
 
   return (
-    <section
-      id="social-feed"
-      className="py-24 bg-background relative z-10 overflow-hidden text-left border-t border-border/30"
-    >
-      {/* Background glow orbs */}
-      <div
-        className="absolute top-1/4 right-[10%] w-[300px] h-[300px] rounded-full opacity-[0.03] dark:opacity-[0.05] blur-[100px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, hsl(215 100% 55%) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        className="absolute bottom-1/4 left-[10%] w-[300px] h-[300px] rounded-full opacity-[0.03] dark:opacity-[0.05] blur-[100px] pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, hsl(196 100% 47%) 0%, transparent 70%)",
-        }}
-      />
-
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+    <BioSectionFrame id="social-feed">
         {/* Header */}
         <AnimatedSection>
           <div className="text-center mb-12 relative">
@@ -738,7 +719,6 @@ export default function SocialFeed() {
             )}
           </AnimatePresence>
         </div>
-      </div>
-    </section>
+    </BioSectionFrame>
   );
 }

@@ -7,10 +7,13 @@ import CursorSpotlight from "./CursorSpotlight";
 import Chatbot from "./Chatbot";
 import MusicPopup from "./MusicPopup";
 import MobileBottomBar from "./MobileBottomBar";
+import { BioHalftoneBackground } from "./bio/BioHalftoneBackground";
+import { getBioCanvasColor, useIsDark } from "@/lib/bioSurface";
 
 const Layout = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isDark = useIsDark();
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -37,7 +40,11 @@ const Layout = () => {
   const toggleAudio = () => setIsPlaying(prev => !prev);
 
   return (
-    <div className="min-h-screen relative bg-background flex flex-col transition-all duration-500 ease-in-out overflow-x-hidden">
+    <div
+      className="min-h-screen relative text-foreground flex flex-col transition-colors duration-500 ease-in-out overflow-x-clip noise-overlay"
+      style={{ backgroundColor: getBioCanvasColor(isDark) }}
+    >
+      <BioHalftoneBackground isDark={isDark} />
       <CursorSpotlight />
       <ScrollProgress />
 

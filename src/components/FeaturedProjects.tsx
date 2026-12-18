@@ -15,6 +15,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "./AnimatedSection";
@@ -87,15 +88,8 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
     [emblaApi]
   );
 
-  return (
-    <section
-      id="featured-projects"
-      className={hideHeader ? `relative z-10 text-left ${className}` : `py-24 bg-background relative z-10 overflow-hidden text-left border-t border-border/30 ${className}`}
-    >
-      {/* Glow Orbs */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] aspect-square bg-blue-500/5 blur-[120px] pointer-events-none rounded-full" />
-
-      <div className={hideHeader ? "w-full" : "container mx-auto px-4 sm:px-6 max-w-6xl"}>
+  const content = (
+    <>
         {/* Section Header */}
         {!hideHeader && (
           <AnimatedSection>
@@ -385,7 +379,20 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
             </div>
           </AnimatedSection>
         )}
-      </div>
+    </>
+  );
+
+  return (
+    <>
+      {hideHeader ? (
+        <section id="featured-projects" className={`relative z-10 text-left ${className}`}>
+          <div className="w-full">{content}</div>
+        </section>
+      ) : (
+        <BioSectionFrame id="featured-projects" className={className}>
+          {content}
+        </BioSectionFrame>
+      )}
 
       {/* Project Detail Modal (preserved from original) */}
       {createPortal(
@@ -584,7 +591,7 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
         </AnimatePresence>,
         document.body
       )}
-    </section>
+    </>
   );
 };
 

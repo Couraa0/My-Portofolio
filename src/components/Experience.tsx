@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Briefcase, Loader2, MapPin, Terminal, Calendar, ChevronRight, Trophy, Sparkles, Layers, Cpu, Building2, Wrench, ArrowRight, Award } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "./AnimatedSection";
+import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { useEffect, useState } from "react";
 import {
   getExperiences,
@@ -124,8 +125,7 @@ const ExperienceComponent = () => {
   }, []);
 
   return (
-    <section id="experience" className="py-24 bg-background relative z-10 overflow-x-hidden text-left pb-28 sm:pb-24">
-      <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+    <BioSectionFrame id="experience" className="pt-24 sm:pt-28 pb-12">
 
         {/* === HEADING === */}
         <AnimatedSection>
@@ -434,8 +434,7 @@ const ExperienceComponent = () => {
           </>
         )}
 
-      </div>
-    </section>
+    </BioSectionFrame>
   );
 };
 
