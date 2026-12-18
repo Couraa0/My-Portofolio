@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Terminal, ShieldAlert, CheckCircle, RefreshCw, Volume2, VolumeX, ShieldCheck, HelpCircle } from "lucide-react";
 import AnimatedSection from "./AnimatedSection";
+import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { toast } from "sonner";
 import { useCVLink } from "@/hooks/useCVLink";
 
@@ -586,8 +587,7 @@ export default function DecryptionGame() {
   };
 
   return (
-    <section className="py-24 bg-background relative z-10 text-left border-t border-border/40">
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+    <BioSectionFrame topBarGradient="linear-gradient(90deg, transparent, #10b981, #0ea5e9, transparent)">
 
         {/* Title Section */}
         <AnimatedSection>
@@ -866,7 +866,6 @@ export default function DecryptionGame() {
           </div>
         </AnimatedSection>
 
-      </div>
-    </section>
+    </BioSectionFrame>
   );
 }

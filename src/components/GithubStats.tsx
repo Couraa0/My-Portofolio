@@ -4,6 +4,7 @@ import { useTheme } from "@/components/theme-provider";
 import { useTranslation } from "react-i18next";
 import { GitBranch, GitCommit, Code2, ShieldCheck, AlertTriangle } from "lucide-react";
 import AnimatedSection from "./AnimatedSection";
+import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { useState, useEffect, Component, ReactNode } from "react";
 
 interface LocalErrorBoundaryProps {
@@ -82,7 +83,7 @@ export default function GithubStats() {
     : `bg_color=ffffff&title_color=2563eb&text_color=475569&hide_border=true`;
 
   return (
-    <div className="w-full mt-16 max-w-6xl mx-auto px-4 sm:px-6">
+    <BioSectionFrame>
       
       {/* Header */}
       <AnimatedSection>
@@ -228,6 +229,6 @@ export default function GithubStats() {
 
       </div>
 
-    </div>
+    </BioSectionFrame>
   );
 }
