@@ -287,7 +287,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
       </Helmet>
 
       <div
-        className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-hidden noise-overlay transition-colors duration-300"
+        className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-clip noise-overlay transition-colors duration-300"
         style={{
           backgroundColor: isDark ? "#071b36" : "#17adf2",
         }}
@@ -297,51 +297,6 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
         {/* Vibrant Sky-Blue Halftone Dot-Matrix Background Elements */}
         <BioHalftoneBackground isDark={isDark} />
 
-        {/* Desktop Ambient Floating 3D Mascot Stickers */}
-        <motion.div
-          animate={{ y: [0, -12, 0], rotate: [-4, 4, -4] }}
-          transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-          className="hidden xl:flex fixed left-10 top-36 z-10 pointer-events-none items-center gap-2.5 px-3.5 py-2.5 rounded-2xl"
-          style={navGlassStyle}
-        >
-          <img
-            src="/Coura - Halo.png"
-            alt="Coura floating sticker"
-            className="w-11 h-11 object-contain drop-shadow-md"
-            draggable={false}
-          />
-          <div className="text-left pr-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400">
-              Official Hub
-            </p>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">6 Verified Links</p>
-          </div>
-        </motion.div>
-
-        <motion.div
-          animate={{ y: [0, 12, 0], rotate: [3, -3, 3] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          className="hidden xl:flex fixed right-10 bottom-24 z-10 pointer-events-none items-center gap-2.5 px-3.5 py-2.5 rounded-2xl"
-          style={navGlassStyle}
-        >
-          <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 dark:border-sky-400/25 shadow-sm shrink-0">
-            <video
-              src="/Coura-Gif.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="text-left pr-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-sky-400">
-              Tap Hero Card
-            </p>
-            <p className="text-xs font-bold text-slate-900 dark:text-white">Flip Card for QR ↻</p>
-          </div>
-        </motion.div>
-
         {/* Fixed Floating White Navbar */}
         <motion.header
           initial={{ opacity: 0, y: -14 }}
@@ -350,7 +305,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           className="fixed top-0 left-0 right-0 z-40 px-4 pt-3 sm:pt-4 pointer-events-none"
         >
           <div
-            className="max-w-[548px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full"
+            className="max-w-[528px] lg:max-w-[1008px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full"
             style={navGlassStyle}
           >
             <div className="flex items-center gap-2 pl-1.5">
@@ -417,11 +372,12 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </div>
         </motion.header>
 
-        {/* Main Centered Hub */}
-        <main className="relative z-10 w-full max-w-[560px] mx-auto px-4 pt-20 pb-10 sm:pt-24 sm:pb-12">
-          {/* Simple Modern 3D Flippable & Swipeable Hero Card */}
-          <div style={{ perspective: 1400 }}>
-            <motion.div
+        {/* Main Responsive Hub (1-Column Mobile, 2-Column Desktop) */}
+        <main className="relative z-10 w-full max-w-[560px] lg:max-w-[1040px] mx-auto px-4 pt-20 pb-10 sm:pt-24 sm:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+            {/* Left Column: Hero Flip/Swipe Card */}
+            <div className="lg:col-span-5" style={{ perspective: 1400 }}>
+              <motion.div
               animate={{ rotateY: (isFlipped ? 180 : 0) + panTilt }}
               transition={
                 panTilt !== 0
@@ -583,7 +539,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
                   {/* Primary Action CTAs */}
                   <div
-                    className="mt-4 flex flex-wrap items-center justify-center gap-2.5"
+                    className="mt-4 flex flex-wrap items-center justify-center gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <a
@@ -591,7 +547,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackBioClick("Hero: Explore Portfolio", BIO_PROFILE.portfolioUrl)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
+                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
                       style={{
                         background:
                           "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)",
@@ -606,7 +562,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackBioClick("Hero: View Resume", cvLink)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
                     >
                       <FileText size={13} className="text-blue-600 dark:text-sky-400" />
                       <span>View Resume</span>
@@ -615,7 +571,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     <button
                       type="button"
                       onClick={handleSaveContact}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
                     >
                       <UserPlus size={13} className="text-blue-600 dark:text-sky-400" />
                       <span>Save Contact</span>
@@ -767,49 +723,53 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 </div>
               </section>
             </motion.div>
-          </div>
+            </div>
 
-          {/* Link Hub Section — Frosted Glass Bento Cards */}
-          <section className="mt-4 space-y-3.5" aria-label="Official Links">
-            {/* 1. Featured Spotlight Browser Card: Portfolio */}
-            <FeaturedPortfolioCard
-              item={BIO_LINKS.portfolio}
-              isDark={isDark}
-              onHover={setHoveredLink}
-              visited={visitedIds.has("portfolio")}
-              onVisit={markVisited}
-            />
-
-            {/* 2. Bento Grid: LinkedIn, GitHub, Instagram, WhatsApp & Gmail */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {bentoItems.map((item, idx) => (
-                <BioLinkCard
-                  key={item.id}
-                  item={item}
+            {/* Right Column: Official Links */}
+            <div className="lg:col-span-7">
+              {/* Link Hub Section — Frosted Glass Bento Cards */}
+              <section className="space-y-3.5" aria-label="Official Links">
+                {/* 1. Featured Spotlight Browser Card: Portfolio */}
+                <FeaturedPortfolioCard
+                  item={BIO_LINKS.portfolio}
                   isDark={isDark}
-                  index={idx}
                   onHover={setHoveredLink}
-                  visited={visitedIds.has(item.id)}
+                  visited={visitedIds.has("portfolio")}
                   onVisit={markVisited}
                 />
-              ))}
 
-              {/* 3. Full-Width Airmail Glass Card: Gmail with Copy Action */}
-              <BioLinkCard
-                item={BIO_LINKS.gmail}
-                isDark={isDark}
-                index={4}
-                fullWidth
-                copyValue={BIO_PROFILE.email}
-                onHover={setHoveredLink}
-                visited={visitedIds.has("gmail")}
-                onVisit={markVisited}
-              />
+                {/* 2. Bento Grid: LinkedIn, GitHub, Instagram, WhatsApp & Gmail */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {bentoItems.map((item, idx) => (
+                    <BioLinkCard
+                      key={item.id}
+                      item={item}
+                      isDark={isDark}
+                      index={idx}
+                      onHover={setHoveredLink}
+                      visited={visitedIds.has(item.id)}
+                      onVisit={markVisited}
+                    />
+                  ))}
+
+                  {/* 3. Full-Width Airmail Glass Card: Gmail with Copy Action */}
+                  <BioLinkCard
+                    item={BIO_LINKS.gmail}
+                    isDark={isDark}
+                    index={4}
+                    fullWidth
+                    copyValue={BIO_PROFILE.email}
+                    onHover={setHoveredLink}
+                    visited={visitedIds.has("gmail")}
+                    onVisit={markVisited}
+                  />
+                </div>
+              </section>
             </div>
-          </section>
+          </div>
 
-          {/* Swipeable Featured Projects & Awards Highlight Carousel */}
-          <div className="mt-4">
+          {/* Full-Width Swipeable Featured Projects & Awards Highlight Carousel */}
+          <div className="mt-4 lg:mt-6">
             <FeaturedHighlightStrip
               isDark={isDark}
               onTrackClick={(title, url) => trackBioClick(title, url)}
@@ -818,7 +778,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
           {/* Upgraded Modern Footer Card */}
           <footer
-            className="mt-6 rounded-3xl p-4 sm:p-5 relative overflow-hidden"
+            className="mt-4 lg:mt-6 rounded-3xl p-4 sm:p-5 relative overflow-hidden"
             style={heroCardStyle}
           >
             <div

@@ -268,11 +268,11 @@ export function FeaturedHighlightStrip({
 
         {/* Embla Swipe Viewport */}
         <div ref={emblaRef} className="overflow-hidden cursor-grab active:cursor-grabbing rounded-2xl">
-          <div className="flex">
+          <div className="flex -ml-3">
             {slides.map((slide) => {
               const isAward = slide.kind === "award";
               return (
-                <div key={slide.id} className="flex-[0_0_100%] min-w-0 pr-1">
+                <div key={slide.id} className="flex-[0_0_100%] md:flex-[0_0_50%] min-w-0 pl-3">
                   <button
                     type="button"
                     onClick={() => {

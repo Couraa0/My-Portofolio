@@ -24,7 +24,7 @@ export function TiltGlassCard({
   const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [maxTilt, -maxTilt]), springConfig);
   const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-maxTilt, maxTilt]), springConfig);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = cardRef.current?.getBoundingClientRect();
     if (!rect) return;
     const relX = (e.clientX - rect.left) / rect.width;
@@ -34,7 +34,7 @@ export function TiltGlassCard({
     setGlarePos({ x: relX * 100, y: relY * 100, active: true });
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerEnd = () => {
     mouseX.set(0);
     mouseY.set(0);
     setGlarePos((prev) => ({ ...prev, active: false }));
@@ -44,8 +44,12 @@ export function TiltGlassCard({
     <div style={{ perspective: 1100 }} className="w-full">
       <motion.div
         ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onPointerUp={(e) => {
+          if (e.pointerType !== "mouse") handlePointerEnd();
+        }}
         style={{
           rotateX,
           rotateY,
