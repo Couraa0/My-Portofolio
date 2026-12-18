@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import {
   ArrowUpRight,
   Copy,
@@ -10,8 +10,11 @@ import {
   Mail,
   Sparkles,
   Lock,
+  ExternalLink,
+  ChevronsRight,
+  ChevronsLeft,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { BioLinkId, BioLinkItem } from "@/data/bioLinks";
 import { TiltGlassCard } from "@/components/bio/TiltGlassCard";
@@ -96,6 +99,178 @@ const liquidGlassDark = {
     "0 20px 45px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
 };
 
+function openDestinationUrl(url: string) {
+  if (url.startsWith("mailto:")) {
+    window.location.href = url;
+    return;
+  }
+  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  if (!opened) {
+    const temp = document.createElement("a");
+    temp.href = url;
+    temp.target = "_blank";
+    temp.rel = "noopener noreferrer";
+    document.body.appendChild(temp);
+    temp.click();
+    document.body.removeChild(temp);
+  }
+}
+
+interface SwipeLaunchCardProps {
+  item: BioLinkItem;
+  roundedClass: string;
+  cardStyle: React.CSSProperties;
+  onHover: (item: BioLinkItem | null) => void;
+  onVisit?: (id: BioLinkId) => void;
+  children: ReactNode;
+}
+
+function SwipeLaunchCard({
+  item,
+  roundedClass,
+  cardStyle,
+  onHover,
+  onVisit,
+  children,
+}: SwipeLaunchCardProps) {
+  const x = useMotionValue(0);
+  const trackOpacity = useTransform(x, [-120, -14, 0, 14, 120], [1, 0.3, 0, 0.3, 1]);
+  const leftHintOpacity = useTransform(x, [0, 18, 80], [0, 0.75, 1]);
+  const rightHintOpacity = useTransform(x, [-80, -18, 0], [1, 0.75, 0]);
+  const [swipeDir, setSwipeDir] = useState<"left" | "right" | null>(null);
+  const [launching, setLaunching] = useState(false);
+  const draggedRef = useRef(false);
+
+  const triggerLaunch = () => {
+    setLaunching(true);
+    onVisit?.(item.id);
+    toast.success(`Opening ${item.title}...`);
+    openDestinationUrl(item.url);
+    setTimeout(() => setLaunching(false), 750);
+  };
+
+  const handleDrag = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (Math.abs(info.offset.x) > 8) {
+      draggedRef.current = true;
+    }
+    if (info.offset.x >= 68) {
+      setSwipeDir("right");
+    } else if (info.offset.x <= -68) {
+      setSwipeDir("left");
+    } else {
+      setSwipeDir(null);
+    }
+  };
+
+  const handleDragEnd = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    const passedThreshold =
+      Math.abs(info.offset.x) >= 68 || Math.abs(info.velocity.x) >= 420;
+    setSwipeDir(null);
+
+    if (passedThreshold) {
+      triggerLaunch();
+    }
+
+    setTimeout(() => {
+      draggedRef.current = false;
+    }, 150);
+  };
+
+  const handleClick = () => {
+    if (draggedRef.current) return;
+    onVisit?.(item.id);
+    openDestinationUrl(item.url);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      triggerLaunch();
+    }
+  };
+
+  return (
+    <div className={`relative ${roundedClass} overflow-hidden select-none`}>
+      {/* Revealed Swipe-to-Launch Track Underneath */}
+      <motion.div
+        style={{
+          opacity: launching ? 1 : trackOpacity,
+          background: item.iconBg,
+        }}
+        className={`absolute inset-0 ${roundedClass} flex items-center justify-between px-5 text-white pointer-events-none`}
+        aria-hidden="true"
+      >
+        {/* Left side (visible when swiping right) */}
+        <motion.div
+          style={{ opacity: launching ? 1 : leftHintOpacity }}
+          className="flex items-center gap-2 font-heading font-bold text-xs sm:text-sm"
+        >
+          <span className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <ExternalLink size={15} />
+          </span>
+          <span className="flex items-center gap-1">
+            {swipeDir === "right" || launching ? `Opening ${item.title}...` : "Swipe to Open"}
+            <ChevronsRight size={15} className="animate-pulse" />
+          </span>
+        </motion.div>
+
+        {/* Right side (visible when swiping left) */}
+        <motion.div
+          style={{ opacity: launching ? 1 : rightHintOpacity }}
+          className="flex items-center gap-2 font-heading font-bold text-xs sm:text-sm ml-auto"
+        >
+          <span className="flex items-center gap-1">
+            <ChevronsLeft size={15} className="animate-pulse" />
+            {swipeDir === "left" || launching ? `Opening ${item.title}...` : "Swipe to Open"}
+          </span>
+          <span className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <ExternalLink size={15} />
+          </span>
+        </motion.div>
+      </motion.div>
+
+      {/* Foreground Draggable Card */}
+      <motion.div
+        role="link"
+        tabIndex={0}
+        aria-label={`${item.title} — ${item.handle} (tap or swipe left/right to open)`}
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.42}
+        dragTransition={{ bounceStiffness: 380, bounceDamping: 28 }}
+        onDrag={handleDrag}
+        onDragEnd={handleDragEnd}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        onMouseEnter={() => onHover(item)}
+        onMouseLeave={() => onHover(null)}
+        onFocus={() => onHover(item)}
+        onBlur={() => onHover(null)}
+        animate={launching ? { scale: [1, 0.97, 1] } : undefined}
+        transition={{ duration: 0.28 }}
+        style={{
+          x,
+          touchAction: "pan-y",
+          ...cardStyle,
+        }}
+        className={`group relative block h-full ${roundedClass} overflow-hidden cursor-grab active:cursor-grabbing transition-shadow duration-300`}
+      >
+        {/* Launch Flash Overlay when Swipe Threshold Fires */}
+        {launching && (
+          <motion.div
+            initial={{ opacity: 0.55 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: 0.65 }}
+            className="pointer-events-none absolute inset-0 z-30"
+            style={{ background: item.iconBg }}
+          />
+        )}
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
 interface FeaturedPortfolioCardProps {
   item: BioLinkItem;
   isDark: boolean;
@@ -122,17 +297,12 @@ export function FeaturedPortfolioCard({
         glowColor="rgba(255, 255, 255, 0.38)"
         className="rounded-3xl"
       >
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => onVisit?.(item.id)}
-          onMouseEnter={() => onHover(item)}
-          onMouseLeave={() => onHover(null)}
-          onFocus={() => onHover(item)}
-          onBlur={() => onHover(null)}
-          className="group relative block rounded-3xl overflow-hidden transition-all duration-300 cursor-pointer"
-          style={isDark ? liquidGlassDark : liquidGlassLight}
+        <SwipeLaunchCard
+          item={item}
+          roundedClass="rounded-3xl"
+          cardStyle={isDark ? liquidGlassDark : liquidGlassLight}
+          onHover={onHover}
+          onVisit={onVisit}
         >
           {/* Mini Frosted Glass Browser Header */}
           <div
@@ -181,7 +351,7 @@ export function FeaturedPortfolioCard({
                     {item.title}
                   </h2>
                   {visited && (
-                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-white/70 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300">
+                    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-blue-500/10 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300">
                       Visited ✓
                     </span>
                   )}
@@ -201,12 +371,12 @@ export function FeaturedPortfolioCard({
                 className="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-md group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 select-none pointer-events-none"
                 draggable={false}
               />
-              <div className="w-9 h-9 rounded-xl border border-white/75 dark:border-sky-400/25 bg-white/65 dark:bg-slate-950/60 flex items-center justify-center text-slate-800 dark:text-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-sm">
+              <div className="w-9 h-9 rounded-xl border border-slate-200/80 dark:border-sky-400/25 bg-white/80 dark:bg-slate-950/60 flex items-center justify-center text-slate-800 dark:text-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-all duration-300 shadow-sm">
                 <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
             </div>
           </div>
-        </a>
+        </SwipeLaunchCard>
       </TiltGlassCard>
     </motion.div>
   );
@@ -261,172 +431,170 @@ export function BioLinkCard({
         glowColor="rgba(255, 255, 255, 0.36)"
         className="rounded-2xl h-full"
       >
-        <a
-          href={item.url}
-          target={item.url.startsWith("mailto:") ? undefined : "_blank"}
-          rel={item.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-          onClick={() => onVisit?.(item.id)}
-          onMouseEnter={() => onHover(item)}
-          onMouseLeave={() => onHover(null)}
-          onFocus={() => onHover(item)}
-          onBlur={() => onHover(null)}
-          className="group relative h-full overflow-hidden rounded-2xl p-4 cursor-pointer flex flex-col justify-between transition-all duration-300"
-          style={isDark ? liquidGlassDark : liquidGlassLight}
+        <SwipeLaunchCard
+          item={item}
+          roundedClass="rounded-2xl"
+          cardStyle={isDark ? liquidGlassDark : liquidGlassLight}
+          onHover={onHover}
+          onVisit={onVisit}
         >
-          {/* Platform-specific subtle background texture */}
-          {item.id === "github" && (
-            <div
-              className="pointer-events-none absolute right-3 bottom-3 grid grid-cols-4 gap-1 opacity-25 group-hover:opacity-45 transition-opacity"
-              aria-hidden="true"
-            >
-              {[0.3, 0.8, 0.5, 1, 0.6, 0.2, 0.9, 0.4].map((op, i) => (
-                <span
-                  key={i}
-                  className="w-2 h-2 rounded-[2px]"
-                  style={{ backgroundColor: isDark ? "#818cf8" : "#3730a3", opacity: op }}
-                />
-              ))}
-            </div>
-          )}
+          <div className="relative h-full p-4 flex flex-col justify-between">
+            {/* Platform-specific subtle background texture */}
+            {item.id === "github" && (
+              <div
+                className="pointer-events-none absolute right-3 bottom-3 grid grid-cols-4 gap-1 opacity-25 group-hover:opacity-45 transition-opacity"
+                aria-hidden="true"
+              >
+                {[0.3, 0.8, 0.5, 1, 0.6, 0.2, 0.9, 0.4].map((op, i) => (
+                  <span
+                    key={i}
+                    className="w-2 h-2 rounded-[2px]"
+                    style={{ backgroundColor: isDark ? "#818cf8" : "#3730a3", opacity: op }}
+                  />
+                ))}
+              </div>
+            )}
 
-          {item.id === "gmail" && (
-            <div
-              className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] opacity-75"
-              style={{
-                background:
-                  "repeating-linear-gradient(135deg, #2563eb 0 10px, transparent 10px 16px, #0ea5e9 16px 26px, transparent 26px 32px)",
-              }}
-            />
-          )}
-
-          {/* Subtle bottom colored accent bar on hover */}
-          <div
-            className="absolute bottom-0 left-5 right-5 h-[2.5px] rounded-t-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-            style={{ background: item.iconBg }}
-          />
-
-          {/* Top Row: 3D Icon + Title + Actions */}
-          <div className="relative z-10 flex items-start justify-between gap-2.5">
-            <div className="flex items-center gap-3 min-w-0">
-              <Icon3DBadge
-                id={item.id}
-                iconBg={item.iconBg}
-                accentHex={item.accentHex}
+            {item.id === "gmail" && (
+              <div
+                className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] opacity-75"
+                style={{
+                  background:
+                    "repeating-linear-gradient(135deg, #2563eb 0 10px, transparent 10px 16px, #0ea5e9 16px 26px, transparent 26px 32px)",
+                }}
               />
+            )}
 
-              <div className="min-w-0 text-left">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 dark:text-white truncate">
-                    {item.title}
-                  </h3>
-                  {item.id === "whatsapp" ? (
-                    <span
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0"
-                      style={{
-                        backgroundColor: isDark
-                          ? "rgba(16, 185, 129, 0.2)"
-                          : "rgba(255, 255, 255, 0.72)",
-                        color: isDark ? "#34d399" : "#047857",
-                        border: "1px solid rgba(16, 185, 129, 0.35)",
-                      }}
-                    >
+            {/* Subtle bottom colored accent bar on hover */}
+            <div
+              className="absolute bottom-0 left-5 right-5 h-[2.5px] rounded-t-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+              style={{ background: item.iconBg }}
+            />
+
+            {/* Top Row: 3D Icon + Title + Actions */}
+            <div className="relative z-10 flex items-start justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <Icon3DBadge
+                  id={item.id}
+                  iconBg={item.iconBg}
+                  accentHex={item.accentHex}
+                />
+
+                <div className="min-w-0 text-left">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 dark:text-white truncate">
+                      {item.title}
+                    </h3>
+                    {item.id === "whatsapp" ? (
                       <span
-                        className="relative inline-flex items-center justify-center shrink-0"
-                        style={{ width: 8, height: 8 }}
-                      >
-                        <span
-                          className="absolute inset-0 rounded-full animate-ping"
-                          style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
-                        />
-                        <svg
-                          width="6"
-                          height="6"
-                          viewBox="0 0 6 6"
-                          className="relative block"
-                          aria-hidden="true"
-                        >
-                          <circle cx="3" cy="3" r="3" fill="#10b981" />
-                        </svg>
-                      </span>
-                      Online
-                    </span>
-                  ) : (
-                    item.badge && (
-                      <span
-                        className="hidden xs:inline-flex text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0"
                         style={{
                           backgroundColor: isDark
-                            ? `${item.accentHex}30`
-                            : "rgba(255, 255, 255, 0.65)",
-                          color: isDark ? "#bae6fd" : item.accentHex,
+                            ? "rgba(16, 185, 129, 0.2)"
+                            : "rgba(16, 185, 129, 0.12)",
+                          color: isDark ? "#34d399" : "#047857",
+                          border: "1px solid rgba(16, 185, 129, 0.35)",
                         }}
                       >
-                        {item.badge}
+                        <span
+                          className="relative inline-flex items-center justify-center shrink-0"
+                          style={{ width: 8, height: 8 }}
+                        >
+                          <span
+                            className="absolute inset-0 rounded-full animate-ping"
+                            style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
+                          />
+                          <svg
+                            width="6"
+                            height="6"
+                            viewBox="0 0 6 6"
+                            className="relative block"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3" cy="3" r="3" fill="#10b981" />
+                          </svg>
+                        </span>
+                        Online
                       </span>
-                    )
-                  )}
+                    ) : (
+                      item.badge && (
+                        <span
+                          className="hidden xs:inline-flex text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md"
+                          style={{
+                            backgroundColor: isDark
+                              ? `${item.accentHex}30`
+                              : `${item.accentHex}14`,
+                            color: isDark ? "#bae6fd" : item.accentHex,
+                          }}
+                        >
+                          {item.badge}
+                        </span>
+                      )
+                    )}
+                  </div>
+                  <p className="text-[11px] font-mono text-slate-800/80 dark:text-slate-300 truncate mt-0.5 font-medium">
+                    {item.handle}
+                  </p>
                 </div>
-                <p className="text-[11px] font-mono text-slate-800/80 dark:text-slate-300 truncate mt-0.5 font-medium">
-                  {item.handle}
-                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {copyValue && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={handleCopy}
+                    title={`Copy ${copyValue}`}
+                    aria-label={`Copy ${copyValue}`}
+                    className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/65 hover:bg-slate-100 text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
+                  >
+                    {copied ? (
+                      <>
+                        <Check size={12} style={{ color: "#10b981" }} />
+                        <span style={{ color: "#047857" }}>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={12} />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                <div className="relative w-8 h-8 rounded-xl border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:text-white transition-all duration-300 shadow-sm">
+                  <div
+                    className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                    style={{ background: item.iconBg }}
+                  />
+                  <ArrowUpRight
+                    size={15}
+                    className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              {copyValue && (
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  title={`Copy ${copyValue}`}
-                  aria-label={`Copy ${copyValue}`}
-                  className="h-8 px-2.5 rounded-xl border border-white/80 dark:border-sky-400/25 bg-white/70 dark:bg-slate-950/65 hover:bg-white text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
-                >
-                  {copied ? (
-                    <>
-                      <Check size={12} style={{ color: "#10b981" }} />
-                      <span style={{ color: "#047857" }}>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              )}
+            {/* Bottom Row: Subtitle + Mini Mascot Sticker on Hover */}
+            <div className="relative z-10 mt-3 flex items-end justify-between gap-2">
+              <p className="text-xs text-slate-800/85 dark:text-slate-200/90 text-left leading-relaxed font-medium">
+                {item.subtitle}
+                {visited && (
+                  <span className="ml-1.5 text-[10px] font-mono text-blue-800 dark:text-sky-300 font-bold">
+                    · Visited ✓
+                  </span>
+                )}
+              </p>
 
-              <div className="relative w-8 h-8 rounded-xl border border-white/80 dark:border-sky-400/25 bg-white/65 dark:bg-slate-950/60 flex items-center justify-center text-slate-700 dark:text-slate-200 group-hover:text-white transition-all duration-300 shadow-sm">
-                <div
-                  className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{ background: item.iconBg }}
-                />
-                <ArrowUpRight
-                  size={15}
-                  className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                />
-              </div>
+              <img
+                src={item.mascot.image}
+                alt={item.mascot.alt}
+                className="w-8 h-8 object-contain opacity-0 scale-75 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-300 shrink-0 pointer-events-none select-none drop-shadow-md"
+                draggable={false}
+              />
             </div>
           </div>
-
-          {/* Bottom Row: Subtitle + Mini Mascot Sticker on Hover */}
-          <div className="relative z-10 mt-3 flex items-end justify-between gap-2">
-            <p className="text-xs text-slate-800/85 dark:text-slate-200/90 text-left leading-relaxed font-medium">
-              {item.subtitle}
-              {visited && (
-                <span className="ml-1.5 text-[10px] font-mono text-blue-800 dark:text-sky-300 font-bold">
-                  · Visited ✓
-                </span>
-              )}
-            </p>
-
-            <img
-              src={item.mascot.image}
-              alt={item.mascot.alt}
-              className="w-8 h-8 object-contain opacity-0 scale-75 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0 transition-all duration-300 shrink-0 pointer-events-none select-none drop-shadow-md"
-              draggable={false}
-            />
-          </div>
-        </a>
+        </SwipeLaunchCard>
       </TiltGlassCard>
     </motion.div>
   );
