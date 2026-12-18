@@ -22,6 +22,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Sparkles,
+  Wrench,
 } from 'lucide-react';
 
 interface NavGroup {
@@ -40,6 +41,7 @@ const navGroups: NavGroup[] = [
       { to: `/${ADMIN_PATH}/dashboard`, icon: LayoutDashboard, label: 'Dashboard' },
       { to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, label: 'Google Analytics' },
       { to: `/${ADMIN_PATH}/logs`, icon: ScrollText, label: 'Website Logs' },
+      { to: `/${ADMIN_PATH}/maintenance`, icon: Wrench, label: 'Maintenance' },
     ],
   },
   {

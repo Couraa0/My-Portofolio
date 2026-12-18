@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Github, FolderKanban, Star, ChevronLeft, Loader2, Cpu, Terminal, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "./AnimatedSection";
-import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
 import { FeaturedProjects } from "./FeaturedProjects";
 
@@ -121,8 +120,8 @@ const Projects = () => {
   const filtered = filter === "All" ? projects : projects.filter((p) => (p.category || []).includes(filter));
 
   return (
-    <>
-      <BioSectionFrame id="projects" className="pt-24 sm:pt-28 pb-12">
+    <section id="projects" className="py-24 bg-background relative z-10 min-h-screen text-left">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         {/* Main Projects Page Title Header */}
         <AnimatedSection>
           <div className="mb-8 pb-6 border-b border-border/60 relative">
@@ -233,7 +232,7 @@ const Projects = () => {
             </motion.div>
           </AnimatePresence>
         )}
-      </BioSectionFrame>
+      </div>
 
       {/* Project Detail Modal Diagnostic Overlap Overlay */}
       {createPortal(
@@ -406,7 +405,7 @@ const Projects = () => {
         </AnimatePresence>,
         document.body
       )}
-    </>
+    </section>
   );
 };
 

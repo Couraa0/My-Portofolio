@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "./AnimatedSection";
-import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import {
   getAchievements,
   type Achievement as DBAchievement,
@@ -145,7 +144,14 @@ export const HomeAchievements = () => {
   ).length;
 
   return (
-    <BioSectionFrame id="home-achievements">
+    <section
+      id="home-achievements"
+      className="py-24 bg-background relative z-10 overflow-hidden text-left border-t border-border/30"
+    >
+      {/* Background glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[500px] aspect-square bg-indigo-500/5 blur-[120px] pointer-events-none rounded-full" />
+
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         {/* Header */}
         <AnimatedSection>
           <div className="text-center mb-6 relative">
@@ -415,7 +421,8 @@ export const HomeAchievements = () => {
             </div>
           </AnimatedSection>
         )}
-    </BioSectionFrame>
+      </div>
+    </section>
   );
 };
 

@@ -1,22 +1,22 @@
-# robots.txt for https://www.mrakha.my.id/
+# robots.txt for https://mrakha.my.id
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /admin-*
-Disallow: /admin-rakha-ganteng
-Disallow: /admin-rakha-ganteng/*
+Disallow: /rakha-admin
+Disallow: /rakha-admin/*
 
 User-agent: Bingbot
 Allow: /
 Disallow: /admin
 Disallow: /admin-*
-Disallow: /admin-rakha-ganteng
-Disallow: /admin-rakha-ganteng/*
+Disallow: /rakha-admin
+Disallow: /rakha-admin/*
 
 User-agent: Applebot
 Allow: /
-Disallow: /admin
-Disallow: /admin-*
+Disallow: /rakha-admin
+Disallow: /rakha-admin-*
 
 User-agent: Twitterbot
 Allow: /
@@ -28,7 +28,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin-*
-Disallow: /admin-rakha-ganteng
-Disallow: /admin-rakha-ganteng/*
+Disallow: /rakha-admin
+Disallow: /rakha-admin/*
 
-Sitemap: https://www.mrakha.my.id/sitemap.xml
+Sitemap: https://mrakha.my.id/sitemap.xml

@@ -659,3 +659,81 @@ export const deleteSocialPost = async (id: string): Promise<void> => {
   });
 };
 
+// ===================== MAINTENANCE SETTINGS =====================
+
+export interface MaintenanceSettings {
+  id: string;
+  is_enabled: boolean;
+  title: string;
+  message: string;
+  estimated_end?: string | null;
+  apply_to_bio?: boolean;
+  show_contact_links?: boolean;
+  updated_at?: string;
+}
+
+export const DEFAULT_MAINTENANCE_SETTINGS: MaintenanceSettings = {
+  id: 'global',
+  is_enabled: false,
+  title: "We're Upgrading Things!",
+  message:
+    "Rakha's portfolio is currently undergoing scheduled maintenance & system upgrades. Please check back again shortly.",
+  estimated_end: null,
+  apply_to_bio: false,
+  show_contact_links: true,
+};
+
+export const isMissingMaintenanceTableError = (err: unknown): boolean => {
+  const e = err as { code?: string; message?: string } | null;
+  if (!e) return false;
+  return (
+    e.code === '42P01' ||
+    e.code === 'PGRST205' ||
+    e.code === 'PGRST116' ||
+    Boolean(e.message?.includes('relation') || e.message?.includes('does not exist') || e.message?.includes('schema cache'))
+  );
+};
+
+export const getMaintenanceSettings = async (): Promise<MaintenanceSettings> => {
+  const { data, error } = await supabase
+    .from('maintenance_settings')
+    .select('*')
+    .eq('id', 'global')
+    .maybeSingle();
+  if (error) throw error;
+  return data ? { ...DEFAULT_MAINTENANCE_SETTINGS, ...data } : DEFAULT_MAINTENANCE_SETTINGS;
+};
+
+export const updateMaintenanceSettings = async (
+  settings: Partial<Omit<MaintenanceSettings, 'id'>>
+): Promise<MaintenanceSettings> => {
+  const payload: MaintenanceSettings = {
+    ...DEFAULT_MAINTENANCE_SETTINGS,
+    ...settings,
+    id: 'global',
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data, error } = await supabase
+    .from('maintenance_settings')
+    .upsert([payload], { onConflict: 'id' })
+    .select()
+    .single();
+  if (error) throw error;
+
+  logActivity({
+    category: 'SYSTEM',
+    level: payload.is_enabled ? 'WARNING' : 'SUCCESS',
+    action: payload.is_enabled
+      ? 'Sistem: Mengaktifkan Mode Maintenance'
+      : 'Sistem: Menonaktifkan Mode Maintenance (Website Online)',
+    details: `Bio ikut maintenance: ${payload.apply_to_bio ? 'Ya' : 'Tidak'} | Title: ${payload.title}`,
+  });
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('maintenanceUpdated', { detail: data }));
+  }
+
+  return data;
+};
+

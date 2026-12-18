@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Code2, FolderKanban, GraduationCap, Timer } from "lucide-react";
 import { getProjects } from "@/lib/supabase";
-import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 
 const stats = [
   { 
@@ -134,10 +133,15 @@ const Stats = () => {
   });
 
   return (
-    <BioSectionFrame>
+    <section className="py-24 relative overflow-hidden bg-background">
+      {/* Mesh and Scanline effect */}
+      <div className="absolute inset-0 mesh-gradient pointer-events-none" />
+      <div className="absolute inset-0 opacity-[0.08] bg-grid pointer-events-none" />
+      
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
           
           {dynamicStats.map((s, i) => {
             const Icon = s.icon;
@@ -218,7 +222,8 @@ const Stats = () => {
             );
           })}
         </motion.div>
-    </BioSectionFrame>
+      </div>
+    </section>
   );
 };
 

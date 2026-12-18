@@ -20,7 +20,6 @@ import { useTheme } from "@/components/theme-provider";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { Toolbar } from "./Toolbar";
-import { getBioNavStyle, getBioWhiteCardStyle, useIsDark } from "@/lib/bioSurface";
 
 const navLinks = [
   { label: "Home", to: "/", icon: Home },
@@ -41,10 +40,15 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { t } = useTranslation();
   const location = useLocation();
-  const isDark = useIsDark();
+
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   useEffect(() => {
     let ticking = false;
@@ -134,11 +138,10 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
           {/* Floating Glass Capsule */}
           <nav
             aria-label="Main navigation"
-            style={getBioNavStyle(isDark, scrolled || modalOpen || mobileOpen)}
-            className={`relative rounded-2xl lg:rounded-full transition-all duration-500 ${
+            className={`relative rounded-2xl lg:rounded-full transition-all duration-500 border ${
               scrolled || modalOpen || mobileOpen
-                ? "px-3 sm:px-4 py-1.5 sm:py-2"
-                : "px-3 sm:px-4 py-2 sm:py-2.5"
+                ? "bg-background/85 dark:bg-slate-950/85 backdrop-blur-2xl border-border/80 dark:border-white/15 shadow-[0_12px_36px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_40px_-8px_rgba(0,0,0,0.65)] px-3 sm:px-4 py-1.5 sm:py-2"
+                : "bg-background/65 dark:bg-slate-950/60 backdrop-blur-xl border-border/60 dark:border-white/10 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_28px_-8px_rgba(0,0,0,0.4)] px-3 sm:px-4 py-2 sm:py-2.5"
             }`}
           >
             {/* Ambient Top Edge Glow */}
@@ -184,14 +187,8 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                   />
                   {/* Compact Availability Dot */}
                   <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: "#34d399" }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2.5 w-2.5 ring-2 ring-background"
-                      style={{ backgroundColor: "#10b981" }}
-                    />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-background" />
                   </span>
                 </div>
 
@@ -307,20 +304,13 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -12, scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                style={getBioWhiteCardStyle(isDark)}
-                className="lg:hidden mt-2.5 rounded-2xl overflow-hidden"
+                className="lg:hidden mt-2.5 rounded-2xl bg-background/95 dark:bg-slate-950/95 backdrop-blur-2xl border border-border/80 dark:border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.18)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.65)] overflow-hidden"
               >
                 <div className="p-4 space-y-4">
                   {/* Top Bar Info */}
                   <div className="flex items-center justify-between pb-2.5 border-b border-border/60 dark:border-white/10">
-                    <span
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold"
-                      style={{ color: isDark ? "#34d399" : "#047857" }}
-                    >
-                      <span
-                        className="w-2 h-2 rounded-full animate-pulse"
-                        style={{ backgroundColor: "#10b981" }}
-                      />
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       <span>{t("Available for Work")}</span>
                     </span>
                     <button

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Mail, Instagram, Linkedin, Github, ExternalLink, Terminal, ShieldAlert, Cpu, Loader2, MessageSquare } from "lucide-react";
 import AnimatedSection from "./AnimatedSection";
-import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -161,7 +160,8 @@ const Contact = () => {
   };
 
   return (
-    <BioSectionFrame id="contact" className="pt-24 sm:pt-28 pb-12">
+    <section id="contact" className="py-24 bg-background relative z-10 text-left">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
 
         {/* Header */}
         <AnimatedSection>
@@ -415,7 +415,8 @@ const Contact = () => {
           </div>
         </AnimatedSection>
 
-    </BioSectionFrame>
+      </div>
+    </section>
   );
 };
 

@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "./AnimatedSection";
-import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { Search, ExternalLink, QrCode, Loader2, ChevronLeft, ChevronRight, Award, ShieldAlert, CheckCircle2, X, Trophy, Medal, ArrowRight, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAchievements, type Achievement as DBAchievement } from "@/lib/supabase";
@@ -134,8 +133,8 @@ export default function Achievements() {
   }, [filteredData]);
 
   return (
-    <>
-      <BioSectionFrame className="pt-24 sm:pt-28 pb-12">
+    <section className="py-24 bg-background relative z-10 min-h-screen text-left">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         
         {/* Title */}
         <AnimatedSection>
@@ -446,7 +445,7 @@ export default function Achievements() {
           </AnimatedSection>
         )}
 
-      </BioSectionFrame>
+      </div>
 
       {/* Full Screen Image Modal */}
       {createPortal(
@@ -486,7 +485,7 @@ export default function Achievements() {
         document.body
       )}
 
-    </>
+    </section>
   );
 }
 

@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import AnimatedSection from "./AnimatedSection";
-import { BioSectionFrame } from "@/components/bio/BioSectionFrame";
 import { GraduationCap, Briefcase, Rocket, Download, Terminal, Settings, ShieldCheck, Loader2, MapPin, Calendar, Users, Code2, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCVLink } from "@/hooks/useCVLink";
@@ -115,7 +114,16 @@ const About = () => {
   ];
 
   return (
-    <BioSectionFrame id="about">
+    <section id="about" className="py-24 bg-background relative overflow-hidden text-left">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[700px] h-px"
+        style={{ background: "linear-gradient(90deg, transparent, hsl(215 100% 55% / 0.25), transparent)" }} />
+
+      {/* Glow Orbs */}
+      <div className="absolute top-1/3 left-0 w-64 sm:w-96 h-64 sm:h-96 bg-blue-500/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-10 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-indigo-500/5 blur-[120px] rounded-full pointer-events-none" />
+
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        
         {/* Header */}
         <AnimatedSection>
           <div className="text-center mb-16 relative">
@@ -491,7 +499,8 @@ const About = () => {
           </div>
         )}
 
-    </BioSectionFrame>
+      </div>
+    </section>
   );
 };
 

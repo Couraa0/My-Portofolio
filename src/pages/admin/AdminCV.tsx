@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getCVSettings, updateCVSettings, uploadCV, deleteCVFile, type CVSettings } from '@/lib/supabase';
+import { getCVSettings, updateCVSettings, uploadCV, deleteCVFile } from '@/lib/supabase';
 import { toast } from 'sonner';
 import {
   FileText,
@@ -7,16 +7,75 @@ import {
   Loader2,
   AlertTriangle,
   Globe,
-  Check,
   RefreshCw,
   Copy,
   Upload,
   ExternalLink,
-  Info,
   CheckCircle2,
-  Sparkles,
   FileCheck,
 } from 'lucide-react';
+
+interface CVCardConfig {
+  id: 'cv_en' | 'cv_id';
+  lang: 'en' | 'id';
+  title: string;
+  subtitle: string;
+  badgeText: string;
+  badgeStyle: React.CSSProperties;
+  iconBgStyle: React.CSSProperties;
+  hoverBorderClass: string;
+  linkColorClass: string;
+  uploadTitle: string;
+  icon: typeof Globe;
+}
+
+const CV_CARDS: CVCardConfig[] = [
+  {
+    id: 'cv_en',
+    lang: 'en',
+    title: 'CV (English / Default)',
+    subtitle: 'Digunakan saat pengunjung memilih Bahasa Inggris',
+    badgeText: 'Default',
+    badgeStyle: {
+      backgroundColor: '#eff6ff',
+      color: '#1d4ed8',
+      borderColor: '#bfdbfe',
+    },
+    iconBgStyle: {
+      backgroundColor: '#eff6ff',
+      color: '#2563eb',
+      borderColor: '#dbeafe',
+    },
+    hoverBorderClass: 'hover:border-blue-300',
+    linkColorClass: 'text-blue-600 hover:text-blue-800',
+    uploadTitle: 'Sedang mengunggah file PDF English...',
+    icon: Globe,
+  },
+  {
+    id: 'cv_id',
+    lang: 'id',
+    title: 'CV (Bahasa Indonesia)',
+    subtitle: 'Digunakan saat pengunjung memilih Bahasa Indonesia',
+    badgeText: 'ID Version',
+    badgeStyle: {
+      backgroundColor: '#ecfdf5',
+      color: '#047857',
+      borderColor: '#a7f3d0',
+    },
+    iconBgStyle: {
+      backgroundColor: '#ecfdf5',
+      color: '#059669',
+      borderColor: '#d1fae5',
+    },
+    hoverBorderClass: 'hover:border-emerald-300',
+    linkColorClass: 'text-emerald-600 hover:text-emerald-800',
+    uploadTitle: 'Sedang mengunggah file PDF Indonesia...',
+    icon: FileCheck,
+  },
+];
+
+const inputBaseClass =
+  'w-full rounded-xl border-[1.5px] border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all hover:border-slate-300 hover:bg-white focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/10';
 
 export default function AdminCV() {
   const [links, setLinks] = useState<{ cv_en: string; cv_id: string }>({
@@ -25,8 +84,10 @@ export default function AdminCV() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploadingEn, setUploadingEn] = useState(false);
-  const [uploadingId, setUploadingId] = useState(false);
+  const [uploading, setUploading] = useState<{ en: boolean; id: boolean }>({
+    en: false,
+    id: false,
+  });
   const [error, setError] = useState<string | null>(null);
   const [tableMissing, setTableMissing] = useState(false);
 
@@ -42,12 +103,17 @@ export default function AdminCV() {
         if (item.id === 'cv_id') mapped.cv_id = item.url;
       });
       setLinks(mapped);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const e = err as { code?: string; message?: string };
       console.error('Error fetching CV links:', err);
-      if (err.code === 'PGRST116' || err.message?.includes('relation') || err.message?.includes('does not exist')) {
+      if (
+        e?.code === 'PGRST116' ||
+        e?.message?.includes('relation') ||
+        e?.message?.includes('does not exist')
+      ) {
         setTableMissing(true);
       } else {
-        setError(err.message || 'Gagal memuat data CV.');
+        setError(e?.message || 'Gagal memuat data CV.');
       }
     } finally {
       setLoading(false);
@@ -68,14 +134,18 @@ export default function AdminCV() {
       ]);
       toast.success('Link CV berhasil diperbarui!');
       fetchCVLinks();
-    } catch (err: any) {
-      toast.error('Gagal menyimpan link CV: ' + err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan';
+      toast.error('Gagal menyimpan link CV: ' + msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, lang: 'en' | 'id') => {
+  const handleFileUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    lang: 'en' | 'id'
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -84,8 +154,7 @@ export default function AdminCV() {
       return;
     }
 
-    if (lang === 'en') setUploadingEn(true);
-    else setUploadingId(true);
+    setUploading((prev) => ({ ...prev, [lang]: true }));
 
     try {
       const oldUrl = lang === 'en' ? links.cv_en : links.cv_id;
@@ -96,12 +165,14 @@ export default function AdminCV() {
         ...prev,
         [lang === 'en' ? 'cv_en' : 'cv_id']: newUrl,
       }));
-      toast.success(`File CV (${lang === 'en' ? 'English' : 'Indonesia'}) berhasil diunggah!`);
-    } catch (err: any) {
-      toast.error('Gagal mengunggah file CV: ' + err.message);
+      toast.success(
+        `File CV (${lang === 'en' ? 'English' : 'Indonesia'}) berhasil diunggah!`
+      );
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan';
+      toast.error('Gagal mengunggah file CV: ' + msg);
     } finally {
-      if (lang === 'en') setUploadingEn(false);
-      else setUploadingId(false);
+      setUploading((prev) => ({ ...prev, [lang]: false }));
       e.target.value = '';
     }
   };
@@ -127,6 +198,8 @@ ON CONFLICT (id) DO NOTHING;`;
     toast.success('Query SQL berhasil disalin!');
   };
 
+  const isUploadingAny = uploading.en || uploading.id;
+
   return (
     <div className="admin-section">
       {/* Page Hero Header */}
@@ -147,31 +220,26 @@ ON CONFLICT (id) DO NOTHING;`;
             </div>
           </div>
           <div className="page-hero-actions">
-            <button className="btn-secondary" onClick={fetchCVLinks} disabled={loading}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={fetchCVLinks}
+              disabled={loading}
+            >
               <RefreshCw size={16} className={loading ? 'spin' : ''} />
               Refresh
             </button>
             <button
               id="save-cv-btn"
+              type="button"
               className="btn-primary"
-              onClick={handleSave as any}
-              disabled={saving || uploadingEn || uploadingId}
+              onClick={handleSave}
+              disabled={saving || isUploadingAny || loading || tableMissing}
             >
               {saving ? <Loader2 size={16} className="spin" /> : <Save size={16} />}
               {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Info Guide Card */}
-      <div className="p-4 rounded-xl border border-blue-200/80 bg-blue-50/50 flex gap-3 items-start text-xs text-blue-900 shadow-sm">
-        <Info size={18} className="mt-0.5 shrink-0 text-blue-600" />
-        <div className="flex-1">
-          <strong className="text-sm font-bold text-blue-950 block mb-1">Informasi Sinkronisasi CV Portofolio:</strong>
-          <p className="text-blue-800 leading-relaxed">
-            Tombol <span className="font-semibold text-blue-900">"Download CV"</span> di halaman utama dan header website akan otomatis mengarahkan pengunjung ke versi CV yang sesuai dengan pilihan bahasa aktif mereka (<span className="font-semibold text-blue-900">English</span> atau <span className="font-semibold text-blue-900">Bahasa Indonesia</span>).
-          </p>
         </div>
       </div>
 
@@ -188,15 +256,22 @@ ON CONFLICT (id) DO NOTHING;`;
               <AlertTriangle size={22} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base mb-1">Tabel Database Belum Dibuat</h3>
+              <h3 className="font-bold text-slate-900 text-base mb-1">
+                Tabel Database Belum Dibuat
+              </h3>
               <p className="text-sm text-slate-600">
-                Tabel <code className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs border border-slate-200">cv_settings</code> belum ditemukan di Supabase. Silakan jalankan query di bawah pada Supabase SQL Editor.
+                Tabel{' '}
+                <code className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs border border-slate-200">
+                  cv_settings
+                </code>{' '}
+                belum ditemukan di Supabase. Silakan jalankan query di bawah pada Supabase SQL Editor.
               </p>
             </div>
           </div>
 
           <div className="relative rounded-xl border border-slate-200 bg-slate-900 p-4 text-slate-200">
             <button
+              type="button"
               onClick={copySQL}
               className="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-all"
             >
@@ -220,7 +295,7 @@ ON CONFLICT (id) DO NOTHING;`}
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSave} className="space-y-6">
+        <form onSubmit={handleSave} className="space-y-5">
           {error && (
             <div className="form-error flex items-center gap-2">
               <AlertTriangle size={18} />
@@ -229,186 +304,155 @@ ON CONFLICT (id) DO NOTHING;`}
           )}
 
           {/* 2-Column CV Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+            {CV_CARDS.map((card) => {
+              const Icon = card.icon;
+              const value = links[card.id];
+              const isUploading = uploading[card.lang];
+              const inputId = `cv-url-${card.lang}`;
+              const fileInputId = `file-${card.lang}`;
 
-            {/* English CV Card */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-blue-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-                      <Globe size={22} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base">CV (English / Default)</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Digunakan saat pengunjung memilih bahasa Inggris</p>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    Default
-                  </span>
-                </div>
-
-                <div className="form-group mb-4">
-                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 flex items-center justify-between">
-                    <span>Tautan URL CV *</span>
-                    {links.cv_en && (
-                      <a
-                        href={links.cv_en}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 font-bold text-xs"
-                      >
-                        <ExternalLink size={12} /> Buka Link
-                      </a>
-                    )}
-                  </label>
-                  <input
-                    type="url"
-                    className="form-input"
-                    value={links.cv_en}
-                    onChange={(e) => setLinks((prev) => ({ ...prev, cv_en: e.target.value }))}
-                    placeholder="https://drive.google.com/file/d/.../view atau URL PDF"
-                    required
-                  />
-                </div>
-
-                {/* Dropzone Upload */}
-                <div>
-                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 block">
-                    Unggah File PDF Baru (Otomatis Update Tautan)
-                  </label>
-                  <div
-                    onClick={() => document.getElementById('file-en')?.click()}
-                    className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
-                      uploadingEn
-                        ? 'border-blue-400 bg-blue-50/50'
-                        : 'border-slate-300 hover:border-blue-500 hover:bg-blue-50/30 bg-slate-50/50'
-                    }`}
-                  >
-                    {uploadingEn ? (
-                      <div className="flex flex-col items-center gap-1.5">
-                        <Loader2 size={24} className="spin text-blue-600" />
-                        <p className="text-xs font-bold text-blue-700">Sedang mengunggah file PDF English...</p>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-1.5">
-                        <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
-                          <Upload size={18} />
+              return (
+                <div
+                  key={card.id}
+                  className={`bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm ${card.hoverBorderClass} transition-all flex flex-col justify-between gap-4`}
+                >
+                  <div className="space-y-5">
+                    {/* Card Header */}
+                    <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+                          style={card.iconBgStyle}
+                        >
+                          <Icon size={21} />
                         </div>
-                        <p className="text-xs font-bold text-slate-700">Klik di sini untuk upload PDF baru</p>
-                        <span className="text-[11px] text-slate-400">Format PDF • Maksimal 10MB</span>
-                      </div>
-                    )}
-                  </div>
-                  <input
-                    id="file-en"
-                    type="file"
-                    accept=".pdf"
-                    className="hidden"
-                    onChange={(e) => handleFileUpload(e, 'en')}
-                    disabled={uploadingEn}
-                  />
-                </div>
-              </div>
-
-              {links.cv_en?.includes('/storage/v1/object/public/') && (
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
-                  <CheckCircle2 size={15} />
-                  <span>File tersimpan aman di Supabase Storage</span>
-                </div>
-              )}
-            </div>
-
-            {/* Indonesian CV Card */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:border-emerald-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
-                      <FileCheck size={22} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-base">CV (Bahasa Indonesia)</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Digunakan saat pengunjung memilih Bahasa Indonesia</p>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    ID Version
-                  </span>
-                </div>
-
-                <div className="form-group mb-4">
-                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 flex items-center justify-between">
-                    <span>Tautan URL CV *</span>
-                    {links.cv_id && (
-                      <a
-                        href={links.cv_id}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-800 font-bold text-xs"
-                      >
-                        <ExternalLink size={12} /> Buka Link
-                      </a>
-                    )}
-                  </label>
-                  <input
-                    type="url"
-                    className="form-input"
-                    value={links.cv_id}
-                    onChange={(e) => setLinks((prev) => ({ ...prev, cv_id: e.target.value }))}
-                    placeholder="https://drive.google.com/file/d/.../view atau URL PDF"
-                    required
-                  />
-                </div>
-
-                {/* Dropzone Upload */}
-                <div>
-                  <label className="form-label text-slate-800 font-semibold text-xs mb-1.5 block">
-                    Unggah File PDF Baru (Otomatis Update Tautan)
-                  </label>
-                  <div
-                    onClick={() => document.getElementById('file-id')?.click()}
-                    className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
-                      uploadingId
-                        ? 'border-emerald-400 bg-emerald-50/50'
-                        : 'border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/30 bg-slate-50/50'
-                    }`}
-                  >
-                    {uploadingId ? (
-                      <div className="flex flex-col items-center gap-1.5">
-                        <Loader2 size={24} className="spin text-emerald-600" />
-                        <p className="text-xs font-bold text-emerald-700">Sedang mengunggah file PDF Indonesia...</p>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-1.5">
-                        <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                          <Upload size={18} />
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-slate-900 text-sm sm:text-base truncate">
+                            {card.title}
+                          </h3>
+                          <p className="text-xs text-slate-500 mt-0.5 leading-snug">
+                            {card.subtitle}
+                          </p>
                         </div>
-                        <p className="text-xs font-bold text-slate-700">Klik di sini untuk upload PDF baru</p>
-                        <span className="text-[11px] text-slate-400">Format PDF • Maksimal 10MB</span>
                       </div>
+                      <span
+                        className="text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0"
+                        style={card.badgeStyle}
+                      >
+                        {card.badgeText}
+                      </span>
+                    </div>
+
+                    {/* URL Input */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor={inputId}
+                          className="block text-xs font-bold text-slate-700"
+                        >
+                          Tautan URL CV <span className="text-rose-500">*</span>
+                        </label>
+                        {value && (
+                          <a
+                            href={value}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={`inline-flex items-center gap-1 font-bold text-xs ${card.linkColorClass}`}
+                          >
+                            <ExternalLink size={12} />
+                            <span>Buka Link</span>
+                          </a>
+                        )}
+                      </div>
+                      <input
+                        id={inputId}
+                        type="url"
+                        className={inputBaseClass}
+                        value={value}
+                        onChange={(e) =>
+                          setLinks((prev) => ({
+                            ...prev,
+                            [card.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="https://drive.google.com/file/d/.../view atau URL PDF"
+                        required
+                      />
+                    </div>
+
+                    {/* Dropzone Upload */}
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-bold text-slate-700">
+                        Unggah File PDF Baru (Otomatis Update Tautan)
+                      </span>
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => document.getElementById(fileInputId)?.click()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            document.getElementById(fileInputId)?.click();
+                          }
+                        }}
+                        className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
+                          isUploading
+                            ? 'border-blue-400 bg-blue-50/50'
+                            : 'border-slate-200 hover:border-blue-400 hover:bg-slate-50 bg-slate-50/60'
+                        }`}
+                      >
+                        {isUploading ? (
+                          <div className="flex flex-col items-center gap-1.5">
+                            <Loader2 size={24} className="spin text-blue-600" />
+                            <p className="text-xs font-bold text-blue-700">
+                              {card.uploadTitle}
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-1.5">
+                            <div
+                              className="w-10 h-10 rounded-full border flex items-center justify-center"
+                              style={card.iconBgStyle}
+                            >
+                              <Upload size={18} />
+                            </div>
+                            <p className="text-xs font-bold text-slate-700">
+                              Klik di sini untuk upload PDF baru
+                            </p>
+                            <span className="text-[11px] text-slate-400">
+                              Format PDF • Maksimal 10MB
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <input
+                        id={fileInputId}
+                        type="file"
+                        accept=".pdf"
+                        className="hidden"
+                        onChange={(e) => handleFileUpload(e, card.lang)}
+                        disabled={isUploading}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Storage Status Footer */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    {value?.includes('/storage/v1/object/public/') ? (
+                      <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                        <CheckCircle2 size={15} />
+                        <span>Tersimpan di Supabase Storage</span>
+                      </span>
+                    ) : (
+                      <span className="text-slate-400 font-medium">
+                        {value ? 'Menggunakan tautan eksternal' : 'Belum ada tautan diatur'}
+                      </span>
                     )}
                   </div>
-                  <input
-                    id="file-id"
-                    type="file"
-                    accept=".pdf"
-                    className="hidden"
-                    onChange={(e) => handleFileUpload(e, 'id')}
-                    disabled={uploadingId}
-                  />
                 </div>
-              </div>
-
-              {links.cv_id?.includes('/storage/v1/object/public/') && (
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
-                  <CheckCircle2 size={15} />
-                  <span>File tersimpan aman di Supabase Storage</span>
-                </div>
-              )}
-            </div>
-
+              );
+            })}
           </div>
         </form>
       )}
