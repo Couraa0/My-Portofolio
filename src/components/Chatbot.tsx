@@ -352,14 +352,23 @@ export default function Chatbot() {
           style={{ background: "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%))" }}
           aria-label="Open AI Chatbot"
         >
-          <video
-            src="/Coura-Gif.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-14 h-14 object-cover rounded-full"
-          />
+          {open ? (
+            <img
+              src="/Coura.png"
+              alt="Coura AI"
+              className="w-14 h-14 object-contain p-1.5 rounded-full bg-white dark:bg-slate-900 select-none"
+              draggable={false}
+            />
+          ) : (
+            <video
+              src="/Coura-Gif.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-14 h-14 object-cover rounded-full"
+            />
+          )}
         </motion.button>
       </div>
 
@@ -382,13 +391,11 @@ export default function Chatbot() {
                 <div
                   className="w-9 h-9 rounded-full overflow-hidden shadow-md shadow-blue-500/20 shrink-0 bg-card border border-border/80 flex items-center justify-center"
                 >
-                  <video
-                    src="/Coura-Gif.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover"
+                  <img
+                    src="/Coura.png"
+                    alt="Coura AI"
+                    className="w-full h-full object-contain p-0.5 select-none"
+                    draggable={false}
                   />
                 </div>
                 <div>
@@ -421,13 +428,11 @@ export default function Chatbot() {
                   <div
                     className="w-14 h-14 rounded-full overflow-hidden shadow-lg shadow-blue-500/20 mb-4 bg-card border border-border/80 flex items-center justify-center"
                   >
-                    <video
-                      src="/Coura-Gif.mp4"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
+                    <img
+                      src="/Coura - Halo.png"
+                      alt="Coura mascot waving"
+                      className="w-full h-full object-contain p-1 select-none"
+                      draggable={false}
                     />
                   </div>
                   <h4 className="font-heading font-bold text-base text-foreground mb-1">
@@ -473,13 +478,11 @@ export default function Chatbot() {
                     <div
                       className="w-6 h-6 rounded-full overflow-hidden shrink-0 mr-2 mt-1 shadow-sm bg-card border border-border/80 flex items-center justify-center"
                     >
-                      <video
-                        src="/Coura-Gif.mp4"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover"
+                      <img
+                        src="/Coura.png"
+                        alt="Coura"
+                        className="w-full h-full object-contain p-0.5 select-none"
+                        draggable={false}
                       />
                     </div>
                   )}
@@ -538,13 +541,11 @@ export default function Chatbot() {
                   <div
                     className="w-6 h-6 rounded-full overflow-hidden shrink-0 mr-2 mt-1 bg-card border border-border/80 flex items-center justify-center shadow-sm"
                   >
-                    <video
-                      src="/Coura-Gif.mp4"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
+                    <img
+                      src="/Coura.png"
+                      alt="Coura typing"
+                      className="w-full h-full object-contain p-0.5 select-none"
+                      draggable={false}
                     />
                   </div>
                   <div className="rounded-2xl px-4 py-3 bg-card border border-border rounded-bl-sm flex items-center gap-1.5 shadow-sm">
