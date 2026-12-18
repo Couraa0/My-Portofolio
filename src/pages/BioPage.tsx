@@ -144,7 +144,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
     try {
       await navigator.clipboard.writeText(BIO_PROFILE.bioUrl);
       setCopiedUrl(true);
-      toast.success("bio.mrakha.my.id link copied to clipboard!");
+      toast.success("Link copied to clipboard!");
       setTimeout(() => setCopiedUrl(false), 2000);
     } catch {
       toast.error("Failed to copy link.");
@@ -235,50 +235,50 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
   const heroCardStyle = isDark
     ? {
-        background:
-          "linear-gradient(145deg, rgba(14, 34, 70, 0.85) 0%, rgba(7, 20, 44, 0.78) 100%)",
-        backdropFilter: "blur(24px) saturate(170%)",
-        WebkitBackdropFilter: "blur(24px) saturate(170%)",
-        border: "1px solid rgba(125, 211, 252, 0.24)",
-        boxShadow:
-          "0 24px 55px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
-      }
+      background:
+        "linear-gradient(145deg, rgba(14, 34, 70, 0.85) 0%, rgba(7, 20, 44, 0.78) 100%)",
+      backdropFilter: "blur(24px) saturate(170%)",
+      WebkitBackdropFilter: "blur(24px) saturate(170%)",
+      border: "1px solid rgba(125, 211, 252, 0.24)",
+      boxShadow:
+        "0 24px 55px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+    }
     : {
-        background: "rgba(255, 255, 255, 0.97)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255, 255, 255, 1)",
-        boxShadow:
-          "0 22px 50px -15px rgba(3, 105, 161, 0.28), inset 0 1px 0 rgba(255, 255, 255, 1)",
-      };
+      background: "rgba(255, 255, 255, 0.97)",
+      backdropFilter: "blur(20px)",
+      WebkitBackdropFilter: "blur(20px)",
+      border: "1px solid rgba(255, 255, 255, 1)",
+      boxShadow:
+        "0 22px 50px -15px rgba(3, 105, 161, 0.28), inset 0 1px 0 rgba(255, 255, 255, 1)",
+    };
 
   const navGlassStyle = isDark
     ? {
-        background: "rgba(9, 24, 52, 0.82)",
-        backdropFilter: "blur(22px) saturate(170%)",
-        WebkitBackdropFilter: "blur(22px) saturate(170%)",
-        border: "1px solid rgba(125, 211, 252, 0.24)",
-        boxShadow: "0 14px 36px -8px rgba(0, 0, 0, 0.55)",
-      }
+      background: "rgba(9, 24, 52, 0.82)",
+      backdropFilter: "blur(22px) saturate(170%)",
+      WebkitBackdropFilter: "blur(22px) saturate(170%)",
+      border: "1px solid rgba(125, 211, 252, 0.24)",
+      boxShadow: "0 14px 36px -8px rgba(0, 0, 0, 0.55)",
+    }
     : {
-        background: "rgba(255, 255, 255, 0.96)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255, 255, 255, 1)",
-        boxShadow:
-          "0 14px 36px -8px rgba(3, 105, 161, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1)",
-      };
+      background: "rgba(255, 255, 255, 0.96)",
+      backdropFilter: "blur(20px)",
+      WebkitBackdropFilter: "blur(20px)",
+      border: "1px solid rgba(255, 255, 255, 1)",
+      boxShadow:
+        "0 14px 36px -8px rgba(3, 105, 161, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1)",
+    };
 
   return (
     <>
       <Helmet>
-        <title>Muhammad Rakha Syamputra — Official Links Hub | bio.mrakha.my.id</title>
+        <title>Official Links Hub | Muhammad Rakha Syamputra</title>
         <meta
           name="description"
           content="Official links hub for Muhammad Rakha Syamputra (IT Project Manager, Product Manager & Software Developer). Connect via Portfolio, LinkedIn, GitHub, Instagram, Gmail, and WhatsApp."
         />
         <link rel="canonical" href="https://bio.mrakha.my.id/" />
-        <meta property="og:title" content="Muhammad Rakha Syamputra — Official Links Hub" />
+        <meta property="og:title" content="Official Links Hub | Muhammad Rakha Syamputra" />
         <meta
           property="og:description"
           content="IT Project Manager · Product Manager · Software Developer. Connect directly with Rakha."
@@ -378,351 +378,350 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
             {/* Left Column: Hero Flip/Swipe Card */}
             <div className="lg:col-span-5" style={{ perspective: 1400 }}>
               <motion.div
-              animate={{ rotateY: (isFlipped ? 180 : 0) + panTilt }}
-              transition={
-                panTilt !== 0
-                  ? { duration: 0.05 }
-                  : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
-              }
-              onPan={(_e, info) => {
-                if (Math.abs(info.offset.x) > 8) {
-                  const clamped = Math.max(-28, Math.min(28, info.offset.x * 0.22));
-                  setPanTilt(clamped);
+                animate={{ rotateY: (isFlipped ? 180 : 0) + panTilt }}
+                transition={
+                  panTilt !== 0
+                    ? { duration: 0.05 }
+                    : { duration: 0.45, ease: [0.22, 1, 0.36, 1] }
                 }
-              }}
-              onPanEnd={(_e, info) => {
-                setPanTilt(0);
-                if (Math.abs(info.offset.x) >= 48 || Math.abs(info.velocity.x) >= 350) {
-                  heroSwipedRef.current = true;
-                  setIsFlipped((prev) => !prev);
-                  setTimeout(() => {
-                    heroSwipedRef.current = false;
-                  }, 160);
-                }
-              }}
-              style={{ transformStyle: "preserve-3d", touchAction: "pan-y" }}
-              className="relative w-full"
-            >
-              {/* ═════ FRONT FACE: SIMPLE MODERN HERO ═════ */}
-              <section
-                onClick={() => {
-                  if (heroSwipedRef.current) return;
-                  setIsFlipped(true);
-                }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setIsFlipped(true);
+                onPan={(_e, info) => {
+                  if (Math.abs(info.offset.x) > 8) {
+                    const clamped = Math.max(-28, Math.min(28, info.offset.x * 0.22));
+                    setPanTilt(clamped);
                   }
                 }}
-                aria-label="Rakha profile card — click or swipe to flip to QR code"
-                className="relative rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none overflow-hidden"
-                style={{
-                  ...heroCardStyle,
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
-                  pointerEvents: isFlipped ? "none" : "auto",
+                onPanEnd={(_e, info) => {
+                  setPanTilt(0);
+                  if (Math.abs(info.offset.x) >= 48 || Math.abs(info.velocity.x) >= 350) {
+                    heroSwipedRef.current = true;
+                    setIsFlipped((prev) => !prev);
+                    setTimeout(() => {
+                      heroSwipedRef.current = false;
+                    }, 160);
+                  }
                 }}
+                style={{ transformStyle: "preserve-3d", touchAction: "pan-y" }}
+                className="relative w-full"
               >
-                {/* Thin Top Accent Bar */}
-                <div
-                  className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, hsl(250 84% 60%), hsl(196 100% 47%), hsl(344 85% 60%), hsl(37 100% 50%))",
+                {/* ═════ FRONT FACE: SIMPLE MODERN HERO ═════ */}
+                <section
+                  onClick={() => {
+                    if (heroSwipedRef.current) return;
+                    setIsFlipped(true);
                   }}
-                />
-
-                {/* Top Meta Row: Status & Flip Hint */}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold border"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setIsFlipped(true);
+                    }
+                  }}
+                  aria-label="Rakha profile card — click or swipe to flip to QR code"
+                  className="relative rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none overflow-hidden"
+                  style={{
+                    ...heroCardStyle,
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    pointerEvents: isFlipped ? "none" : "auto",
+                  }}
+                >
+                  {/* Thin Top Accent Bar */}
+                  <div
+                    className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
                     style={{
-                      backgroundColor: isDark
-                        ? "rgba(16, 185, 129, 0.14)"
-                        : "rgba(16, 185, 129, 0.1)",
-                      borderColor: "rgba(16, 185, 129, 0.28)",
-                      color: isDark ? "#34d399" : "#047857",
+                      background:
+                        "linear-gradient(90deg, hsl(250 84% 60%), hsl(196 100% 47%), hsl(344 85% 60%), hsl(37 100% 50%))",
                     }}
-                  >
+                  />
+
+                  {/* Top Meta Row: Status & Flip Hint */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
                     <span
-                      className="relative inline-flex items-center justify-center shrink-0"
-                      style={{ width: 8, height: 8 }}
-                    >
-                      <span
-                        className="absolute inset-0 rounded-full animate-ping"
-                        style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
-                      />
-                      <svg
-                        width="6"
-                        height="6"
-                        viewBox="0 0 6 6"
-                        className="relative block"
-                        aria-hidden="true"
-                      >
-                        <circle cx="3" cy="3" r="3" fill="#10b981" />
-                      </svg>
-                    </span>
-                    Available for Work
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
-                    <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
-                    <span>Tap / Swipe Flip</span>
-                  </span>
-                </div>
-
-                {/* Clean Centered Profile Identity */}
-                <div className="mt-4 flex flex-col items-center text-center">
-                  {/* Minimalist Portrait with Floating Coura Video Orb */}
-                  <div className="relative">
-                    <div
-                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[2.5px] shadow-lg"
+                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold border"
                       style={{
-                        background:
-                          "linear-gradient(135deg, #2563eb 0%, #38bdf8 50%, #6366f1 100%)",
+                        backgroundColor: isDark
+                          ? "rgba(16, 185, 129, 0.14)"
+                          : "rgba(16, 185, 129, 0.1)",
+                        borderColor: "rgba(16, 185, 129, 0.28)",
+                        color: isDark ? "#34d399" : "#047857",
                       }}
                     >
-                      <div className="w-full h-full rounded-full bg-slate-50 dark:bg-slate-900 overflow-hidden flex items-end justify-center">
-                        <img
-                          src="/Rakha-Formal-NoBg.png"
-                          alt={BIO_PROFILE.name}
-                          className="w-full h-full object-contain object-bottom scale-110 select-none"
-                          draggable={false}
+                      <span
+                        className="relative inline-flex items-center justify-center shrink-0"
+                        style={{ width: 8, height: 8 }}
+                      >
+                        <span
+                          className="absolute inset-0 rounded-full animate-ping"
+                          style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
+                        />
+                        <svg
+                          width="6"
+                          height="6"
+                          viewBox="0 0 6 6"
+                          className="relative block"
+                          aria-hidden="true"
+                        >
+                          <circle cx="3" cy="3" r="3" fill="#10b981" />
+                        </svg>
+                      </span>
+                      Available for Work
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
+                      <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
+                      <span>Tap / Swipe Flip</span>
+                    </span>
+                  </div>
+
+                  {/* Clean Centered Profile Identity */}
+                  <div className="mt-4 flex flex-col items-center text-center">
+                    {/* Minimalist Portrait with Floating Coura Video Orb */}
+                    <div className="relative">
+                      <div
+                        className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[2.5px] shadow-lg"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #2563eb 0%, #38bdf8 50%, #6366f1 100%)",
+                        }}
+                      >
+                        <div className="w-full h-full rounded-full bg-slate-50 dark:bg-slate-900 overflow-hidden flex items-end justify-center">
+                          <img
+                            src="/Rakha-Formal-NoBg.png"
+                            alt={BIO_PROFILE.name}
+                            className="w-full h-full object-contain object-bottom scale-110 select-none"
+                            draggable={false}
+                          />
+                        </div>
+                      </div>
+
+                      <div
+                        className="w-9 h-9 rounded-full overflow-hidden absolute -bottom-1 -right-1 border-2 border-white dark:border-slate-900 shadow-md bg-white pointer-events-none select-none"
+                      >
+                        <video
+                          src="/Coura-Gif.mp4"
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
                         />
                       </div>
                     </div>
 
-                    <div
-                      className="w-9 h-9 rounded-full overflow-hidden absolute -bottom-1 -right-1 border-2 border-white dark:border-slate-900 shadow-md bg-white pointer-events-none select-none"
-                    >
-                      <video
-                        src="/Coura-Gif.mp4"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover"
+                    {/* Name & Verified */}
+                    <h1 className="mt-3.5 font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white flex items-center justify-center gap-1.5">
+                      <span>{BIO_PROFILE.name}</span>
+                      <CheckCircle2
+                        size={17}
+                        className="text-blue-600 dark:text-sky-400 shrink-0 fill-blue-500/15"
+                        aria-label="Verified"
                       />
+                    </h1>
+
+                    {/* Fixed-width Role Pill & Location */}
+                    <div className="mt-2.5 flex flex-col items-center gap-1.5">
+                      <div className="inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300">
+                        <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                        <span className="inline-block w-[158px] text-center whitespace-nowrap overflow-hidden">
+                          <TypingRole roles={BIO_PROFILE.roles} />
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <MapPin size={11} className="text-blue-600 dark:text-sky-400" />
+                        {BIO_PROFILE.location}
+                      </span>
+                    </div>
+
+                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-2.5 max-w-md leading-relaxed">
+                      {BIO_PROFILE.tagline}
+                    </p>
+
+                    {/* Primary Action CTAs */}
+                    <div
+                      className="mt-4 flex flex-wrap items-center justify-center gap-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <a
+                        href={BIO_PROFILE.portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackBioClick("Hero: Explore Portfolio", BIO_PROFILE.portfolioUrl)}
+                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)",
+                        }}
+                      >
+                        <span>Explore Portfolio</span>
+                        <ExternalLink size={12} />
+                      </a>
+
+                      <a
+                        href={cvLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackBioClick("Hero: View Resume", cvLink)}
+                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
+                      >
+                        <FileText size={13} className="text-blue-600 dark:text-sky-400" />
+                        <span>View Resume</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={handleSaveContact}
+                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
+                      >
+                        <UserPlus size={13} className="text-blue-600 dark:text-sky-400" />
+                        <span>Save Contact</span>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Name & Verified */}
-                  <h1 className="mt-3.5 font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white flex items-center justify-center gap-1.5">
-                    <span>{BIO_PROFILE.name}</span>
-                    <CheckCircle2
-                      size={17}
-                      className="text-blue-600 dark:text-sky-400 shrink-0 fill-blue-500/15"
-                      aria-label="Verified"
+                  {/* Interactive Coura Mascot Companion (Stop Propagation so poking Coura works) */}
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <CouraCompanion
+                      mood={activeMood}
+                      isDark={isDark}
+                      onPoke={handlePokeCoura}
+                      pokeCount={pokeCount}
                     />
-                  </h1>
+                  </div>
+                </section>
 
-                  {/* Fixed-width Role Pill & Location */}
-                  <div className="mt-2.5 flex flex-col items-center gap-1.5">
-                    <div className="inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300">
-                      <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
-                      <span className="inline-block w-[158px] text-center whitespace-nowrap overflow-hidden">
-                        <TypingRole roles={BIO_PROFILE.roles} />
-                      </span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      <MapPin size={11} className="text-blue-600 dark:text-sky-400" />
-                      {BIO_PROFILE.location}
+                {/* ═════ BACK FACE: MULTI-QR SHARE CARD ═════ */}
+                <section
+                  onClick={() => {
+                    if (heroSwipedRef.current) return;
+                    setIsFlipped(false);
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setIsFlipped(false);
+                    }
+                  }}
+                  aria-label={`${activeQr.label} QR Code — click to flip back to profile`}
+                  className="absolute inset-0 rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none flex flex-col justify-between overflow-hidden"
+                  style={{
+                    ...heroCardStyle,
+                    transform: "rotateY(180deg)",
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    pointerEvents: isFlipped ? "auto" : "none",
+                  }}
+                >
+                  {/* Thin Top Accent Bar */}
+                  <div
+                    className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
+                    style={{ background: activeQr.accent }}
+                  />
+
+                  {/* Top Header Row */}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
+                      {activeQr.handle}
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
+                      <RotateCw size={10} />
+                      <span>Flip Back</span>
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-2.5 max-w-md leading-relaxed">
-                    {BIO_PROFILE.tagline}
-                  </p>
-
-                  {/* Primary Action CTAs */}
+                  {/* Multi-QR Switcher Pills */}
                   <div
-                    className="mt-4 flex flex-wrap items-center justify-center gap-2"
+                    className="mx-auto mt-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 inline-flex items-center gap-1"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <a
-                      href={BIO_PROFILE.portfolioUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackBioClick("Hero: Explore Portfolio", BIO_PROFILE.portfolioUrl)}
-                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)",
-                      }}
-                    >
-                      <span>Explore Portfolio</span>
-                      <ExternalLink size={12} />
-                    </a>
-
-                    <a
-                      href={cvLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackBioClick("Hero: View Resume", cvLink)}
-                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
-                    >
-                      <FileText size={13} className="text-blue-600 dark:text-sky-400" />
-                      <span>View Resume</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={handleSaveContact}
-                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
-                    >
-                      <UserPlus size={13} className="text-blue-600 dark:text-sky-400" />
-                      <span>Save Contact</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Interactive Coura Mascot Companion (Stop Propagation so poking Coura works) */}
-                <div onClick={(e) => e.stopPropagation()}>
-                  <CouraCompanion
-                    mood={activeMood}
-                    isDark={isDark}
-                    onPoke={handlePokeCoura}
-                    pokeCount={pokeCount}
-                  />
-                </div>
-              </section>
-
-              {/* ═════ BACK FACE: MULTI-QR SHARE CARD ═════ */}
-              <section
-                onClick={() => {
-                  if (heroSwipedRef.current) return;
-                  setIsFlipped(false);
-                }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setIsFlipped(false);
-                  }
-                }}
-                aria-label={`${activeQr.label} QR Code — click to flip back to profile`}
-                className="absolute inset-0 rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none flex flex-col justify-between overflow-hidden"
-                style={{
-                  ...heroCardStyle,
-                  transform: "rotateY(180deg)",
-                  backfaceVisibility: "hidden",
-                  WebkitBackfaceVisibility: "hidden",
-                  pointerEvents: isFlipped ? "auto" : "none",
-                }}
-              >
-                {/* Thin Top Accent Bar */}
-                <div
-                  className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
-                  style={{ background: activeQr.accent }}
-                />
-
-                {/* Top Header Row */}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
-                    {activeQr.handle}
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
-                    <RotateCw size={10} />
-                    <span>Flip Back</span>
-                  </span>
-                </div>
-
-                {/* Multi-QR Switcher Pills */}
-                <div
-                  className="mx-auto mt-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 inline-flex items-center gap-1"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
-                    const active = qrTarget === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => {
-                          setQrTarget(key);
-                          setCopiedQr(false);
-                        }}
-                        className={`px-3 py-1 rounded-full text-[10px] font-bold transition-all ${
-                          active
+                    {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
+                      const active = qrTarget === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setQrTarget(key);
+                            setCopiedQr(false);
+                          }}
+                          className={`px-3 py-1 rounded-full text-[10px] font-bold transition-all ${active
                             ? "text-white shadow-sm"
                             : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                        }`}
-                        style={active ? { background: QR_TARGETS[key].accent } : undefined}
-                      >
-                        {QR_TARGETS[key].label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Centered QR Code Display */}
-                <div className="flex flex-col items-center justify-center text-center my-auto py-1.5">
-                  <div className="relative">
-                    <img
-                      src="/Coura - Peak.png"
-                      alt="Coura peeking at QR"
-                      className="w-12 h-auto absolute -top-7 -right-6 drop-shadow-md pointer-events-none select-none"
-                      draggable={false}
-                    />
-                    <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-lg">
-                      <QRCodeSVG
-                        value={activeQr.url}
-                        size={156}
-                        bgColor="#ffffff"
-                        fgColor="#0f172a"
-                        level="H"
-                        imageSettings={{
-                          src: "/letter-r.png",
-                          height: 30,
-                          width: 30,
-                          excavate: true,
-                        }}
-                      />
-                    </div>
+                            }`}
+                          style={active ? { background: QR_TARGETS[key].accent } : undefined}
+                        >
+                          {QR_TARGETS[key].label}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <h2 className="mt-3 font-heading font-extrabold text-base text-slate-900 dark:text-white">
-                    {activeQr.title}
-                  </h2>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    Scan QR code or tap card to flip back
-                  </p>
-                </div>
+                  {/* Centered QR Code Display */}
+                  <div className="flex flex-col items-center justify-center text-center my-auto py-1.5">
+                    <div className="relative">
+                      <img
+                        src="/Coura - Peak.png"
+                        alt="Coura peeking at QR"
+                        className="w-12 h-auto absolute -top-7 -right-6 drop-shadow-md pointer-events-none select-none"
+                        draggable={false}
+                      />
+                      <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-lg">
+                        <QRCodeSVG
+                          value={activeQr.url}
+                          size={156}
+                          bgColor="#ffffff"
+                          fgColor="#0f172a"
+                          level="H"
+                          imageSettings={{
+                            src: "/letter-r.png",
+                            height: 30,
+                            width: 30,
+                            excavate: true,
+                          }}
+                        />
+                      </div>
+                    </div>
 
-                {/* Bottom Share Actions */}
-                <div
-                  className="grid grid-cols-2 gap-2.5 pt-1"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    onClick={handleCopyQrUrl}
-                    className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
+                    <h2 className="mt-3 font-heading font-extrabold text-base text-slate-900 dark:text-white">
+                      {activeQr.title}
+                    </h2>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Scan QR code or tap card to flip back
+                    </p>
+                  </div>
+
+                  {/* Bottom Share Actions */}
+                  <div
+                    className="grid grid-cols-2 gap-2.5 pt-1"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {copiedQr ? (
-                      <Check size={14} style={{ color: "#10b981" }} />
-                    ) : (
-                      <Copy size={14} />
-                    )}
-                    <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleShareQr}
-                    className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
-                    style={{ background: activeQr.accent }}
-                  >
-                    <Share2 size={14} />
-                    <span>Share {activeQr.label}</span>
-                  </button>
-                </div>
-              </section>
-            </motion.div>
+                    <button
+                      type="button"
+                      onClick={handleCopyQrUrl}
+                      className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
+                    >
+                      {copiedQr ? (
+                        <Check size={14} style={{ color: "#10b981" }} />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                      <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShareQr}
+                      className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
+                      style={{ background: activeQr.accent }}
+                    >
+                      <Share2 size={14} />
+                      <span>Share {activeQr.label}</span>
+                    </button>
+                  </div>
+                </section>
+              </motion.div>
             </div>
 
             {/* Right Column: Official Links */}

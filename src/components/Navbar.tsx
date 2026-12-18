@@ -131,10 +131,10 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 pointer-events-none transition-all duration-500 ${
-          scrolled ? "pt-2 sm:pt-2.5 px-3 sm:px-6" : "pt-3 sm:pt-4 px-3 sm:px-6"
+          scrolled ? "pt-2 sm:pt-2.5" : "pt-3 sm:pt-4"
         }`}
       >
-        <div className="max-w-7xl mx-auto pointer-events-auto relative">
+        <div className="container mx-auto px-4 sm:px-6 max-w-6xl pointer-events-auto relative">
           {/* Floating Glass Capsule */}
           <nav
             aria-label="Main navigation"

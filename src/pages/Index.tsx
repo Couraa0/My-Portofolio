@@ -131,7 +131,7 @@ const Index = () => {
           />
         </div>
 
-        <div className="container mx-auto px-4 sm:px-6 relative z-10 w-full">
+        <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10 w-full">
           
           {/* Mobile-only Headline (visible on mobile, hidden on desktop) */}
           <div className="lg:hidden text-center space-y-4 mb-6">
@@ -182,7 +182,7 @@ const Index = () => {
               variants={container}
               initial="hidden"
               animate="show"
-              className={`space-y-5 sm:space-y-6 text-center order-2 lg:order-1 ${layoutMode === "navbar" ? "lg:text-left lg:col-span-6 xl:col-span-5" : "mx-auto w-full max-w-4xl"}`}
+              className={`space-y-5 sm:space-y-6 text-center order-2 lg:order-1 ${layoutMode === "navbar" ? "lg:text-left lg:col-span-6" : "mx-auto w-full max-w-4xl"}`}
             >
               {/* Hiring Badge (hidden on mobile, visible on desktop) */}
               <motion.div variants={fadeUp} className="hidden lg:block">
@@ -202,7 +202,7 @@ const Index = () => {
 
               {/* Main Headline (hidden on mobile, visible on desktop) */}
               <motion.div variants={fadeUp} className="hidden lg:block">
-                <h1 className="font-heading text-3xl sm:text-[3.2rem] lg:text-[4rem] font-extrabold leading-[1.15] tracking-tight text-foreground transition-all">
+                <h1 className="font-heading text-3xl sm:text-[3.1rem] lg:text-[3.25rem] xl:text-[3.5rem] font-extrabold leading-[1.15] tracking-tight text-foreground transition-all">
                   {t("Hii👋🏻,")}{" "}
                   <span className="block mt-1 sm:mt-2 bg-gradient-to-r from-primary via-blue-800 to-indigo-900 bg-clip-text text-transparent pb-1 break-words">
                     I'm Muhammad Rakha Syamputra
@@ -328,7 +328,7 @@ const Index = () => {
               transition={{ duration: 0.8, delay: 0.25, ease: [0.25, 0.4, 0.25, 1] }}
               className={`flex relative flex-col items-center justify-center mt-6 lg:mt-0 lg:-translate-y-8 order-1 lg:order-2 ${
                 layoutMode === "navbar"
-                  ? "lg:col-span-6 xl:col-span-7"
+                  ? "lg:col-span-6"
                   : "w-full max-w-2xl mx-auto mt-12"
               }`}
             >
