@@ -91,15 +91,10 @@ const MaintenanceGate = ({ children }: { children: React.ReactNode }) => {
   const { settings, loading, refresh } = useMaintenance();
 
   const isAdminRoute = !isBioSubdomain && location.pathname.startsWith(`/${ADMIN_PATH}`);
-  const isPreviewRoute = location.pathname === "/maintenance";
   const isBioRoute = isBioSubdomain || location.pathname.startsWith("/bio");
 
   if (isAdminRoute) {
     return <>{children}</>;
-  }
-
-  if (isPreviewRoute) {
-    return <MaintenancePage settings={settings} onRefresh={refresh} isPreview />;
   }
 
   if (loading) {
@@ -145,9 +140,6 @@ const App = () => (
 
                           {/* Dedicated Linktree / Bio Hub */}
                           <Route path="/bio" element={<BioPage />} />
-
-                          {/* Maintenance Preview Route */}
-                          <Route path="/maintenance" element={<MaintenancePage isPreview />} />
 
                           {/* Admin Routes */}
                           <Route path={`/${ADMIN_PATH}`} element={<AdminLogin />} />

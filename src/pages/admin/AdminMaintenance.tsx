@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import MaintenancePage from '@/pages/MaintenancePage';
 import {
   getMaintenanceSettings,
   updateMaintenanceSettings,
@@ -134,6 +135,7 @@ export default function AdminMaintenance() {
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'enable' | 'disable' | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [tableMissing, setTableMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -257,15 +259,15 @@ export default function AdminMaintenance() {
           </div>
 
           <div className="page-hero-actions">
-            <a
-              href="/maintenance"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="btn-secondary"
+              onClick={() => setPreviewOpen(true)}
+              disabled={loading || tableMissing}
             >
               <Eye size={16} />
               Preview Halaman
-            </a>
+            </button>
             <button
               type="button"
               className="btn-secondary"
@@ -666,6 +668,19 @@ export default function AdminMaintenance() {
       )}
 
       {/* Confirmation Modal Before Activating / Deactivating Maintenance */}
+      {previewOpen && (
+        <div className="fixed inset-0 z-[2100] overflow-y-auto bg-background">
+          <MaintenancePage
+            settings={{
+              ...form,
+              estimated_end: fromLocalDateTimeInput(estimatedInput),
+            }}
+            isPreview
+            onClosePreview={() => setPreviewOpen(false)}
+          />
+        </div>
+      )}
+
       {confirmAction && (
         <div
           className="modal-overlay"

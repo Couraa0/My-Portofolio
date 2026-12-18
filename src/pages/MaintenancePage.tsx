@@ -29,6 +29,7 @@ interface MaintenancePageProps {
   settings?: MaintenanceSettings;
   onRefresh?: () => Promise<void> | void;
   isPreview?: boolean;
+  onClosePreview?: () => void;
 }
 
 interface TimeRemaining {
@@ -102,6 +103,7 @@ export default function MaintenancePage({
   settings = DEFAULT_MAINTENANCE_SETTINGS,
   onRefresh,
   isPreview = false,
+  onClosePreview,
 }: MaintenancePageProps) {
   const { theme, setTheme } = useTheme();
   const isDark =
@@ -209,18 +211,31 @@ export default function MaintenancePage({
 
         {/* Top Bar Controls */}
         <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2">
-          {isPreview && (
-            <Link
-              to={`/${ADMIN_PATH}/maintenance`}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
-              style={{
-                background:
-                  "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-              }}
-            >
-              <span>Preview Mode · Back to Admin</span>
-            </Link>
-          )}
+          {isPreview &&
+            (onClosePreview ? (
+              <button
+                type="button"
+                onClick={onClosePreview}
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                }}
+              >
+                <span>Preview Mode · Close</span>
+              </button>
+            ) : (
+              <Link
+                to={`/${ADMIN_PATH}/maintenance`}
+                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                }}
+              >
+                <span>Preview Mode · Back to Admin</span>
+              </Link>
+            ))}
 
           <button
             type="button"
