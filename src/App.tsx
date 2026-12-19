@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import NetworkDetector from "@/components/NetworkDetector";
@@ -15,7 +15,13 @@ import { useLocation } from "react-router-dom";
 import { initGA, trackPageView } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
 import { ADMIN_PATH } from "./lib/supabase";
+import { initGlobalErrorMonitoring, reportWebsiteError } from "@/lib/alerts";
 import { useMaintenance } from "@/hooks/useMaintenance";
+import {
+  PortfolioPageSkeleton,
+  BioPageSkeleton,
+  AdminPageSkeleton,
+} from "@/components/skeletons/PageSkeletons";
 
 // Lazy-loaded public pages
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -48,17 +54,25 @@ const AdminCV = lazy(() => import("./pages/admin/AdminCV"));
 const AdminSocialFeed = lazy(() => import("./pages/admin/AdminSocialFeed"));
 const AdminMaintenance = lazy(() => import("./pages/admin/AdminMaintenance"));
 
-// Lightweight loading spinner for route transitions
-const PageLoader = () => (
-  <div className="flex items-center justify-center min-h-[60vh]">
-    <div className="flex flex-col items-center gap-3">
-      <div className="w-8 h-8 rounded-full border-2 border-blue-500/30 border-t-blue-500 animate-spin" />
-      <span className="text-xs text-muted-foreground font-medium">Loading...</span>
-    </div>
-  </div>
-);
+// Route-aware Skeleton loader for route transitions & initial maintenance check
+const PageLoader = () => {
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  if (isBioSubdomain || path.startsWith("/bio")) {
+    return <BioPageSkeleton />;
+  }
+  if (path.startsWith(`/${ADMIN_PATH}`)) {
+    return <AdminPageSkeleton />;
+  }
+  return <PortfolioPageSkeleton />;
+};
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      void reportWebsiteError(`Query:${String(query.queryKey?.[0] || 'unknown')}`, error);
+    },
+  }),
+});
 
 // PageTracker component to capture route pageviews & activity log
 const PageTracker = ({ children }: { children: React.ReactNode }) => {
@@ -66,6 +80,7 @@ const PageTracker = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     initGA();
+    initGlobalErrorMonitoring();
   }, []);
 
   useEffect(() => {

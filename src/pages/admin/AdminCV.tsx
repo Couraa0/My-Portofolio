@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getCVSettings, updateCVSettings, uploadCV, deleteCVFile } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { AdminCardsGridSkeleton } from '@/components/skeletons/PageSkeletons';
 import {
   FileText,
   Save,
@@ -215,7 +216,7 @@ ON CONFLICT (id) DO NOTHING;`;
                 <span className="count-badge">2 Bahasa</span>
               </h2>
               <p className="page-hero-desc">
-                Kelola tautan file Google Drive / PDF dan unggah langsung resume untuk versi Bahasa Inggris & Indonesia.
+                Kelola tautan &amp; file PDF CV dual-bahasa.
               </p>
             </div>
           </div>
@@ -245,10 +246,7 @@ ON CONFLICT (id) DO NOTHING;`;
 
       {/* Content */}
       {loading ? (
-        <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400">
-          <Loader2 size={32} className="spin mx-auto mb-3 text-blue-600" />
-          <p className="font-semibold text-sm">Memuat pengaturan CV...</p>
-        </div>
+        <AdminCardsGridSkeleton count={2} columns="grid-cols-1 lg:grid-cols-2" />
       ) : tableMissing ? (
         <div className="bg-white rounded-2xl border border-amber-200 p-6 shadow-sm space-y-4">
           <div className="flex items-start gap-3">
@@ -319,7 +317,7 @@ ON CONFLICT (id) DO NOTHING;`}
                 >
                   <div className="space-y-5">
                     {/* Card Header */}
-                    <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 pb-4 border-b border-slate-100">
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"

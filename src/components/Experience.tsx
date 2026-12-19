@@ -1,7 +1,9 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Briefcase, Loader2, MapPin, Terminal, Calendar, ChevronRight, Trophy, Sparkles, Layers, Cpu, Building2, Wrench, ArrowRight, Award } from "lucide-react";
+import { Briefcase, MapPin, Terminal, Calendar, ChevronRight, Trophy, Sparkles, Layers, Cpu, Building2, Wrench, ArrowRight, Award } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import AnimatedSection from "./AnimatedSection";
+import { SplitDeckSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useEffect, useState } from "react";
 import {
   getExperiences,
@@ -165,17 +167,31 @@ const ExperienceComponent = () => {
         </AnimatedSection>
 
         {/* Loading */}
-        {loading && (
-          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground">
-            <Loader2 size={24} className="animate-spin text-blue-500" />
-            <span className="text-sm">{t("Loading data...")}</span>
-          </div>
-        )}
+        {loading && <SplitDeckSkeleton rows={4} />}
 
-        {/* Error */}
+        {/* Fallback Link Notice */}
         {error && !loading && (
-          <div className="flex items-center justify-center py-16 text-muted-foreground">
-            <span className="text-sm">{t("Failed to load data")}: {error}</span>
+          <div className="flex flex-col items-center justify-center gap-3 py-14 text-center rounded-2xl border border-border/60 bg-card/70 p-6 max-w-xl mx-auto">
+            <p className="text-sm text-muted-foreground">
+              Riwayat pengalaman lengkap dapat dilihat melalui LinkedIn atau halaman Kontak.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="https://www.linkedin.com/in/rakha05"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                <span>Lihat LinkedIn</span>
+                <ArrowRight size={13} />
+              </a>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
+              >
+                <span>Hubungi Rakha</span>
+              </Link>
+            </div>
           </div>
         )}
 

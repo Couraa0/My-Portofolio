@@ -5,7 +5,7 @@ const ContactPage = () => {
   return (
     <>
       <Helmet>
-        <title>Contact Muhammad Rakha Syamputra - Hire IT Project Manager & Developer</title>
+        <title>Rakha | Contact</title>
         <meta name="description" content="Get in touch with Muhammad Rakha Syamputra. Hire an experienced IT Project Manager, Product Manager, and Software Developer in Indonesia. Let's discuss your next project." />
         <meta name="keywords" content="Contact Muhammad Rakha Syamputra, Hubungi Muhammad Rakha Syamputra, Kontak Muhammad Rakha Syamputra, Hire IT Project Manager, Pekerjakan Manajer Proyek IT, Hire Software Developer, Jasa Pembuatan Website, Jasa Web Developer, Hire Product Manager, IT Consultant Indonesia, Konsultan IT Indonesia, Freelance Web Developer" />
         <meta property="og:title" content="Contact Muhammad Rakha Syamputra - Let's Work Together" />

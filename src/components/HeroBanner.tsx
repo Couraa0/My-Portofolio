@@ -8,10 +8,10 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowRight,
-  Loader2,
   Star,
   Award,
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
@@ -142,8 +142,15 @@ export const HeroBanner = () => {
 
   if (loading) {
     return (
-      <div className="w-full h-[200px] sm:h-[260px] lg:h-[400px] rounded-3xl bg-card border border-border/60 animate-pulse flex items-center justify-center">
-        <Loader2 className="animate-spin text-blue-500" size={24} />
+      <div className="w-full max-w-[550px] xl:max-w-[600px] mx-auto rounded-3xl bg-card border border-border/60 p-4 space-y-4">
+        <Skeleton className="w-full h-[180px] sm:h-[240px] lg:h-[310px] rounded-2xl" />
+        <div className="flex items-center justify-between gap-4 px-1">
+          <div className="space-y-2 flex-1">
+            <Skeleton className="h-4 w-2/3 rounded" />
+            <Skeleton className="h-3 w-1/2 rounded" />
+          </div>
+          <Skeleton className="h-8 w-20 rounded-full" />
+        </div>
       </div>
     );
   }

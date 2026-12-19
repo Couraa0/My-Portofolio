@@ -1,7 +1,9 @@
 import { motion } from "framer-motion";
 import AnimatedSection from "./AnimatedSection";
-import { GraduationCap, Briefcase, Rocket, Download, Terminal, Settings, ShieldCheck, Loader2, MapPin, Calendar, Users, Code2, Search } from "lucide-react";
+import { GraduationCap, Briefcase, Rocket, Download, Terminal, Settings, ShieldCheck, MapPin, Calendar, Users, Code2, Search } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { useCVLink } from "@/hooks/useCVLink";
 import { useEffect, useState } from "react";
 import { getEducation, getExperiences, type Education as DBEdu, type Experience as DBExp } from "@/lib/supabase";
@@ -394,15 +396,34 @@ const About = () => {
 
         {/* === PENDIDIKAN (EDUCATION) === */}
         {loading && (
-          <div className="flex items-center justify-center gap-3 py-12 text-muted-foreground mt-10">
-            <Loader2 size={20} className="animate-spin text-blue-500" />
-            <span className="text-xs">{t("Loading data...")}</span>
+          <div className="mt-20 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rounded-2xl border border-border/60 bg-card p-6 space-y-4">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-12 h-12 rounded-xl shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4 rounded" />
+                    <Skeleton className="h-3 w-1/2 rounded" />
+                  </div>
+                </div>
+                <Skeleton className="h-3 w-full rounded" />
+                <Skeleton className="h-3 w-2/3 rounded" />
+              </div>
+            ))}
           </div>
         )}
 
         {!loading && error && (
-          <div className="flex items-center justify-center py-10 text-muted-foreground text-xs mt-10">
-            {t("Failed to load data")}: {error}
+          <div className="flex flex-col items-center justify-center gap-3 py-10 text-center rounded-2xl border border-border/60 bg-card/70 p-6 mt-10 max-w-xl mx-auto">
+            <p className="text-xs text-muted-foreground">
+              Informasi pendidikan lengkap juga tersedia pada Resume/CV atau Official Link Hub.
+            </p>
+            <Link
+              to="/bio"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
+            >
+              <span>Buka Official Link Hub</span>
+            </Link>
           </div>
         )}
 

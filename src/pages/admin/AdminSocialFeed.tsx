@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Plus, Pencil, Trash2, X, Loader2, Linkedin, Instagram,
-  Eye, EyeOff, ExternalLink, Info, Share2, Sparkles
+  Eye, EyeOff, ExternalLink, Share2, Sparkles
 } from 'lucide-react';
 import {
   getAllSocialPosts,
@@ -10,6 +10,18 @@ import {
   deleteSocialPost,
   SocialPost,
 } from '@/lib/supabase';
+import { AdminCardsGridSkeleton } from '@/components/skeletons/PageSkeletons';
+import {
+  AdminSearchInput,
+  AdminFilterTabs,
+  AdminFilterMeta,
+} from '@/components/admin/AdminFilterBar';
+import {
+  MobileReorderList,
+  mergeFilteredReorder,
+  persistSortOrder,
+} from '@/components/admin/MobileAdminList';
+import { toast } from 'sonner';
 
 const PLATFORM_OPTIONS = [
   { value: 'linkedin', label: 'LinkedIn' },
@@ -32,8 +44,10 @@ export default function AdminSocialFeed() {
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<SocialPost, 'id' | 'created_at'>>(emptyForm);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
   const [error, setError] = useState('');
   const [filterPlatform, setFilterPlatform] = useState<'all' | 'linkedin' | 'instagram'>('all');
+  const [search, setSearch] = useState('');
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -113,7 +127,30 @@ export default function AdminSocialFeed() {
     }
   };
 
-  const filtered = filterPlatform === 'all' ? posts : posts.filter(p => p.platform === filterPlatform);
+  const handleCommitOrder = async (ordered: SocialPost[]) => {
+    setSavingOrder(true);
+    try {
+      const normalized = await persistSortOrder(ordered, updateSocialPost);
+      setPosts(normalized);
+      toast.success('Urutan social feed berhasil diperbarui!');
+    } catch (e: unknown) {
+      setError((e as Error).message);
+      toast.error('Gagal menyimpan urutan social feed.');
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const filtered = posts.filter((p) => {
+    const matchPlatform = filterPlatform === 'all' || p.platform === filterPlatform;
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      (p.label || '').toLowerCase().includes(q) ||
+      p.embed_url.toLowerCase().includes(q) ||
+      p.platform.toLowerCase().includes(q);
+    return matchPlatform && matchSearch;
+  });
   const linkedInCount = posts.filter(p => p.platform === 'linkedin').length;
   const instagramCount = posts.filter(p => p.platform === 'instagram').length;
 
@@ -128,23 +165,15 @@ export default function AdminSocialFeed() {
             </div>
             <div>
               <h2 className="page-hero-title">
-                Social Feed Manager
+                <span>Social Feed Manager</span>
                 <span className="count-badge">{posts.length} Post</span>
               </h2>
               <p className="page-hero-desc">
-                Kelola embed update LinkedIn dan postingan Instagram yang tampil di landing page portofolio
+                Kelola embed LinkedIn & Instagram portofolio.
               </p>
             </div>
           </div>
           <div className="page-hero-actions">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/60 flex items-center gap-1.5">
-                <Linkedin size={13} className="text-blue-600" /> {linkedInCount} LinkedIn
-              </span>
-              <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200/60 flex items-center gap-1.5">
-                <Instagram size={13} className="text-pink-600" /> {instagramCount} Instagram
-              </span>
-            </div>
             <button onClick={openCreate} className="btn-primary">
               <Plus size={18} /> Tambah Post
             </button>
@@ -152,46 +181,54 @@ export default function AdminSocialFeed() {
         </div>
       </div>
 
-      {/* Guide Card */}
-      <div className="p-4 rounded-xl border border-blue-200/80 bg-blue-50/50 flex gap-3 items-start text-xs text-blue-900 shadow-sm">
-        <Info size={18} className="mt-0.5 shrink-0 text-blue-600" />
-        <div className="flex-1">
-          <strong className="text-sm font-bold text-blue-950 block mb-1">Panduan Pengaturan Embed:</strong>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-blue-800">
-            <div>
-              <span className="font-semibold text-blue-900">• LinkedIn:</span> Copy URL embed dari menu post (Share → Embed) atau tautan urn format: <code className="bg-blue-100/80 px-1 py-0.5 rounded text-[11px] font-mono text-blue-800">https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:...</code>
-            </div>
-            <div>
-              <span className="font-semibold text-blue-900">• Instagram:</span> Copy permalink post langsung dari browser: <code className="bg-blue-100/80 px-1 py-0.5 rounded text-[11px] font-mono text-blue-800">https://www.instagram.com/p/SHORTCODE/</code>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Toolbar / Filters */}
       <div className="page-toolbar">
-        <div className="flex items-center gap-2">
-          {(['all', 'linkedin', 'instagram'] as const).map((p) => (
-            <button
-              key={p}
-              onClick={() => setFilterPlatform(p)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border ${
-                filterPlatform === p
-                  ? p === 'linkedin'
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                    : p === 'instagram'
-                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white border-transparent shadow-sm'
-                    : 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              {p === 'all' ? 'Semua Platform' : p === 'linkedin' ? 'LinkedIn' : 'Instagram'}
-            </button>
-          ))}
+        <div className="admin-filter-row">
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Cari label atau URL embed post..."
+          />
+
+          <AdminFilterTabs
+            activeId={filterPlatform}
+            onChange={(id) => setFilterPlatform(id as 'all' | 'linkedin' | 'instagram')}
+            items={[
+              {
+                id: 'linkedin',
+                label: 'LinkedIn',
+                count: linkedInCount,
+                icon: <Linkedin size={13} />,
+                tone: 'blue',
+              },
+              {
+                id: 'instagram',
+                label: 'Instagram',
+                count: instagramCount,
+                icon: <Instagram size={13} />,
+                tone: 'instagram',
+              },
+              {
+                id: 'all',
+                label: 'Semua',
+                count: posts.length,
+                tone: 'slate',
+                spanFull: true,
+              },
+            ]}
+          />
         </div>
-        <div className="text-xs text-slate-500 font-medium ml-auto">
-          Menampilkan <strong>{filtered.length}</strong> postingan
-        </div>
+
+        <AdminFilterMeta
+          shownCount={filtered.length}
+          totalCount={posts.length}
+          itemLabel="postingan"
+          hasActiveFilter={Boolean(search.trim() || filterPlatform !== 'all')}
+          onReset={() => {
+            setSearch('');
+            setFilterPlatform('all');
+          }}
+        />
       </div>
 
       {error && !showModal && (
@@ -200,10 +237,7 @@ export default function AdminSocialFeed() {
 
       {/* Posts Grid */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3">
-          <Loader2 className="animate-spin text-blue-600" size={36} />
-          <p className="text-xs text-slate-500 font-medium">Memuat data feed...</p>
-        </div>
+        <AdminCardsGridSkeleton count={4} columns="grid-cols-1 md:grid-cols-2" />
       ) : filtered.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
           <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
@@ -218,8 +252,126 @@ export default function AdminSocialFeed() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((post) => (
+        <>
+          {/* Mobile Swipe/Drag Reorder Cards */}
+          <div className="md:hidden">
+            <MobileReorderList
+              items={filtered}
+              canReorder={true}
+              savingOrder={savingOrder}
+              emptyText="Belum ada post di feed"
+              onReorderState={(nextFiltered) =>
+                setPosts((prev) => mergeFilteredReorder(prev, nextFiltered))
+              }
+              onCommitOrder={(nextFiltered) =>
+                handleCommitOrder(mergeFilteredReorder(posts, nextFiltered))
+              }
+              renderCard={(post) => (
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2.5 pr-10">
+                    {post.platform === 'linkedin' ? (
+                      <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <Linkedin size={16} />
+                      </div>
+                    ) : (
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0"
+                        style={{ background: 'linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045)' }}
+                      >
+                        <Instagram size={16} />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-slate-900 leading-snug">{post.label}</p>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span className="text-[10px] text-slate-400 capitalize font-medium">
+                          {post.platform}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold ${
+                            post.active
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-slate-100 text-slate-500 border border-slate-200'
+                          }`}
+                        >
+                          {post.active ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-slate-600 font-mono break-all line-clamp-2 bg-slate-50 rounded-xl p-2 border border-slate-200/60">
+                    {post.embed_url}
+                  </p>
+                </div>
+              )}
+              renderActions={(post) => (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(post)}
+                    className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-all ${
+                      post.active
+                        ? 'border-slate-200 text-slate-600 bg-white'
+                        : 'border-emerald-200 text-emerald-600 bg-emerald-50'
+                    }`}
+                    aria-label={post.active ? 'Nonaktifkan post' : 'Aktifkan post'}
+                  >
+                    {post.active ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                  <a
+                    href={post.embed_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 flex items-center justify-center"
+                    aria-label="Buka link post"
+                  >
+                    <ExternalLink size={14} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(post)}
+                    className="btn-edit !w-8 !h-8"
+                    aria-label="Edit post"
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  {deleteId === post.id ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(post.id!)}
+                        disabled={saving}
+                        className="px-2.5 h-8 bg-red-600 text-white rounded-lg text-[11px] font-bold"
+                      >
+                        {saving ? '...' : 'Hapus'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteId(null)}
+                        className="px-2 h-8 bg-slate-100 text-slate-600 rounded-lg text-[11px] font-bold"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(post.id!)}
+                      className="btn-delete !w-8 !h-8"
+                      aria-label="Hapus post"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
+                </>
+              )}
+            />
+          </div>
+
+          {/* Desktop Cards Grid */}
+          <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filtered.map((post) => (
             <div
               key={post.id}
               className={`relative bg-white rounded-2xl border shadow-sm p-4 flex flex-col gap-3.5 transition-all duration-200 hover:shadow-md ${
@@ -323,7 +475,8 @@ export default function AdminSocialFeed() {
               </div>
             </div>
           ))}
-        </div>
+          </div>
+        </>
       )}
 
       {/* Modern Add / Edit Modal */}

@@ -2,7 +2,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Home, Search, Sparkles } from "lucide-react";
+import { Helmet } from "react-helmet-async";
 import { logActivity } from "@/lib/logger";
+import { ErrorQuickLinks } from "@/components/ErrorQuickLinks";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 30 },
@@ -41,6 +43,9 @@ const NotFound = () => {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
+      <Helmet>
+        <title>Rakha | 404</title>
+      </Helmet>
       {/* ── Background decorations ── */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {/* Graph Paper Grid */}
@@ -107,7 +112,7 @@ const NotFound = () => {
       </div>
 
       {/* ── Content ── */}
-      <div className="relative z-10 text-center px-6 max-w-lg mx-auto">
+      <div className="relative z-10 text-center px-6 py-10 max-w-2xl mx-auto">
 
         {/* Coura Hmm mascot - confused/thinking on 404 */}
         <motion.div
@@ -200,20 +205,21 @@ const NotFound = () => {
           variants={fadeUp}
           initial="hidden"
           animate="show"
-          className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-3"
+          className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-6"
         >
-          Sepertinya halaman <code className="px-1.5 py-0.5 rounded-md text-xs font-mono" style={{ background: "hsl(250 84% 60% / 0.08)", color: "hsl(250 84% 50%)" }}>{location.pathname}</code> tidak tersedia atau sudah dipindahkan.
+          Tautan yang kamu tuju sudah dipindahkan atau belum tersedia. Silakan pilih halaman tujuan yang sesuai di bawah ini.
         </motion.p>
 
-        <motion.p
+        {/* Quick Destination Links */}
+        <motion.div
           custom={4}
           variants={fadeUp}
           initial="hidden"
           animate="show"
-          className="text-xs text-muted-foreground/70 mb-8"
+          className="mb-7"
         >
-          Jangan khawatir, kamu bisa kembali ke halaman utama.
-        </motion.p>
+          <ErrorQuickLinks title="Pilih Halaman Tujuan" />
+        </motion.div>
 
         {/* CTA Buttons */}
         <motion.div

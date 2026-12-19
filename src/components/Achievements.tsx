@@ -2,7 +2,9 @@ import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "./AnimatedSection";
-import { Search, ExternalLink, QrCode, Loader2, ChevronLeft, ChevronRight, Award, ShieldAlert, CheckCircle2, X, Trophy, Medal, ArrowRight, Sparkles } from "lucide-react";
+import { Search, ExternalLink, QrCode, ChevronLeft, ChevronRight, Award, CheckCircle2, X, Trophy, Medal, ArrowRight, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import { SplitDeckSkeleton } from "@/components/skeletons/PageSkeletons";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAchievements, type Achievement as DBAchievement } from "@/lib/supabase";
 
@@ -251,18 +253,31 @@ export default function Achievements() {
         </AnimatedSection>
 
         {/* Loading */}
-        {loading && (
-          <div className="flex items-center justify-center gap-3 py-24 text-muted-foreground">
-            <Loader2 size={24} className="animate-spin text-blue-500" />
-            <span className="text-sm">Initializing credential deck...</span>
-          </div>
-        )}
+        {loading && <SplitDeckSkeleton rows={5} />}
 
-        {/* Error */}
+        {/* Fallback Link Notice */}
         {error && !loading && (
-          <div className="flex items-center justify-center gap-3 py-16 text-muted-foreground">
-            <ShieldAlert size={20} className="text-red-500" />
-            <span className="text-sm">{t("Failed to load data") || "Failed to load data"}: {error}</span>
+          <div className="flex flex-col items-center justify-center gap-3 py-14 text-center rounded-2xl border border-border/60 bg-card/70 p-6 max-w-xl mx-auto">
+            <p className="text-sm text-muted-foreground">
+              Sertifikasi dan penghargaan juga tercantum di profil LinkedIn & Official Link Hub.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a
+                href="https://www.linkedin.com/in/rakha05"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                <span>LinkedIn Profil</span>
+                <ExternalLink size={13} />
+              </a>
+              <Link
+                to="/bio"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
+              >
+                <span>Official Link Hub</span>
+              </Link>
+            </div>
           </div>
         )}
 

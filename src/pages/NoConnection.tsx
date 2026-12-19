@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, type Variants } from "framer-motion";
+import { Helmet } from "react-helmet-async";
 import { WifiOff, RefreshCw } from "lucide-react";
+import { ErrorQuickLinks } from "@/components/ErrorQuickLinks";
 
 const fadeUp: Variants = {
     hidden: { opacity: 0, y: 30 },
@@ -34,6 +36,9 @@ const NoConnection = () => {
 
     return (
         <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
+            <Helmet>
+                <title>Rakha | Offline</title>
+            </Helmet>
             {/* ── Background decorations ── */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
                 <div
@@ -101,7 +106,7 @@ const NoConnection = () => {
             </div>
 
             {/* ── Content ── */}
-            <div className="relative z-10 text-center px-6 max-w-lg mx-auto">
+            <div className="relative z-10 text-center px-6 py-10 max-w-2xl mx-auto">
 
                 {/* Coura Hmm mascot - confused about no connection */}
                 <motion.div
@@ -206,10 +211,20 @@ const NoConnection = () => {
                     variants={fadeUp}
                     initial="hidden"
                     animate="show"
-                    className="text-xs text-muted-foreground/60 mb-8"
+                    className="text-xs text-muted-foreground/60 mb-6"
                 >
                     Pastikan Wi-Fi atau data seluler kamu aktif.
                 </motion.p>
+
+                <motion.div
+                    custom={5}
+                    variants={fadeUp}
+                    initial="hidden"
+                    animate="show"
+                    className="mb-7"
+                >
+                    <ErrorQuickLinks title="Halaman yang Dapat Dikunjungi Saat Terhubung" />
+                </motion.div>
 
                 {/* CTA Buttons */}
                 <motion.div

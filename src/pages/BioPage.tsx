@@ -6,7 +6,7 @@ import {
   Sun,
   Moon,
   QrCode,
-  Sparkles,
+  Briefcase,
   MapPin,
   CheckCircle2,
   ArrowLeft,
@@ -401,7 +401,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   return (
     <>
       <Helmet>
-        <title>Official Links Hub | Muhammad Rakha Syamputra</title>
+        <title>Rakha | Official Link Hub</title>
         <meta
           name="description"
           content="Official links hub for Muhammad Rakha Syamputra (IT Project Manager, Product Manager & Software Developer). Connect via Portfolio, LinkedIn, GitHub, Instagram, Gmail, and WhatsApp."
@@ -688,7 +688,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
                         <div className="mt-1.5 sm:mt-2 w-full flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 min-w-0">
-                            <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                            <Briefcase size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
                             <span className="inline-flex items-center h-[22px] sm:h-6 rounded-lg px-2 sm:px-2.5 text-[10.5px] sm:text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300 whitespace-nowrap overflow-hidden min-w-0">
                               <TypingRole roles={BIO_PROFILE.roles} />
                             </span>

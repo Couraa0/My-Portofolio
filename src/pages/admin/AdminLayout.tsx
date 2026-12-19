@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
 import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { logActivity } from '@/lib/logger';
 import './admin.css';
 import {
@@ -23,13 +24,14 @@ import {
   ShieldCheck,
   Sparkles,
   Wrench,
+  type LucideIcon,
 } from 'lucide-react';
 
 interface NavGroup {
   group: string;
   items: {
     to: string;
-    icon: any;
+    icon: LucideIcon;
     label: string;
   }[];
 }
@@ -69,6 +71,30 @@ export default function AdminLayout() {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartRef.current || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    const startX = touchStartRef.current.x;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (!sidebarOpen && startX <= 36 && dx > 55) {
+      setSidebarOpen(true);
+    } else if (sidebarOpen && dx < -50) {
+      setSidebarOpen(false);
+    }
+  };
 
   const adminEmail = localStorage.getItem('admin_email') || 'Admin';
 
@@ -93,16 +119,28 @@ export default function AdminLayout() {
     }
     localStorage.removeItem('admin_authenticated');
     localStorage.removeItem('admin_email');
+    try {
+      sessionStorage.removeItem('admin_pin_verified');
+    } catch {
+      // Ignore storage errors
+    }
     navigate(`/${ADMIN_PATH}`);
   };
 
   const allItems = navGroups.flatMap((g) => g.items);
-  const currentItem = allItems.find((n) => location.pathname === n.to);
+  const currentItem = allItems.find((n) => location.pathname.startsWith(n.to));
   const pageTitle = currentItem?.label || (location.pathname.includes('/categories') ? 'Categories' : 'Dashboard');
   const CurrentIcon = currentItem?.icon || (location.pathname.includes('/categories') ? FolderOpen : LayoutDashboard);
 
   return (
-    <div className="admin-layout">
+    <div
+      className="admin-layout"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      <Helmet>
+        <title>{`Rakha | ${pageTitle}`}</title>
+      </Helmet>
       {/* Sidebar Overlay (mobile) */}
       {sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />

@@ -1,11 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, Briefcase
+  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Briefcase
 } from 'lucide-react';
+import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
   getExperiences, createExperience, updateExperience, deleteExperience,
   uploadImage, Experience
 } from '@/lib/supabase';
+import { AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
+import {
+  MobileReorderList,
+  DesktopOrderCell,
+  mergeFilteredReorder,
+  persistSortOrder,
+} from '@/components/admin/MobileAdminList';
+import { toast } from 'sonner';
 
 const emptyForm: Omit<Experience, 'id' | 'created_at'> = {
   company: '',
@@ -32,6 +41,7 @@ export default function AdminExperience() {
   const [imagePreview, setImagePreview] = useState('');
   const [uploading, setUploading] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -151,6 +161,31 @@ export default function AdminExperience() {
     }
   };
 
+  const handleCommitOrder = async (ordered: Experience[]) => {
+    setSavingOrder(true);
+    try {
+      const normalized = await persistSortOrder(ordered, updateExperience);
+      setExperiences(normalized);
+      toast.success('Urutan experience berhasil diperbarui!');
+    } catch (e: unknown) {
+      setError((e as Error).message);
+      toast.error('Gagal menyimpan urutan experience.');
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const handleDesktopMove = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= filtered.length) return;
+    const copy = [...filtered];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    const merged = mergeFilteredReorder(experiences, copy);
+    setExperiences(merged);
+    void handleCommitOrder(merged);
+  };
+
   const filtered = experiences.filter(
     (e) =>
       e.company.toLowerCase().includes(search.toLowerCase()) ||
@@ -184,85 +219,169 @@ export default function AdminExperience() {
 
       {/* Toolbar */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="search"
-            placeholder="Cari perusahaan atau posisi..."
-            className="search-input"
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            placeholder="Cari perusahaan atau posisi..."
           />
         </div>
+        <AdminFilterMeta
+          shownCount={filtered.length}
+          totalCount={experiences.length}
+          itemLabel="pengalaman"
+          hasActiveFilter={Boolean(search.trim())}
+          onReset={() => setSearch('')}
+        />
       </div>
 
       {loading ? (
-        <div className="loading-wrap"><Loader2 size={32} className="spin" /></div>
+        <AdminTableSkeleton rows={5} columns={8} />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Logo</th>
-                <th>Company</th>
-                <th>Role</th>
-                <th>Period</th>
-                <th>Location</th>
-                <th>Skills</th>
-                <th>Order</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="table-empty">Belum ada data experience</td>
-                </tr>
-              ) : (
-                filtered.map((exp) => (
-                  <tr key={exp.id} className="table-row">
-                    <td>
-                      {exp.logo_url ? (
-                        <img src={exp.logo_url} alt={exp.company} className="table-img table-img-round" />
-                      ) : (
-                        <div className="table-img-placeholder table-img-round">
-                          {exp.company.charAt(0)}
-                        </div>
+        <>
+          {/* Mobile Swipe/Drag Reorder Cards */}
+          <div className="md:hidden">
+            <MobileReorderList
+              items={filtered}
+              canReorder={true}
+              savingOrder={savingOrder}
+              emptyText="Belum ada data experience"
+              onReorderState={(nextFiltered) =>
+                setExperiences((prev) => mergeFilteredReorder(prev, nextFiltered))
+              }
+              onCommitOrder={(nextFiltered) =>
+                handleCommitOrder(mergeFilteredReorder(experiences, nextFiltered))
+              }
+              renderCard={(exp) => (
+                <div className="space-y-2.5">
+                  <div className="flex items-start gap-3 pr-10">
+                    {exp.logo_url ? (
+                      <img src={exp.logo_url} alt={exp.company} className="table-img table-img-round shrink-0" />
+                    ) : (
+                      <div className="table-img-placeholder table-img-round shrink-0">
+                        {exp.company.charAt(0)}
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="table-primary leading-snug">{exp.company}</p>
+                      <p className="text-xs font-semibold text-blue-600 leading-snug mt-0.5">{exp.role}</p>
+                      <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                        {exp.period}{exp.location ? ` • ${exp.location}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  {(exp.tools || []).length > 0 && (
+                    <div className="tech-tags">
+                      {(exp.tools || []).slice(0, 3).map((t) => (
+                        <span key={t} className="tech-tag">{t}</span>
+                      ))}
+                      {(exp.tools || []).length > 3 && (
+                        <span className="tech-tag">+{(exp.tools || []).length - 3}</span>
                       )}
-                    </td>
-                    <td>
-                      <p className="table-primary">{exp.company}</p>
-                    </td>
-                    <td className="table-secondary">{exp.role}</td>
-                    <td className="table-secondary">{exp.period}</td>
-                    <td className="table-secondary">{exp.location}</td>
-                    <td>
-                      <div className="tech-tags">
-                        {(exp.tools || []).slice(0, 2).map((t) => (
-                          <span key={t} className="tech-tag">{t}</span>
-                        ))}
-                        {(exp.tools || []).length > 2 && (
-                          <span className="tech-tag">+{(exp.tools || []).length - 2}</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="table-secondary">{exp.sort_order ?? 0}</td>
-                    <td>
-                      <div className="action-btns">
-                        <button className="btn-edit" onClick={() => openEdit(exp)} title="Edit">
-                          <Pencil size={15} />
-                        </button>
-                        <button className="btn-delete" onClick={() => setDeleteId(exp.id!)} title="Hapus">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                    </div>
+                  )}
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+              renderActions={(exp) => (
+                <>
+                  <button
+                    type="button"
+                    className="btn-edit !w-8 !h-8"
+                    onClick={() => openEdit(exp)}
+                    title="Edit"
+                    aria-label={`Edit ${exp.company}`}
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-delete !w-8 !h-8"
+                    onClick={() => setDeleteId(exp.id!)}
+                    title="Hapus"
+                    aria-label={`Hapus ${exp.company}`}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </>
+              )}
+            />
+          </div>
+
+          {/* Desktop Table */}
+          <div className="table-wrap hidden md:block">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Logo</th>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th>Period</th>
+                  <th>Location</th>
+                  <th>Skills</th>
+                  <th>Order</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="table-empty">Belum ada data experience</td>
+                  </tr>
+                ) : (
+                  filtered.map((exp, idx) => (
+                    <tr key={exp.id} className="table-row">
+                      <td>
+                        {exp.logo_url ? (
+                          <img src={exp.logo_url} alt={exp.company} className="table-img table-img-round" />
+                        ) : (
+                          <div className="table-img-placeholder table-img-round">
+                            {exp.company.charAt(0)}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <p className="table-primary">{exp.company}</p>
+                      </td>
+                      <td className="table-secondary">{exp.role}</td>
+                      <td className="table-secondary">{exp.period}</td>
+                      <td className="table-secondary">{exp.location}</td>
+                      <td>
+                        <div className="tech-tags">
+                          {(exp.tools || []).slice(0, 2).map((t) => (
+                            <span key={t} className="tech-tag">{t}</span>
+                          ))}
+                          {(exp.tools || []).length > 2 && (
+                            <span className="tech-tag">+{(exp.tools || []).length - 2}</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="table-secondary">
+                        <DesktopOrderCell
+                          index={idx}
+                          total={filtered.length}
+                          sortOrder={exp.sort_order}
+                          disabled={savingOrder}
+                          onMove={(delta) => handleDesktopMove(idx, delta)}
+                        />
+                      </td>
+                      <td>
+                        <div className="action-btns">
+                          <button className="btn-edit" onClick={() => openEdit(exp)} title="Edit">
+                            <Pencil size={15} />
+                          </button>
+                          <button className="btn-delete" onClick={() => setDeleteId(exp.id!)} title="Hapus">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* DELETE CONFIRM */}

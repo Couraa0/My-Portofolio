@@ -5,9 +5,9 @@ const ExperiencePage = () => {
   return (
     <>
       <Helmet>
-        <title>Experience & Work History - Muhammad Rakha Syamputra</title>
+        <title>Rakha | Experience</title>
         <meta name="description" content="Explore the professional experience of Muhammad Rakha Syamputra. Proven track record as an IT Project Manager, Product Manager, and Software Developer." />
-        <meta name="keywords" content="Muhammad Rakha Syamputra Experience, Pengalaman Kerja Muhammad Rakha Syamputra, Pengalaman IT Project Manager, Software Developer Experience, Pengalaman Pengembang Perangkat Lunak, Tech Leader Career, Karir Pemimpin Teknologi, Product Manager History, Riwayat Manajer Produk" />
+        <meta name="keywords" content="Muhammad Rakha Syamputra Experience, Pengalaman Kerja Muhammad Rakha Syamputra, Pengalaman IT Project Manager, Software Developer Experience, Pengalaman Pengembang Perangkat Lunak, Fullstack Developer Career, Karir Fullstack Developer, Product Manager History, Riwayat Manajer Produk" />
         <meta property="og:title" content="Experience & Work History - Muhammad Rakha Syamputra" />
         <meta property="og:description" content="Discover my professional journey, roles, and responsibilities in the tech industry." />
         <meta property="og:url" content="https://www.mrakha.my.id/experience" />

@@ -4,7 +4,7 @@ import { X, Send, Bot, Sparkles, GraduationCap, Briefcase, Code2, Trophy } from 
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
-import { SYSTEM_PROMPT } from "@/lib/chatbot-knowledge";
+import { SYSTEM_PROMPT, getLatestSystemPrompt } from "@/lib/chatbot-knowledge";
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
@@ -122,6 +122,7 @@ export default function Chatbot() {
   useEffect(() => {
     if (open) {
       setTimeout(() => inputRef.current?.focus(), 300);
+      void getLatestSystemPrompt();
     }
   }, [open]);
 
@@ -129,8 +130,10 @@ export default function Chatbot() {
     const apiKey = import.meta.env.VITE_GROQ_API_KEY;
     if (!apiKey) throw new Error("Groq API key not configured.");
 
+    const activeSystemPrompt = await getLatestSystemPrompt().catch(() => SYSTEM_PROMPT);
+
     const apiMessages = [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: activeSystemPrompt },
       ...chatHistory.map(m => ({ role: m.role, content: m.content }))
     ];
 

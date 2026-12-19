@@ -8,6 +8,7 @@ import {
   type MaintenanceSettings,
 } from '@/lib/supabase';
 import { toast } from 'sonner';
+import { AdminCardsGridSkeleton } from '@/components/skeletons/PageSkeletons';
 import {
   Wrench,
   Power,
@@ -291,10 +292,7 @@ export default function AdminMaintenance() {
       </div>
 
       {loading ? (
-        <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400">
-          <Loader2 size={32} className="spin mx-auto mb-3 text-blue-600" />
-          <p className="font-semibold text-sm">Memuat status maintenance...</p>
-        </div>
+        <AdminCardsGridSkeleton count={4} columns="grid-cols-1 lg:grid-cols-2" />
       ) : tableMissing ? (
         <div className="bg-white rounded-2xl border border-amber-200 p-6 shadow-sm space-y-4">
           <div className="flex items-start gap-3">

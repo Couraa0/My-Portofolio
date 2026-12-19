@@ -1,8 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
 import { logActivity } from '@/lib/logger';
+import { AdminPageSkeleton } from '@/components/skeletons/PageSkeletons';
 
 interface AdminGuardProps {
   children: ReactNode;
@@ -15,7 +17,7 @@ export default function AdminGuard({ children }: AdminGuardProps) {
     const checkAuth = async () => {
       // First Check
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (session) {
         setIsAuthenticated(true);
         // Fallback for UI elements that still read from localStorage
@@ -27,7 +29,7 @@ export default function AdminGuard({ children }: AdminGuardProps) {
         localStorage.removeItem('admin_email');
       }
     };
-    
+
     checkAuth();
 
     // Listen to changes (e.g., user gets logged out in another tab)
@@ -46,9 +48,12 @@ export default function AdminGuard({ children }: AdminGuardProps) {
 
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen bg-[#000000] flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-      </div>
+      <>
+        <Helmet>
+          <title>Rakha | Admin</title>
+        </Helmet>
+        <AdminPageSkeleton />
+      </>
     );
   }
 

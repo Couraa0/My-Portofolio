@@ -5,7 +5,7 @@ const ProjectsPage = () => {
   return (
     <>
       <Helmet>
-        <title>Projects & Portfolio - Muhammad Rakha Syamputra</title>
+        <title>Rakha | Projects</title>
         <meta name="description" content="View the portfolio and tech projects by Muhammad Rakha Syamputra. Featuring web applications, software solutions, and IT management case studies." />
         <meta name="keywords" content="Muhammad Rakha Syamputra Projects, Proyek Muhammad Rakha Syamputra, IT Portfolio, Portofolio IT, Software Developer Portfolio, Portofolio Pengembang Perangkat Lunak, Web Development Projects, Proyek Pembuatan Website, IT Project Manager Case Studies, Studi Kasus Manajer Proyek IT" />
         <meta property="og:title" content="Projects & Portfolio - Muhammad Rakha Syamputra" />

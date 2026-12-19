@@ -8,7 +8,6 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
-  Loader2,
   Cpu,
   Terminal,
   Sparkles,
@@ -143,13 +142,28 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
           </div>
         )}
 
-        {/* Error */}
+        {/* Fallback Link Notice */}
         {error && !loading && (
-          <div className="flex items-center justify-center gap-3 py-16 text-muted-foreground">
-            <Loader2 size={20} className="animate-spin text-blue-500" />
-            <span className="text-sm">
-              {t("Failed to load data")}: {error}
-            </span>
+          <div className="flex flex-col items-center justify-center gap-3 py-14 text-center rounded-2xl border border-border/60 bg-card/70 p-6">
+            <p className="text-sm text-muted-foreground">
+              Koleksi proyek tersedia melalui halaman Projects atau Hub Tautan Resmi.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                <span>Buka Halaman Projects</span>
+                <ArrowRight size={13} />
+              </Link>
+              <Link
+                to="/bio"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
+              >
+                <span>Official Link Hub</span>
+                <ExternalLink size={13} />
+              </Link>
+            </div>
           </div>
         )}
 

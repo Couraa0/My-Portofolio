@@ -3,12 +3,12 @@ import {
   Linkedin,
   Instagram,
   Sparkles,
-  Loader2,
   Calendar,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
@@ -478,14 +478,19 @@ export default function SocialFeed() {
                               {/* Iframe */}
                               <div className="flex-1 w-full relative bg-slate-50/50 dark:bg-slate-900/10">
                                 {loadingStates[post.id] && (
-                                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground bg-card">
-                                    <Loader2
-                                      className="animate-spin text-blue-500"
-                                      size={24}
-                                    />
-                                    <span className="text-[10px] font-mono">
-                                      Connecting to LinkedIn...
-                                    </span>
+                                  <div className="absolute inset-0 p-5 flex flex-col gap-4 bg-card">
+                                    <div className="flex items-center gap-3">
+                                      <Skeleton className="w-10 h-10 rounded-full shrink-0" />
+                                      <div className="flex-1 space-y-2">
+                                        <Skeleton className="h-3.5 w-32 rounded" />
+                                        <Skeleton className="h-2.5 w-24 rounded" />
+                                      </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                      <Skeleton className="h-3 w-full rounded" />
+                                      <Skeleton className="h-3 w-5/6 rounded" />
+                                    </div>
+                                    <Skeleton className="flex-1 w-full rounded-xl" />
                                   </div>
                                 )}
                                 <iframe

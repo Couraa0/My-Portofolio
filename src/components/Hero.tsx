@@ -10,7 +10,7 @@ const fadeUp: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.25, 0.4, 0.25, 1] as const } },
 };
 
-const typingRoles = ["IT Project Manager", "Product Manager", "Software Developer", "Tech Leader"];
+const typingRoles = ["IT Project Manager", "Product Manager", "Software Developer", "Fullstack Developer"];
 
 const Hero = () => {
   const { t } = useTranslation();

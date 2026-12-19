@@ -1,11 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, ExternalLink, FileText, Trophy
+  Plus, Pencil, Trash2, X, Check, Upload, Loader2, ExternalLink, FileText, Trophy, Tag
 } from 'lucide-react';
+import {
+  AdminSearchInput,
+  AdminFilterSelect,
+  AdminFilterMeta,
+} from '@/components/admin/AdminFilterBar';
 import {
   getAchievements, createAchievement, updateAchievement, deleteAchievement,
   uploadImage, Achievement
 } from '@/lib/supabase';
+import { AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
 
 const emptyForm: Omit<Achievement, 'id' | 'created_at'> = {
   title: '',
@@ -27,6 +33,7 @@ export default function AdminAchievements() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('ALL');
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -82,7 +89,7 @@ export default function AdminAchievements() {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     setImageFiles((prev) => [...prev, ...files]);
-    
+
     files.forEach(file => {
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -111,7 +118,7 @@ export default function AdminAchievements() {
     try {
       setUploading(true);
       const newImageUrls = await Promise.all(
-        imageFiles.map((file, i) => 
+        imageFiles.map((file, i) =>
           uploadImage('achievements', file, `${form.title.replace(/\s+/g, '-').toLowerCase()}-${Date.now()}-${i}`)
         )
       );
@@ -144,11 +151,16 @@ export default function AdminAchievements() {
     }
   };
 
-  const filtered = achievements.filter(
-    (a) =>
-      a.title.toLowerCase().includes(search.toLowerCase()) ||
-      a.issuer.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = achievements.filter((a) => {
+    const q = search.trim().toLowerCase();
+    const matchSearch =
+      !q ||
+      a.title.toLowerCase().includes(q) ||
+      a.issuer.toLowerCase().includes(q);
+    const matchType =
+      typeFilter === 'ALL' || (a.type || '').toLowerCase() === typeFilter.toLowerCase();
+    return matchSearch && matchType;
+  });
 
   return (
     <div className="admin-section">
@@ -177,92 +189,173 @@ export default function AdminAchievements() {
 
       {/* Toolbar */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="search"
-            placeholder="Cari achievement berdasarkan judul atau issuer..."
-            className="search-input"
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            placeholder="Cari judul atau issuer..."
           />
+
+          <div className="admin-filter-controls" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
+            <AdminFilterSelect
+              icon={<Tag size={14} />}
+              value={typeFilter}
+              onChange={setTypeFilter}
+              isActive={typeFilter !== 'ALL'}
+              ariaLabel="Filter tipe achievement"
+              options={[
+                { value: 'ALL', label: 'Semua Tipe' },
+                ...TYPE_OPTIONS.map((t) => ({ value: t, label: t })),
+              ]}
+            />
+          </div>
         </div>
+
+        <AdminFilterMeta
+          shownCount={filtered.length}
+          totalCount={achievements.length}
+          itemLabel="achievement"
+          hasActiveFilter={Boolean(search.trim() || typeFilter !== 'ALL')}
+          onReset={() => {
+            setSearch('');
+            setTypeFilter('ALL');
+          }}
+        />
       </div>
 
       {loading ? (
-        <div className="loading-wrap"><Loader2 size={32} className="spin" /></div>
+        <AdminTableSkeleton rows={6} columns={8} />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Title</th>
-                <th>Issuer</th>
-                <th>Type</th>
-                <th>Category</th>
-                <th>Issue Date</th>
-                <th>Credential</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="table-empty">Belum ada data achievement</td>
-                </tr>
-              ) : (
-                filtered.map((ach) => (
-                  <tr key={ach.id} className="table-row">
-                    <td>
-                      {ach.images && ach.images.length > 0 ? (
-                        <div className="table-img relative">
-                          <img src={ach.images[0]} alt={ach.title} className="w-full h-full object-cover rounded" />
-                          {ach.images.length > 1 && (
-                            <span className="absolute bottom-0 right-0 bg-black/60 text-white text-[10px] px-1 rounded-tl">+{ach.images.length - 1}</span>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="table-img-placeholder">No Img</div>
-                      )}
-                    </td>
-                    <td>
-                      <p className="table-primary">{ach.title}</p>
-                      <p className="table-secondary">{ach.credential_id || '—'}</p>
-                    </td>
-                    <td className="table-secondary">{ach.issuer}</td>
-                    <td>
-                      <span className="badge badge-professional">{ach.type}</span>
-                    </td>
-                    <td>
-                      <span className="badge badge-personal">{ach.category}</span>
-                    </td>
-                    <td className="table-secondary">{ach.issue_date}</td>
-                    <td>
-                      {ach.credential_url && ach.credential_url !== '#' ? (
-                        <a href={ach.credential_url} target="_blank" rel="noreferrer" className="link-btn">
+        <>
+          {/* Mobile Cards */}
+          <div className="md:hidden space-y-3">
+            {filtered.length === 0 ? (
+              <div className="admin-mobile-card text-center py-10 text-slate-500 text-sm">
+                Belum ada data achievement
+              </div>
+            ) : (
+              filtered.map((ach) => (
+                <div key={ach.id} className="admin-mobile-card space-y-3">
+                  <div className="flex items-start gap-3">
+                    {ach.images && ach.images.length > 0 ? (
+                      <div className="table-img relative shrink-0">
+                        <img src={ach.images[0]} alt={ach.title} className="w-full h-full object-cover rounded" />
+                        {ach.images.length > 1 && (
+                          <span className="absolute bottom-0 right-0 bg-black/60 text-white text-[10px] px-1 rounded-tl">+{ach.images.length - 1}</span>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="table-img-placeholder shrink-0">No Img</div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="table-primary leading-snug">{ach.title}</p>
+                      <p className="text-xs font-semibold text-blue-600 truncate mt-0.5">{ach.issuer}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                        {ach.issue_date}{ach.credential_id ? ` • ${ach.credential_id}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="badge badge-professional">{ach.type}</span>
+                    <span className="badge badge-personal">{ach.category}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <div className="link-btns">
+                      {ach.credential_url && ach.credential_url !== '#' && (
+                        <a href={ach.credential_url} target="_blank" rel="noreferrer" className="link-btn" aria-label="Lihat Credential">
                           <ExternalLink size={14} />
                         </a>
-                      ) : (
-                        <span className="table-secondary">—</span>
                       )}
-                    </td>
-                    <td>
-                      <div className="action-btns">
-                        <button className="btn-edit" onClick={() => openEdit(ach)} title="Edit">
-                          <Pencil size={15} />
-                        </button>
-                        <button className="btn-delete" onClick={() => setDeleteId(ach.id!)} title="Hapus">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
+                    </div>
+                    <div className="action-btns">
+                      <button className="btn-edit" onClick={() => openEdit(ach)} title="Edit">
+                        <Pencil size={15} />
+                      </button>
+                      <button className="btn-delete" onClick={() => setDeleteId(ach.id!)} title="Hapus">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="table-wrap hidden md:block">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Title</th>
+                  <th>Issuer</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Issue Date</th>
+                  <th>Credential</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="table-empty">Belum ada data achievement</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  filtered.map((ach) => (
+                    <tr key={ach.id} className="table-row">
+                      <td>
+                        {ach.images && ach.images.length > 0 ? (
+                          <div className="table-img relative">
+                            <img src={ach.images[0]} alt={ach.title} className="w-full h-full object-cover rounded" />
+                            {ach.images.length > 1 && (
+                              <span className="absolute bottom-0 right-0 bg-black/60 text-white text-[10px] px-1 rounded-tl">+{ach.images.length - 1}</span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="table-img-placeholder">No Img</div>
+                        )}
+                      </td>
+                      <td>
+                        <p className="table-primary">{ach.title}</p>
+                        <p className="table-secondary">{ach.credential_id || '—'}</p>
+                      </td>
+                      <td className="table-secondary">{ach.issuer}</td>
+                      <td>
+                        <span className="badge badge-professional">{ach.type}</span>
+                      </td>
+                      <td>
+                        <span className="badge badge-personal">{ach.category}</span>
+                      </td>
+                      <td className="table-secondary">{ach.issue_date}</td>
+                      <td>
+                        {ach.credential_url && ach.credential_url !== '#' ? (
+                          <a href={ach.credential_url} target="_blank" rel="noreferrer" className="link-btn">
+                            <ExternalLink size={14} />
+                          </a>
+                        ) : (
+                          <span className="table-secondary">—</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="action-btns">
+                          <button className="btn-edit" onClick={() => openEdit(ach)} title="Edit">
+                            <Pencil size={15} />
+                          </button>
+                          <button className="btn-delete" onClick={() => setDeleteId(ach.id!)} title="Hapus">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* DELETE CONFIRM */}
@@ -309,9 +402,13 @@ export default function AdminAchievements() {
               <div className="form-grid-2">
                 <div className="form-group">
                   <label className="form-label">Type</label>
-                  <select className="form-select" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}>
-                    {TYPE_OPTIONS.map((t) => <option key={t}>{t}</option>)}
-                  </select>
+                  <AdminFilterSelect
+                    variant="form"
+                    value={form.type}
+                    onChange={(v) => setForm((f) => ({ ...f, type: v }))}
+                    ariaLabel="Pilih tipe achievement"
+                    options={TYPE_OPTIONS.map((t) => ({ value: t, label: t }))}
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Category</label>
@@ -333,7 +430,7 @@ export default function AdminAchievements() {
               {/* Multiple Images Upload */}
               <div className="form-group">
                 <label className="form-label">Gambar Achievement (Bisa lebih dari satu)</label>
-                
+
                 {/* Existing Images */}
                 {form.images && form.images.length > 0 && (
                   <div className="flex flex-wrap gap-3 mb-3">

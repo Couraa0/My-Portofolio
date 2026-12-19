@@ -1,200 +1,88 @@
-# 🚀 Muhammad Rakha Syamputra - Interactive Gen-Z Web Portfolio
+# 🚀 Muhammad Rakha Syamputra — Web Portfolio v2.0
 
-Web Portofolio interaktif dan modern yang dirancang khusus untuk memamerkan keahlian, proyek, sertifikasi, kompetisi, dan pengalaman profesional **Muhammad Rakha Syamputra** sebagai IT Project Manager, Product Manager, Software Developer, dan Tech Leader. 
+<p align="center">
+  <img src="./.github/readme-banner.png" alt="Muhammad Rakha Syamputra — Portofolio Banner (www.mrakha.my.id)" width="100%" />
+</p>
 
-Aplikasi ini dibangun menggunakan stack modern berbasis **React (Vite)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, dan terintegrasi penuh dengan **Supabase Database** untuk manajemen data dinamis serta sistem logging aktivitas pengunjung yang *real-time*.
+Web Portofolio interaktif dan ekosistem digital pribadi milik **Muhammad Rakha Syamputra** (**IT Project Manager**, **Product Manager**, **Fullstack Developer**, **Software Developer**, dan **Co-Founder**).
 
----
-
-## 🌟 Fitur Utama (Key Features)
-
-### 1. 🤖 Coura AI Chatbot (Groq API Integrated)
-* **Asisten AI Interaktif**: Pengunjung dapat bertanya langsung kepada asisten AI bernama **Coura** seputar profil, proyek, keahlian, dan riwayat profesional Rakha.
-* **LLM Modern**: Didukung oleh model `llama-3.3-70b-versatile` melalui integrasi **Groq API**.
-* **Anti-Hallucination & System Prompt**: Dilengkapi dengan basis data pengetahuan internal yang ketat, aturan pendeteksi *prompt injection*, serta petunjuk respon percakapan natural maksimal 3 paragraf.
-* **UI Menarik**: Menampilkan video avatar asisten `/Coura-Gif.mp4` dengan mikro-animasi cincin aura yang halus di pojok layar.
-
-### 2. 🎮 Terminal Cyber Decryptor (RobCo retro hacking game)
-* **Mini Game Retro**: Terinspirasi dari terminal hacking mini game *Fallout (RobCo Termlink)*.
-* **Web Audio API Synth**: Dilengkapi dengan synthesizer suara retro dinamis langsung dari kode browser (tanpa aset file audio eksternal) untuk efek suara hover, klik, kesalahan, dan keberhasilan.
-* **Hacking Mechanics**: Pengunjung menebak kata sandi 7 karakter dengan petunjuk "Likeness Score" (kesamaan posisi huruf) dan bypass kelompok tanda kurung (`[...]`, `<...>`, dll.) untuk memulihkan kesempatan atau menghapus kata salah (*duds*).
-* **Clearance Reward**: Berhasil menyelesaikan dekripsi terminal memberikan akses clearance khusus untuk mengunduh dokumen CV/Resume terbaru.
-
-### 3. 🛡️ Portal Admin & Activity Logger
-* **Dashboard Admin Terproteksi**: Guard Route khusus yang membatasi akses ke folder dashboard admin.
-* **CRUD Dinamis**: CRUD penuh secara real-time untuk data Projects, Project Categories, Experiences, Competitions, Education, Achievements, dan Dokumen CV.
-* **Website Logs Monitor**: Log internal melacak navigasi rute pengunjung (*public pageviews*) dan aksi perubahan database oleh sistem (*system-level logs*).
-* **Supabase Storage Integration**: Mengunggah gambar/logo proyek atau file CV secara langsung ke bucket penyimpanan Supabase.
-
-### 4. 💫 Gen-Z Custom Avatars
-* **Guestbook Feed**: Pengunjung dapat meninggalkan pesan di buku tamu dengan memilih avatar bertema Gen-Z (seperti *Cyberpunk Hacker, Tech Geek, Lofi Chill, Vaporwave Dreamer, Skater Kid, Y2K Pop, Retro Pixel, Astro Explorer*, serta avatar kustom eksklusif *King Rakha*).
-* **Deterministic Fallback**: Sistem menggunakan algoritma hashing teks untuk memberikan avatar default yang konsisten bagi komentar-komentar lama berdasarkan ID pesan.
-
-### 5. 📊 Social Feed & Contribution Sync
-* **LinkedIn & Instagram Carousel**: Integrasi *embed frame* LinkedIn dan Instagram dengan kontrol embla-carousel modern untuk sinkronisasi aktivitas terbaru.
-* **GitHub Stats Integration**: Integrasi kartu ringkasan kontribusi GitHub yang dinamis secara real-time.
-
-### 6. 🌐 Multilingual (i18n Localization)
-* Dukungan translasi bahasa lengkap antara **Bahasa Indonesia (ID)** dan **English (EN)** dengan tombol peralihan instan di navbar.
+Platform ini dirancang untuk menampilkan rekam jejak profesional, 24+ proyek lintas domain (Website, Mobile, Business, dan IoT), pengalaman kompetisi nasional, riwayat pendidikan, sertifikasi & HAKI, serta tautan resmi (**Bio Link Hub**) dalam pengalaman antarmuka yang responsif, modern, dan interaktif.
 
 ---
 
-## 🛠️ Stack Teknologi (Tech Stack)
+## 🌐 Ekosistem Halaman
 
-| Kategori | Teknologi | Deskripsi |
+| Halaman | Rute | Ringkasan |
 |---|---|---|
-| **Core Framework** | React 18 & TypeScript | Struktur dasar komponen interaktif & type safety |
-| **Build Tool** | Vite | Akselerasi bundling & hot module replacement |
-| **Styling** | Tailwind CSS & Tailwind Animate | Desain responsif, modern, dan transisi layout |
-| **Animation** | Framer Motion | Animasi interaktif, spring physics, & exit-transitions |
-| **Database & Auth** | Supabase JS client | Database PostgreSQL cloud, Authentication, & Storage |
-| **AI Integration** | Groq API Cloud | Inference model Llama 3.3 untuk asisten virtual |
-| **Notification** | EmailJS Browser | Pengiriman email otomatis notifikasi pengisian Guestbook & Contact |
-| **Routing** | React Router DOM v6 | Single Page App Routing dengan Lazy Loading |
-| **State & Fetching**| Tanstack React Query v5 | Sinkronisasi data server, caching otomatis, & status CRUD |
-| **UI Components** | Radix UI & Lucide React | Library komponen aksibilitas tinggi dan ikon vektor premium |
+| **Home Showcase** | `/` | Hero interaktif, ringkasan layanan/peran, *featured projects*, *social feed*, pencapaian unggulan, dan terminal *mini-game* |
+| **About & Tech Stack** | `/about` | Profil singkat, statistik GitHub & kontribusi *real-time*, serta eksplorasi penuh *tech stack*, *tools*, dan *soft skills* |
+| **Experience & Education** | `/experience` | Pengalaman profesional, organisasi, riwayat pendidikan, dan pencapaian kompetitif |
+| **Projects Showcase** | `/projects` | Katalog interaktif seluruh proyek berdasarkan kategori (**Website**, **Mobile**, **Business**, **IOT**) |
+| **Achievements & Certs** | `/achievements` | Daftar lengkap 31 penghargaan, pembicara seminar, HAKI, pelatihan resmi, dan sertifikasi profesional |
+| **Contact & Guestbook** | `/contact` | Formulir kontak langsung dan buku tamu interaktif (*Guestbook*) dengan avatar Gen-Z |
+| **Official Link Hub** | `/bio` (`bio.mrakha.my.id`) | Kartu ID profil interaktif, maskot **Coura**, pemutar musik mini, QR Code, dan seluruh tautan resmi dalam satu halaman |
+| **Admin CMS Portal** | Protected Route | Dashboard analitik, manajemen seluruh konten secara dinamis, moderasi guestbook, log aktivitas, dan pengaturan *maintenance mode* |
 
 ---
 
-## 📁 Struktur Direktori (Project Layout)
+## ✨ Fitur Utama
 
-```text
-My-Portofolio/
-├── src/
-│   ├── components/
-│   │   ├── ui/                       # Shadcn UI primitives (accordion, dialog, dll.)
-│   │   ├── About.tsx                 # Informasi biografi detail
-│   │   ├── Chatbot.tsx               # Komponen asisten AI Coura
-│   │   ├── DecryptionGame.tsx        # Game hacking retro RobCo
-│   │   ├── GenzAvatars.tsx           # Kumpulan avatar SVG Gen-Z
-│   │   ├── GuestbookFeed.tsx         # Komponen daftar komentar pengunjung
-│   │   ├── Hero.tsx                  # Landing hero utama
-│   │   ├── SocialFeed.tsx            # Carousel postingan LinkedIn & Instagram
-│   │   └── ...
-│   ├── data/                         # Berkas fallback data lokal
-│   ├── hooks/                        # Custom React Hooks (misalnya useCVLink)
-│   ├── lib/
-│   │   ├── chatbot-knowledge.ts      # Basis pengetahuan & system prompt Coura
-│   │   ├── logger.ts                 # Sistem log pengunjung & DB activities
-│   │   ├── supabase.ts               # Klien Supabase & fungsi CRUD database
-│   │   └── emailjs.ts                # Integrasi push notifikasi email
-│   ├── pages/
-│   │   ├── admin/                    # Kumpulan halaman Dashboard Admin
-│   │   │   ├── AdminDashboard.tsx    # Statistik umum portfolio
-│   │   │   ├── AdminLogs.tsx         # Real-time monitoring website_logs
-│   │   │   ├── AdminGuestbook.tsx    # Moderasi komentar buku tamu
-│   │   │   ├── admin.css             # Tema styling gelap premium admin panel
-│   │   │   └── ...
-│   │   ├── Index.tsx                 # Root Landing Page
-│   │   ├── AboutPage.tsx             # Halaman detail biografi
-│   │   ├── ProjectsPage.tsx          # Halaman filter portofolio project
-│   │   └── ...
-│   ├── App.tsx                       # React Router & Providers setup
-│   ├── index.css                     # Custom styling & setup utility classes
-│   └── main.tsx                      # Entry point React
-├── index.html                        # Base template HTML
-├── package.json                      # Konfigurasi dependensi project
-├── tailwind.config.ts                # Kustomisasi tema & warna Tailwind
-└── vite.config.ts                    # Konfigurasi bundler Vite
-```
+### 1. 🤖 Coura AI Assistant (Groq API)
+* Asisten virtual interaktif bernama **Coura** yang membantu pengunjung mengenal profil, proyek, pengalaman kerja, kompetisi, sertifikasi, hingga informasi kontak Rakha.
+* Ditenagai oleh model **`openai/gpt-oss-20b`** via **Groq API** dengan basis pengetahuan tersinkron (`chatbot-knowledge.ts`), adaptasi otomatis Bahasa Indonesia/Inggris, proteksi *anti-hallucination*, dan pertahanan terhadap *prompt injection*.
+
+### 2. 🔗 Official Link Hub (`bio.mrakha.my.id`)
+* Halaman khusus gaya **Digital ID Card** dengan tata letak responsif (*mobile-first*), mode terang & gelap, integrasi tautan cepat ke Portofolio Utama, LinkedIn, GitHub, Instagram, WhatsApp, dan Gmail.
+* Dilengkapi interaksi maskot **Coura**, *floating audio player*, kartu sorotan (*featured highlights*), dan modal pratinjau QR Code.
+
+### 3. 🎮 Terminal Cyber Decryptor (*RobCo Mini-Game*)
+* Permainan terminal retro bergaya *RobCo Termlink* lengkap dengan efek suara sintetis dari **Web Audio API** (tanpa berkas audio eksternal).
+* Pengunjung menebak kata sandi dengan petunjuk *Likeness Score* dan memanipulasi pasangan simbol (`[...]`, `<...>`, `{...}`) untuk membuka akses *clearance* pengunduhan CV/Resume.
+
+### 4. 💬 Guestbook dengan Avatar Gen-Z & Notifikasi Email
+* Pengunjung dapat meninggalkan pesan dan reaksi (*likes*) di buku tamu menggunakan pilihan avatar bergaya Gen-Z serta mendapatkan balasan langsung dari admin.
+* Pengiriman formulir kontak dan guestbook terintegrasi dengan **EmailJS**.
+
+### 5. 📊 Social Feed & GitHub Activity Sync
+* Carousel terintegrasi untuk embed **LinkedIn** dan **Instagram** berbasis `embla-carousel-react`.
+* Sinkronisasi aktivitas & kalender kontribusi GitHub (`react-github-calendar`) secara langsung pada halaman profil.
+
+### 6. 🛡️ Admin CMS Mobile-Friendly & Telemetry
+* **Dashboard & Analytics**: Visualisasi tren trafik pengunjung (`recharts`), pemantauan aktivitas *real-time*, dan ringkasan kelengkapan konten portofolio.
+* **Dynamic Content Management**: Pengelolaan penuh Projects, Categories, Experience, Competitions, Education, Achievements, Social Feed, CV/Resume dual-bahasa (ID/EN), serta pengaturan **Maintenance Mode** global maupun khusus Bio Hub.
+* **Mobile Touch Reorder**: Dukungan geser (*drag & drop* via Framer Motion) dan tombol cepat Naik/Turun untuk mengatur urutan konten langsung dari perangkat mobile.
+* **Activity & Security Logs**: Pencatatan log navigasi dan perubahan sistem disertai filter kategori, waktu, level, serta ekspor CSV.
+
+### 7. 🎨 Tema Adaptif, Skeleton Loading & Lokalisasi (i18n)
+* Dukungan **Dark / Light Mode** (`next-themes`), lokalisasi **Bahasa Indonesia (ID)** dan **English (EN)** (`i18next`), animasi interaktif (**Framer Motion**), serta *skeleton view* khusus mobile dan desktop saat pemuatan data.
+* Optimalisasi SEO melalui `react-helmet-async`, metadata terstruktur, `robots.txt`, dan `sitemap.xml`.
 
 ---
 
-## ⚙️ Konfigurasi Environment (`.env`)
+## 🛠️ Stack Teknologi
 
-Buat sebuah berkas `.env` di dalam folder root `My-Portofolio/` dan lengkapi variabel berikut untuk mengaktifkan semua modul interaktif:
-
-```env
-# Supabase Configuration
-VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anonymous-key
-
-# AI Chatbot Configuration (Groq Cloud)
-VITE_GROQ_API_KEY=gsk_your-groq-cloud-api-key
-
-# EmailJS Service Configuration
-VITE_EMAILJS_PUBLIC_KEY=your-emailjs-public-key
-VITE_EMAILJS_SERVICE_ID=your-emailjs-service-id
-VITE_EMAILJS_TEMPLATE_ID=your-contact-form-template-id
-VITE_EMAILJS_GUESTBOOK_TEMPLATE_ID=your-guestbook-notification-template-id
-
-# Google Analytics Setup
-VITE_GA_MEASUREMENT_ID=G-your-google-analytics-id
-```
+| Kategori | Teknologi |
+|---|---|
+| **Frontend Core** | React 18, TypeScript, Vite |
+| **Styling & UI** | Tailwind CSS, Tailwind CSS Animate, Radix UI, Lucide React |
+| **Animasi & Grafis** | Framer Motion, Three.js (`@react-three/fiber`, `@react-three/drei`), Cobe, Vanta |
+| **Visualisasi & Carousel** | Recharts, Embla Carousel (`embla-carousel-react`), `qrcode.react` |
+| **Routing & State** | React Router DOM v6, TanStack React Query v5, React Hook Form, Zod |
+| **Backend & Storage** | Supabase (PostgreSQL Database, Authentication, & Storage) |
+| **AI & Integrasi** | Groq Cloud API (`openai/gpt-oss-20b`), EmailJS, GitHub Calendar |
+| **Lokalisasi & SEO** | `i18next`, `react-i18next`, `react-helmet-async` |
+| **Hosting & Edge** | Cloudflare Workers / Pages |
 
 ---
 
-## 🗄️ Skema Database Supabase
-
-Untuk menjalankan aplikasi ini secara sempurna dengan Supabase, berikut adalah daftar tabel yang perlu Anda buat di editor SQL Supabase:
-
-### 1. `projects`
-* **Kolom**: `id` (UUID), `title` (text), `category` (text[]), `description` (text), `role` (text), `tech` (text[]), `live_url` (text), `github_url` (text), `featured` (boolean), `color` (text), `image_url` (text), `live_url_label` (text), `additional_desc` (text), `project_output` (text[]), `created_at` (timestamptz).
-
-### 2. `project_categories`
-* **Kolom**: `id` (UUID), `name` (text), `created_at` (timestamptz).
-
-### 3. `achievements`
-* **Kolom**: `id` (UUID), `title` (text), `issuer` (text), `issue_date` (text), `credential_id` (text), `credential_url` (text), `images` (text[]), `type` (text), `category` (text), `created_at` (timestamptz).
-
-### 4. `experiences`
-* **Kolom**: `id` (UUID), `company` (text), `role` (text), `period` (text), `location` (text), `logo_url` (text), `description` (text[]), `tools` (text[]), `sort_order` (integer), `created_at` (timestamptz).
-
-### 5. `competitions`
-* **Kolom**: `id` (UUID), `title` (text), `role` (text), `award` (text), `project` (text), `skills` (text[]), `what_was_built` (text), `impact_achievements` (text[]), `period` (text), `sort_order` (integer), `logo_url` (text), `created_at` (timestamptz).
-
-### 6. `education`
-* **Kolom**: `id` (UUID), `degree` (text), `school` (text), `location` (text), `period` (text), `gpa` (text), `logo_url` (text), `description` (text), `sort_order` (integer), `created_at` (timestamptz).
-
-### 7. `cv_settings`
-* **Kolom**: `id` (UUID), `url` (text), `description` (text), `updated_at` (timestamptz).
-
-### 8. `guestbook`
-* **Kolom**: `id` (UUID), `name` (text), `message` (text), `is_visible` (boolean), `created_at` (timestamptz).
-
-### 9. `website_logs`
-* **Kolom**: `id` (UUID), `category` (text - VISITOR/SYSTEM/DB), `level` (text - INFO/SUCCESS/WARNING/ERROR), `action` (text), `details` (text), `page_url` (text), `ip_address` (text), `created_at` (timestamptz).
-
----
-
-## 🚀 Langkah Instalasi & Menjalankan Lokal
-
-Pastikan Anda sudah menginstal [Node.js](https://nodejs.org/) di komputer Anda. Ikuti perintah berikut di terminal:
-
-### 1. Kloning Repositori & Masuk ke Folder Project
-```bash
-cd My-Portofolio
-```
-
-### 2. Instal Dependensi
-```bash
-npm install
-```
-
-### 3. Jalankan Server Development
-```bash
-npm run dev
-```
-Setelah berjalan, buka browser di alamat [http://localhost:5173](http://localhost:5173).
-
-### 4. Linting Kode
-```bash
-npm run lint
-```
-
-### 5. Build untuk Produksi
-```bash
-npm run build
-```
-
----
-
-## 👨‍💻 Profil Pembuat
+## 👨‍💻 Pembuat & Tautan Resmi
 
 **Muhammad Rakha Syamputra**  
-🎓 Mahasiswa Sistem Informasi - Universitas Singaperbangsa Karawang  
-📧 [muhammadrakhasyamputra@gmail.com](mailto:muhammadrakhasyamputra@gmail.com)  
-🌐 Website Resmi: [www.mrakha.my.id](http://www.mrakha.my.id)  
-🔗 LinkedIn: [rakha05](https://www.linkedin.com/in/rakha05/)  
-🐙 GitHub: [Couraa0](https://github.com/Couraa0)  
+🎓 S1 Sistem Informasi — Universitas Singaperbangsa Karawang (UNSIKA)  
+📍 Bekasi, Indonesia  
+🌐 Portofolio: [mrakha.my.id](https://mrakha.my.id)  
+🔗 Official Link Hub: [bio.mrakha.my.id](https://bio.mrakha.my.id)  
+📧 Email: [muhammadrakhasyamputra@gmail.com](mailto:muhammadrakhasyamputra@gmail.com)  
+💼 LinkedIn: [linkedin.com/in/rakha05](https://www.linkedin.com/in/rakha05/)  
+🐙 GitHub: [github.com/Couraa0](https://github.com/Couraa0)  
 📸 Instagram: [@couraa0](https://www.instagram.com/couraa0)

@@ -1,0 +1,569 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
+/**
+ * Route-level Skeleton for public Web Portfolio pages (/ , /about, /experience, /projects, /achievements, /contact).
+ */
+export function PortfolioPageSkeleton() {
+  return (
+    <div
+      className="min-h-screen bg-background text-foreground px-4 sm:px-6 pt-20 sm:pt-24 pb-12 sm:pb-16"
+      aria-busy="true"
+      aria-label="Loading portfolio page"
+    >
+      {/* Floating Navbar Skeleton */}
+      <div className="fixed top-3 sm:top-4 left-3.5 sm:left-4 right-3.5 sm:right-4 z-40">
+        <div className="max-w-5xl mx-auto h-12 sm:h-14 rounded-full border border-border/60 bg-card/80 backdrop-blur-md px-4 sm:px-5 flex items-center justify-between gap-3 shadow-sm">
+          <Skeleton className="h-5 w-20 sm:w-24 rounded-full" />
+          <div className="hidden md:flex items-center gap-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-4 w-16 rounded-full" />
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-8 w-8 rounded-full md:hidden" />
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Skeleton */}
+      <div className="max-w-6xl mx-auto pt-4 sm:pt-8 space-y-8 sm:space-y-12">
+        <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+          <div className="lg:col-span-6 space-y-4 sm:space-y-5">
+            <Skeleton className="h-6 sm:h-7 w-32 sm:w-36 rounded-full" />
+            <div className="space-y-2.5 sm:space-y-3">
+              <Skeleton className="h-8 sm:h-12 w-3/4 rounded-xl" />
+              <Skeleton className="h-8 sm:h-12 w-full rounded-xl" />
+            </div>
+            <Skeleton className="h-7 sm:h-8 w-44 sm:w-52 rounded-full" />
+            <div className="space-y-2 pt-0.5">
+              <Skeleton className="h-3.5 sm:h-4 w-full rounded-md" />
+              <Skeleton className="h-3.5 sm:h-4 w-5/6 rounded-md" />
+            </div>
+            <div className="flex gap-2.5 sm:gap-3 pt-1">
+              <Skeleton className="h-10 sm:h-11 flex-1 sm:flex-initial sm:w-36 rounded-full" />
+              <Skeleton className="h-10 sm:h-11 flex-1 sm:flex-initial sm:w-32 rounded-full" />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <Skeleton className="w-full h-[210px] sm:h-[340px] rounded-2xl sm:rounded-3xl" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className={`rounded-2xl border border-border/60 bg-card p-4 sm:p-5 space-y-3 ${
+                i > 0 ? "hidden sm:block" : ""
+              }`}
+            >
+              <Skeleton className="h-32 sm:h-36 w-full rounded-xl" />
+              <Skeleton className="h-4 w-2/3 rounded-md" />
+              <Skeleton className="h-3 w-full rounded-md" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Route-level Skeleton matching Bio Link Hub (/bio and bio.* subdomain).
+ */
+export function BioPageSkeleton() {
+  const isDark =
+    typeof document !== "undefined" &&
+    document.documentElement.classList.contains("dark");
+
+  return (
+    <div
+      className="min-h-screen transition-colors duration-300"
+      style={{ backgroundColor: isDark ? "#040d1e" : "#17adf2" }}
+      aria-busy="true"
+      aria-label="Loading bio hub"
+    >
+      {/* Floating Navbar Skeleton */}
+      <div className="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-4 pt-3 sm:pt-4">
+        <div className="max-w-[528px] lg:max-w-[1008px] mx-auto h-11 sm:h-12 rounded-full bg-white/90 dark:bg-slate-900/85 border border-white/80 dark:border-sky-400/20 px-3.5 sm:px-4 flex items-center justify-between shadow-lg">
+          <Skeleton className="h-4 w-24 sm:w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Skeleton className="hidden sm:block h-7 w-20 rounded-full bg-slate-200 dark:bg-slate-800" />
+            <Skeleton className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-slate-200 dark:bg-slate-800" />
+            <Skeleton className="h-7 w-7 sm:h-8 sm:w-8 rounded-full bg-slate-200 dark:bg-slate-800" />
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Col Grid */}
+      <div className="w-full max-w-[560px] lg:max-w-[1040px] mx-auto px-3.5 sm:px-4 pt-[74px] pb-8 sm:pt-24 sm:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+          {/* Left: Profile ID Card Skeleton */}
+          <div className="lg:col-span-5">
+            <div className="rounded-[1.75rem] sm:rounded-[2rem] bg-white/95 dark:bg-[#08152e]/90 border border-white dark:border-sky-400/25 p-3.5 sm:p-6 space-y-3 sm:space-y-4 shadow-xl lg:min-h-[560px] flex flex-col justify-between">
+              <div className="space-y-2.5 sm:space-y-3">
+                <Skeleton className="h-1.5 sm:h-2 w-10 sm:w-12 mx-auto rounded-full bg-slate-200 dark:bg-slate-800" />
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-5 sm:h-6 w-24 sm:w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
+                  <Skeleton className="h-5 sm:h-6 w-20 sm:w-24 rounded-full bg-slate-200 dark:bg-slate-800" />
+                </div>
+              </div>
+
+              <div className="space-y-3 sm:space-y-3.5">
+                <div className="flex items-center gap-3 sm:gap-3.5">
+                  <Skeleton className="w-[74px] h-[88px] sm:w-[96px] sm:h-[116px] rounded-2xl shrink-0 bg-slate-200 dark:bg-slate-800" />
+                  <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
+                    <Skeleton className="h-2.5 sm:h-3 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                    <Skeleton className="h-4 sm:h-5 w-36 sm:w-40 rounded bg-slate-200 dark:bg-slate-800" />
+                    <Skeleton className="h-6 w-full rounded-lg bg-slate-200 dark:bg-slate-800" />
+                    <Skeleton className="h-2.5 sm:h-3 w-28 sm:w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <Skeleton key={i} className="h-11 sm:h-12 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                  ))}
+                </div>
+
+                <div className="space-y-2">
+                  <Skeleton className="h-9 w-full rounded-full bg-blue-200/80 dark:bg-sky-900/50" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Skeleton className="h-8 rounded-full bg-slate-200 dark:bg-slate-800" />
+                    <Skeleton className="h-8 rounded-full bg-slate-200 dark:bg-slate-800" />
+                  </div>
+                </div>
+              </div>
+
+              <Skeleton className="h-14 sm:h-20 w-full rounded-2xl bg-slate-200/90 dark:bg-slate-800" />
+            </div>
+          </div>
+
+          {/* Right: Bio Links Skeleton */}
+          <div className="lg:col-span-7 space-y-3 sm:space-y-3.5">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <Skeleton className="h-6 w-28 rounded-full bg-white/35 dark:bg-sky-500/20" />
+              <Skeleton className="h-6 w-28 rounded-full bg-white/35 dark:bg-sky-500/20" />
+            </div>
+
+            <div className="rounded-3xl bg-white/95 dark:bg-[#08152e]/90 border border-white dark:border-sky-400/25 p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 shadow-xl">
+              <Skeleton className="h-6 sm:h-7 w-full rounded-xl bg-slate-200 dark:bg-slate-800" />
+              <div className="flex items-center gap-3 sm:gap-3.5">
+                <Skeleton className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                <div className="flex-1 space-y-1.5 sm:space-y-2">
+                  <Skeleton className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-800" />
+                  <Skeleton className="h-3 w-full rounded bg-slate-200 dark:bg-slate-800" />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`rounded-2xl bg-white/95 dark:bg-[#08152e]/90 border border-white dark:border-sky-400/25 p-3.5 sm:p-4 space-y-2.5 shadow-lg ${
+                    i >= 2 ? "hidden sm:block" : ""
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-4 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                      <Skeleton className="h-3 w-20 rounded bg-slate-200 dark:bg-slate-800" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-3 w-full rounded bg-slate-200 dark:bg-slate-800" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Route-level Skeleton for Admin Panel & Auth Guard loading state.
+ */
+export function AdminPageSkeleton() {
+  return (
+    <div
+      className="min-h-screen bg-[#f8faff] text-slate-900 flex"
+      aria-busy="true"
+      aria-label="Loading admin panel"
+    >
+      {/* Sidebar Skeleton (Desktop) */}
+      <aside className="hidden lg:flex w-64 shrink-0 bg-white border-r border-slate-200 p-5 flex-col gap-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="w-10 h-10 rounded-xl bg-slate-200" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-4 w-24 bg-slate-200" />
+            <Skeleton className="h-3 w-28 bg-slate-100" />
+          </div>
+        </div>
+        <div className="space-y-2.5 pt-2">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <Skeleton key={i} className="h-9 w-full rounded-xl bg-slate-100" />
+          ))}
+        </div>
+      </aside>
+
+      {/* Main Workspace Skeleton */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-14 sm:h-16 bg-white border-b border-slate-200 px-3.5 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="lg:hidden h-8 w-8 rounded-lg bg-slate-100 shrink-0" />
+            <div className="space-y-1">
+              <Skeleton className="h-4 sm:h-5 w-28 sm:w-40 bg-slate-200" />
+              <Skeleton className="h-2.5 w-20 bg-slate-100" />
+            </div>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Skeleton className="hidden sm:block h-8 w-28 rounded-lg bg-slate-100" />
+            <Skeleton className="h-8 w-8 rounded-lg bg-slate-200" />
+            <Skeleton className="h-8 w-8 rounded-lg bg-slate-100" />
+          </div>
+        </header>
+
+        <main className="p-3.5 sm:p-6 space-y-4 sm:space-y-6">
+          {/* Welcome Banner Skeleton */}
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-3">
+            <div className="flex gap-2">
+              <Skeleton className="h-5 w-28 rounded-full bg-blue-100/70" />
+              <Skeleton className="h-5 w-24 rounded-full bg-emerald-100/70" />
+            </div>
+            <Skeleton className="h-6 sm:h-7 w-48 sm:w-64 rounded-lg bg-slate-200" />
+            <Skeleton className="h-3.5 w-full max-w-md rounded bg-slate-100" />
+            <div className="grid grid-cols-2 sm:flex gap-2 pt-1">
+              <Skeleton className="h-9 sm:w-32 rounded-xl bg-blue-200/70" />
+              <Skeleton className="h-9 sm:w-32 rounded-xl bg-slate-100" />
+            </div>
+          </div>
+
+          {/* 2-col Mobile / 4-col Desktop KPI Grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-3 w-16 sm:w-20 bg-slate-200 rounded" />
+                  <Skeleton className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 shrink-0" />
+                </div>
+                <Skeleton className="h-6 sm:h-7 w-12 sm:w-16 bg-slate-200 rounded" />
+                <Skeleton className="h-5 w-20 sm:w-24 rounded-full bg-slate-100" />
+              </div>
+            ))}
+          </div>
+
+          {/* Analytics / Activity Cards Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Skeleton className="h-4 w-36 bg-slate-200 rounded" />
+                  <Skeleton className="h-6 w-16 bg-slate-100 rounded-full" />
+                </div>
+                {Array.from({ length: 3 }).map((_, j) => (
+                  <Skeleton key={j} className="h-11 w-full rounded-xl bg-slate-100" />
+                ))}
+              </div>
+            ))}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Reusable Skeleton for Web Portfolio split-view sections (Achievements, Experience).
+ */
+export function SplitDeckSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="grid lg:grid-cols-12 gap-5 sm:gap-8 max-w-6xl mx-auto items-stretch" aria-busy="true">
+      <div className="lg:col-span-5 flex flex-col gap-2.5 sm:gap-3">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div
+            key={i}
+            className={`rounded-xl border border-border/60 bg-card p-3.5 sm:p-4 flex items-center gap-3 ${
+              i >= 3 ? "hidden lg:flex" : ""
+            }`}
+          >
+            <Skeleton className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-3/4 rounded" />
+              <Skeleton className="h-3 w-1/2 rounded" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="lg:col-span-7">
+        <div className="rounded-2xl border border-border/60 bg-card p-4 sm:p-8 space-y-4 sm:space-y-5 h-full min-h-[260px] sm:min-h-[380px]">
+          <div className="flex items-start gap-3 sm:gap-4">
+            <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl shrink-0" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-5 w-24 sm:w-28 rounded-full" />
+              <Skeleton className="h-5 sm:h-6 w-3/4 rounded" />
+              <Skeleton className="h-3.5 sm:h-4 w-1/2 rounded" />
+            </div>
+          </div>
+          <Skeleton className="h-32 sm:h-44 w-full rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-full rounded" />
+            <Skeleton className="h-3 w-5/6 rounded" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Reusable Skeleton for LazyViewportSection placeholders on the Home page.
+ */
+export function SectionBlockSkeleton({
+  variant = "cards",
+}: {
+  variant?: "skills" | "projects" | "achievements" | "social" | "terminal";
+}) {
+  return (
+    <section className="py-12 sm:py-20 border-t border-border/30" aria-busy="true">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-6 sm:space-y-8">
+        <div className="flex flex-col items-center text-center space-y-2.5 sm:space-y-3">
+          <Skeleton className="h-5 sm:h-6 w-28 sm:w-32 rounded-full" />
+          <Skeleton className="h-7 sm:h-9 w-56 sm:w-80 rounded-xl" />
+          <Skeleton className="h-3.5 sm:h-4 w-64 sm:w-96 rounded-md" />
+        </div>
+
+        {variant === "skills" && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className={`rounded-2xl border border-border/60 bg-card p-4 sm:p-5 space-y-3.5 sm:space-y-4 ${
+                  i >= 2 ? "hidden sm:block" : ""
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
+                  <Skeleton className="h-5 w-32 rounded" />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {Array.from({ length: 5 }).map((_, j) => (
+                    <Skeleton key={j} className="h-6 sm:h-7 w-14 sm:w-16 rounded-full" />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {(variant === "projects" || variant === "social") && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className={`rounded-2xl border border-border/60 bg-card overflow-hidden ${
+                  i > 0 ? "hidden sm:block" : ""
+                }`}
+              >
+                <Skeleton className="h-40 sm:h-48 w-full rounded-none" />
+                <div className="p-4 sm:p-5 space-y-2.5 sm:space-y-3">
+                  <Skeleton className="h-5 w-3/4 rounded" />
+                  <Skeleton className="h-3 w-full rounded" />
+                  <Skeleton className="h-3 w-2/3 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {variant === "achievements" && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className={`rounded-2xl border border-border/60 bg-card p-4 sm:p-5 space-y-3 ${
+                  i > 0 ? "hidden sm:block" : ""
+                }`}
+              >
+                <Skeleton className="h-32 sm:h-36 w-full rounded-xl" />
+                <Skeleton className="h-4 w-1/3 rounded-full" />
+                <Skeleton className="h-5 w-4/5 rounded" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {variant === "terminal" && (
+          <div className="max-w-4xl mx-auto rounded-2xl border border-border/60 bg-card p-4 sm:p-6 space-y-3 sm:space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex gap-2">
+                <Skeleton className="w-3 h-3 rounded-full" />
+                <Skeleton className="w-3 h-3 rounded-full" />
+                <Skeleton className="w-3 h-3 rounded-full" />
+              </div>
+              <Skeleton className="h-4 w-28 sm:w-36 rounded" />
+            </div>
+            <Skeleton className="h-[220px] sm:h-[320px] w-full rounded-xl" />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Reusable Skeleton for Admin data lists & tables (renders mobile cards < md, table >= md).
+ */
+export function AdminTableSkeleton({
+  rows = 6,
+  columns = 6,
+  insideTbody = false,
+}: {
+  rows?: number;
+  columns?: number;
+  insideTbody?: boolean;
+}) {
+  if (insideTbody) {
+    return (
+      <>
+        {Array.from({ length: rows }).map((_, r) => (
+          <tr key={r}>
+            {Array.from({ length: columns }).map((_, c) => (
+              <td key={c}>
+                <Skeleton
+                  className={`h-4 rounded bg-slate-200/80 ${
+                    c === 0 ? "w-20" : c === columns - 1 ? "w-14 ml-auto" : "w-full"
+                  }`}
+                />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </>
+    );
+  }
+
+  const mobileCount = Math.min(rows, 4);
+
+  return (
+    <div aria-busy="true">
+      {/* Mobile Card List Skeleton */}
+      <div className="md:hidden space-y-3">
+        {Array.from({ length: mobileCount }).map((_, i) => (
+          <div key={i} className="admin-mobile-card space-y-3">
+            <div className="flex items-start gap-3">
+              <Skeleton className="w-11 h-11 rounded-xl bg-slate-200 shrink-0" />
+              <div className="flex-1 min-w-0 space-y-2">
+                <Skeleton className="h-4 w-3/4 rounded bg-slate-200" />
+                <Skeleton className="h-3.5 w-1/2 rounded bg-slate-100" />
+                <Skeleton className="h-3 w-2/3 rounded bg-slate-100" />
+              </div>
+              <Skeleton className="w-8 h-8 rounded-lg bg-slate-100 shrink-0" />
+            </div>
+            <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="w-7 h-7 rounded-lg bg-slate-100" />
+                <Skeleton className="w-8 h-8 rounded-lg bg-slate-100" />
+                <Skeleton className="w-8 h-8 rounded-lg bg-slate-100" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Skeleton className="w-8 h-8 rounded-lg bg-slate-100" />
+                <Skeleton className="w-8 h-8 rounded-lg bg-slate-100" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table Skeleton */}
+      <div className="table-wrap hidden md:block">
+        <table className="data-table">
+          <thead>
+            <tr>
+              {Array.from({ length: columns }).map((_, c) => (
+                <th key={c}>
+                  <Skeleton className="h-3.5 w-16 rounded bg-slate-200" />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: rows }).map((_, r) => (
+              <tr key={r}>
+                {Array.from({ length: columns }).map((_, c) => (
+                  <td key={c}>
+                    <Skeleton
+                      className={`h-4 rounded bg-slate-200/80 ${
+                        c === 0
+                          ? "h-10 w-10 rounded-lg"
+                          : c === columns - 1
+                            ? "w-16"
+                            : "w-full max-w-[160px]"
+                      }`}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Reusable Skeleton for Admin card-based management views (Guestbook, Social Feed, CV, Maintenance).
+ */
+export function AdminCardsGridSkeleton({
+  count = 4,
+  columns = "grid-cols-1 md:grid-cols-2",
+}: {
+  count?: number;
+  columns?: string;
+}) {
+  return (
+    <div className={`grid ${columns} gap-3 sm:gap-4`} aria-busy="true">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className={`bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 sm:space-y-4 shadow-sm ${
+            i >= 3 ? "hidden sm:block" : ""
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <Skeleton className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-200 shrink-0" />
+              <div className="space-y-1.5 min-w-0">
+                <Skeleton className="h-4 w-28 sm:w-32 rounded bg-slate-200" />
+                <Skeleton className="h-3 w-20 rounded bg-slate-100" />
+              </div>
+            </div>
+            <Skeleton className="h-5 sm:h-6 w-14 sm:w-16 rounded-full bg-slate-100 shrink-0" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-full rounded bg-slate-100" />
+            <Skeleton className="h-3.5 w-4/5 rounded bg-slate-100" />
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+            <Skeleton className="h-8 w-20 sm:w-24 rounded-lg bg-slate-100" />
+            <div className="flex items-center gap-1.5">
+              <Skeleton className="h-8 w-8 rounded-lg bg-slate-100" />
+              <Skeleton className="h-8 w-8 rounded-lg bg-slate-100" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

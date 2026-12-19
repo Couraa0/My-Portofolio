@@ -14,7 +14,6 @@ import {
   Activity,
   User,
   ExternalLink,
-  Loader2,
 } from "lucide-react";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +21,7 @@ import { Helmet } from "react-helmet-async";
 import { useCVLink } from "@/hooks/useCVLink";
 import { HeroBanner } from "@/components/HeroBanner";
 import LazyViewportSection from "@/components/LazyViewportSection";
+import { SectionBlockSkeleton } from "@/components/skeletons/PageSkeletons";
 
 const FeaturedProjects = lazy(() => import("@/components/FeaturedProjects"));
 const Skills = lazy(() => import("@/components/Skills"));
@@ -46,7 +46,7 @@ const typingRoles = [
   "IT Project Manager",
   "Product Manager",
   "Software Developer",
-  "Tech Leader",
+  "Fullstack Developer",
 ];
 
 const TypingRoles = ({ roles }: { roles: string[] }) => {
@@ -92,7 +92,7 @@ const Index = () => {
   return (
     <>
       <Helmet>
-        <title>Muhammad Rakha Syamputra — IT Project Manager & Software Developer</title>
+        <title>Rakha | Portofolio</title>
         <meta name="description" content="Portofolio resmi Muhammad Rakha Syamputra, seorang IT Project Manager dan Software Developer berpengalaman dari Indonesia. Spesialis manajemen proyek IT dan pengembangan aplikasi web modern." />
         <link rel="canonical" href="https://www.mrakha.my.id/" />
         <meta property="og:title" content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer" />
@@ -374,81 +374,36 @@ const Index = () => {
       </section>
 
       {/* ═══════════════ SKILLS (inline) ═══════════════ */}
-      <LazyViewportSection
-        fallback={
-          <div className="py-24 border-t border-border/30 min-h-[300px] flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-500/50" />
-              <span className="text-xs text-muted-foreground/60 font-mono">Loading Skills System...</span>
-            </div>
-          </div>
-        }
-      >
-        <Suspense fallback={null}>
+      <LazyViewportSection fallback={<SectionBlockSkeleton variant="skills" />}>
+        <Suspense fallback={<SectionBlockSkeleton variant="skills" />}>
           <Skills />
         </Suspense>
       </LazyViewportSection>
 
       {/* ═══════════════ FEATURED PROJECTS ═══════════════ */}
-      <LazyViewportSection
-        fallback={
-          <div className="py-24 border-t border-border/30 min-h-[650px] flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-500/50" />
-              <span className="text-xs text-muted-foreground/60 font-mono">Loading Projects Core...</span>
-            </div>
-          </div>
-        }
-      >
-        <Suspense fallback={null}>
+      <LazyViewportSection fallback={<SectionBlockSkeleton variant="projects" />}>
+        <Suspense fallback={<SectionBlockSkeleton variant="projects" />}>
           <FeaturedProjects />
         </Suspense>
       </LazyViewportSection>
 
       {/* ═══════════════ ACHIEVEMENTS (Professional & Award) ═══════════════ */}
-      <LazyViewportSection
-        fallback={
-          <div className="py-24 border-t border-border/30 min-h-[550px] flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-500/50" />
-              <span className="text-xs text-muted-foreground/60 font-mono">Loading Achievements Dossier...</span>
-            </div>
-          </div>
-        }
-      >
-        <Suspense fallback={null}>
+      <LazyViewportSection fallback={<SectionBlockSkeleton variant="achievements" />}>
+        <Suspense fallback={<SectionBlockSkeleton variant="achievements" />}>
           <HomeAchievements />
         </Suspense>
       </LazyViewportSection>
 
       {/* ═══════════════ SOCIAL FEED ═══════════════ */}
-      <LazyViewportSection
-        fallback={
-          <div className="py-24 border-t border-border/30 min-h-[600px] flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-500/50" />
-              <span className="text-xs text-muted-foreground/60 font-mono">Loading Social Feeds...</span>
-            </div>
-          </div>
-        }
-      >
-        <Suspense fallback={null}>
+      <LazyViewportSection fallback={<SectionBlockSkeleton variant="social" />}>
+        <Suspense fallback={<SectionBlockSkeleton variant="social" />}>
           <SocialFeed />
         </Suspense>
       </LazyViewportSection>
 
       {/* ═══════════════ CYBER DECRYPTOR GAME ═══════════════ */}
-      <LazyViewportSection
-        fallback={
-          <div className="py-24 border-t border-border/30 min-h-[700px] flex items-center justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-emerald-500/30" />
-              <span className="text-xs text-emerald-500/40 font-mono">INITIALIZING TERMINAL UPLINK...</span>
-            </div>
-          </div>
-        }
-      >
-        <Suspense fallback={null}>
+      <LazyViewportSection fallback={<SectionBlockSkeleton variant="terminal" />}>
+        <Suspense fallback={<SectionBlockSkeleton variant="terminal" />}>
           <DecryptionGame />
         </Suspense>
       </LazyViewportSection>

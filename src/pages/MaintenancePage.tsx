@@ -15,7 +15,6 @@ import {
   ExternalLink,
   Sun,
   Moon,
-  ShieldCheck,
 } from "lucide-react";
 import {
   ADMIN_PATH,
@@ -112,10 +111,6 @@ export default function MaintenancePage({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-  const isBioSubdomain =
-    typeof window !== "undefined" &&
-    window.location.hostname.toLowerCase().startsWith("bio.");
-
   const [checking, setChecking] = useState(false);
   const [countdown, setCountdown] = useState<TimeRemaining | null>(() =>
     getTimeRemaining(settings.estimated_end)
@@ -161,7 +156,7 @@ export default function MaintenancePage({
   return (
     <>
       <Helmet>
-        <title>Under Maintenance — {BIO_PROFILE.name}</title>
+        <title>Rakha | Maintenance</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -426,29 +421,12 @@ export default function MaintenancePage({
             </div>
           </div>
 
-          {/* Brand & Admin Access Footer */}
-          <div className="mt-5 lg:mt-6 pt-3.5 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          {/* Brand Footer */}
+          <div className="mt-5 lg:mt-6 pt-3.5 border-t border-border/50 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span>
               <strong className="text-foreground">Rakha.</strong> · ©{" "}
               {new Date().getFullYear()} {BIO_PROFILE.name}
             </span>
-            {isBioSubdomain ? (
-              <a
-                href={`https://mrakha.my.id/${ADMIN_PATH}`}
-                className="inline-flex items-center gap-1 hover:text-foreground transition-colors font-medium"
-              >
-                <ShieldCheck size={12} className="text-blue-600 dark:text-sky-400" />
-                <span>Admin Access</span>
-              </a>
-            ) : (
-              <Link
-                to={`/${ADMIN_PATH}`}
-                className="inline-flex items-center gap-1 hover:text-foreground transition-colors font-medium"
-              >
-                <ShieldCheck size={12} className="text-blue-600 dark:text-sky-400" />
-                <span>Admin Access</span>
-              </Link>
-            )}
           </div>
         </motion.main>
       </div>

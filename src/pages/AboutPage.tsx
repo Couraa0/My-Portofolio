@@ -8,7 +8,7 @@ const AboutPage = () => {
   return (
     <>
       <Helmet>
-        <title>About Muhammad Rakha Syamputra - IT Project Manager & Developer</title>
+        <title>Rakha | About</title>
         <meta name="description" content="Learn more about Muhammad Rakha Syamputra, his background, education, and passion for IT Project Management, Product Management, and Software Development." />
         <meta name="keywords" content="About Muhammad Rakha Syamputra, Who Is Muhammad Rakha Syamputra, Siapa Muhammad Rakha Syamputra, Tentang Muhammad Rakha Syamputra, Profil Rakha Syamputra, Latar Belakang Muhammad Rakha Syamputra, IT Project Manager Background, Latar Belakang Manajer Proyek IT, Software Developer Bio, Biodata Pengembang Perangkat Lunak, Product Manager Profile, Profil Manajer Produk" />
         <meta property="og:title" content="About Muhammad Rakha Syamputra" />

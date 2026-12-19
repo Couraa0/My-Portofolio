@@ -1,11 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Loader2, Search, Trophy, Upload
+  Plus, Pencil, Trash2, X, Check, Loader2, Trophy, Upload
 } from 'lucide-react';
+import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
   getCompetitions, createCompetition, updateCompetition, deleteCompetition,
   uploadImage, Competition
 } from '@/lib/supabase';
+import { AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
+import {
+  MobileReorderList,
+  DesktopOrderCell,
+  mergeFilteredReorder,
+  persistSortOrder,
+} from '@/components/admin/MobileAdminList';
+import { toast } from 'sonner';
 
 const emptyForm: Omit<Competition, 'id' | 'created_at'> = {
   title: '',
@@ -29,6 +38,7 @@ export default function AdminCompetitions() {
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
   const [error, setError] = useState('');
 
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -132,6 +142,31 @@ export default function AdminCompetitions() {
     }
   };
 
+  const handleCommitOrder = async (ordered: Competition[]) => {
+    setSavingOrder(true);
+    try {
+      const normalized = await persistSortOrder(ordered, updateCompetition);
+      setCompetitions(normalized);
+      toast.success('Urutan kompetisi berhasil diperbarui!');
+    } catch (e: unknown) {
+      setError((e as Error).message);
+      toast.error('Gagal menyimpan urutan kompetisi.');
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const handleDesktopMove = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= filtered.length) return;
+    const copy = [...filtered];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    const merged = mergeFilteredReorder(competitions, copy);
+    setCompetitions(merged);
+    void handleCommitOrder(merged);
+  };
+
   const filtered = competitions.filter(
     (c) =>
       c.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -166,89 +201,176 @@ export default function AdminCompetitions() {
 
       {/* Toolbar */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="search"
-            placeholder="Cari nama lomba, role, atau award..."
-            className="search-input"
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            placeholder="Cari nama lomba, role, atau award..."
           />
         </div>
+        <AdminFilterMeta
+          shownCount={filtered.length}
+          totalCount={competitions.length}
+          itemLabel="kompetisi"
+          hasActiveFilter={Boolean(search.trim())}
+          onReset={() => setSearch('')}
+        />
       </div>
 
       {loading ? (
-        <div className="loading-wrap"><Loader2 size={32} className="spin" /></div>
+        <AdminTableSkeleton rows={6} columns={8} />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Logo</th>
-                <th>Nama Lomba</th>
-                <th>Role</th>
-                <th>Award</th>
-                <th>Period</th>
-                <th>Skills</th>
-                <th>Order</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="table-empty">Belum ada data kompetisi</td>
-                </tr>
-              ) : (
-                filtered.map((comp) => (
-                  <tr key={comp.id} className="table-row">
-                    <td>
-                      {comp.logo_url ? (
-                        <img src={comp.logo_url} alt={comp.title} className="table-img table-img-round" />
-                      ) : (
-                        <div className="table-img-placeholder table-img-round bg-blue-50 dark:bg-slate-800 text-blue-500">
-                          <Trophy size={18} />
-                        </div>
+        <>
+          {/* Mobile Swipe/Drag Reorder Cards */}
+          <div className="md:hidden">
+            <MobileReorderList
+              items={filtered}
+              canReorder={true}
+              savingOrder={savingOrder}
+              emptyText="Belum ada data kompetisi"
+              onReorderState={(nextFiltered) =>
+                setCompetitions((prev) => mergeFilteredReorder(prev, nextFiltered))
+              }
+              onCommitOrder={(nextFiltered) =>
+                handleCommitOrder(mergeFilteredReorder(competitions, nextFiltered))
+              }
+              renderCard={(comp) => (
+                <div className="space-y-2.5">
+                  <div className="flex items-start gap-3 pr-10">
+                    {comp.logo_url ? (
+                      <img src={comp.logo_url} alt={comp.title} className="table-img table-img-round shrink-0" />
+                    ) : (
+                      <div className="table-img-placeholder table-img-round bg-blue-50 text-blue-500 shrink-0">
+                        <Trophy size={18} />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="table-primary leading-snug">{comp.title}</p>
+                      <p className="text-xs font-semibold text-blue-600 leading-snug mt-0.5">{comp.role}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                          🏆 {comp.award}
+                        </span>
+                        <span className="text-[11px] text-slate-500">{comp.period}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {(comp.skills || []).length > 0 && (
+                    <div className="tech-tags">
+                      {(comp.skills || []).slice(0, 3).map((s) => (
+                        <span key={s} className="tech-tag">{s}</span>
+                      ))}
+                      {(comp.skills || []).length > 3 && (
+                        <span className="tech-tag">+{comp.skills.length - 3}</span>
                       )}
-                    </td>
-                    <td>
-                      <p className="table-primary">{comp.title}</p>
-                    </td>
-                    <td className="table-secondary">{comp.role}</td>
-                    <td className="table-secondary">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border border-amber-500/10">
-                        🏆 {comp.award}
-                      </span>
-                    </td>
-                    <td className="table-secondary">{comp.period}</td>
-                    <td>
-                      <div className="tech-tags">
-                        {(comp.skills || []).slice(0, 2).map((s) => (
-                          <span key={s} className="tech-tag">{s}</span>
-                        ))}
-                        {(comp.skills || []).length > 2 && (
-                          <span className="tech-tag">+{comp.skills.length - 2}</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="table-secondary">{comp.sort_order ?? 0}</td>
-                    <td>
-                      <div className="action-btns">
-                        <button className="btn-edit" onClick={() => openEdit(comp)} title="Edit">
-                          <Pencil size={15} />
-                        </button>
-                        <button className="btn-delete" onClick={() => setDeleteId(comp.id!)} title="Hapus">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                    </div>
+                  )}
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+              renderActions={(comp) => (
+                <>
+                  <button
+                    type="button"
+                    className="btn-edit !w-8 !h-8"
+                    onClick={() => openEdit(comp)}
+                    title="Edit"
+                    aria-label={`Edit ${comp.title}`}
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-delete !w-8 !h-8"
+                    onClick={() => setDeleteId(comp.id!)}
+                    title="Hapus"
+                    aria-label={`Hapus ${comp.title}`}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </>
+              )}
+            />
+          </div>
+
+          {/* Desktop Table */}
+          <div className="table-wrap hidden md:block">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Logo</th>
+                  <th>Nama Lomba</th>
+                  <th>Role</th>
+                  <th>Award</th>
+                  <th>Period</th>
+                  <th>Skills</th>
+                  <th>Order</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="table-empty">Belum ada data kompetisi</td>
+                  </tr>
+                ) : (
+                  filtered.map((comp, idx) => (
+                    <tr key={comp.id} className="table-row">
+                      <td>
+                        {comp.logo_url ? (
+                          <img src={comp.logo_url} alt={comp.title} className="table-img table-img-round" />
+                        ) : (
+                          <div className="table-img-placeholder table-img-round bg-blue-50 dark:bg-slate-800 text-blue-500">
+                            <Trophy size={18} />
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <p className="table-primary">{comp.title}</p>
+                      </td>
+                      <td className="table-secondary">{comp.role}</td>
+                      <td className="table-secondary">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 border border-amber-500/10">
+                          🏆 {comp.award}
+                        </span>
+                      </td>
+                      <td className="table-secondary">{comp.period}</td>
+                      <td>
+                        <div className="tech-tags">
+                          {(comp.skills || []).slice(0, 2).map((s) => (
+                            <span key={s} className="tech-tag">{s}</span>
+                          ))}
+                          {(comp.skills || []).length > 2 && (
+                            <span className="tech-tag">+{comp.skills.length - 2}</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="table-secondary">
+                        <DesktopOrderCell
+                          index={idx}
+                          total={filtered.length}
+                          sortOrder={comp.sort_order}
+                          disabled={savingOrder}
+                          onMove={(delta) => handleDesktopMove(idx, delta)}
+                        />
+                      </td>
+                      <td>
+                        <div className="action-btns">
+                          <button className="btn-edit" onClick={() => openEdit(comp)} title="Edit">
+                            <Pencil size={15} />
+                          </button>
+                          <button className="btn-delete" onClick={() => setDeleteId(comp.id!)} title="Hapus">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* DELETE CONFIRM */}

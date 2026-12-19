@@ -4,7 +4,6 @@ import {
   MessageSquare,
   Trash2,
   Reply,
-  Search,
   RefreshCw,
   AlertCircle,
   X,
@@ -20,8 +19,14 @@ import {
   Save,
   Check,
 } from 'lucide-react';
+import {
+  AdminSearchInput,
+  AdminFilterTabs,
+  AdminFilterMeta,
+} from '@/components/admin/AdminFilterBar';
 import { toast } from 'sonner';
 import { GenzAvatar, parseNameAndAvatar } from '@/components/GenzAvatars';
+import { AdminCardsGridSkeleton, AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
 
 interface GuestbookMessage {
   id: string;
@@ -175,11 +180,23 @@ export default function AdminGuestbook() {
             </div>
             <div>
               <h2 className="page-hero-title">
-                Guestbook Messages
+                <span>Guestbook Messages</span>
                 <span className="count-badge">{totalCount} Pesan</span>
+                {unrepliedCount > 0 && (
+                  <span
+                    className="count-badge"
+                    style={{
+                      backgroundColor: '#fef3c7',
+                      color: '#b45309',
+                      borderColor: '#fcd34d',
+                    }}
+                  >
+                    {unrepliedCount} Belum Dibalas
+                  </span>
+                )}
               </h2>
               <p className="page-hero-desc">
-                Kelola ucapan, tanggapan, dan berikan balasan langsung untuk para pengunjung portofolio Anda.
+                Kelola pesan &amp; balasan pengunjung portofolio.
               </p>
             </div>
           </div>
@@ -200,121 +217,93 @@ export default function AdminGuestbook() {
       {/* KPI Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card card-violet">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Total Pesan</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
-              <MessageSquare size={24} />
+              <MessageSquare size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Total Pesan Masuk</p>
-              <p className="stat-value">{totalCount}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value">{totalCount}</p>
+          </div>
+          <div className="stat-footer">
+            <span className="stat-pill stat-pill-blue">Semua Masuk</span>
           </div>
         </div>
 
         <div className="stat-card card-amber">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Belum Dibalas</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
-              <Clock size={24} />
+              <Clock size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Belum Dibalas</p>
-              <p className="stat-value text-amber-600">{unrepliedCount}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value text-amber-600">{unrepliedCount}</p>
+          </div>
+          <div className="stat-footer">
+            <span className={`stat-pill ${unrepliedCount > 0 ? 'stat-pill-amber' : 'stat-pill-emerald'}`}>
+              {unrepliedCount > 0 ? 'Perlu Respon' : 'Terbalas Semua'}
+            </span>
           </div>
         </div>
 
         <div className="stat-card card-emerald">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Sudah Dibalas</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
-              <CheckCircle2 size={24} />
+              <CheckCircle2 size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Sudah Dibalas</p>
-              <p className="stat-value text-emerald-600">{repliedCount}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value text-emerald-600">{repliedCount}</p>
+          </div>
+          <div className="stat-footer">
+            <span className="stat-pill stat-pill-emerald">Selesai</span>
           </div>
         </div>
 
         <div className="stat-card card-cyan">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Total Reaksi</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(244, 63, 94, 0.1)', color: '#f43f5e' }}>
-              <Heart size={24} />
+              <Heart size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Total Reaksi Suka</p>
-              <p className="stat-value text-rose-600">{totalReactions}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value text-rose-600">{totalReactions}</p>
+          </div>
+          <div className="stat-footer">
+            <span className="stat-pill stat-pill-rose">Apresiasi</span>
           </div>
         </div>
       </div>
 
       {/* Toolbar & Filters */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Cari nama pengirim, isi pesan, atau balasan..."
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={setSearchTerm}
+            placeholder="Cari pengirim, isi pesan, atau balasan..."
           />
-        </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          {/* Filter Tabs */}
-          <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('ALL')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                activeTab === 'ALL'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Semua ({totalCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('UNREPLIED')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'UNREPLIED'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-amber-700'
-              }`}
-            >
-              <span>Belum Dibalas</span>
-              {unrepliedCount > 0 && (
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                    activeTab === 'UNREPLIED'
-                      ? 'bg-white/30 text-white'
-                      : 'bg-amber-100 text-amber-800'
-                  }`}
-                >
-                  {unrepliedCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('REPLIED')}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
-                activeTab === 'REPLIED'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:text-emerald-700'
-              }`}
-            >
-              Sudah Dibalas ({repliedCount})
-            </button>
-          </div>
+          <AdminFilterTabs
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as FilterTab)}
+            items={[
+              { id: 'UNREPLIED', label: 'Belum Dibalas', count: unrepliedCount, tone: 'amber' },
+              { id: 'REPLIED', label: 'Sudah Dibalas', count: repliedCount, tone: 'emerald' },
+              { id: 'ALL', label: 'Semua', count: totalCount, tone: 'blue', spanFull: true },
+            ]}
+          />
 
-          {/* View Switcher */}
-          <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+          {/* View Switcher (Desktop only; mobile uses Card Feed automatically) */}
+          <div className="hidden md:inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
             <button
+              type="button"
               onClick={() => setViewMode('card')}
-              className={`p-1.5 rounded-lg transition-all ${
+              className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                 viewMode === 'card'
                   ? 'bg-white text-blue-600 shadow-sm'
                   : 'text-slate-500 hover:text-slate-900'
@@ -324,8 +313,9 @@ export default function AdminGuestbook() {
               <LayoutGrid size={16} />
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-lg transition-all ${
+              className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                 viewMode === 'table'
                   ? 'bg-white text-blue-600 shadow-sm'
                   : 'text-slate-500 hover:text-slate-900'
@@ -336,6 +326,17 @@ export default function AdminGuestbook() {
             </button>
           </div>
         </div>
+
+        <AdminFilterMeta
+          shownCount={filteredMessages.length}
+          totalCount={messages.length}
+          itemLabel="pesan"
+          hasActiveFilter={Boolean(searchTerm.trim() || activeTab !== 'ALL')}
+          onReset={() => {
+            setSearchTerm('');
+            setActiveTab('ALL');
+          }}
+        />
       </div>
 
       {error ? (
@@ -349,10 +350,11 @@ export default function AdminGuestbook() {
           </button>
         </div>
       ) : loading ? (
-        <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400">
-          <RefreshCw size={28} className="spin mx-auto mb-3 text-rose-500" />
-          <p className="font-semibold text-sm">Memuat data pesan guestbook...</p>
-        </div>
+        viewMode === 'table' ? (
+          <AdminTableSkeleton rows={5} columns={5} />
+        ) : (
+          <AdminCardsGridSkeleton count={4} columns="grid-cols-1 md:grid-cols-2" />
+        )
       ) : filteredMessages.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400">
           <MessageCircleQuestion size={36} className="mx-auto mb-3 text-slate-300" />
@@ -361,9 +363,10 @@ export default function AdminGuestbook() {
             Tidak ada pesan yang sesuai dengan kata kunci pencarian atau filter yang dipilih.
           </p>
         </div>
-      ) : viewMode === 'card' ? (
-        /* CARD FEED VIEW */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ) : (
+        <>
+          {/* CARD FEED VIEW (Always used on mobile, and on desktop when viewMode === 'card') */}
+          <div className={viewMode === 'card' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'grid grid-cols-1 gap-4 md:hidden'}>
           {filteredMessages.map((msg) => {
             const { name: cleanName, avatarId } = parseNameAndAvatar(msg.name, msg.id);
             const isReplied = !!msg.reply;
@@ -486,9 +489,10 @@ export default function AdminGuestbook() {
             );
           })}
         </div>
-      ) : (
-        /* TABLE VIEW */
-        <div className="table-wrap">
+
+        {viewMode === 'table' && (
+          /* TABLE VIEW (Desktop) */
+          <div className="table-wrap hidden md:block">
           <table className="data-table">
             <thead>
               <tr>
@@ -567,7 +571,9 @@ export default function AdminGuestbook() {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+          )}
+        </>
       )}
 
       {/* Reply Modal */}

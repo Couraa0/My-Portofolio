@@ -5,7 +5,7 @@ const AchievementPage = () => {
   return (
     <>
       <Helmet>
-        <title>Achievements & Awards - Muhammad Rakha Syamputra</title>
+        <title>Rakha | Achievements</title>
         <meta name="description" content="Discover the awards, certifications, and achievements of Muhammad Rakha Syamputra in the field of IT, software development, and product management." />
         <meta name="keywords" content="Muhammad Rakha Syamputra Achievements, Sertfikasi Muhammad Rakha Syamputra, Prestasi Muhammad Rakha Syamputra, Penghargaan Muhammad Rakha Syamputra, IT Certifications, Sertifikasi IT, Software Developer Awards, Penghargaan Pengembang Perangkat Lunak, Product Manager Certifications, Sertifikasi Manajer Produk, Tech Accomplishments, Prestasi Teknologi" />
         <meta property="og:title" content="Achievements & Awards - Muhammad Rakha Syamputra" />

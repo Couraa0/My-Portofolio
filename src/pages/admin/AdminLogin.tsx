@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
 import {
   Eye,
@@ -18,15 +19,36 @@ import {
   Zap,
 } from 'lucide-react';
 import { logActivity } from '@/lib/logger';
+import { recordAdminLoginAttempt } from '@/lib/alerts';
+import AdminPinGate, {
+  ADMIN_PIN_SESSION_KEY,
+  type PinEscalationStage,
+} from '@/components/admin/AdminPinGate';
 import './admin.css';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
+  const [pinVerified, setPinVerified] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(ADMIN_PIN_SESSION_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [pinStage, setPinStage] = useState<PinEscalationStage>('safe');
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        navigate(`/${ADMIN_PATH}/dashboard`, { replace: true });
+      }
+    });
+  }, [navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,9 +76,13 @@ export default function AdminLogin() {
           details: `Email: ${email} | Alasan: ${authError.message}`,
           page_url: window.location.pathname,
         });
+
+        void recordAdminLoginAttempt(false, email, authError.message);
       } else if (data.session) {
         localStorage.setItem('admin_authenticated', 'true');
         localStorage.setItem('admin_email', data.user?.email || email);
+
+        void recordAdminLoginAttempt(true, data.user?.email || email);
 
         logActivity({
           category: 'SECURITY',
@@ -68,29 +94,103 @@ export default function AdminLogin() {
 
         navigate(`/${ADMIN_PATH}/dashboard`);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setError('Terjadi kesalahan tidak terduga pada server. Silakan coba lagi.');
+      const errMsg = err instanceof Error ? err.message : 'Error tidak dikenal saat login';
       logActivity({
         category: 'SECURITY',
         level: 'ERROR',
         action: 'Error Sistem Pada Admin Login',
-        details: err?.message || 'Error tidak dikenal saat login',
+        details: errMsg,
       });
+      void recordAdminLoginAttempt(false, email, errMsg);
     } finally {
       setLoading(false);
     }
   };
 
+  const gateActive = !pinVerified;
+  const pageBgStyle =
+    gateActive && pinStage === 'lock3'
+      ? {
+          background:
+            'radial-gradient(circle at 50% 0%, #450a0a 0%, #1c0508 55%, #090205 100%)',
+        }
+      : gateActive && pinStage === 'alarm2'
+        ? {
+            background:
+              'radial-gradient(circle at 50% 0%, #fee2e2 0%, #fef2f2 45%, #fff1f2 100%)',
+          }
+        : gateActive && pinStage === 'warn1'
+          ? {
+              background:
+                'radial-gradient(circle at 50% 0%, #fef3c7 0%, #fffbeb 50%, #fff7ed 100%)',
+            }
+          : undefined;
+
   return (
-    <div className="admin-login-page">
+    <div className="admin-login-page" style={pageBgStyle}>
+      <Helmet>
+        <title>Rakha | Admin</title>
+      </Helmet>
       <div className="login-bg">
-        <div className="login-orb login-orb-1" />
-        <div className="login-orb login-orb-2" />
+        <div
+          className="login-orb login-orb-1"
+          style={
+            gateActive && (pinStage === 'lock3' || pinStage === 'alarm2')
+              ? {
+                  background:
+                    'radial-gradient(circle, rgba(239, 68, 68, 0.38), transparent 70%)',
+                }
+              : gateActive && pinStage === 'warn1'
+                ? {
+                    background:
+                      'radial-gradient(circle, rgba(245, 158, 11, 0.28), transparent 70%)',
+                  }
+                : undefined
+          }
+        />
+        <div
+          className="login-orb login-orb-2"
+          style={
+            gateActive && pinStage === 'lock3'
+              ? {
+                  background:
+                    'radial-gradient(circle, rgba(37, 99, 235, 0.34), transparent 70%)',
+                }
+              : gateActive && pinStage === 'alarm2'
+                ? {
+                    background:
+                      'radial-gradient(circle, rgba(225, 29, 72, 0.32), transparent 70%)',
+                  }
+                : undefined
+          }
+        />
         <div className="login-orb login-orb-3" />
         <div className="login-grid" />
+        {gateActive && (pinStage === 'alarm2' || pinStage === 'lock3') && (
+          <div
+            className="absolute inset-0 animate-pulse pointer-events-none"
+            style={{
+              boxShadow:
+                pinStage === 'lock3'
+                  ? 'inset 0 0 120px rgba(220, 38, 38, 0.5)'
+                  : 'inset 0 0 90px rgba(220, 38, 38, 0.28)',
+            }}
+          />
+        )}
       </div>
 
-      <div className="login-container-dual">
+      {!pinVerified ? (
+        <AdminPinGate
+          onUnlock={() => {
+            setPinStage('safe');
+            setPinVerified(true);
+          }}
+          onStageChange={setPinStage}
+        />
+      ) : (
+        <div className="login-container-dual">
         {/* Left Side: Login Form */}
         <div className="login-form-side">
           <div>
@@ -308,6 +408,7 @@ export default function AdminLogin() {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

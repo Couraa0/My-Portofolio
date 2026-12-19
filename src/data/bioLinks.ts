@@ -43,7 +43,7 @@ export const BIO_PROFILE = {
     "IT Project Manager",
     "Product Manager",
     "Software Developer",
-    "Tech Leader",
+    "Fullstack Developer",
   ],
   tagline: "Building digital solutions that make an impact.",
   location: "Bekasi, Indonesia",

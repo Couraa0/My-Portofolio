@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, X, Check, Loader2, Search, FolderOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Pencil, Trash2, X, Check, Loader2, FolderOpen, ArrowLeft } from 'lucide-react';
+import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
   getProjectCategories,
   createProjectCategory,
   updateProjectCategory,
   deleteProjectCategory,
-  ProjectCategory
+  ProjectCategory,
+  ADMIN_PATH
 } from '@/lib/supabase';
+import { AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState<ProjectCategory[]>([]);
@@ -103,7 +107,14 @@ export default function AdminCategories() {
             </div>
           </div>
           <div className="page-hero-actions">
-            <button className="btn-primary" onClick={openCreate}>
+            <Link
+              to={`/${ADMIN_PATH}/projects`}
+              className="btn-secondary whitespace-nowrap"
+              style={{ textDecoration: 'none' }}
+            >
+              <ArrowLeft size={16} /> Kembali ke Projects
+            </Link>
+            <button className="btn-primary whitespace-nowrap" onClick={openCreate}>
               <Plus size={18} /> Tambah Kategori
             </button>
           </div>
@@ -112,60 +123,95 @@ export default function AdminCategories() {
 
       {/* Toolbar */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="search"
-            placeholder="Cari nama kategori..."
-            className="search-input"
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            placeholder="Cari nama kategori..."
           />
         </div>
+        <AdminFilterMeta
+          shownCount={filtered.length}
+          totalCount={categories.length}
+          itemLabel="kategori"
+          hasActiveFilter={Boolean(search.trim())}
+          onReset={() => setSearch('')}
+        />
       </div>
 
       {loading ? (
-        <div className="loading-wrap"><Loader2 size={32} className="spin" /></div>
+        <AdminTableSkeleton rows={5} columns={3} />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Nama Kategori</th>
-                <th>Created At</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
+        <>
+          {/* Mobile Cards */}
+          <div className="md:hidden space-y-3">
+            {filtered.length === 0 ? (
+              <div className="admin-mobile-card text-center py-10 text-slate-500 text-sm">
+                Belum ada data kategori
+              </div>
+            ) : (
+              filtered.map((cat) => (
+                <div key={cat.id} className="admin-mobile-card flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="table-primary truncate">{cat.name}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Dibuat: {cat.created_at ? new Date(cat.created_at).toLocaleDateString('id-ID') : '-'}
+                    </p>
+                  </div>
+                  <div className="action-btns shrink-0">
+                    <button className="btn-edit" onClick={() => openEdit(cat)} title="Edit">
+                      <Pencil size={15} />
+                    </button>
+                    <button className="btn-delete" onClick={() => setDeleteId(cat.id!)} title="Hapus">
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="table-wrap hidden md:block">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td colSpan={3} className="table-empty">Belum ada data kategori</td>
+                  <th>Nama Kategori</th>
+                  <th>Created At</th>
+                  <th>Actions</th>
                 </tr>
-              ) : (
-                filtered.map((cat) => (
-                  <tr key={cat.id} className="table-row">
-                    <td>
-                      <p className="table-primary">{cat.name}</p>
-                    </td>
-                    <td className="table-secondary">
-                      {cat.created_at ? new Date(cat.created_at).toLocaleDateString('id-ID') : '-'}
-                    </td>
-                    <td>
-                      <div className="action-btns">
-                        <button className="btn-edit" onClick={() => openEdit(cat)} title="Edit">
-                          <Pencil size={15} />
-                        </button>
-                        <button className="btn-delete" onClick={() => setDeleteId(cat.id!)} title="Hapus">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="table-empty">Belum ada data kategori</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  filtered.map((cat) => (
+                    <tr key={cat.id} className="table-row">
+                      <td>
+                        <p className="table-primary">{cat.name}</p>
+                      </td>
+                      <td className="table-secondary">
+                        {cat.created_at ? new Date(cat.created_at).toLocaleDateString('id-ID') : '-'}
+                      </td>
+                      <td>
+                        <div className="action-btns">
+                          <button className="btn-edit" onClick={() => openEdit(cat)} title="Edit">
+                            <Pencil size={15} />
+                          </button>
+                          <button className="btn-delete" onClick={() => setDeleteId(cat.id!)} title="Hapus">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* DELETE CONFIRM */}

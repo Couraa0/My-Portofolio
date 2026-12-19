@@ -1,11 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import {
-  Plus, Pencil, Trash2, X, Check, Upload, Loader2, Search, GraduationCap
+  Plus, Pencil, Trash2, X, Check, Upload, Loader2, GraduationCap
 } from 'lucide-react';
+import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
   getEducation, createEducation, updateEducation, deleteEducation,
   uploadImage, Education
 } from '@/lib/supabase';
+import { AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
+import {
+  MobileReorderList,
+  DesktopOrderCell,
+  mergeFilteredReorder,
+  persistSortOrder,
+} from '@/components/admin/MobileAdminList';
+import { toast } from 'sonner';
 
 const emptyForm: Omit<Education, 'id' | 'created_at'> = {
   school: '',
@@ -30,6 +39,7 @@ export default function AdminEducation() {
   const [imagePreview, setImagePreview] = useState('');
   const [uploading, setUploading] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -126,6 +136,31 @@ export default function AdminEducation() {
     }
   };
 
+  const handleCommitOrder = async (ordered: Education[]) => {
+    setSavingOrder(true);
+    try {
+      const normalized = await persistSortOrder(ordered, updateEducation);
+      setEducations(normalized);
+      toast.success('Urutan pendidikan berhasil diperbarui!');
+    } catch (e: unknown) {
+      setError((e as Error).message);
+      toast.error('Gagal menyimpan urutan pendidikan.');
+    } finally {
+      setSavingOrder(false);
+    }
+  };
+
+  const handleDesktopMove = (index: number, delta: -1 | 1) => {
+    const target = index + delta;
+    if (target < 0 || target >= filtered.length) return;
+    const copy = [...filtered];
+    const [moved] = copy.splice(index, 1);
+    copy.splice(target, 0, moved);
+    const merged = mergeFilteredReorder(educations, copy);
+    setEducations(merged);
+    void handleCommitOrder(merged);
+  };
+
   const filtered = educations.filter(
     (e) =>
       e.school.toLowerCase().includes(search.toLowerCase()) ||
@@ -159,75 +194,147 @@ export default function AdminEducation() {
 
       {/* Toolbar */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="search"
-            placeholder="Cari sekolah atau jurusan..."
-            className="search-input"
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            placeholder="Cari sekolah atau jurusan..."
           />
         </div>
+        <AdminFilterMeta
+          shownCount={filtered.length}
+          totalCount={educations.length}
+          itemLabel="riwayat pendidikan"
+          hasActiveFilter={Boolean(search.trim())}
+          onReset={() => setSearch('')}
+        />
       </div>
 
       {loading ? (
-        <div className="loading-wrap"><Loader2 size={32} className="spin" /></div>
+        <AdminTableSkeleton rows={4} columns={7} />
       ) : (
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Logo</th>
-                <th>School</th>
-                <th>Degree</th>
-                <th>Period</th>
-                <th>GPA</th>
-                <th>Order</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="table-empty">Belum ada data pendidikan</td>
-                </tr>
-              ) : (
-                filtered.map((edu) => (
-                  <tr key={edu.id} className="table-row">
-                    <td>
-                      {edu.logo_url ? (
-                        <img src={edu.logo_url} alt={edu.school} className="table-img table-img-round" />
-                      ) : (
-                        <div className="table-img-placeholder table-img-round">
-                          {edu.school.charAt(0)}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <p className="table-primary">{edu.school}</p>
-                      <p className="text-xs text-muted-foreground">{edu.location}</p>
-                    </td>
-                    <td className="table-secondary max-w-xs truncate" title={edu.degree}>{edu.degree}</td>
-                    <td className="table-secondary">{edu.period}</td>
-                    <td className="table-secondary">{edu.gpa || '-'}</td>
-                    <td className="table-secondary">{edu.sort_order ?? 0}</td>
-                    <td>
-                      <div className="action-btns">
-                        <button className="btn-edit" onClick={() => openEdit(edu)} title="Edit">
-                          <Pencil size={15} />
-                        </button>
-                        <button className="btn-delete" onClick={() => setDeleteId(edu.id!)} title="Hapus">
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+        <>
+          {/* Mobile Swipe/Drag Reorder Cards */}
+          <div className="md:hidden">
+            <MobileReorderList
+              items={filtered}
+              canReorder={true}
+              savingOrder={savingOrder}
+              emptyText="Belum ada data pendidikan"
+              onReorderState={(nextFiltered) =>
+                setEducations((prev) => mergeFilteredReorder(prev, nextFiltered))
+              }
+              onCommitOrder={(nextFiltered) =>
+                handleCommitOrder(mergeFilteredReorder(educations, nextFiltered))
+              }
+              renderCard={(edu) => (
+                <div className="flex items-start gap-3 pr-10">
+                  {edu.logo_url ? (
+                    <img src={edu.logo_url} alt={edu.school} className="table-img table-img-round shrink-0" />
+                  ) : (
+                    <div className="table-img-placeholder table-img-round shrink-0">
+                      {edu.school.charAt(0)}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="table-primary leading-snug">{edu.school}</p>
+                    <p className="text-xs font-semibold text-emerald-700 leading-snug mt-0.5">{edu.degree}</p>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      {edu.period}
+                      {edu.gpa ? ` • GPA ${edu.gpa}` : ''}
+                    </p>
+                  </div>
+                </div>
               )}
-            </tbody>
-          </table>
-        </div>
+              renderActions={(edu) => (
+                <>
+                  <button
+                    type="button"
+                    className="btn-edit !w-8 !h-8"
+                    onClick={() => openEdit(edu)}
+                    title="Edit"
+                    aria-label={`Edit ${edu.school}`}
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-delete !w-8 !h-8"
+                    onClick={() => setDeleteId(edu.id!)}
+                    title="Hapus"
+                    aria-label={`Hapus ${edu.school}`}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </>
+              )}
+            />
+          </div>
+
+          {/* Desktop Table */}
+          <div className="table-wrap hidden md:block">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Logo</th>
+                  <th>School</th>
+                  <th>Degree</th>
+                  <th>Period</th>
+                  <th>GPA</th>
+                  <th>Order</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="table-empty">Belum ada data pendidikan</td>
+                  </tr>
+                ) : (
+                  filtered.map((edu, idx) => (
+                    <tr key={edu.id} className="table-row">
+                      <td>
+                        {edu.logo_url ? (
+                          <img src={edu.logo_url} alt={edu.school} className="table-img table-img-round" />
+                        ) : (
+                          <div className="table-img-placeholder table-img-round">
+                            {edu.school.charAt(0)}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <p className="table-primary">{edu.school}</p>
+                        <p className="text-xs text-muted-foreground">{edu.location}</p>
+                      </td>
+                      <td className="table-secondary max-w-xs truncate" title={edu.degree}>{edu.degree}</td>
+                      <td className="table-secondary">{edu.period}</td>
+                      <td className="table-secondary">{edu.gpa || '-'}</td>
+                      <td className="table-secondary">
+                        <DesktopOrderCell
+                          index={idx}
+                          total={filtered.length}
+                          sortOrder={edu.sort_order}
+                          disabled={savingOrder}
+                          onMove={(delta) => handleDesktopMove(idx, delta)}
+                        />
+                      </td>
+                      <td>
+                        <div className="action-btns">
+                          <button className="btn-edit" onClick={() => openEdit(edu)} title="Edit">
+                            <Pencil size={15} />
+                          </button>
+                          <button className="btn-delete" onClick={() => setDeleteId(edu.id!)} title="Hapus">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* DELETE CONFIRM */}

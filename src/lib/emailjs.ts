@@ -3,6 +3,7 @@ export const EMAILJS_CONFIG = {
     serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_aijcenc",
     templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_a2jw0hi",
     guestbookTemplateId: import.meta.env.VITE_EMAILJS_GUESTBOOK_TEMPLATE_ID || "template_guestbook_notification",
+    alertTemplateId: import.meta.env.VITE_EMAILJS_ALERT_TEMPLATE_ID || import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_a2jw0hi",
 };
 
 export const RATE_LIMIT_MS = 10 * 60 * 1000;

@@ -12,6 +12,19 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || 'admin';
 
+const notifyPortfolioDataUpdated = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('portfolioDataUpdated'));
+  }
+};
+
+const notifySupabaseReadError = (table: string, error: unknown) => {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+  void import('./alerts')
+    .then(({ reportWebsiteError }) => reportWebsiteError(`Supabase:${table}`, error))
+    .catch(() => {});
+};
+
 // ===================== TYPES =====================
 
 export interface Project {
@@ -100,7 +113,10 @@ export const getProjects = async (): Promise<Project[]> => {
     .from('projects')
     .select('*')
     .order('created_at', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('projects', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -117,6 +133,7 @@ export const createProject = async (project: Omit<Project, 'id' | 'created_at'>)
     action: `Database: Menambah Project Baru "${data.title}"`,
     details: `Kategori: ${data.category?.join(', ')} | Tech: ${data.tech?.join(', ')}`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -134,6 +151,7 @@ export const updateProject = async (id: string, project: Partial<Project>): Prom
     action: `Database: Memperbarui Project "${data.title}"`,
     details: `ID: ${id}`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -145,6 +163,7 @@ export const deleteProject = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Project ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== PROJECT CATEGORIES =====================
@@ -154,7 +173,10 @@ export const getProjectCategories = async (): Promise<ProjectCategory[]> => {
     .from('project_categories')
     .select('*')
     .order('created_at', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('project_categories', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -170,6 +192,7 @@ export const createProjectCategory = async (category: Omit<ProjectCategory, 'id'
     level: 'SUCCESS',
     action: `Database: Menambah Kategori Baru "${data.name}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -186,6 +209,7 @@ export const updateProjectCategory = async (id: string, category: Partial<Projec
     level: 'INFO',
     action: `Database: Memperbarui Kategori "${data.name}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -197,6 +221,7 @@ export const deleteProjectCategory = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Kategori ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== ACHIEVEMENTS =====================
@@ -206,7 +231,10 @@ export const getAchievements = async (): Promise<Achievement[]> => {
     .from('achievements')
     .select('*')
     .order('created_at', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('achievements', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -223,6 +251,7 @@ export const createAchievement = async (achievement: Omit<Achievement, 'id' | 'c
     action: `Database: Menambah Sertifikasi/Prestasi "${data.title}"`,
     details: `Penerbit: ${data.issuer}`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -239,6 +268,7 @@ export const updateAchievement = async (id: string, achievement: Partial<Achieve
     level: 'INFO',
     action: `Database: Memperbarui Prestasi "${data.title}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -250,6 +280,7 @@ export const deleteAchievement = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Prestasi ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== EXPERIENCES =====================
@@ -259,7 +290,10 @@ export const getExperiences = async (): Promise<Experience[]> => {
     .from('experiences')
     .select('*')
     .order('sort_order', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('experiences', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -275,6 +309,7 @@ export const createExperience = async (exp: Omit<Experience, 'id' | 'created_at'
     level: 'SUCCESS',
     action: `Database: Menambah Pengalaman "${data.company} - ${data.role}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -291,6 +326,7 @@ export const updateExperience = async (id: string, exp: Partial<Experience>): Pr
     level: 'INFO',
     action: `Database: Memperbarui Pengalaman "${data.company}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -302,6 +338,7 @@ export const deleteExperience = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Pengalaman ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== COMPETITIONS =====================
@@ -311,7 +348,10 @@ export const getCompetitions = async (): Promise<Competition[]> => {
     .from('competitions')
     .select('*')
     .order('sort_order', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('competitions', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -328,6 +368,7 @@ export const createCompetition = async (comp: Omit<Competition, 'id' | 'created_
     action: `Database: Menambah Kompetisi "${data.title}"`,
     details: `Award: ${data.award}`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -344,6 +385,7 @@ export const updateCompetition = async (id: string, comp: Partial<Competition>):
     level: 'INFO',
     action: `Database: Memperbarui Kompetisi "${data.title}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -355,6 +397,7 @@ export const deleteCompetition = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Kompetisi ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== EDUCATION =====================
@@ -364,7 +407,10 @@ export const getEducation = async (): Promise<Education[]> => {
     .from('education')
     .select('*')
     .order('sort_order', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('education', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -380,6 +426,7 @@ export const createEducation = async (edu: Omit<Education, 'id' | 'created_at'>)
     level: 'SUCCESS',
     action: `Database: Menambah Pendidikan "${data.school}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -396,6 +443,7 @@ export const updateEducation = async (id: string, edu: Partial<Education>): Prom
     level: 'INFO',
     action: `Database: Memperbarui Pendidikan "${data.school}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -407,6 +455,7 @@ export const deleteEducation = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Pendidikan ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== STORAGE =====================
@@ -535,7 +584,10 @@ export const getCVSettings = async (): Promise<CVSettings[]> => {
   const { data, error } = await supabase
     .from('cv_settings')
     .select('*');
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('cv_settings', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -552,6 +604,7 @@ export const updateCVSettings = async (id: string, url: string): Promise<CVSetti
     level: 'SUCCESS',
     action: `Database: Memperbarui Link Dokumen CV/Resume`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -604,7 +657,10 @@ export const getSocialPosts = async (): Promise<SocialPost[]> => {
     .select('*')
     .eq('active', true)
     .order('sort_order', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('social_posts', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -614,7 +670,10 @@ export const getAllSocialPosts = async (): Promise<SocialPost[]> => {
     .select('*')
     .order('platform', { ascending: true })
     .order('sort_order', { ascending: true });
-  if (error) throw error;
+  if (error) {
+    notifySupabaseReadError('social_posts', error);
+    throw error;
+  }
   return data || [];
 };
 
@@ -630,6 +689,7 @@ export const createSocialPost = async (post: Omit<SocialPost, 'id' | 'created_at
     level: 'SUCCESS',
     action: `Database: Menambah Social Post "${post.label}" (${post.platform})`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -646,6 +706,7 @@ export const updateSocialPost = async (id: string, post: Partial<SocialPost>): P
     level: 'INFO',
     action: `Database: Memperbarui Social Post "${data.label}"`,
   });
+  notifyPortfolioDataUpdated();
   return data;
 };
 
@@ -657,6 +718,7 @@ export const deleteSocialPost = async (id: string): Promise<void> => {
     level: 'WARNING',
     action: `Database: Menghapus Social Post ID "${id}"`,
   });
+  notifyPortfolioDataUpdated();
 };
 
 // ===================== MAINTENANCE SETTINGS =====================
@@ -700,7 +762,12 @@ export const getMaintenanceSettings = async (): Promise<MaintenanceSettings> => 
     .select('*')
     .eq('id', 'global')
     .maybeSingle();
-  if (error) throw error;
+  if (error) {
+    if (!isMissingMaintenanceTableError(error)) {
+      notifySupabaseReadError('maintenance_settings', error);
+    }
+    throw error;
+  }
   return data ? { ...DEFAULT_MAINTENANCE_SETTINGS, ...data } : DEFAULT_MAINTENANCE_SETTINGS;
 };
 

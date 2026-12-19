@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
   ScrollText,
-  Search,
   Trash2,
   FileSpreadsheet,
   Filter,
@@ -23,7 +22,13 @@ import {
   HardDrive,
   Loader2,
   ExternalLink,
+  Layers,
 } from 'lucide-react';
+import {
+  AdminSearchInput,
+  AdminFilterSelect,
+  AdminFilterMeta,
+} from '@/components/admin/AdminFilterBar';
 import {
   getLogs,
   clearLogs,
@@ -35,6 +40,7 @@ import {
   type LogTimeRange,
 } from '@/lib/logger';
 import { toast } from 'sonner';
+import { AdminTableSkeleton, AdminCardsGridSkeleton } from '@/components/skeletons/PageSkeletons';
 
 export default function AdminLogs() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -220,24 +226,31 @@ export default function AdminLogs() {
               <ScrollText size={24} />
             </div>
             <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="page-hero-title">
-                  Website Activity Logs
-                  <span className="count-badge">{stats.total} Catatan</span>
-                </h2>
+              <h2 className="page-hero-title">
+                <span>Website Activity Logs</span>
+                <span className="count-badge">{stats.total} Catatan</span>
                 {dataSource === 'database' ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <Database size={12} className="text-emerald-600" />
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                    style={{ backgroundColor: '#ecfdf5', borderColor: '#a7f3d0', color: '#047857' }}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full animate-pulse"
+                      style={{ backgroundColor: '#10b981' }}
+                    />
+                    <Database size={11} />
                     Supabase Live
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                    <HardDrive size={12} className="text-amber-600" />
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                    style={{ backgroundColor: '#fef3c7', borderColor: '#fcd34d', color: '#b45309' }}
+                  >
+                    <HardDrive size={11} />
                     Local Cache
                   </span>
                 )}
-              </div>
+              </h2>
               <p className="page-hero-desc">
                 Audit trail lengkap aktivitas pengunjung, kiriman formulir, peringatan keamanan, dan log sistem portofolio Anda.
               </p>
@@ -276,131 +289,231 @@ export default function AdminLogs() {
       {/* KPI Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card card-violet">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Total Catatan Log</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
-              <ScrollText size={24} />
+              <ScrollText size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Total Catatan Log</p>
-              <p className="stat-value">{stats.total}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value">{stats.total}</p>
+          </div>
+          <div className="stat-footer">
+            <span className="stat-pill stat-pill-blue">Terekam</span>
           </div>
         </div>
 
         <div className="stat-card card-cyan">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Aktivitas Visitor</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(14, 165, 233, 0.1)', color: '#0ea5e9' }}>
-              <Globe size={24} />
+              <Globe size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Aktivitas Pengunjung</p>
-              <p className="stat-value">{stats.visitorCount}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value">{stats.visitorCount}</p>
+          </div>
+          <div className="stat-footer">
+            <span className="stat-pill stat-pill-cyan">Trafik Publik</span>
           </div>
         </div>
 
         <div className="stat-card card-emerald">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Kiriman Form</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
-              <Mail size={24} />
+              <Mail size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Kiriman Form / Kontak</p>
-              <p className="stat-value">{stats.formCount}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value">{stats.formCount}</p>
+          </div>
+          <div className="stat-footer">
+            <span className="stat-pill stat-pill-emerald">Kontak &amp; GB</span>
           </div>
         </div>
 
         <div className="stat-card card-amber">
-          <div className="stat-card-inner">
+          <div className="stat-card-top">
+            <p className="stat-label">Security &amp; Warn</p>
             <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
-              <Shield size={24} />
+              <Shield size={19} />
             </div>
-            <div className="stat-info">
-              <p className="stat-label">Security & Warning</p>
-              <p className="stat-value">{stats.securityCount + stats.errorCount}</p>
-            </div>
+          </div>
+          <div className="stat-value-row">
+            <p className="stat-value">{stats.securityCount + stats.errorCount}</p>
+          </div>
+          <div className="stat-footer">
+            <span className={`stat-pill ${stats.securityCount + stats.errorCount > 0 ? 'stat-pill-amber' : 'stat-pill-slate'}`}>
+              Audit Sistem
+            </span>
           </div>
         </div>
       </div>
 
       {/* Toolbar & Filters */}
       <div className="page-toolbar">
-        <div className="toolbar-search">
-          <Search size={16} className="search-icon" />
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Cari kata kunci tindakan, URL target, IP, atau rincian..."
+        <div className="admin-filter-row">
+          <AdminSearchInput
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={setSearch}
+            placeholder="Cari aksi, URL, IP, atau detail..."
           />
-        </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {/* Time Range Selector */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
-            <Calendar size={14} className="text-blue-600" />
-            <select
-              className="analytics-select text-xs font-semibold"
+          <div className="admin-filter-controls">
+            <AdminFilterSelect
+              icon={<Calendar size={14} />}
               value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value as LogTimeRange)}
-            >
-              <option value="ALL">Semua Waktu</option>
-              <option value="7D">7 Hari Terakhir</option>
-              <option value="30D">30 Hari Terakhir</option>
-              <option value="1Y">1 Tahun Terakhir</option>
-            </select>
-          </div>
+              onChange={(v) => setTimeRange(v as LogTimeRange)}
+              isActive={timeRange !== 'ALL'}
+              ariaLabel="Filter rentang waktu log"
+              options={[
+                { value: 'ALL', label: 'Semua Waktu' },
+                { value: '7D', label: '7 Hari Terakhir' },
+                { value: '30D', label: '30 Hari Terakhir' },
+                { value: '1Y', label: '1 Tahun Terakhir' },
+              ]}
+            />
 
-          {/* Category Selector */}
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
-            <Filter size={14} className="text-blue-600" />
-            <select
-              className="analytics-select text-xs font-semibold"
+            <AdminFilterSelect
+              icon={<Filter size={14} />}
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value as any)}
+              onChange={(v) => setSelectedCategory(v as LogCategory | 'ALL')}
+              isActive={selectedCategory !== 'ALL'}
+              ariaLabel="Filter kategori log"
+              options={[
+                { value: 'ALL', label: 'Semua Kategori' },
+                { value: 'VISITOR', label: 'Visitor' },
+                { value: 'SYSTEM', label: 'System' },
+                { value: 'FORM', label: 'Form' },
+                { value: 'SECURITY', label: 'Security' },
+              ]}
+            />
+
+            <AdminFilterSelect
+              icon={<Layers size={14} />}
+              value={selectedLevel}
+              onChange={(v) => setSelectedLevel(v as LogLevel | 'ALL')}
+              isActive={selectedLevel !== 'ALL'}
+              ariaLabel="Filter level log"
+              className="col-span-2 md:col-span-1"
+              options={[
+                { value: 'ALL', label: 'Semua Level' },
+                { value: 'INFO', label: 'INFO' },
+                { value: 'SUCCESS', label: 'SUCCESS' },
+                { value: 'WARNING', label: 'WARNING' },
+                { value: 'ERROR', label: 'ERROR' },
+              ]}
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPageColumn(!showPageColumn)}
+              className={`hidden md:inline-flex h-10 px-3 rounded-[11px] border text-xs font-semibold items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                showPageColumn
+                  ? 'bg-blue-50 border-blue-200 text-blue-700'
+                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'
+              }`}
+              title={showPageColumn ? 'Sembunyikan Kolom Halaman di Tabel Utama' : 'Tampilkan Kolom Halaman di Tabel Utama'}
             >
-              <option value="ALL">Semua Kategori</option>
-              <option value="VISITOR">Visitor (Pengunjung)</option>
-              <option value="SYSTEM">System (Admin/DB)</option>
-              <option value="FORM">Form (Kontak/Guestbook)</option>
-              <option value="SECURITY">Security (Keamanan)</option>
-            </select>
+              <Eye size={13} className={showPageColumn ? 'text-blue-600' : 'text-slate-400'} />
+              <span>{showPageColumn ? 'Kolom Halaman' : 'Tampilkan Halaman'}</span>
+            </button>
           </div>
-
-          {/* Level Selector */}
-          <select
-            className="analytics-select text-xs font-semibold"
-            value={selectedLevel}
-            onChange={(e) => setSelectedLevel(e.target.value as any)}
-          >
-            <option value="ALL">Semua Level</option>
-            <option value="INFO">INFO</option>
-            <option value="SUCCESS">SUCCESS</option>
-            <option value="WARNING">WARNING</option>
-            <option value="ERROR">ERROR</option>
-          </select>
-
-          {/* Toggle Halaman Column */}
-          <button
-            type="button"
-            onClick={() => setShowPageColumn(!showPageColumn)}
-            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-              showPageColumn
-                ? 'bg-blue-50 border-blue-200 text-blue-700 shadow-sm'
-                : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600'
-            }`}
-            title={showPageColumn ? 'Sembunyikan Kolom Halaman di Tabel Utama' : 'Tampilkan Kolom Halaman di Tabel Utama'}
-          >
-            <Eye size={13} className={showPageColumn ? 'text-blue-600' : 'text-slate-400'} />
-            <span>{showPageColumn ? 'Halaman Ditampilkan' : 'Tampilkan Halaman'}</span>
-          </button>
         </div>
+
+        <AdminFilterMeta
+          shownCount={logs.length}
+          totalCount={logs.length}
+          itemLabel="log aktivitas"
+          hasActiveFilter={Boolean(
+            search.trim() || selectedCategory !== 'ALL' || selectedLevel !== 'ALL' || timeRange !== 'ALL'
+          )}
+          onReset={() => {
+            setSearch('');
+            setTimeRange('ALL');
+            setSelectedCategory('ALL');
+            setSelectedLevel('ALL');
+          }}
+        />
       </div>
 
-      {/* Logs Table */}
-      <div className="table-wrap">
+      {/* Logs Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <AdminCardsGridSkeleton count={4} columns="grid-cols-1" />
+        ) : logs.length === 0 ? (
+          <div className="admin-mobile-card text-center py-10 text-slate-400">
+            <ScrollText size={32} className="mx-auto mb-2 text-slate-300" />
+            <p className="font-bold text-slate-700 text-sm mb-0.5">Tidak Ada Log Ditemukan</p>
+            <p className="text-xs text-slate-400">Tidak ada catatan aktivitas yang cocok dengan filter aktif.</p>
+          </div>
+        ) : (
+          logs.map((log) => (
+            <div
+              key={log.id}
+              onClick={() => setActiveLog(log)}
+              className="admin-mobile-card space-y-2.5 cursor-pointer active:scale-[0.99] transition-transform"
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {getLevelBadge(log.level)}
+                  {getCategoryBadge(log.category)}
+                </div>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  {new Date(log.created_at).toLocaleString('id-ID', {
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                  })}
+                </span>
+              </div>
+
+              <div>
+                <p className="text-sm font-bold text-slate-900 leading-snug">{log.action}</p>
+                {log.details && (
+                  <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{log.details}</p>
+                )}
+              </div>
+
+              <div
+                className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <code className="text-[11px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-slate-700 font-mono">
+                    {log.ip_address || '127.0.0.1'}
+                  </code>
+                  {log.page_url && (
+                    <code className="text-[11px] bg-blue-50 px-2 py-0.5 rounded text-blue-600 border border-blue-100 truncate max-w-[140px]">
+                      {log.page_url}
+                    </code>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => setActiveLog(log)}
+                    className="btn-action-view"
+                    title="Lihat Detail Log"
+                  >
+                    <Eye size={15} />
+                  </button>
+                  <button
+                    onClick={(e) => log.id && handleDeleteSingleLog(log.id, e)}
+                    disabled={deletingId === log.id}
+                    className="btn-delete"
+                    title="Hapus Catatan Log Ini"
+                  >
+                    {deletingId === log.id ? <Loader2 size={15} className="spin" /> : <Trash2 size={15} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Logs Desktop Table */}
+      <div className="table-wrap hidden md:block">
         <table className="data-table">
           <thead>
             <tr>
@@ -415,12 +528,7 @@ export default function AdminLogs() {
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={showPageColumn ? 7 : 6} className="text-center py-12 text-slate-400">
-                  <RefreshCw size={24} className="spin mx-auto mb-2 text-blue-600" />
-                  <p className="text-xs font-semibold">Memuat catatan log website...</p>
-                </td>
-              </tr>
+              <AdminTableSkeleton rows={6} columns={showPageColumn ? 7 : 6} insideTbody />
             ) : logs.length === 0 ? (
               <tr>
                 <td colSpan={showPageColumn ? 7 : 6} className="text-center py-12 text-slate-400">

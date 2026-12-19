@@ -174,37 +174,40 @@ export default function AdminDashboard() {
 
   const cards = [
     {
-      label: 'Projects Portofolio',
+      label: 'Projects',
       value: stats.projects,
       icon: FolderOpen,
       color: 'card-violet',
       link: `/${ADMIN_PATH}/projects`,
-      badge: 'Utama',
+      badge: 'Portofolio Utama',
+      pillTone: 'stat-pill-blue',
     },
     {
-      label: 'Achievements & Awards',
+      label: 'Achievements',
       value: stats.achievements,
       icon: Trophy,
       color: 'card-amber',
       link: `/${ADMIN_PATH}/achievements`,
       badge: 'Penghargaan',
+      pillTone: 'stat-pill-amber',
     },
     {
-      label: 'Pengalaman & Lomba',
+      label: 'Karir & Lomba',
       value: stats.experiences + stats.competitions,
       icon: Briefcase,
       color: 'card-emerald',
       link: `/${ADMIN_PATH}/experience`,
       badge: `${stats.experiences} Karir • ${stats.competitions} Lomba`,
+      pillTone: 'stat-pill-emerald',
     },
     {
-      label: 'Pesan Guestbook',
+      label: 'Guestbook',
       value: stats.guestbookTotal,
       icon: MessageSquare,
       color: 'card-cyan',
       link: `/${ADMIN_PATH}/guestbook`,
       badge: stats.guestbookUnreplied > 0 ? `${stats.guestbookUnreplied} Belum Dibalas` : 'Semua Dibalas',
-      badgeColor: stats.guestbookUnreplied > 0 ? 'text-amber-600 bg-amber-50' : 'text-emerald-600 bg-emerald-50',
+      pillTone: stats.guestbookUnreplied > 0 ? 'stat-pill-amber' : 'stat-pill-emerald',
     },
   ];
 
@@ -222,13 +225,13 @@ export default function AdminDashboard() {
       {/* Welcome Banner with Modern Greeting */}
       <div className="dashboard-banner">
         <div className="banner-content">
-          <div className="banner-text">
-            <div className="flex items-center gap-2 flex-wrap mb-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">
-                <Sparkles size={12} className="animate-pulse" />
-                <span>Command Center • v2.0 Active</span>
+          <div className="banner-text w-full">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-2.5 sm:mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">
+                <Sparkles size={11} className="animate-pulse shrink-0" />
+                <span>Command Center • v2.0</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                 <span>Supabase Live</span>
               </span>
@@ -237,23 +240,23 @@ export default function AdminDashboard() {
             <p className="banner-subtitle">
               Pusat kendali modern portofolio Anda — pantau statistik pengunjung real-time, interaksi guestbook, kelola CV dual-bahasa, dan audit log sistem.
             </p>
-            <div className="flex items-center gap-2.5 mt-4 flex-wrap">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 mt-3.5 sm:mt-4 w-full sm:w-auto">
               <a
                 href="/"
                 target="_blank"
                 rel="noreferrer"
-                className="btn-primary text-xs !py-2 !px-3.5 inline-flex items-center gap-1.5"
+                className="btn-primary text-[11px] sm:text-xs !py-2 !px-3 sm:!px-3.5 inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <ExternalLink size={14} />
-                <span>Buka Portofolio Publik</span>
+                <ExternalLink size={13} className="shrink-0" />
+                <span>Portofolio</span>
               </a>
               <button
                 onClick={fetchDashboardData}
-                className="btn-secondary text-xs !py-2 !px-3.5 inline-flex items-center gap-1.5"
+                className="btn-secondary text-[11px] sm:text-xs !py-2 !px-3 sm:!px-3.5 inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                 disabled={loading}
               >
-                <RefreshCw size={14} className={loading ? 'spin' : ''} />
-                <span>Sinkron Ulang Data</span>
+                <RefreshCw size={13} className={`shrink-0 ${loading ? 'spin' : ''}`} />
+                <span>Sinkron Data</span>
               </button>
             </div>
           </div>
@@ -275,27 +278,29 @@ export default function AdminDashboard() {
       <div className="stats-grid">
         {cards.map((card) => (
           <Link key={card.label} to={card.link} className={`stat-card ${card.color}`}>
-            <div className="stat-card-inner">
+            <div className="stat-card-top">
+              <p className="stat-label">{card.label}</p>
               <div className="stat-icon-wrap">
-                <card.icon size={22} />
-              </div>
-              <div className="stat-info">
-                <p className="stat-label">{card.label}</p>
-                <p className="stat-value">
-                  {loading ? <span className="stat-loading" /> : card.value}
-                </p>
-                {card.badge && (
-                  <span
-                    className={`inline-block text-[11px] font-semibold mt-1 px-2 py-0.5 rounded ${
-                      card.badgeColor || 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {card.badge}
-                  </span>
-                )}
+                <card.icon size={19} />
               </div>
             </div>
-            <TrendingUp size={16} className="stat-trend" />
+            <div className="stat-value-row">
+              <p className="stat-value">
+                {loading ? (
+                  <span className="inline-block h-6 w-12 sm:h-7 sm:w-14 rounded-md bg-slate-200 animate-pulse align-middle" />
+                ) : (
+                  card.value
+                )}
+              </p>
+              <TrendingUp size={15} className="stat-trend" />
+            </div>
+            {card.badge && (
+              <div className="stat-footer">
+                <span className={`stat-pill ${card.pillTone || 'stat-pill-slate'}`}>
+                  {card.badge}
+                </span>
+              </div>
+            )}
           </Link>
         ))}
       </div>
@@ -304,71 +309,85 @@ export default function AdminDashboard() {
       <div className="analytics-grid-2">
         {/* Analytics Card Preview */}
         <div className="analytics-card">
-          <div className="analytics-card-title">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <BarChart3 size={18} />
+          <div className="analytics-card-title flex-wrap gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <BarChart3 size={16} />
               </div>
-              <span className="font-bold">Telemetri & Lalu Lintas (GA4)</span>
+              <span className="font-bold text-sm sm:text-base leading-snug">
+                Telemetri & Lalu Lintas (GA4)
+              </span>
             </div>
             <Link
               to={`/${ADMIN_PATH}/analytics`}
-              className="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg"
+              className="text-[11px] sm:text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 whitespace-nowrap"
             >
-              Lihat Detail <ArrowRight size={13} />
+              Detail <ArrowRight size={12} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
-              <p className="text-xs font-semibold text-slate-500 mb-1">Pengunjung Aktif (5m)</p>
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3.5 sm:mb-4">
+            <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/60 min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 mb-1 truncate">Aktif (5m)</p>
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
-                <span className="font-extrabold text-slate-900 text-xl tracking-tight">
+                <span className="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight">
                   {analyticsMetrics.activeUsersNow}
                 </span>
-                <span className="text-[11px] text-emerald-600 font-bold">Live</span>
+                <span className="text-[10px] sm:text-[11px] text-emerald-600 font-bold">Live</span>
               </div>
             </div>
-            <div className="bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
-              <p className="text-xs font-semibold text-slate-500 mb-1">Total Pageviews (7H)</p>
-              <span className="font-extrabold text-slate-900 text-xl tracking-tight">
+            <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/60 min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-slate-500 mb-1 truncate">Pageviews (7H)</p>
+              <span className="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight">
                 {analyticsMetrics.totalPageviews.toLocaleString('id-ID')}
               </span>
             </div>
           </div>
 
-          <div className="text-xs text-slate-600 bg-blue-50/60 border border-blue-100 p-3 rounded-xl flex items-center justify-between">
+          <div className="text-[11px] sm:text-xs text-slate-600 bg-blue-50/60 border border-blue-100 p-2.5 sm:p-3 rounded-xl flex items-center justify-between flex-wrap gap-2">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0" />
               Status GA4: <strong className="text-emerald-700">Aktif & Merekam</strong>
             </span>
-            <span className="text-[11px] text-slate-400 font-mono">Sync: Tiap 60s</span>
+            <span className="text-[10.5px] sm:text-[11px] text-slate-400 font-mono">Sync: Tiap 60s</span>
           </div>
         </div>
 
         {/* Website Activity Logs Stream */}
         <div className="analytics-card">
-          <div className="analytics-card-title">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center">
-                <ScrollText size={18} />
+          <div className="analytics-card-title flex-wrap gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                <ScrollText size={16} />
               </div>
-              <span className="font-bold">Aktivitas Terbaru Website</span>
+              <span className="font-bold text-sm sm:text-base leading-snug">
+                Aktivitas Terbaru Website
+              </span>
             </div>
             <Link
               to={`/${ADMIN_PATH}/logs`}
-              className="text-xs text-blue-600 font-bold hover:underline flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg"
+              className="text-[11px] sm:text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 whitespace-nowrap"
             >
-              Semua Log <ArrowRight size={13} />
+              Semua Log <ArrowRight size={12} />
             </Link>
           </div>
 
           <div className="flex flex-col gap-2">
-            {recentLogs.length === 0 ? (
+            {loading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 animate-pulse">
+                  <div className="h-5 w-14 rounded-md bg-slate-200 shrink-0" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3.5 w-3/4 rounded bg-slate-200" />
+                    <div className="h-2.5 w-1/2 rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))
+            ) : recentLogs.length === 0 ? (
               <p className="text-xs text-slate-400 py-6 text-center">Belum ada aktivitas yang dicatat.</p>
             ) : (
               recentLogs.map((log) => (
@@ -403,18 +422,18 @@ export default function AdminDashboard() {
       </div>
 
       {/* NEW FEATURE: Portfolio Completeness & Health Checklist + Scratchpad */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Checklist Widget */}
         <div className="analytics-card flex flex-col justify-between">
           <div>
-            <div className="analytics-card-title">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <CheckCircle2 size={18} />
+            <div className="analytics-card-title flex-wrap gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                  <CheckCircle2 size={16} />
                 </div>
-                <span className="font-bold">Kesiapan & Kelengkapan Portofolio</span>
+                <span className="font-bold text-sm sm:text-base truncate">Kesiapan Portofolio</span>
               </div>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">
                 {completenessPercent}% Siap
               </span>
             </div>
@@ -514,12 +533,12 @@ export default function AdminDashboard() {
       {/* Quick Actions Hub */}
       <div className="dashboard-section">
         <h3 className="section-title">Pusat Aksi Cepat Admin</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
           {quickActions.map((action) => (
             <Link
               key={action.label}
               to={action.to}
-              className="bg-white rounded-xl border border-slate-200 p-3.5 hover:border-blue-400 hover:shadow-md transition-all flex flex-col items-center text-center relative group"
+              className="bg-white rounded-xl border border-slate-200 p-3 sm:p-3.5 hover:border-blue-400 hover:shadow-md transition-all flex flex-col items-center text-center relative group"
             >
               {action.alertBadge && action.alertBadge > 0 ? (
                 <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
@@ -527,12 +546,12 @@ export default function AdminDashboard() {
                 </span>
               ) : null}
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center mb-1.5 sm:mb-2 transition-transform group-hover:scale-110"
                 style={{ background: action.color + '15', color: action.color }}
               >
-                <action.icon size={20} />
+                <action.icon size={18} />
               </div>
-              <span className="text-xs font-bold text-slate-800 line-clamp-2 leading-tight">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-800 line-clamp-2 leading-tight">
                 {action.label}
               </span>
             </Link>
@@ -543,55 +562,55 @@ export default function AdminDashboard() {
       {/* System Services Health Monitor */}
       <div className="dashboard-info">
         <h3 className="section-title">Status Layanan & Arsitektur Cloud</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <Database size={18} />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200 flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <Database size={16} />
             </div>
-            <div>
-              <p className="text-[11px] text-slate-400 font-semibold uppercase">Database</p>
-              <p className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Supabase PostgreSQL
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase truncate">Database</p>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span className="truncate">Supabase DB</span>
               </p>
             </div>
           </div>
 
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-              <HardDrive size={18} />
+          <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200 flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <HardDrive size={16} />
             </div>
-            <div>
-              <p className="text-[11px] text-slate-400 font-semibold uppercase">Cloud Storage</p>
-              <p className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-blue-500" />
-                CV & Project Assets
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase truncate">Cloud Storage</p>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-blue-500 shrink-0" />
+                <span className="truncate">CV & Assets</span>
               </p>
             </div>
           </div>
 
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-              <Shield size={18} />
+          <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200 flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <Shield size={16} />
             </div>
-            <div>
-              <p className="text-[11px] text-slate-400 font-semibold uppercase">Autentikasi</p>
-              <p className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                Session JWT Active
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase truncate">Autentikasi</p>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-500 shrink-0" />
+                <span className="truncate">JWT Active</span>
               </p>
             </div>
           </div>
 
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
-              <Activity size={18} />
+          <div className="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200 flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+              <Activity size={16} />
             </div>
-            <div>
-              <p className="text-[11px] text-slate-400 font-semibold uppercase">Telemetri</p>
-              <p className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-cyan-500" />
-                GA4 + Audit Logger
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase truncate">Telemetri</p>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-cyan-500 shrink-0" />
+                <span className="truncate">GA4 + Logs</span>
               </p>
             </div>
           </div>

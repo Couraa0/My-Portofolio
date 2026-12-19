@@ -1,5 +1,7 @@
 import { motion, type Variants } from "framer-motion";
-import { AlertTriangle, RefreshCw, Bug } from "lucide-react";
+import { Helmet } from "react-helmet-async";
+import { AlertTriangle, RefreshCw, Bug, Home } from "lucide-react";
+import { ErrorQuickLinks } from "@/components/ErrorQuickLinks";
 
 const fadeUp: Variants = {
     hidden: { opacity: 0, y: 30 },
@@ -15,7 +17,7 @@ interface ServerErrorProps {
     resetErrorBoundary?: () => void;
 }
 
-const ServerError = ({ error, resetErrorBoundary }: ServerErrorProps) => {
+const ServerError = ({ resetErrorBoundary }: ServerErrorProps) => {
     const handleReload = () => {
         if (resetErrorBoundary) {
             resetErrorBoundary();
@@ -26,6 +28,9 @@ const ServerError = ({ error, resetErrorBoundary }: ServerErrorProps) => {
 
     return (
         <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
+            <Helmet>
+                <title>Rakha | Server Error</title>
+            </Helmet>
             {/* ── Background decorations ── */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
                 <div
@@ -80,7 +85,7 @@ const ServerError = ({ error, resetErrorBoundary }: ServerErrorProps) => {
             </div>
 
             {/* ── Content ── */}
-            <div className="relative z-10 text-center px-6 max-w-lg mx-auto">
+            <div className="relative z-10 text-center px-6 py-10 max-w-2xl mx-auto">
 
                 {/* Coura Yawn mascot - distressed on server error */}
                 <motion.div
@@ -172,58 +177,29 @@ const ServerError = ({ error, resetErrorBoundary }: ServerErrorProps) => {
                     variants={fadeUp}
                     initial="hidden"
                     animate="show"
-                    className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-2"
+                    className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-6"
                 >
-                    Terjadi kesalahan yang tidak terduga.
+                    Halaman sedang mengalami gangguan sementara. Silakan muat ulang atau langsung kunjungi halaman tujuan di bawah ini.
                 </motion.p>
 
-                {/* Error details (collapsible) */}
-                {error && (
-                    <motion.div
-                        custom={4}
-                        variants={fadeUp}
-                        initial="hidden"
-                        animate="show"
-                        className="mb-6"
-                    >
-                        <details className="text-left">
-                            <summary
-                                className="text-xs font-semibold cursor-pointer mb-2 text-center"
-                                style={{ color: "hsl(344 85% 50%)" }}
-                            >
-                                Detail Error
-                            </summary>
-                            <div
-                                className="rounded-xl p-4 text-xs font-mono leading-relaxed overflow-auto max-h-32"
-                                style={{
-                                    background: "hsl(344 85% 60% / 0.05)",
-                                    border: "1px solid hsl(344 85% 60% / 0.15)",
-                                    color: "hsl(344 85% 40%)",
-                                }}
-                            >
-                                {error.message || "Unknown error occurred"}
-                            </div>
-                        </details>
-                    </motion.div>
-                )}
-
-                <motion.p
-                    custom={error ? 5 : 4}
+                {/* Helpful Destination Links */}
+                <motion.div
+                    custom={4}
                     variants={fadeUp}
                     initial="hidden"
                     animate="show"
-                    className="text-xs text-muted-foreground/60 mb-8"
+                    className="mb-7"
                 >
-                    Silakan coba muat ulang halaman atau kembali lagi nanti.
-                </motion.p>
+                    <ErrorQuickLinks title="Halaman Tujuan yang Tersedia" />
+                </motion.div>
 
                 {/* CTA Buttons */}
                 <motion.div
-                    custom={error ? 6 : 5}
+                    custom={5}
                     variants={fadeUp}
                     initial="hidden"
                     animate="show"
-                    className="flex flex-wrap items-center justify-center gap-4"
+                    className="flex flex-wrap items-center justify-center gap-3"
                 >
                     <button
                         onClick={handleReload}
@@ -236,15 +212,22 @@ const ServerError = ({ error, resetErrorBoundary }: ServerErrorProps) => {
                         <RefreshCw size={16} />
                         Muat Ulang
                     </button>
+                    <a
+                        href="/"
+                        className="rounded-full px-6 py-3 text-sm font-semibold border border-border bg-card hover:bg-muted text-foreground transition-all flex items-center gap-2"
+                    >
+                        <Home size={16} />
+                        Beranda
+                    </a>
                 </motion.div>
 
                 {/* Footer brand */}
                 <motion.div
-                    custom={error ? 7 : 6}
+                    custom={6}
                     variants={fadeUp}
                     initial="hidden"
                     animate="show"
-                    className="mt-14"
+                    className="mt-12"
                 >
                     <span className="font-heading text-lg font-bold tracking-tight">
                         <span className="text-gradient">Rakha</span>
