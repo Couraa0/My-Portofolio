@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
-import { Outlet, NavLink, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { logActivity } from '@/lib/logger';
 import './admin.css';
 import {
+  Award,
   LayoutDashboard,
   Trophy,
   Briefcase,
@@ -13,7 +14,6 @@ import {
   Menu,
   X,
   ChevronRight,
-  User,
   GraduationCap,
   MessageSquare,
   FileText,
@@ -22,8 +22,9 @@ import {
   Share2,
   ExternalLink,
   ShieldCheck,
-  Sparkles,
   Wrench,
+  PanelLeftClose,
+  PanelLeftOpen,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -52,7 +53,7 @@ const navGroups: NavGroup[] = [
       { to: `/${ADMIN_PATH}/projects`, icon: FolderOpen, label: 'Projects' },
       { to: `/${ADMIN_PATH}/achievements`, icon: Trophy, label: 'Achievements' },
       { to: `/${ADMIN_PATH}/experience`, icon: Briefcase, label: 'Experience' },
-      { to: `/${ADMIN_PATH}/competitions`, icon: Trophy, label: 'Competitions' },
+      { to: `/${ADMIN_PATH}/competitions`, icon: Award, label: 'Competitions' },
       { to: `/${ADMIN_PATH}/education`, icon: GraduationCap, label: 'Education' },
     ],
   },
@@ -70,7 +71,26 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('admin_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [currentTime, setCurrentTime] = useState(new Date());
+
+  const toggleSidebarCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('admin_sidebar_collapsed', String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -134,7 +154,7 @@ export default function AdminLayout() {
 
   return (
     <div
-      className="admin-layout"
+      className={`admin-layout ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -147,15 +167,35 @@ export default function AdminLayout() {
       )}
 
       {/* Sidebar */}
-      <aside className={`admin-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+      <aside
+        className={`admin-sidebar ${sidebarOpen ? 'sidebar-open' : ''} ${
+          sidebarCollapsed ? 'sidebar-collapsed' : ''
+        }`}
+      >
+        <button
+          type="button"
+          className="sidebar-collapse-btn"
+          onClick={toggleSidebarCollapse}
+          aria-label={sidebarCollapsed ? 'Perluas Sidebar' : 'Minimize Sidebar'}
+          title={sidebarCollapsed ? 'Perluas Sidebar' : 'Minimize Sidebar'}
+        >
+          {sidebarCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+        </button>
+
         <div className="sidebar-header">
-          <div className="sidebar-logo">
-            <span className="sidebar-logo-icon">R</span>
-            <div>
+          <div className="sidebar-logo" title="Admin Panel — Portfolio CMS v2.0">
+            <span className="sidebar-logo-icon">
+              <img
+                src="/Coura.png"
+                alt="Coura CMS"
+                className="w-full h-full object-cover"
+              />
+            </span>
+            <div className="sidebar-logo-text">
               <p className="sidebar-logo-title">Admin Panel</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="sidebar-logo-sub-row">
                 <p className="sidebar-logo-sub">Portfolio CMS v2.0</p>
+                <span className="sidebar-status-dot" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -169,21 +209,22 @@ export default function AdminLayout() {
         </div>
 
         <nav className="sidebar-nav">
-          {navGroups.map((group, groupIdx) => (
-            <div key={group.group} className="mb-2">
+          {navGroups.map((group) => (
+            <div key={group.group} className="sidebar-group">
               <p className="sidebar-section-title">{group.group}</p>
-              <div className="space-y-0.5">
+              <div className="sidebar-group-items">
                 {group.items.map((item) => (
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    title={sidebarCollapsed ? item.label : undefined}
                     className={({ isActive }) =>
                       `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
                     }
                     onClick={() => setSidebarOpen(false)}
                   >
                     <item.icon size={18} className="sidebar-link-icon" />
-                    <span>{item.label}</span>
+                    <span className="sidebar-link-label truncate">{item.label}</span>
                     <ChevronRight size={14} className="sidebar-link-arrow" />
                   </NavLink>
                 ))}
@@ -193,23 +234,36 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="sidebar-user">
+          <div
+            className="sidebar-user"
+            title={sidebarCollapsed ? `M Rakha Syamputra — ${adminEmail}` : undefined}
+          >
             <div className="sidebar-user-avatar">
-              <User size={16} />
+              <img
+                src="/Coura.png"
+                alt="Coura Avatar"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
             </div>
             <div className="sidebar-user-info flex-1 min-w-0">
               <div className="flex items-center gap-1">
-                <p className="sidebar-user-name truncate">Rakha Syamputra</p>
+                <p className="sidebar-user-name">M Rakha Syamputra</p>
                 <ShieldCheck size={12} className="text-blue-500 shrink-0" />
               </div>
               <p className="sidebar-user-email" title={adminEmail}>
-                {adminEmail.length > 20 ? adminEmail.slice(0, 20) + '...' : adminEmail}
+                {adminEmail}
               </p>
             </div>
           </div>
-          <button id="admin-logout-btn" className="sidebar-logout" onClick={handleLogout}>
-            <LogOut size={16} />
-            <span>Keluar Akun</span>
+          <button
+            id="admin-logout-btn"
+            className="sidebar-logout"
+            onClick={handleLogout}
+            title={sidebarCollapsed ? 'Keluar Akun' : undefined}
+          >
+            <LogOut size={16} className="shrink-0" />
+            <span className="sidebar-logout-label">Keluar Akun</span>
           </button>
         </div>
       </aside>

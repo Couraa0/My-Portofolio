@@ -2,7 +2,9 @@ import { supabase } from './supabase';
 
 export type LogCategory = 'SYSTEM' | 'VISITOR' | 'FORM' | 'SECURITY';
 export type LogLevel = 'INFO' | 'SUCCESS' | 'WARNING' | 'ERROR';
-export type LogTimeRange = '7D' | '30D' | '1Y' | 'ALL';
+export type LogTimeRange = '7D' | '14D' | '30D' | '90D' | '1Y' | 'ALL';
+export type LogDeleteScope = '7D' | '14D' | '30D' | '90D' | 'ALL';
+export type LogDeleteMode = 'LAST_DAYS' | 'OLDER_THAN';
 
 export interface LogEntry {
   id?: string;
@@ -19,22 +21,27 @@ export interface LogEntry {
 export interface GetLogsResult {
   logs: LogEntry[];
   source: 'database' | 'local';
+  totalCount: number;
 }
 
 const LOCAL_STORAGE_KEY = 'portfolio_website_logs';
-const MAX_LOCAL_LOGS = 500;
+const SUPABASE_BATCH_SIZE = 1000;
 let cachedClientIP: string | null = null;
 
 /**
- * Helper to calculate cutoff date for filtering logs
+ * Helper to calculate cutoff date for filtering or purging logs
  */
 export const getCutoffDate = (range: LogTimeRange): Date | null => {
   if (range === 'ALL') return null;
   const now = new Date();
   if (range === '7D') {
     now.setDate(now.getDate() - 7);
+  } else if (range === '14D') {
+    now.setDate(now.getDate() - 14);
   } else if (range === '30D') {
     now.setDate(now.getDate() - 30);
+  } else if (range === '90D') {
+    now.setDate(now.getDate() - 90);
   } else if (range === '1Y') {
     now.setFullYear(now.getFullYear() - 1);
   }
@@ -55,7 +62,7 @@ export const fetchClientIP = async (): Promise<string> => {
         return data.ip;
       }
     }
-  } catch (e) {
+  } catch {
     // Fallback to localhost / client browser
   }
   return '127.0.0.1';
@@ -77,12 +84,17 @@ const getLocalLogs = (): LogEntry[] => {
   }
 };
 
-// Helper to save local logs
+// Helper to save local logs (unlimited until browser storage quota is reached)
 const saveLocalLogs = (logs: LogEntry[]) => {
   try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(logs.slice(0, MAX_LOCAL_LOGS)));
-  } catch (e) {
-    console.error('Error saving local logs:', e);
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(logs));
+  } catch {
+    // Trim oldest entries only if browser localStorage quota is exceeded
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(logs.slice(0, 500)));
+    } catch (e) {
+      console.error('Error saving local logs:', e);
+    }
   }
 };
 
@@ -142,7 +154,7 @@ export const logActivity = async (entry: {
     if (!error && data) {
       return data;
     }
-  } catch (err) {
+  } catch {
     // Supabase table insertion notice; fallback to local storage
   }
 
@@ -150,7 +162,7 @@ export const logActivity = async (entry: {
 };
 
 /**
- * Retrieve real logs with optional filtering and time range support
+ * Retrieve ALL real logs without the default 1,000-row Supabase cap using batched pagination.
  */
 export const getLogs = async (options?: {
   category?: LogCategory | 'ALL';
@@ -161,40 +173,79 @@ export const getLogs = async (options?: {
 }): Promise<GetLogsResult> => {
   let logs: LogEntry[] = [];
   let source: 'database' | 'local' = 'local';
+  let totalCount = 0;
 
   const cutoff = getCutoffDate(options?.timeRange || 'ALL');
+  const explicitLimit = options?.limit;
 
-  // Try fetching real logs from Supabase first
+  // Paginate through Supabase website_logs in batches of 1000 so total rows are never capped at 1000
   try {
-    let query = supabase.from('website_logs').select('*').order('created_at', { ascending: false });
+    const collected: LogEntry[] = [];
+    let from = 0;
 
-    if (cutoff) {
-      query = query.gte('created_at', cutoff.toISOString());
-    }
+    while (true) {
+      const to = explicitLimit
+        ? Math.min(from + SUPABASE_BATCH_SIZE - 1, explicitLimit - 1)
+        : from + SUPABASE_BATCH_SIZE - 1;
 
-    if (options?.category && options.category !== 'ALL') {
-      query = query.eq('category', options.category);
-    }
+      let query = supabase
+        .from('website_logs')
+        .select('*', from === 0 ? { count: 'exact' } : undefined)
+        .order('created_at', { ascending: false })
+        .range(from, to);
 
-    if (options?.level && options.level !== 'ALL') {
-      query = query.eq('level', options.level);
-    }
+      if (cutoff) {
+        query = query.gte('created_at', cutoff.toISOString());
+      }
 
-    if (options?.limit) {
-      query = query.limit(options.limit);
-    }
+      if (options?.category && options.category !== 'ALL') {
+        query = query.eq('category', options.category);
+      }
 
-    const { data, error } = await query;
-    if (!error && data) {
-      logs = data;
+      if (options?.level && options.level !== 'ALL') {
+        query = query.eq('level', options.level);
+      }
+
+      const { data, error, count } = await query;
+
+      if (error || !data) {
+        if (from === 0) {
+          logs = getLocalLogs();
+          source = 'local';
+          totalCount = logs.length;
+        } else {
+          logs = collected;
+        }
+        break;
+      }
+
       source = 'database';
-    } else {
-      logs = getLocalLogs();
-      source = 'local';
+      if (from === 0 && typeof count === 'number') {
+        totalCount = count;
+      }
+
+      collected.push(...data);
+
+      if (explicitLimit && collected.length >= explicitLimit) {
+        logs = collected.slice(0, explicitLimit);
+        break;
+      }
+
+      if (data.length < SUPABASE_BATCH_SIZE) {
+        logs = collected;
+        break;
+      }
+
+      from += SUPABASE_BATCH_SIZE;
     }
-  } catch (err) {
+
+    if (source === 'database' && totalCount < logs.length) {
+      totalCount = logs.length;
+    }
+  } catch {
     logs = getLocalLogs();
     source = 'local';
+    totalCount = logs.length;
   }
 
   // Filter in memory for local storage fallback or search query
@@ -212,6 +263,8 @@ export const getLogs = async (options?: {
     if (options?.level && options.level !== 'ALL') {
       filtered = filtered.filter((l) => l.level === options.level);
     }
+
+    totalCount = filtered.length;
   }
 
   if (options?.search && options.search.trim() !== '') {
@@ -223,25 +276,24 @@ export const getLogs = async (options?: {
         (l.page_url && l.page_url.toLowerCase().includes(queryStr)) ||
         (l.ip_address && l.ip_address.toLowerCase().includes(queryStr))
     );
+    totalCount = filtered.length;
   }
 
-  if (options?.limit) {
-    filtered = filtered.slice(0, options.limit);
+  if (explicitLimit) {
+    filtered = filtered.slice(0, explicitLimit);
   }
 
-  return { logs: filtered, source };
+  return { logs: filtered, source, totalCount };
 };
 
 /**
  * Delete a single log entry by ID from both Supabase DB and LocalStorage
  */
 export const deleteLogEntry = async (id: string): Promise<void> => {
-  // 1. Remove from LocalStorage
   const current = getLocalLogs();
   const updated = current.filter((l) => l.id !== id);
   saveLocalLogs(updated);
 
-  // 2. Delete from Supabase website_logs table
   try {
     const { error } = await supabase.from('website_logs').delete().eq('id', id);
     if (error) {
@@ -256,18 +308,72 @@ export const deleteLogEntry = async (id: string): Promise<void> => {
  * Clear all stored logs from both Supabase database and LocalStorage
  */
 export const clearLogs = async (): Promise<void> => {
-  // 1. Clear LocalStorage
   localStorage.removeItem(LOCAL_STORAGE_KEY);
 
-  // 2. Delete all rows from Supabase website_logs
   try {
-    const { error } = await supabase.from('website_logs').delete().gte('created_at', '1970-01-01T00:00:00Z');
+    const { error } = await supabase
+      .from('website_logs')
+      .delete()
+      .gte('created_at', '1970-01-01T00:00:00Z');
     if (error) {
       console.warn('First delete attempt failed, trying fallback neq condition:', error);
-      await supabase.from('website_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      await supabase
+        .from('website_logs')
+        .delete()
+        .neq('id', '00000000-0000-0000-0000-000000000000');
     }
   } catch (e) {
     console.warn('Could not clear Supabase website_logs table:', e);
+  }
+};
+
+/**
+ * Delete logs matching a time scope (7D, 14D, 30D, 90D, or ALL) in either LAST_DAYS or OLDER_THAN mode.
+ */
+export const deleteLogsByScope = async (
+  scope: LogDeleteScope,
+  mode: LogDeleteMode = 'LAST_DAYS'
+): Promise<{ deletedCount: number }> => {
+  if (scope === 'ALL') {
+    const prevLocalCount = getLocalLogs().length;
+    await clearLogs();
+    return { deletedCount: prevLocalCount };
+  }
+
+  const cutoff = getCutoffDate(scope);
+  if (!cutoff) {
+    await clearLogs();
+    return { deletedCount: 0 };
+  }
+
+  const cutoffMs = cutoff.getTime();
+  const cutoffIso = cutoff.toISOString();
+
+  // 1. Update LocalStorage immediately
+  const currentLocal = getLocalLogs();
+  const remainingLocal = currentLocal.filter((entry) => {
+    const ts = new Date(entry.created_at).getTime();
+    return mode === 'LAST_DAYS' ? ts < cutoffMs : ts >= cutoffMs;
+  });
+  const localDeleted = Math.max(0, currentLocal.length - remainingLocal.length);
+  saveLocalLogs(remainingLocal);
+
+  // 2. Delete matching rows from Supabase website_logs
+  try {
+    const baseDelete = supabase.from('website_logs').delete({ count: 'exact' });
+    const { count, error } =
+      mode === 'LAST_DAYS'
+        ? await baseDelete.gte('created_at', cutoffIso)
+        : await baseDelete.lt('created_at', cutoffIso);
+
+    if (error) {
+      throw error;
+    }
+
+    return { deletedCount: typeof count === 'number' ? count : localDeleted };
+  } catch (e) {
+    console.error('Failed to purge scoped logs from Supabase DB:', e);
+    throw e;
   }
 };
 
@@ -291,4 +397,3 @@ export const getLogStats = (logs: LogEntry[]) => {
     errorCount,
   };
 };
-

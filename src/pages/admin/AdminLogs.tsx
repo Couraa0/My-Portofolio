@@ -31,16 +31,21 @@ import {
 } from '@/components/admin/AdminFilterBar';
 import {
   getLogs,
-  clearLogs,
+  deleteLogsByScope,
   deleteLogEntry,
   getLogStats,
+  getCutoffDate,
   type LogEntry,
   type LogCategory,
   type LogLevel,
   type LogTimeRange,
+  type LogDeleteScope,
+  type LogDeleteMode,
 } from '@/lib/logger';
 import { toast } from 'sonner';
 import { AdminTableSkeleton, AdminCardsGridSkeleton } from '@/components/skeletons/PageSkeletons';
+
+const INITIAL_VISIBLE_LOGS = 100;
 
 export default function AdminLogs() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -54,10 +59,18 @@ export default function AdminLogs() {
   const [dataSource, setDataSource] = useState<'database' | 'local'>('database');
   const [activeLog, setActiveLog] = useState<LogEntry | null>(null);
   const [showConfirmClear, setShowConfirmClear] = useState(false);
+  const [deleteScope, setDeleteScope] = useState<LogDeleteScope>('30D');
+  const [deleteMode, setDeleteMode] = useState<LogDeleteMode>('LAST_DAYS');
+  const [allLogsForPurge, setAllLogsForPurge] = useState<LogEntry[] | null>(null);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_LOGS);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedIp, setCopiedIp] = useState(false);
   // Default to hiding the Halaman column in the main view for a clean, responsive layout
   const [showPageColumn, setShowPageColumn] = useState(false);
+
+  const hasActiveFilter = Boolean(
+    search.trim() || selectedCategory !== 'ALL' || selectedLevel !== 'ALL' || timeRange !== 'ALL'
+  );
 
   const fetchLogs = async () => {
     setLoading(true);
@@ -70,6 +83,7 @@ export default function AdminLogs() {
       });
       setLogs(data);
       setDataSource(source);
+      setVisibleCount(INITIAL_VISIBLE_LOGS);
     } catch (e) {
       console.error('Error fetching logs:', e);
       toast.error('Gagal mengambil data log website');
@@ -83,6 +97,34 @@ export default function AdminLogs() {
   }, [selectedCategory, selectedLevel, timeRange, search]);
 
   const stats = getLogStats(logs);
+  const displayedLogs = logs.slice(0, visibleCount);
+  const hasMoreLogs = logs.length > displayedLogs.length;
+
+  const handleOpenClearModal = async () => {
+    setShowConfirmClear(true);
+    if (hasActiveFilter) {
+      try {
+        const { logs: all } = await getLogs();
+        setAllLogsForPurge(all);
+      } catch {
+        setAllLogsForPurge(null);
+      }
+    } else {
+      setAllLogsForPurge(null);
+    }
+  };
+
+  const purgeSourceLogs = allLogsForPurge ?? logs;
+  const previewDeleteCount = (() => {
+    if (deleteScope === 'ALL') return purgeSourceLogs.length;
+    const cutoff = getCutoffDate(deleteScope);
+    if (!cutoff) return purgeSourceLogs.length;
+    const cutoffMs = cutoff.getTime();
+    return purgeSourceLogs.filter((entry) => {
+      const ts = new Date(entry.created_at).getTime();
+      return deleteMode === 'LAST_DAYS' ? ts >= cutoffMs : ts < cutoffMs;
+    }).length;
+  })();
 
   // Delete a single log entry
   const handleDeleteSingleLog = async (id: string, e?: React.MouseEvent) => {
@@ -101,15 +143,34 @@ export default function AdminLogs() {
     }
   };
 
-  // Delete ALL logs
-  const handleClearAll = async () => {
+  // Delete logs according to chosen scope (7D, 14D, 30D, 90D, ALL) & mode
+  const handleClearByScope = async () => {
     setIsClearingAll(true);
     try {
-      await clearLogs();
-      setLogs([]);
+      await deleteLogsByScope(deleteScope, deleteMode);
       setShowConfirmClear(false);
+      setAllLogsForPurge(null);
       if (activeLog) setActiveLog(null);
-      toast.success('Semua catatan log website berhasil dibersihkan!');
+      await fetchLogs();
+
+      const scopeLabel =
+        deleteScope === 'ALL'
+          ? 'Semua log website'
+          : deleteScope === '7D'
+            ? '7 hari'
+            : deleteScope === '14D'
+              ? '14 hari'
+              : deleteScope === '30D'
+                ? '30 hari'
+                : '90 hari';
+
+      toast.success(
+        deleteScope === 'ALL'
+          ? 'Seluruh catatan log website berhasil dibersihkan!'
+          : deleteMode === 'LAST_DAYS'
+            ? `Log ${scopeLabel} terakhir berhasil dihapus!`
+            : `Arsip log lebih lama dari ${scopeLabel} berhasil dihapus!`
+      );
     } catch (e) {
       console.error('Error clearing logs:', e);
       toast.error('Gagal membersihkan log website');
@@ -228,7 +289,15 @@ export default function AdminLogs() {
             <div>
               <h2 className="page-hero-title">
                 <span>Website Activity Logs</span>
-                <span className="count-badge">{stats.total} Catatan</span>
+                <span className="count-badge">
+                  {stats.total.toLocaleString('id-ID')} Catatan
+                </span>
+                <span
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                  style={{ backgroundColor: '#eff6ff', borderColor: '#bfdbfe', color: '#1d4ed8' }}
+                >
+                  Unlimited Logs
+                </span>
                 {dataSource === 'database' ? (
                   <span
                     className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
@@ -275,9 +344,9 @@ export default function AdminLogs() {
               <span>Export CSV</span>
             </button>
             <button
-              onClick={() => setShowConfirmClear(true)}
+              onClick={handleOpenClearModal}
               className="btn-danger"
-              title="Bersihkan Semua Catatan Log"
+              title="Bersihkan Catatan Log (7/14/30/90 Hari atau Semua)"
             >
               <Trash2 size={16} />
               <span>Bersihkan Log</span>
@@ -296,10 +365,10 @@ export default function AdminLogs() {
             </div>
           </div>
           <div className="stat-value-row">
-            <p className="stat-value">{stats.total}</p>
+            <p className="stat-value">{stats.total.toLocaleString('id-ID')}</p>
           </div>
           <div className="stat-footer">
-            <span className="stat-pill stat-pill-blue">Terekam</span>
+            <span className="stat-pill stat-pill-blue">Unlimited · Terekam</span>
           </div>
         </div>
 
@@ -311,7 +380,7 @@ export default function AdminLogs() {
             </div>
           </div>
           <div className="stat-value-row">
-            <p className="stat-value">{stats.visitorCount}</p>
+            <p className="stat-value">{stats.visitorCount.toLocaleString('id-ID')}</p>
           </div>
           <div className="stat-footer">
             <span className="stat-pill stat-pill-cyan">Trafik Publik</span>
@@ -326,7 +395,7 @@ export default function AdminLogs() {
             </div>
           </div>
           <div className="stat-value-row">
-            <p className="stat-value">{stats.formCount}</p>
+            <p className="stat-value">{stats.formCount.toLocaleString('id-ID')}</p>
           </div>
           <div className="stat-footer">
             <span className="stat-pill stat-pill-emerald">Kontak &amp; GB</span>
@@ -341,7 +410,7 @@ export default function AdminLogs() {
             </div>
           </div>
           <div className="stat-value-row">
-            <p className="stat-value">{stats.securityCount + stats.errorCount}</p>
+            <p className="stat-value">{(stats.securityCount + stats.errorCount).toLocaleString('id-ID')}</p>
           </div>
           <div className="stat-footer">
             <span className={`stat-pill ${stats.securityCount + stats.errorCount > 0 ? 'stat-pill-amber' : 'stat-pill-slate'}`}>
@@ -370,7 +439,9 @@ export default function AdminLogs() {
               options={[
                 { value: 'ALL', label: 'Semua Waktu' },
                 { value: '7D', label: '7 Hari Terakhir' },
+                { value: '14D', label: '14 Hari Terakhir' },
                 { value: '30D', label: '30 Hari Terakhir' },
+                { value: '90D', label: '90 Hari Terakhir' },
                 { value: '1Y', label: '1 Tahun Terakhir' },
               ]}
             />
@@ -423,12 +494,10 @@ export default function AdminLogs() {
         </div>
 
         <AdminFilterMeta
-          shownCount={logs.length}
+          shownCount={displayedLogs.length}
           totalCount={logs.length}
           itemLabel="log aktivitas"
-          hasActiveFilter={Boolean(
-            search.trim() || selectedCategory !== 'ALL' || selectedLevel !== 'ALL' || timeRange !== 'ALL'
-          )}
+          hasActiveFilter={hasActiveFilter}
           onReset={() => {
             setSearch('');
             setTimeRange('ALL');
@@ -449,7 +518,7 @@ export default function AdminLogs() {
             <p className="text-xs text-slate-400">Tidak ada catatan aktivitas yang cocok dengan filter aktif.</p>
           </div>
         ) : (
-          logs.map((log) => (
+          displayedLogs.map((log) => (
             <div
               key={log.id}
               onClick={() => setActiveLog(log)}
@@ -538,7 +607,7 @@ export default function AdminLogs() {
                 </td>
               </tr>
             ) : (
-              logs.map((log) => (
+              displayedLogs.map((log) => (
                 <tr key={log.id} onClick={() => setActiveLog(log)} className="log-row cursor-pointer">
                   <td className="whitespace-nowrap text-xs text-slate-500 font-medium">
                     {new Date(log.created_at).toLocaleString('id-ID', {
@@ -593,6 +662,34 @@ export default function AdminLogs() {
           </tbody>
         </table>
       </div>
+
+      {/* Unlimited Logs Load More / Display All Bar */}
+      {!loading && logs.length > 0 && (
+        <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm text-xs text-slate-600">
+          <span>
+            Menampilkan <strong>{displayedLogs.length.toLocaleString('id-ID')}</strong> dari{' '}
+            <strong>{logs.length.toLocaleString('id-ID')}</strong> catatan log (tanpa batas)
+          </span>
+          {hasMoreLogs && (
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 100)}
+                className="btn-secondary flex-1 sm:flex-initial justify-center !py-1.5 !px-3 text-xs"
+              >
+                Muat +100 Lagi
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(logs.length)}
+                className="btn-primary flex-1 sm:flex-initial justify-center !py-1.5 !px-3 text-xs"
+              >
+                Tampilkan Semua ({logs.length.toLocaleString('id-ID')})
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Log Detail Modal */}
       {activeLog && (
@@ -706,18 +803,170 @@ export default function AdminLogs() {
         </div>
       )}
 
-      {/* Confirm Clear Modal */}
+      {/* Confirm Clear / Scoped Purge Modal */}
       {showConfirmClear && (
         <div className="modal-overlay" onClick={() => !isClearingAll && setShowConfirmClear(false)}>
-          <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="confirm-icon-wrap">
-              <AlertOctagon size={28} />
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '480px' }}>
+            <div className="modal-header">
+              <h3 className="modal-title flex items-center gap-2 text-slate-800">
+                <Trash2 size={19} style={{ color: '#dc2626' }} />
+                <span>Bersihkan Log Website</span>
+              </h3>
+              <button
+                className="modal-close"
+                onClick={() => !isClearingAll && setShowConfirmClear(false)}
+                title="Tutup Modal"
+              >
+                <X size={18} />
+              </button>
             </div>
-            <h3 className="confirm-title">Bersihkan Semua Log Website?</h3>
-            <p className="confirm-desc">
-              Tindakan ini akan menghapus <strong>seluruh catatan log aktivitas</strong> secara permanen dari database Supabase dan local storage. Data yang dihapus tidak dapat dikembalikan.
-            </p>
-            <div className="confirm-actions">
+
+            <div className="modal-body bg-white space-y-4">
+              {/* Mode selector */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                  Mode Penghapusan
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={isClearingAll}
+                    onClick={() => setDeleteMode('LAST_DAYS')}
+                    className="px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer text-left"
+                    style={
+                      deleteMode === 'LAST_DAYS'
+                        ? {
+                            backgroundColor: '#fef2f2',
+                            borderColor: '#f87171',
+                            color: '#b91c1c',
+                            boxShadow: '0 1px 4px rgba(220, 38, 38, 0.12)',
+                          }
+                        : {
+                            backgroundColor: '#f8fafc',
+                            borderColor: '#e2e8f0',
+                            color: '#475569',
+                          }
+                    }
+                  >
+                    <div>Rentang Terakhir</div>
+                    <div className="text-[10px] font-normal opacity-80 mt-0.5">
+                      Hapus log X hari terakhir
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isClearingAll}
+                    onClick={() => setDeleteMode('OLDER_THAN')}
+                    className="px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer text-left"
+                    style={
+                      deleteMode === 'OLDER_THAN'
+                        ? {
+                            backgroundColor: '#fef2f2',
+                            borderColor: '#f87171',
+                            color: '#b91c1c',
+                            boxShadow: '0 1px 4px rgba(220, 38, 38, 0.12)',
+                          }
+                        : {
+                            backgroundColor: '#f8fafc',
+                            borderColor: '#e2e8f0',
+                            color: '#475569',
+                          }
+                    }
+                  >
+                    <div>Arsip Lama</div>
+                    <div className="text-[10px] font-normal opacity-80 mt-0.5">
+                      Hapus &gt; X hari lalu
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Retention / Scope selector */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                  Pilih Rentang Hari
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {(
+                    [
+                      { value: '7D', label: '7 Hari' },
+                      { value: '14D', label: '14 Hari' },
+                      { value: '30D', label: '30 Hari' },
+                      { value: '90D', label: '90 Hari' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      disabled={isClearingAll}
+                      onClick={() => setDeleteScope(opt.value)}
+                      className="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer"
+                      style={
+                        deleteScope === opt.value
+                          ? {
+                              backgroundColor: '#2563eb',
+                              borderColor: '#2563eb',
+                              color: '#ffffff',
+                              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)',
+                            }
+                          : {
+                              backgroundColor: '#f8fafc',
+                              borderColor: '#e2e8f0',
+                              color: '#334155',
+                            }
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={isClearingAll}
+                  onClick={() => setDeleteScope('ALL')}
+                  className="w-full py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                  style={
+                    deleteScope === 'ALL'
+                      ? {
+                          backgroundColor: '#dc2626',
+                          borderColor: '#dc2626',
+                          color: '#ffffff',
+                          boxShadow: '0 2px 10px rgba(220, 38, 38, 0.28)',
+                        }
+                      : {
+                          backgroundColor: '#fef2f2',
+                          borderColor: '#fecaca',
+                          color: '#b91c1c',
+                        }
+                  }
+                >
+                  <AlertOctagon size={14} />
+                  <span>Hapus Semua Log ({purgeSourceLogs.length.toLocaleString('id-ID')} catatan)</span>
+                </button>
+              </div>
+
+              {/* Preview Box */}
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-800">Ringkasan Penghapusan:</span>
+                  <span
+                    className="px-2 py-0.5 rounded-full font-bold text-[11px]"
+                    style={{ backgroundColor: '#fee2e2', color: '#b91c1c' }}
+                  >
+                    {previewDeleteCount.toLocaleString('id-ID')} log akan dihapus
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-500">
+                  {deleteScope === 'ALL'
+                    ? 'Seluruh catatan log aktivitas akan dihapus permanen dari database Supabase dan local cache.'
+                    : deleteMode === 'LAST_DAYS'
+                      ? `Semua catatan log yang masuk dalam ${deleteScope.replace('D', '')} hari terakhir akan dihapus permanen.`
+                      : `Semua catatan log yang lebih lama dari ${deleteScope.replace('D', '')} hari lalu akan dihapus, sedangkan log terbaru tetap disimpan.`}
+                </p>
+              </div>
+            </div>
+
+            <div className="modal-footer justify-end gap-2">
               <button
                 className="btn-secondary"
                 onClick={() => setShowConfirmClear(false)}
@@ -727,11 +976,15 @@ export default function AdminLogs() {
               </button>
               <button
                 className="btn-danger"
-                onClick={handleClearAll}
-                disabled={isClearingAll}
+                onClick={handleClearByScope}
+                disabled={isClearingAll || previewDeleteCount === 0}
               >
                 {isClearingAll ? <Loader2 size={16} className="spin" /> : <Trash2 size={16} />}
-                <span>{isClearingAll ? 'Menghapus DB...' : 'Ya, Hapus Semua Log'}</span>
+                <span>
+                  {isClearingAll
+                    ? 'Menghapus...'
+                    : `Hapus (${previewDeleteCount.toLocaleString('id-ID')})`}
+                </span>
               </button>
             </div>
           </div>

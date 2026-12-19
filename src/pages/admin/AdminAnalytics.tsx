@@ -253,70 +253,78 @@ export default function AdminAnalytics() {
           </div>
         </div>
 
-        <div style={{ width: '100%', height: 'clamp(230px, 38vw, 320px)', minWidth: 0 }}>
-          {loading ? (
-            <Skeleton className="w-full h-full rounded-xl bg-slate-100" />
-          ) : (
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <AreaChart data={metrics.trafficTrend} margin={{ top: 10, right: 16, left: -4, bottom: 6 }}>
-              <defs>
-                <linearGradient id="colorPageviews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
-                </linearGradient>
-                <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis
-                dataKey="date"
-                stroke="#94a3b8"
-                fontSize={11}
-                tickLine={false}
-                interval="preserveStartEnd"
-                minTickGap={20}
-                tickMargin={6}
-              />
-              <YAxis
-                stroke="#94a3b8"
-                fontSize={11}
-                tickLine={false}
-                width={38}
-                allowDecimals={false}
-              />
-              <Tooltip
-                contentStyle={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '12px',
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="pageviews"
-                name="Pageviews"
-                stroke="#2563eb"
-                strokeWidth={2.5}
-                fillOpacity={1}
-                fill="url(#colorPageviews)"
-              />
-              <Area
-                type="monotone"
-                dataKey="visitors"
-                name="Pengunjung Unik"
-                stroke="#0ea5e9"
-                strokeWidth={2.5}
-                fillOpacity={1}
-                fill="url(#colorVisitors)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-          )}
+        <div className="analytics-chart-scroll">
+          <div
+            style={{
+              width: '100%',
+              minWidth: timeRange === '90d' ? '1500px' : timeRange === '30d' ? '860px' : '540px',
+              height: 'clamp(235px, 38vw, 320px)',
+            }}
+          >
+            {loading ? (
+              <Skeleton className="w-full h-full rounded-xl bg-slate-100" />
+            ) : (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <AreaChart data={metrics.trafficTrend} margin={{ top: 10, right: 16, left: -4, bottom: 6 }}>
+                  <defs>
+                    <linearGradient id="colorPageviews" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
+                    </linearGradient>
+                    <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                  <XAxis
+                    dataKey="date"
+                    stroke="#94a3b8"
+                    fontSize={11}
+                    tickLine={false}
+                    interval="preserveStartEnd"
+                    minTickGap={16}
+                    tickMargin={6}
+                  />
+                  <YAxis
+                    stroke="#94a3b8"
+                    fontSize={11}
+                    tickLine={false}
+                    width={38}
+                    allowDecimals={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '12px',
+                      boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="pageviews"
+                    name="Pageviews"
+                    stroke="#2563eb"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#colorPageviews)"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="visitors"
+                    name="Pengunjung Unik"
+                    stroke="#0ea5e9"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#colorVisitors)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
         </div>
       </div>
 

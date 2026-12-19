@@ -1,88 +1,145 @@
-# 🚀 Muhammad Rakha Syamputra — Web Portfolio v2.0
+<div align="center">
 
-<p align="center">
-  <img src="./.github/readme-banner.png" alt="Muhammad Rakha Syamputra — Portofolio Banner (www.mrakha.my.id)" width="100%" />
+# Muhammad Rakha Syamputra
+
+<p>
+  <img src="./.github/readme-banner.png" alt="Muhammad Rakha Syamputra — Portfolio Banner (www.mrakha.my.id)" width="100%" />
 </p>
 
-Web Portofolio interaktif dan ekosistem digital pribadi milik **Muhammad Rakha Syamputra** (**IT Project Manager**, **Product Manager**, **Fullstack Developer**, **Software Developer**, dan **Co-Founder**).
+<p>
+  <strong>IT Project Manager · Fullstack Developer · Product Builder</strong>
+</p>
 
-Platform ini dirancang untuk menampilkan rekam jejak profesional, 24+ proyek lintas domain (Website, Mobile, Business, dan IoT), pengalaman kompetisi nasional, riwayat pendidikan, sertifikasi & HAKI, serta tautan resmi (**Bio Link Hub**) dalam pengalaman antarmuka yang responsif, modern, dan interaktif.
+<p>
+  <a href="https://mrakha.my.id">
+    <img src="https://img.shields.io/badge/Portfolio-mrakha.my.id-0ea5e9?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Portfolio Live" />
+  </a>
+  <a href="https://bio.mrakha.my.id">
+    <img src="https://img.shields.io/badge/Bio%20Hub-bio.mrakha.my.id-2563eb?style=for-the-badge&logo=linktree&logoColor=white" alt="Bio Link Hub" />
+  </a>
+  <a href="https://www.linkedin.com/in/rakha05/">
+    <img src="https://img.shields.io/badge/LinkedIn-rakha05-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
+  </a>
+  <a href="https://github.com/Couraa0">
+    <img src="https://img.shields.io/badge/GitHub-Couraa0-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+  </a>
+</p>
 
----
+<sub>
+  Ekosistem portofolio digital interaktif yang merangkum rekam jejak profesional, 24+ proyek lintas domain, 31 pencapaian & sertifikasi, serta pusat tautan resmi dalam antarmuka modern yang ringan dan responsif.
+</sub>
 
-## 🌐 Ekosistem Halaman
+</div>
 
-| Halaman | Rute | Ringkasan |
-|---|---|---|
-| **Home Showcase** | `/` | Hero interaktif, ringkasan layanan/peran, *featured projects*, *social feed*, pencapaian unggulan, dan terminal *mini-game* |
-| **About & Tech Stack** | `/about` | Profil singkat, statistik GitHub & kontribusi *real-time*, serta eksplorasi penuh *tech stack*, *tools*, dan *soft skills* |
-| **Experience & Education** | `/experience` | Pengalaman profesional, organisasi, riwayat pendidikan, dan pencapaian kompetitif |
-| **Projects Showcase** | `/projects` | Katalog interaktif seluruh proyek berdasarkan kategori (**Website**, **Mobile**, **Business**, **IOT**) |
-| **Achievements & Certs** | `/achievements` | Daftar lengkap 31 penghargaan, pembicara seminar, HAKI, pelatihan resmi, dan sertifikasi profesional |
-| **Contact & Guestbook** | `/contact` | Formulir kontak langsung dan buku tamu interaktif (*Guestbook*) dengan avatar Gen-Z |
-| **Official Link Hub** | `/bio` (`bio.mrakha.my.id`) | Kartu ID profil interaktif, maskot **Coura**, pemutar musik mini, QR Code, dan seluruh tautan resmi dalam satu halaman |
-| **Admin CMS Portal** | Protected Route | Dashboard analitik, manajemen seluruh konten secara dinamis, moderasi guestbook, log aktivitas, dan pengaturan *maintenance mode* |
-
----
-
-## ✨ Fitur Utama
-
-### 1. 🤖 Coura AI Assistant (Groq API)
-* Asisten virtual interaktif bernama **Coura** yang membantu pengunjung mengenal profil, proyek, pengalaman kerja, kompetisi, sertifikasi, hingga informasi kontak Rakha.
-* Ditenagai oleh model **`openai/gpt-oss-20b`** via **Groq API** dengan basis pengetahuan tersinkron (`chatbot-knowledge.ts`), adaptasi otomatis Bahasa Indonesia/Inggris, proteksi *anti-hallucination*, dan pertahanan terhadap *prompt injection*.
-
-### 2. 🔗 Official Link Hub (`bio.mrakha.my.id`)
-* Halaman khusus gaya **Digital ID Card** dengan tata letak responsif (*mobile-first*), mode terang & gelap, integrasi tautan cepat ke Portofolio Utama, LinkedIn, GitHub, Instagram, WhatsApp, dan Gmail.
-* Dilengkapi interaksi maskot **Coura**, *floating audio player*, kartu sorotan (*featured highlights*), dan modal pratinjau QR Code.
-
-### 3. 🎮 Terminal Cyber Decryptor (*RobCo Mini-Game*)
-* Permainan terminal retro bergaya *RobCo Termlink* lengkap dengan efek suara sintetis dari **Web Audio API** (tanpa berkas audio eksternal).
-* Pengunjung menebak kata sandi dengan petunjuk *Likeness Score* dan memanipulasi pasangan simbol (`[...]`, `<...>`, `{...}`) untuk membuka akses *clearance* pengunduhan CV/Resume.
-
-### 4. 💬 Guestbook dengan Avatar Gen-Z & Notifikasi Email
-* Pengunjung dapat meninggalkan pesan dan reaksi (*likes*) di buku tamu menggunakan pilihan avatar bergaya Gen-Z serta mendapatkan balasan langsung dari admin.
-* Pengiriman formulir kontak dan guestbook terintegrasi dengan **EmailJS**.
-
-### 5. 📊 Social Feed & GitHub Activity Sync
-* Carousel terintegrasi untuk embed **LinkedIn** dan **Instagram** berbasis `embla-carousel-react`.
-* Sinkronisasi aktivitas & kalender kontribusi GitHub (`react-github-calendar`) secara langsung pada halaman profil.
-
-### 6. 🛡️ Admin CMS Mobile-Friendly & Telemetry
-* **Dashboard & Analytics**: Visualisasi tren trafik pengunjung (`recharts`), pemantauan aktivitas *real-time*, dan ringkasan kelengkapan konten portofolio.
-* **Dynamic Content Management**: Pengelolaan penuh Projects, Categories, Experience, Competitions, Education, Achievements, Social Feed, CV/Resume dual-bahasa (ID/EN), serta pengaturan **Maintenance Mode** global maupun khusus Bio Hub.
-* **Mobile Touch Reorder**: Dukungan geser (*drag & drop* via Framer Motion) dan tombol cepat Naik/Turun untuk mengatur urutan konten langsung dari perangkat mobile.
-* **Activity & Security Logs**: Pencatatan log navigasi dan perubahan sistem disertai filter kategori, waktu, level, serta ekspor CSV.
-
-### 7. 🎨 Tema Adaptif, Skeleton Loading & Lokalisasi (i18n)
-* Dukungan **Dark / Light Mode** (`next-themes`), lokalisasi **Bahasa Indonesia (ID)** dan **English (EN)** (`i18next`), animasi interaktif (**Framer Motion**), serta *skeleton view* khusus mobile dan desktop saat pemuatan data.
-* Optimalisasi SEO melalui `react-helmet-async`, metadata terstruktur, `robots.txt`, dan `sitemap.xml`.
+<br />
 
 ---
 
-## 🛠️ Stack Teknologi
+## Architecture & Routes
 
-| Kategori | Teknologi |
-|---|---|
-| **Frontend Core** | React 18, TypeScript, Vite |
-| **Styling & UI** | Tailwind CSS, Tailwind CSS Animate, Radix UI, Lucide React |
-| **Animasi & Grafis** | Framer Motion, Three.js (`@react-three/fiber`, `@react-three/drei`), Cobe, Vanta |
-| **Visualisasi & Carousel** | Recharts, Embla Carousel (`embla-carousel-react`), `qrcode.react` |
-| **Routing & State** | React Router DOM v6, TanStack React Query v5, React Hook Form, Zod |
-| **Backend & Storage** | Supabase (PostgreSQL Database, Authentication, & Storage) |
-| **AI & Integrasi** | Groq Cloud API (`openai/gpt-oss-20b`), EmailJS, GitHub Calendar |
-| **Lokalisasi & SEO** | `i18next`, `react-i18next`, `react-helmet-async` |
-| **Hosting & Edge** | Cloudflare Workers / Pages |
+| Surface | Route / Domain | Highlights |
+| :--- | :--- | :--- |
+| **Home** | `/` | Hero interaktif, layanan inti, *featured projects*, *social feed*, penghargaan utama, dan terminal *mini-game* |
+| **About** | `/about` | Ringkasan profil, statistik & kalender kontribusi GitHub *real-time*, *tech stack*, *tools*, dan *soft skills* |
+| **Experience** | `/experience` | Rekam jejak profesional, pengalaman organisasi, riwayat pendidikan, dan pencapaian kompetisi |
+| **Projects** | `/projects` | Katalog proyek lintas kategori (**Website**, **Mobile**, **Business**, **IOT**) lengkap dengan filter & detail |
+| **Achievements** | `/achievements` | Arsip penghargaan, pembicara seminar, HAKI, pelatihan resmi, dan sertifikasi profesional |
+| **Contact** | `/contact` | Formulir pesan langsung dan *Guestbook* interaktif dengan pilihan avatar Gen-Z & notifikasi email |
+| **Official Link Hub** | `bio.mrakha.my.id` | Digital ID Card interaktif, maskot **Coura**, kartu sorotan, pemutar musik, dan QR Code dalam satu halaman |
+| **Admin Portal** | *Protected Route* | CMS *mobile-friendly*, analitik trafik, moderasi konten & *guestbook*, log sistem, dan kontrol keamanan |
+
+<br />
 
 ---
 
-## 👨‍💻 Pembuat & Tautan Resmi
+## Core Capabilities
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Coura AI Assistant</h3>
+      <p>
+        Asisten virtual berbasis <strong>Groq API</strong> (<code>openai/gpt-oss-20b</code>) dengan basis pengetahuan tersinkronisasi dari database portofolio. Mendukung deteksi bahasa otomatis (ID/EN), proteksi <em>anti-hallucination</em>, serta pertahanan <em>prompt injection</em>.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Official Bio Link Hub</h3>
+      <p>
+        Halaman khusus di <code>bio.mrakha.my.id</code> bergaya <strong>Digital ID Card</strong> dengan dukungan <em>Dark/Light Mode</em>, interaksi maskot <strong>Coura</strong>, <em>featured highlight cards</em>, pemutar audio melayang, dan modal QR Code siap pindai.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Cyber Decryptor Mini-Game</h3>
+      <p>
+        Terminal retro bergaya <em>RobCo Termlink</em> lengkap dengan efek suara sintetis dari <strong>Web Audio API</strong>. Pengunjung memecahkan kata sandi melalui petunjuk <em>Likeness Score</em> untuk membuka akses unduhan CV/Resume.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Admin CMS & Security Gate</h3>
+      <p>
+        Dashboard manajemen dinamis (Projects, Experience, Achievements, Social Feed, Dual-Language CV, Maintenance Mode) dengan <em>drag-and-drop reorder</em> di mobile, proteksi gerbang PIN SHA-256 berlapis (<em>lockdown</em> 24 jam & alarm), serta <em>watchdog alert</em> via EmailJS.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Guestbook & Social Sync</h3>
+      <p>
+        Buku tamu interaktif dengan avatar Gen-Z, reaksi <em>like</em>, balasan admin, dan notifikasi email otomatis. Terintegrasi pula dengan carousel embed LinkedIn/Instagram serta sinkronisasi aktivitas GitHub.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Performance, i18n & SEO</h3>
+      <p>
+        Dilengkapi tema adaptif <em>Dark/Light</em>, lokalisasi Bahasa Indonesia & Inggris, animasi halus, <em>skeleton view</em> khusus mobile dan desktop, serta metadata terstruktur (<code>sitemap.xml</code>, <code>robots.txt</code>, <em>Open Graph</em>).
+      </p>
+    </td>
+  </tr>
+</table>
+
+<br />
+
+---
+
+## Tech Stack
+
+<div align="center">
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Core & UI** | `React 18` · `TypeScript` · `Vite` · `Tailwind CSS` · `Radix UI` · `Lucide Icons` |
+| **Motion & 3D** | `Framer Motion` · `Three.js` · `React Three Fiber` · `Cobe` · `Vanta` |
+| **Data & Forms** | `Supabase` · `TanStack React Query` · `React Hook Form` · `Zod` |
+| **Charts & Media** | `Recharts` · `Embla Carousel` · `qrcode.react` · `react-github-calendar` |
+| **AI & Messaging** | `Groq Cloud API` (`openai/gpt-oss-20b`) · `EmailJS` |
+| **Routing, i18n & Edge** | `React Router v6` · `i18next` · `react-helmet-async` · `Cloudflare` |
+
+</div>
+
+<br />
+
+---
+
+<div align="center">
+
+### Author
 
 **Muhammad Rakha Syamputra**  
-🎓 S1 Sistem Informasi — Universitas Singaperbangsa Karawang (UNSIKA)  
-📍 Bekasi, Indonesia  
-🌐 Portofolio: [mrakha.my.id](https://mrakha.my.id)  
-🔗 Official Link Hub: [bio.mrakha.my.id](https://bio.mrakha.my.id)  
-📧 Email: [muhammadrakhasyamputra@gmail.com](mailto:muhammadrakhasyamputra@gmail.com)  
-💼 LinkedIn: [linkedin.com/in/rakha05](https://www.linkedin.com/in/rakha05/)  
-🐙 GitHub: [github.com/Couraa0](https://github.com/Couraa0)  
-📸 Instagram: [@couraa0](https://www.instagram.com/couraa0)
+S1 Sistem Informasi — Universitas Singaperbangsa Karawang (UNSIKA) · Bekasi, Indonesia
+
+<br />
+
+<a href="https://mrakha.my.id">Website</a> &nbsp;·&nbsp;
+<a href="https://bio.mrakha.my.id">Bio Hub</a> &nbsp;·&nbsp;
+<a href="mailto:muhammadrakhasyamputra@gmail.com">Email</a> &nbsp;·&nbsp;
+<a href="https://www.linkedin.com/in/rakha05/">LinkedIn</a> &nbsp;·&nbsp;
+<a href="https://github.com/Couraa0">GitHub</a> &nbsp;·&nbsp;
+<a href="https://www.instagram.com/couraa0">Instagram</a>
+
+<br /><br />
+
+<sub>Built with focus on clarity, performance, and craft.</sub>
+
+</div>
