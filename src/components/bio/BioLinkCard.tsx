@@ -95,12 +95,12 @@ const liquidGlassLight = {
 
 const liquidGlassDark = {
   background:
-    "linear-gradient(135deg, rgba(15, 36, 74, 0.65) 0%, rgba(8, 22, 48, 0.45) 100%)",
-  backdropFilter: "blur(24px) saturate(165%)",
-  WebkitBackdropFilter: "blur(24px) saturate(165%)",
-  border: "1px solid rgba(125, 211, 252, 0.22)",
+    "linear-gradient(145deg, rgba(13, 25, 52, 0.84) 0%, rgba(6, 14, 34, 0.78) 100%)",
+  backdropFilter: "blur(24px) saturate(175%)",
+  WebkitBackdropFilter: "blur(24px) saturate(175%)",
+  border: "1px solid rgba(56, 189, 248, 0.22)",
   boxShadow:
-    "0 20px 45px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+    "0 20px 45px -14px rgba(0, 0, 0, 0.68), 0 0 24px -10px rgba(14, 165, 233, 0.12), inset 0 1px 0 rgba(186, 230, 253, 0.15)",
 };
 
 function openDestinationUrl(url: string) {
@@ -361,38 +361,41 @@ export function FeaturedPortfolioCard({
 
               {/* Mini Frosted Glass Browser Header */}
               <div
-                className="relative z-10 flex items-center justify-between gap-2 px-4 py-2.5 border-b"
+                className="relative z-10 flex items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 border-b"
                 style={{
                   borderColor: isDark ? "rgba(125, 211, 252, 0.15)" : "#e2e8f0",
                   backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(248, 250, 252, 0.95)",
                 }}
               >
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#fb7185" }} />
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#fbbf24" }} />
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#34d399" }} />
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full" style={{ backgroundColor: "#fb7185" }} />
+                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full" style={{ backgroundColor: "#fbbf24" }} />
+                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full" style={{ backgroundColor: "#34d399" }} />
                 </div>
 
-                <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/70 dark:bg-slate-900/75 border border-white/80 dark:border-sky-400/25 text-[10px] font-mono text-slate-800 dark:text-sky-300 shadow-sm">
-                  <Lock size={9} className="text-blue-700 dark:text-sky-400" />
-                  <span>https://{item.handle}</span>
+                <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 rounded-full bg-white/70 dark:bg-slate-900/75 border border-white/80 dark:border-sky-400/25 text-[10px] font-mono text-slate-800 dark:text-sky-300 shadow-sm min-w-0">
+                  <Lock size={9} className="text-blue-700 dark:text-sky-400 shrink-0" />
+                  <span className="truncate">
+                    <span className="hidden sm:inline">https://</span>
+                    {item.handle}
+                  </span>
                 </div>
 
                 <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider shadow-sm"
+                  className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shadow-sm whitespace-nowrap shrink-0"
                   style={{
                     background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #4338ca 100%)",
                     color: "#ffffff",
                   }}
                 >
-                  <Sparkles size={8} />
-                  {item.badge}
+                  <Sparkles size={8} className="shrink-0" />
+                  <span>{item.badge}</span>
                 </span>
               </div>
 
               {/* Browser Body */}
-              <div className="relative z-10 p-4 sm:p-5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div className="relative z-10 p-3.5 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                   <Icon3DBadge
                     id={item.id}
                     iconBg={item.iconBg}
@@ -402,9 +405,9 @@ export function FeaturedPortfolioCard({
                   />
 
                   <div className="min-w-0 text-left">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h2
-                        className={`font-heading font-extrabold text-base sm:text-lg leading-tight transition-colors ${
+                        className={`font-heading font-extrabold text-[15px] sm:text-lg leading-tight transition-colors ${
                           active
                             ? "text-blue-800 dark:text-sky-300"
                             : "text-slate-900 dark:text-white group-hover:text-blue-800 dark:group-hover:text-sky-300"
@@ -413,12 +416,12 @@ export function FeaturedPortfolioCard({
                         {item.title}
                       </h2>
                       {visited && (
-                        <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-blue-500/10 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300">
+                        <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-blue-500/10 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300 whitespace-nowrap">
                           Visited ✓
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-800/85 dark:text-slate-200/90 mt-1 line-clamp-2 leading-relaxed font-medium">
+                    <p className="text-[11px] sm:text-xs text-slate-800/85 dark:text-slate-200/90 mt-1 line-clamp-2 leading-relaxed font-medium">
                       {item.subtitle}
                     </p>
                   </div>
@@ -430,20 +433,20 @@ export function FeaturedPortfolioCard({
                     alt="Coura presenting portfolio"
                     animate={{ y: [0, -4, 0] }}
                     transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-                    className={`w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-md transition-transform duration-300 select-none pointer-events-none ${
+                    className={`hidden sm:block w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-md transition-transform duration-300 select-none pointer-events-none ${
                       active ? "scale-110 -rotate-6" : "group-hover:scale-110 group-hover:-rotate-6"
                     }`}
                     draggable={false}
                   />
                   <div
-                    className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all duration-300 shadow-sm ${
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-all duration-300 shadow-sm ${
                       active
                         ? "bg-blue-600 text-white border-blue-600"
                         : "border-slate-200/80 dark:border-sky-400/25 bg-white/80 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600"
                     }`}
                   >
                     <ArrowUpRight
-                      size={18}
+                      size={17}
                       className={`transition-transform ${
                         active
                           ? "translate-x-0.5 -translate-y-0.5"
@@ -556,7 +559,11 @@ export function BioLinkCard({
               />
 
               {/* Top Row: 3D Icon + Title + Actions */}
-              <div className="relative z-10 flex items-start justify-between gap-2.5">
+              <div
+                className={`relative z-10 flex justify-between gap-2.5 ${
+                  fullWidth ? "items-center sm:items-start" : "items-start"
+                }`}
+              >
                 <div className="flex items-center gap-3 min-w-0">
                   <Icon3DBadge
                     id={item.id}
@@ -604,7 +611,9 @@ export function BioLinkCard({
                       ) : (
                         item.badge && (
                           <span
-                            className="hidden xs:inline-flex text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md"
+                            className={`${
+                              fullWidth ? "inline-flex" : "hidden sm:inline-flex"
+                            } text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md whitespace-nowrap`}
                             style={{
                               backgroundColor: isDark
                                 ? `${item.accentHex}30`
@@ -617,7 +626,11 @@ export function BioLinkCard({
                         )
                       )}
                     </div>
-                    <p className="text-[11px] font-mono text-slate-800/80 dark:text-slate-300 truncate mt-0.5 font-medium">
+                    <p
+                      className={`${
+                        fullWidth ? "hidden sm:block break-all" : "truncate"
+                      } text-[11px] font-mono text-slate-800/80 dark:text-slate-300 mt-0.5 font-medium`}
+                    >
                       {item.handle}
                     </p>
                   </div>
@@ -631,12 +644,12 @@ export function BioLinkCard({
                       onClick={handleCopy}
                       title={`Copy ${copyValue}`}
                       aria-label={`Copy ${copyValue}`}
-                      className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/65 hover:bg-slate-100 text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
+                      className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-900/75 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
                     >
                       {copied ? (
                         <>
-                          <Check size={12} style={{ color: "#10b981" }} />
-                          <span style={{ color: "#047857" }}>Copied</span>
+                          <Check size={12} className="text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
                         </>
                       ) : (
                         <>
@@ -672,12 +685,22 @@ export function BioLinkCard({
                 </div>
               </div>
 
+              {/* Mobile Full Email Chip (prevents truncation on narrow screens) */}
+              {fullWidth && (
+                <div className="sm:hidden relative z-10 mt-2.5 px-2.5 py-1.5 rounded-xl bg-blue-50/80 dark:bg-sky-500/10 border border-blue-200/70 dark:border-sky-400/20 flex items-center gap-1.5 text-left">
+                  <Mail size={12} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                  <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-sky-200 break-all leading-snug">
+                    {item.handle}
+                  </span>
+                </div>
+              )}
+
               {/* Bottom Row: Subtitle + Mini Mascot Sticker on Hover / Swipe */}
               <div className="relative z-10 mt-3 flex items-end justify-between gap-2">
-                <p className="text-xs text-slate-800/85 dark:text-slate-200/90 text-left leading-relaxed font-medium">
-                  {item.subtitle}
+                <p className="min-w-0 flex-1 flex items-center gap-1.5 text-xs text-slate-800/85 dark:text-slate-200/90 text-left leading-relaxed font-medium">
+                  <span className={!fullWidth ? "truncate" : ""}>{item.subtitle}</span>
                   {visited && (
-                    <span className="ml-1.5 text-[10px] font-mono text-blue-800 dark:text-sky-300 font-bold">
+                    <span className="shrink-0 text-[10px] font-mono text-blue-800 dark:text-sky-300 font-bold whitespace-nowrap">
                       · Visited ✓
                     </span>
                   )}

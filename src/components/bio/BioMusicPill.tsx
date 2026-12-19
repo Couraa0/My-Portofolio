@@ -41,7 +41,7 @@ export function BioMusicPill() {
       className={`group flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border text-xs font-medium transition-all duration-300 ${
         isPlaying
           ? "shadow-sm"
-          : "border-border bg-card/80 text-muted-foreground hover:text-foreground hover:border-primary/40"
+          : "border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-blue-400/40"
       }`}
       style={
         isPlaying

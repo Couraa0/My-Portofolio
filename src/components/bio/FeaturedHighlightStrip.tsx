@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import {
   ArrowUpRight,
+  Building2,
+  Calendar,
   ChevronLeft,
   ChevronRight,
+  Code2,
+  ExternalLink,
+  Github,
   Layers,
   Sparkles,
   Trophy,
@@ -34,6 +39,8 @@ export interface HighlightSlide {
   primaryUrl?: string;
   primaryLabel?: string;
   githubUrl?: string;
+  issuer?: string;
+  issueDate?: string;
   credentialId?: string;
 }
 
@@ -53,11 +60,11 @@ function buildFallbackSlides(): HighlightSlide[] {
       title: p.title,
       meta: p.role || "Featured Project",
       description: p.description,
-      tags: p.tech.slice(0, 4),
+      tags: Array.isArray(p.tech) ? p.tech : [],
       image: p.image,
       primaryUrl: p.liveUrl && p.liveUrl !== "#" ? p.liveUrl : `${BIO_PROFILE.portfolioUrl}/projects`,
       primaryLabel: p.liveUrlLabel || "Open Project",
-      githubUrl: p.githubUrl,
+      githubUrl: p.githubUrl && p.githubUrl !== "#" ? p.githubUrl : undefined,
     }));
 
   const awardSlides: HighlightSlide[] = fallbackAchievements
@@ -77,6 +84,8 @@ function buildFallbackSlides(): HighlightSlide[] {
           ? a.credentialUrl
           : `${BIO_PROFILE.portfolioUrl}/achievements`,
       primaryLabel: a.credentialUrl && a.credentialUrl !== "#" ? "Verify Credential" : "View Achievements",
+      issuer: a.issuer,
+      issueDate: a.issueDate,
       credentialId: a.credentialId,
     }));
 
@@ -95,13 +104,38 @@ export function FeaturedHighlightStrip({
 }: FeaturedHighlightStripProps) {
   const [slides, setSlides] = useState<HighlightSlide[]>(buildFallbackSlides);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedSlide, setSelectedSlide] = useState<HighlightSlide | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
+
+  const selectedSlide = selectedIndex !== null ? slides[selectedIndex] ?? null : null;
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
     align: "start",
     dragFree: false,
   });
+
+  const navigateModal = useCallback(
+    (direction: 1 | -1) => {
+      if (selectedIndex === null || slides.length <= 1) return;
+      setSlideDir(direction);
+      const nextIdx = (selectedIndex + direction + slides.length) % slides.length;
+      setSelectedIndex(nextIdx);
+      emblaApi?.scrollTo(nextIdx);
+    },
+    [selectedIndex, slides.length, emblaApi]
+  );
+
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedIndex(null);
+      if (e.key === "ArrowLeft") navigateModal(-1);
+      if (e.key === "ArrowRight") navigateModal(1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedIndex, navigateModal]);
 
   useEffect(() => {
     let active = true;
@@ -137,14 +171,14 @@ export function FeaturedHighlightStrip({
           description: p.description,
           extraDescription: p.additional_desc,
           outputs: p.project_output,
-          tags: Array.isArray(p.tech) ? p.tech.slice(0, 5) : [],
+          tags: Array.isArray(p.tech) ? p.tech : [],
           image: p.image_url,
           primaryUrl:
             p.live_url && p.live_url !== "#"
               ? p.live_url
               : `${BIO_PROFILE.portfolioUrl}/projects`,
           primaryLabel: p.live_url_label || "Open Project",
-          githubUrl: p.github_url,
+          githubUrl: p.github_url && p.github_url !== "#" ? p.github_url : undefined,
         }));
 
         const achvSlides: HighlightSlide[] = awardPool.map((a, idx) => ({
@@ -164,6 +198,8 @@ export function FeaturedHighlightStrip({
             a.credential_url && a.credential_url !== "#"
               ? "Verify Credential"
               : "View Achievements",
+          issuer: a.issuer,
+          issueDate: a.issue_date,
           credentialId: a.credential_id,
         }));
 
@@ -201,15 +237,24 @@ export function FeaturedHighlightStrip({
     };
   }, [emblaApi, onSelect]);
 
+  const handleModalPanEnd = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (slides.length <= 1) return;
+    if (info.offset.x <= -48 || info.velocity.x <= -350) {
+      navigateModal(1);
+    } else if (info.offset.x >= 48 || info.velocity.x >= 350) {
+      navigateModal(-1);
+    }
+  };
+
   const cardSurfaceStyle = isDark
     ? {
         background:
-          "linear-gradient(145deg, rgba(14, 34, 70, 0.85) 0%, rgba(7, 20, 44, 0.78) 100%)",
-        backdropFilter: "blur(24px) saturate(170%)",
-        WebkitBackdropFilter: "blur(24px) saturate(170%)",
-        border: "1px solid rgba(125, 211, 252, 0.24)",
+          "linear-gradient(145deg, rgba(13, 25, 52, 0.88) 0%, rgba(6, 14, 34, 0.84) 100%)",
+        backdropFilter: "blur(24px) saturate(175%)",
+        WebkitBackdropFilter: "blur(24px) saturate(175%)",
+        border: "1px solid rgba(56, 189, 248, 0.24)",
         boxShadow:
-          "0 20px 45px -15px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+          "0 20px 45px -15px rgba(0, 0, 0, 0.68), 0 0 28px -12px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(186, 230, 253, 0.15)",
       }
     : {
         background: "rgba(255, 255, 255, 0.96)",
@@ -269,21 +314,22 @@ export function FeaturedHighlightStrip({
         {/* Embla Swipe Viewport */}
         <div ref={emblaRef} className="overflow-hidden cursor-grab active:cursor-grabbing rounded-2xl">
           <div className="flex -ml-3">
-            {slides.map((slide) => {
+            {slides.map((slide, idx) => {
               const isAward = slide.kind === "award";
               return (
                 <div key={slide.id} className="flex-[0_0_100%] md:flex-[0_0_50%] min-w-0 pl-3">
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedSlide(slide);
+                      setSlideDir(1);
+                      setSelectedIndex(idx);
                       onTrackClick?.(`Detail Open: ${slide.title}`, slide.primaryUrl || BIO_PROFILE.portfolioUrl);
                     }}
                     className="group w-full text-left rounded-2xl p-3.5 bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/90 dark:border-sky-400/20 hover:border-blue-400 dark:hover:border-sky-400/50 transition-all flex items-center gap-3.5"
                   >
                     {/* Thumbnail or Icon Tile */}
                     <div
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-sky-400/20 flex items-center justify-center"
+                      className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 dark:border-sky-400/20 flex items-center justify-center"
                       style={{
                         background: isAward
                           ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)"
@@ -311,9 +357,19 @@ export function FeaturedHighlightStrip({
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
                           style={{
                             backgroundColor: isAward
-                              ? "rgba(245, 158, 11, 0.14)"
-                              : "rgba(37, 99, 235, 0.12)",
-                            color: isAward ? "#d97706" : "#1d4ed8",
+                              ? isDark
+                                ? "rgba(245, 158, 11, 0.18)"
+                                : "rgba(245, 158, 11, 0.14)"
+                              : isDark
+                                ? "rgba(56, 189, 248, 0.16)"
+                                : "rgba(37, 99, 235, 0.12)",
+                            color: isAward
+                              ? isDark
+                                ? "#fbbf24"
+                                : "#d97706"
+                              : isDark
+                                ? "#7dd3fc"
+                                : "#1d4ed8",
                           }}
                         >
                           {isAward ? <Trophy size={9} /> : <Layers size={9} />}
@@ -377,14 +433,14 @@ export function FeaturedHighlightStrip({
         )}
       </div>
 
-      {/* Highlight Detail Modal — Title & Image Only */}
+      {/* Swipeable & Arrow-Navigable Highlight Detail Modal */}
       <AnimatePresence>
-        {selectedSlide && (
+        {selectedSlide && selectedIndex !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelectedSlide(null)}
+            onClick={() => setSelectedIndex(null)}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
           >
             <motion.div
@@ -393,48 +449,272 @@ export function FeaturedHighlightStrip({
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-sky-400/25 shadow-2xl overflow-hidden text-center"
+              onPanEnd={handleModalPanEnd}
+              style={{ touchAction: "pan-y" }}
+              className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-sky-400/25 shadow-2xl overflow-hidden text-left select-none"
             >
-              <button
-                type="button"
-                onClick={() => setSelectedSlide(null)}
-                aria-label="Close detail modal"
-                className="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-sky-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white transition-colors shadow-md"
-              >
-                <X size={16} />
-              </button>
-
-              <div className="w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                {selectedSlide.image ? (
-                  <img
-                    src={selectedSlide.image}
-                    alt={selectedSlide.title}
-                    className="w-full max-h-72 object-contain sm:object-cover"
-                  />
+              {/* Top Overlay Controls: Counter & Close */}
+              <div className="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between pointer-events-none">
+                {slides.length > 1 ? (
+                  <span className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-slate-950/65 text-white backdrop-blur-md border border-white/20 shadow-sm">
+                    <span>{selectedIndex + 1}</span>
+                    <span className="opacity-60">/</span>
+                    <span className="opacity-85">{slides.length}</span>
+                  </span>
                 ) : (
-                  <div
-                    className="h-44 w-full flex items-center justify-center"
-                    style={{
-                      background:
-                        selectedSlide.kind === "award"
-                          ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)"
-                          : "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                    }}
+                  <span />
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(null)}
+                  aria-label="Close detail modal"
+                  className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-sky-400/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors shadow-md"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Left / Right Floating Arrow Buttons on Media */}
+              {slides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigateModal(-1)}
+                    aria-label="Previous highlight detail"
+                    className="absolute left-3 top-28 z-20 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-sky-400/30 flex items-center justify-center text-slate-800 dark:text-white hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all shadow-md active:scale-90"
                   >
-                    {selectedSlide.kind === "award" ? (
-                      <Trophy size={44} className="text-white" />
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateModal(1)}
+                    aria-label="Next highlight detail"
+                    className="absolute right-3 top-28 z-20 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-sky-400/30 flex items-center justify-center text-slate-800 dark:text-white hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all shadow-md active:scale-90"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </>
+              )}
+
+              {/* Animated Swipe Content */}
+              <AnimatePresence mode="wait" custom={slideDir}>
+                <motion.div
+                  key={selectedSlide.id}
+                  custom={slideDir}
+                  initial={{ opacity: 0, x: slideDir * 36 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: slideDir * -36 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Media Preview */}
+                  <div className="w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    {selectedSlide.image ? (
+                      <img
+                        src={selectedSlide.image}
+                        alt={selectedSlide.title}
+                        className="w-full h-56 sm:h-60 object-contain sm:object-cover pointer-events-none"
+                        draggable={false}
+                      />
                     ) : (
-                      <Layers size={44} className="text-white" />
+                      <div
+                        className="h-48 w-full flex items-center justify-center"
+                        style={{
+                          background:
+                            selectedSlide.kind === "award"
+                              ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)"
+                              : "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                        }}
+                      >
+                        {selectedSlide.kind === "award" ? (
+                          <Trophy size={44} className="text-white" />
+                        ) : (
+                          <Layers size={44} className="text-white" />
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
 
-              <div className="px-5 py-4 sm:px-6 sm:py-5">
-                <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
-                  {selectedSlide.title}
-                </h3>
-              </div>
+                  {/* Detail Content */}
+                  <div className="p-5 sm:p-6 space-y-4">
+                    <div>
+                      <span
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-2"
+                        style={{
+                          backgroundColor:
+                            selectedSlide.kind === "award"
+                              ? isDark
+                                ? "rgba(245, 158, 11, 0.18)"
+                                : "rgba(245, 158, 11, 0.14)"
+                              : isDark
+                                ? "rgba(56, 189, 248, 0.16)"
+                                : "rgba(37, 99, 235, 0.1)",
+                          color:
+                            selectedSlide.kind === "award"
+                              ? isDark
+                                ? "#fbbf24"
+                                : "#d97706"
+                              : isDark
+                                ? "#7dd3fc"
+                                : "#1d4ed8",
+                        }}
+                      >
+                        {selectedSlide.kind === "award" ? <Trophy size={10} /> : <Layers size={10} />}
+                        <span>{selectedSlide.badge}</span>
+                      </span>
+
+                      <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
+                        {selectedSlide.title}
+                      </h3>
+
+                      {selectedSlide.kind === "project" && selectedSlide.meta && (
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+                          {selectedSlide.meta}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* PROJECT DETAILS: Tech Stack + Action Link Buttons */}
+                    {selectedSlide.kind === "project" && (
+                      <>
+                        {selectedSlide.tags.length > 0 && (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                              <Code2 size={13} className="text-blue-600 dark:text-sky-400" />
+                              <span>Tech Stack</span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {selectedSlide.tags.map((tech) => (
+                                <span
+                                  key={tech}
+                                  className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-sky-400/20 text-slate-700 dark:text-sky-200"
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                          {selectedSlide.primaryUrl && (
+                            <a
+                              href={selectedSlide.primaryUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() =>
+                                onTrackClick?.(
+                                  `Modal Open Project: ${selectedSlide.title}`,
+                                  selectedSlide.primaryUrl!
+                                )
+                              }
+                              className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
+                              style={{
+                                background:
+                                  "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)",
+                              }}
+                            >
+                              <span>{selectedSlide.primaryLabel || "Open Project"}</span>
+                              <ExternalLink size={13} />
+                            </a>
+                          )}
+
+                          {selectedSlide.githubUrl && (
+                            <a
+                              href={selectedSlide.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() =>
+                                onTrackClick?.(
+                                  `Modal GitHub: ${selectedSlide.title}`,
+                                  selectedSlide.githubUrl!
+                                )
+                              }
+                              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
+                            >
+                              <Github size={14} />
+                              <span>Source Code</span>
+                            </a>
+                          )}
+                        </div>
+                      </>
+                    )}
+
+                    {/* AWARD DETAILS: Issuer & Date */}
+                    {selectedSlide.kind === "award" && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div className="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-sky-400/20">
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                            <Building2 size={12} className="text-amber-500 shrink-0" />
+                            <span>Pemberi Award</span>
+                          </div>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                            {selectedSlide.issuer || "—"}
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-sky-400/20">
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                            <Calendar size={12} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                            <span>Tanggal</span>
+                          </div>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                            {selectedSlide.issueDate || "—"}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Bottom Swipe / Arrow Navigation Bar */}
+              {slides.length > 1 && (
+                <div className="px-5 sm:px-6 py-3 border-t border-slate-100 dark:border-sky-400/15 bg-slate-50/70 dark:bg-slate-950/50 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => navigateModal(-1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+                  >
+                    <ChevronLeft size={14} />
+                    <span>Prev</span>
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    {slides.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          setSlideDir(idx >= selectedIndex ? 1 : -1);
+                          setSelectedIndex(idx);
+                          emblaApi?.scrollTo(idx);
+                        }}
+                        aria-label={`View detail ${idx + 1}`}
+                        className="h-1.5 rounded-full transition-all duration-300"
+                        style={{
+                          width: selectedIndex === idx ? 18 : 6,
+                          backgroundColor:
+                            selectedIndex === idx
+                              ? "#2563eb"
+                              : isDark
+                                ? "rgba(148, 163, 184, 0.35)"
+                                : "rgba(148, 163, 184, 0.45)",
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateModal(1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+                  >
+                    <span>Next</span>
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

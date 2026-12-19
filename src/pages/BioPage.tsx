@@ -23,6 +23,8 @@ import {
   Instagram,
   Mail,
   Globe,
+  Link2,
+  MousePointerClick,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -100,13 +102,87 @@ function TypingRole({ roles }: { roles: string[] }) {
   }, [charIndex, isDeleting, roleIndex, roles]);
 
   return (
-    <span className="inline-flex items-center">
+    <span className="inline-flex items-center h-4 leading-4">
       <span>{roles[roleIndex].substring(0, charIndex)}</span>
       <span
-        className="inline-block w-[2px] h-[13px] bg-current ml-0.5"
+        className="inline-block w-[2px] h-[13px] bg-current ml-0.5 shrink-0"
         style={{ animation: "blink 1s step-end infinite" }}
       />
     </span>
+  );
+}
+
+interface BioSectionHeaderProps {
+  icon: typeof Link2;
+  title: string;
+  badge: string;
+  badgeIcon?: typeof Link2;
+  isDark: boolean;
+}
+
+function BioSectionHeader({
+  icon: Icon,
+  title,
+  badge,
+  badgeIcon: BadgeIcon,
+  isDark,
+}: BioSectionHeaderProps) {
+  return (
+    <div className="flex items-center gap-2 sm:gap-2.5 mb-2 sm:mb-3 px-0.5 sm:px-1">
+      <div
+        className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border shadow-sm"
+        style={
+          isDark
+            ? {
+                background: "rgba(14, 165, 233, 0.16)",
+                borderColor: "rgba(125, 211, 252, 0.28)",
+                color: "#7dd3fc",
+              }
+            : {
+                background: "rgba(255, 255, 255, 0.26)",
+                borderColor: "rgba(255, 255, 255, 0.45)",
+                color: "#ffffff",
+              }
+        }
+      >
+        <Icon size={14} strokeWidth={2.3} />
+      </div>
+
+      <h2 className="font-heading font-extrabold text-sm sm:text-[15px] tracking-tight text-white drop-shadow-sm whitespace-nowrap">
+        {title}
+      </h2>
+
+      <div
+        className="h-px flex-1 min-w-[12px] rounded-full"
+        style={{
+          background: isDark
+            ? "linear-gradient(90deg, rgba(125, 211, 252, 0.35), transparent)"
+            : "linear-gradient(90deg, rgba(255, 255, 255, 0.55), transparent)",
+        }}
+      />
+
+      <span
+        className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-tight px-2.5 py-1 rounded-full border shrink-0 whitespace-nowrap shadow-sm"
+        style={
+          isDark
+            ? {
+                background: "rgba(15, 36, 74, 0.78)",
+                borderColor: "rgba(125, 211, 252, 0.28)",
+                color: "#bae6fd",
+                backdropFilter: "blur(10px)",
+              }
+            : {
+                background: "rgba(255, 255, 255, 0.24)",
+                borderColor: "rgba(255, 255, 255, 0.48)",
+                color: "#ffffff",
+                backdropFilter: "blur(10px)",
+              }
+        }
+      >
+        {BadgeIcon && <BadgeIcon size={11} className="shrink-0 opacity-90" />}
+        <span>{badge}</span>
+      </span>
+    </div>
   );
 }
 
@@ -236,29 +312,82 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const heroCardStyle = isDark
     ? {
       background:
-        "linear-gradient(145deg, rgba(14, 34, 70, 0.85) 0%, rgba(7, 20, 44, 0.78) 100%)",
-      backdropFilter: "blur(24px) saturate(170%)",
-      WebkitBackdropFilter: "blur(24px) saturate(170%)",
-      border: "1px solid rgba(125, 211, 252, 0.24)",
+        "linear-gradient(145deg, rgba(14, 28, 58, 0.92) 0%, rgba(6, 15, 36, 0.9) 100%)",
+      backdropFilter: "blur(24px) saturate(180%)",
+      WebkitBackdropFilter: "blur(24px) saturate(180%)",
+      border: "1px solid rgba(56, 189, 248, 0.36)",
       boxShadow:
-        "0 24px 55px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+        "0 24px 60px -14px rgba(0, 0, 0, 0.78), 0 0 42px -10px rgba(56, 189, 248, 0.28), 0 0 80px -22px rgba(99, 102, 241, 0.22), inset 0 1px 0 rgba(186, 230, 253, 0.26)",
     }
     : {
-      background: "rgba(255, 255, 255, 0.97)",
+      background:
+        "linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 255, 0.96) 100%)",
       backdropFilter: "blur(20px)",
       WebkitBackdropFilter: "blur(20px)",
-      border: "1px solid rgba(255, 255, 255, 1)",
+      border: "1px solid rgba(147, 197, 253, 0.72)",
       boxShadow:
-        "0 22px 50px -15px rgba(3, 105, 161, 0.28), inset 0 1px 0 rgba(255, 255, 255, 1)",
+        "0 24px 56px -14px rgba(2, 132, 199, 0.32), 0 0 38px -10px rgba(56, 189, 248, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 1)",
     };
+
+  const renderCardGlowLayers = () => (
+    <>
+      {/* Holographic Micro-Dot Security Texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: isDark
+            ? "radial-gradient(rgba(125, 211, 252, 0.18) 1px, transparent 1px)"
+            : "radial-gradient(rgba(37, 99, 235, 0.11) 1px, transparent 1px)",
+          backgroundSize: "16px 16px",
+          maskImage:
+            "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.2) 85%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.2) 85%)",
+        }}
+      />
+
+      {/* Corner Aura Blooms */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: isDark
+            ? "radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.22) 0%, transparent 46%), radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.22) 0%, transparent 48%), radial-gradient(circle at 86% 14%, rgba(14, 165, 233, 0.14) 0%, transparent 38%)"
+            : "radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.16) 0%, transparent 48%), radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.14) 0%, transparent 48%), radial-gradient(circle at 86% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 38%)",
+        }}
+      />
+
+      {/* Luminous Top & Bottom Edge Rim Lines */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px]"
+        style={{
+          background: isDark
+            ? "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), rgba(165, 180, 252, 0.7), transparent)"
+            : "linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.55), rgba(56, 189, 248, 0.75), transparent)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-12 bottom-0 h-[1px]"
+        style={{
+          background: isDark
+            ? "linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.55), transparent)"
+            : "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45), transparent)",
+        }}
+      />
+    </>
+  );
 
   const navGlassStyle = isDark
     ? {
-      background: "rgba(9, 24, 52, 0.82)",
-      backdropFilter: "blur(22px) saturate(170%)",
-      WebkitBackdropFilter: "blur(22px) saturate(170%)",
-      border: "1px solid rgba(125, 211, 252, 0.24)",
-      boxShadow: "0 14px 36px -8px rgba(0, 0, 0, 0.55)",
+      background: "rgba(8, 19, 44, 0.84)",
+      backdropFilter: "blur(22px) saturate(175%)",
+      WebkitBackdropFilter: "blur(22px) saturate(175%)",
+      border: "1px solid rgba(56, 189, 248, 0.24)",
+      boxShadow:
+        "0 14px 36px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(186, 230, 253, 0.14)",
     }
     : {
       background: "rgba(255, 255, 255, 0.96)",
@@ -289,7 +418,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
       <div
         className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-clip noise-overlay transition-colors duration-300"
         style={{
-          backgroundColor: isDark ? "#071b36" : "#17adf2",
+          backgroundColor: isDark ? "#040d1e" : "#17adf2",
         }}
       >
         <CursorSpotlight />
@@ -342,7 +471,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 onClick={() => handleCopyBioUrl()}
                 aria-label="Copy Bio Link"
                 title="Copy bio.mrakha.my.id"
-                className="w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors shadow-sm"
+                className="hidden sm:flex w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 items-center justify-center text-slate-700 dark:text-slate-200 transition-colors shadow-sm"
               >
                 {copiedUrl ? (
                   <Check size={14} style={{ color: "#10b981" }} />
@@ -373,10 +502,10 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
         </motion.header>
 
         {/* Main Responsive Hub (1-Column Mobile, 2-Column Desktop) */}
-        <main className="relative z-10 w-full max-w-[560px] lg:max-w-[1040px] mx-auto px-4 pt-20 pb-10 sm:pt-24 sm:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
-            {/* Left Column: Hero Flip/Swipe Card */}
-            <div className="lg:col-span-5" style={{ perspective: 1400 }}>
+        <main className="relative z-10 w-full max-w-[560px] lg:max-w-[1040px] mx-auto px-4 pt-[84px] pb-8 sm:pt-24 sm:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            {/* Left Column: Profile Flip Card */}
+            <div className="lg:col-span-5 relative" style={{ perspective: 1400 }}>
               <motion.div
                 animate={{ rotateY: (isFlipped ? 180 : 0) + panTilt }}
                 transition={
@@ -401,9 +530,9 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   }
                 }}
                 style={{ transformStyle: "preserve-3d", touchAction: "pan-y" }}
-                className="relative w-full"
+                className="relative z-10 w-full h-[404px] sm:h-[520px] lg:h-[584px]"
               >
-                {/* ═════ FRONT FACE: SIMPLE MODERN HERO ═════ */}
+                {/* ═════ FRONT FACE: REALISTIC DIGITAL ID CARD ═════ */}
                 <section
                   onClick={() => {
                     if (heroSwipedRef.current) return;
@@ -417,8 +546,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       setIsFlipped(true);
                     }
                   }}
-                  aria-label="Rakha profile card — click or swipe to flip to QR code"
-                  className="relative rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none overflow-hidden"
+                  aria-label="Rakha ID card — click or swipe to flip to QR code"
+                  className="absolute inset-0 h-full w-full rounded-[2rem] p-3.5 sm:p-6 cursor-pointer select-none overflow-hidden flex flex-col justify-between"
                   style={{
                     ...heroCardStyle,
                     backfaceVisibility: "hidden",
@@ -426,120 +555,190 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     pointerEvents: isFlipped ? "none" : "auto",
                   }}
                 >
-                  {/* Thin Top Accent Bar */}
-                  <div
-                    className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, hsl(250 84% 60%), hsl(196 100% 47%), hsl(344 85% 60%), hsl(37 100% 50%))",
-                    }}
-                  />
+                  {renderCardGlowLayers()}
 
-                  {/* Top Meta Row: Status & Flip Hint */}
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold border"
+                  {/* Top Accent Strip + Recessed ID Lanyard Punch Slot */}
+                  <div className="relative z-10 shrink-0">
+                    <div
+                      className="mx-auto mb-1.5 sm:mb-2.5 w-12 sm:w-14 h-1.5 sm:h-2 rounded-full border shadow-inner"
                       style={{
                         backgroundColor: isDark
-                          ? "rgba(16, 185, 129, 0.14)"
-                          : "rgba(16, 185, 129, 0.1)",
-                        borderColor: "rgba(16, 185, 129, 0.28)",
-                        color: isDark ? "#34d399" : "#047857",
+                          ? "rgba(2, 6, 23, 0.72)"
+                          : "rgba(226, 232, 240, 0.85)",
+                        borderColor: isDark
+                          ? "rgba(125, 211, 252, 0.22)"
+                          : "rgba(203, 213, 225, 0.9)",
                       }}
-                    >
+                      aria-hidden="true"
+                    />
+
+                    {/* Top Meta Row: Status & Flip Hint */}
+                    <div className="flex items-center justify-between gap-2">
                       <span
-                        className="relative inline-flex items-center justify-center shrink-0"
-                        style={{ width: 8, height: 8 }}
-                      >
-                        <span
-                          className="absolute inset-0 rounded-full animate-ping"
-                          style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
-                        />
-                        <svg
-                          width="6"
-                          height="6"
-                          viewBox="0 0 6 6"
-                          className="relative block"
-                          aria-hidden="true"
-                        >
-                          <circle cx="3" cy="3" r="3" fill="#10b981" />
-                        </svg>
-                      </span>
-                      Available for Work
-                    </span>
-
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
-                      <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
-                      <span>Tap / Swipe Flip</span>
-                    </span>
-                  </div>
-
-                  {/* Clean Centered Profile Identity */}
-                  <div className="mt-4 flex flex-col items-center text-center">
-                    {/* Minimalist Portrait with Floating Coura Video Orb */}
-                    <div className="relative">
-                      <div
-                        className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[2.5px] shadow-lg"
+                        className="inline-flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-bold border whitespace-nowrap"
                         style={{
-                          background:
-                            "linear-gradient(135deg, #2563eb 0%, #38bdf8 50%, #6366f1 100%)",
+                          backgroundColor: isDark
+                            ? "rgba(16, 185, 129, 0.14)"
+                            : "rgba(16, 185, 129, 0.1)",
+                          borderColor: "rgba(16, 185, 129, 0.28)",
+                          color: isDark ? "#34d399" : "#047857",
                         }}
                       >
-                        <div className="w-full h-full rounded-full bg-slate-50 dark:bg-slate-900 overflow-hidden flex items-end justify-center">
-                          <img
-                            src="/Rakha-Formal-NoBg.png"
-                            alt={BIO_PROFILE.name}
-                            className="w-full h-full object-contain object-bottom scale-110 select-none"
-                            draggable={false}
+                        <span
+                          className="relative inline-flex items-center justify-center shrink-0"
+                          style={{ width: 8, height: 8 }}
+                        >
+                          <span
+                            className="absolute inset-0 rounded-full animate-ping"
+                            style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
                           />
-                        </div>
-                      </div>
-
-                      <div
-                        className="w-9 h-9 rounded-full overflow-hidden absolute -bottom-1 -right-1 border-2 border-white dark:border-slate-900 shadow-md bg-white pointer-events-none select-none"
-                      >
-                        <video
-                          src="/Coura-Gif.mp4"
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Name & Verified */}
-                    <h1 className="mt-3.5 font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white flex items-center justify-center gap-1.5">
-                      <span>{BIO_PROFILE.name}</span>
-                      <CheckCircle2
-                        size={17}
-                        className="text-blue-600 dark:text-sky-400 shrink-0 fill-blue-500/15"
-                        aria-label="Verified"
-                      />
-                    </h1>
-
-                    {/* Fixed-width Role Pill & Location */}
-                    <div className="mt-2.5 flex flex-col items-center gap-1.5">
-                      <div className="inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300">
-                        <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
-                        <span className="inline-block w-[158px] text-center whitespace-nowrap overflow-hidden">
-                          <TypingRole roles={BIO_PROFILE.roles} />
+                          <svg
+                            width="6"
+                            height="6"
+                            viewBox="0 0 6 6"
+                            className="relative block"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3" cy="3" r="3" fill="#10b981" />
+                          </svg>
                         </span>
-                      </div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        <MapPin size={11} className="text-blue-600 dark:text-sky-400" />
-                        {BIO_PROFILE.location}
+                        Available for Work
+                      </span>
+
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors whitespace-nowrap">
+                        <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
+                        <span>Tap / Swipe Flip</span>
                       </span>
                     </div>
+                  </div>
 
-                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 mt-2.5 max-w-md leading-relaxed">
-                      {BIO_PROFILE.tagline}
-                    </p>
+                  {/* ID Card Identity Split: Portrait Frame + Credentials */}
+                  <div className="relative z-10 my-auto flex flex-col gap-2.5 sm:gap-3.5 py-0 sm:py-1">
+                    <div className="flex items-center gap-3 sm:gap-4 text-left">
+                      {/* Rounded-Rectangle ID Portrait Frame */}
+                      <div className="relative shrink-0">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -inset-1.5 rounded-[1.25rem] blur-md opacity-75"
+                          style={{
+                            background: isDark
+                              ? "linear-gradient(145deg, rgba(56, 189, 248, 0.55), rgba(99, 102, 241, 0.5))"
+                              : "linear-gradient(145deg, rgba(37, 99, 235, 0.3), rgba(56, 189, 248, 0.35))",
+                          }}
+                        />
+                        <div
+                          className="relative w-[78px] h-[94px] sm:w-[96px] sm:h-[116px] rounded-2xl p-[2.5px] shadow-lg"
+                          style={{
+                            background:
+                              "linear-gradient(145deg, #2563eb 0%, #38bdf8 52%, #6366f1 100%)",
+                          }}
+                        >
+                          <div className="relative w-full h-full rounded-[13.5px] bg-slate-50 dark:bg-[#08152e] overflow-hidden flex items-start justify-center">
+                            <div
+                              className="pointer-events-none absolute inset-0"
+                              style={{
+                                background: isDark
+                                  ? "radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.28), rgba(6, 14, 34, 0.65) 78%)"
+                                  : "radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.16), transparent 70%)",
+                              }}
+                            />
+                            <img
+                              src="/Rakha-Formal-NoBg.png"
+                              alt={BIO_PROFILE.name}
+                              className="relative z-10 w-full h-full object-cover object-top scale-[1.12] origin-top select-none"
+                              draggable={false}
+                            />
+                          </div>
+                        </div>
 
-                    {/* Primary Action CTAs */}
+                        <motion.img
+                          src="/Coura.png"
+                          alt="Coura 3D mascot"
+                          animate={{ y: [0, -3, 0], rotate: [0, 4, -4, 0] }}
+                          transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+                          className="w-10 h-10 sm:w-12 sm:h-12 object-contain absolute -bottom-2 -right-3 sm:-bottom-2.5 sm:-right-3.5 z-20 pointer-events-none select-none"
+                          style={{
+                            filter:
+                              "drop-shadow(0 8px 12px rgba(15, 23, 42, 0.28)) drop-shadow(0 2px 5px rgba(37, 99, 235, 0.26))",
+                          }}
+                          draggable={false}
+                        />
+                      </div>
+
+                      {/* Right Identity Details — edge-to-edge alignment */}
+                      <div className="flex-1 min-w-0 w-full">
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <span className="text-[8.5px] sm:text-[9.5px] font-mono font-bold uppercase tracking-widest text-blue-600 dark:text-sky-400 whitespace-nowrap">
+                            ID · MR-2026
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[8px] sm:text-[8.5px] font-mono font-bold uppercase tracking-wider bg-blue-50 dark:bg-sky-500/15 text-blue-700 dark:text-sky-300 border border-blue-200/70 dark:border-sky-400/25 shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400" />
+                            VERIFIED
+                          </span>
+                        </div>
+
+                        <h1 className="mt-1 sm:mt-1.5 font-heading font-extrabold text-[15px] sm:text-[18px] leading-tight tracking-tight text-slate-900 dark:text-white flex items-center justify-between gap-1.5 w-full">
+                          <span className="truncate">{BIO_PROFILE.displayName}</span>
+                          <CheckCircle2
+                            size={15}
+                            className="sm:w-4 sm:h-4 text-blue-600 dark:text-sky-400 shrink-0 fill-blue-500/15"
+                            aria-label="Verified"
+                          />
+                        </h1>
+
+                        <div className="mt-1.5 sm:mt-2 w-full flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                            <span className="inline-flex items-center h-[22px] sm:h-6 rounded-lg px-2 sm:px-2.5 text-[10.5px] sm:text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300 whitespace-nowrap overflow-hidden min-w-0">
+                              <TypingRole roles={BIO_PROFILE.roles} />
+                            </span>
+                          </span>
+                          <span className="text-[8.5px] sm:text-[9.5px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">
+                            ROLE
+                          </span>
+                        </div>
+
+                        <div className="mt-1 sm:mt-1.5 w-full flex items-center justify-between gap-2 text-[10.5px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 min-w-0">
+                            <MapPin size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                            <span className="truncate">{BIO_PROFILE.location}</span>
+                          </span>
+                          <span className="text-[8.5px] sm:text-[9.5px] font-mono font-semibold text-slate-400 dark:text-slate-500 shrink-0">
+                            IDN
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* ID Card Credentials Strip */}
+                    <div className="grid grid-cols-3 gap-2">
+                      {BIO_PROFILE.stats.map((stat) => (
+                        <div
+                          key={stat.label}
+                          className="rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-center border bg-slate-50/85 dark:bg-slate-950/60 border-slate-200/80 dark:border-sky-400/20 dark:shadow-[inset_0_1px_0_rgba(125,211,252,0.08)]"
+                        >
+                          <div className="flex items-center justify-center gap-1">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{
+                                backgroundColor: stat.dotHex,
+                                boxShadow: isDark ? `0 0 8px ${stat.dotHex}` : undefined,
+                              }}
+                            />
+                            <span className="font-heading font-extrabold text-[13px] sm:text-sm text-slate-900 dark:text-white leading-none">
+                              {stat.value}
+                            </span>
+                          </div>
+                          <span className="block text-[8.5px] sm:text-[9.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1 leading-none">
+                            {stat.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Symmetrical Action CTAs */}
                     <div
-                      className="mt-4 flex flex-wrap items-center justify-center gap-2"
+                      className="w-full space-y-1.5 sm:space-y-2"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <a
@@ -547,40 +746,45 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackBioClick("Hero: Explore Portfolio", BIO_PROFILE.portfolioUrl)}
-                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all"
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-xs font-bold text-white hover:brightness-110 active:scale-95 transition-all"
                         style={{
                           background:
-                            "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%)",
+                            "linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%)",
+                          boxShadow: isDark
+                            ? "0 10px 26px -6px rgba(14, 165, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25)"
+                            : "0 10px 24px -6px rgba(37, 99, 235, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
                         }}
                       >
                         <span>Explore Portfolio</span>
                         <ExternalLink size={12} />
                       </a>
 
-                      <a
-                        href={cvLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => trackBioClick("Hero: View Resume", cvLink)}
-                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
-                      >
-                        <FileText size={13} className="text-blue-600 dark:text-sky-400" />
-                        <span>View Resume</span>
-                      </a>
+                      <div className="grid grid-cols-2 gap-2">
+                        <a
+                          href={cvLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => trackBioClick("Hero: View Resume", cvLink)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95 whitespace-nowrap"
+                        >
+                          <FileText size={13} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                          <span>View Resume</span>
+                        </a>
 
-                      <button
-                        type="button"
-                        onClick={handleSaveContact}
-                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95"
-                      >
-                        <UserPlus size={13} className="text-blue-600 dark:text-sky-400" />
-                        <span>Save Contact</span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={handleSaveContact}
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95 whitespace-nowrap"
+                        >
+                          <UserPlus size={13} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                          <span>Save Contact</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Interactive Coura Mascot Companion (Stop Propagation so poking Coura works) */}
-                  <div onClick={(e) => e.stopPropagation()}>
+                  {/* Interactive Coura Companion (Stop Propagation so poking Coura works) */}
+                  <div className="relative z-10 shrink-0" onClick={(e) => e.stopPropagation()}>
                     <CouraCompanion
                       mood={activeMood}
                       isDark={isDark}
@@ -590,7 +794,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   </div>
                 </section>
 
-                {/* ═════ BACK FACE: MULTI-QR SHARE CARD ═════ */}
+                {/* ═════ BACK FACE: MULTI-QR ID PASS ═════ */}
                 <section
                   onClick={() => {
                     if (heroSwipedRef.current) return;
@@ -604,8 +808,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       setIsFlipped(false);
                     }
                   }}
-                  aria-label={`${activeQr.label} QR Code — click to flip back to profile`}
-                  className="absolute inset-0 rounded-[2rem] p-5 sm:p-6 cursor-pointer select-none flex flex-col justify-between overflow-hidden"
+                  aria-label={`${activeQr.label} QR Code — click to flip back to ID card`}
+                  className="absolute inset-0 h-full w-full rounded-[2rem] p-3.5 sm:p-6 cursor-pointer select-none flex flex-col justify-between overflow-hidden"
                   style={{
                     ...heroCardStyle,
                     transform: "rotateY(180deg)",
@@ -614,120 +818,141 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     pointerEvents: isFlipped ? "auto" : "none",
                   }}
                 >
-                  {/* Thin Top Accent Bar */}
-                  <div
-                    className="absolute top-0 left-14 right-14 h-1 rounded-b-full"
-                    style={{ background: activeQr.accent }}
-                  />
+                  {renderCardGlowLayers()}
 
-                  {/* Top Header Row */}
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
-                      {activeQr.handle}
-                    </span>
+                  {/* Top Lanyard Punch Slot + Meta Row */}
+                  <div className="relative z-10 shrink-0">
+                    <div
+                      className="mx-auto mb-1.5 sm:mb-2.5 w-12 sm:w-14 h-1.5 sm:h-2 rounded-full border shadow-inner"
+                      style={{
+                        backgroundColor: isDark
+                          ? "rgba(2, 6, 23, 0.72)"
+                          : "rgba(226, 232, 240, 0.85)",
+                        borderColor: isDark
+                          ? "rgba(125, 211, 252, 0.22)"
+                          : "rgba(203, 213, 225, 0.9)",
+                      }}
+                      aria-hidden="true"
+                    />
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors">
-                      <RotateCw size={10} />
-                      <span>Flip Back</span>
-                    </span>
+                    {/* Top Header Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 truncate max-w-[190px]">
+                        {activeQr.handle}
+                      </span>
+
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors shrink-0">
+                        <RotateCw size={10} />
+                        <span>Flip Back</span>
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Multi-QR Switcher Pills */}
-                  <div
-                    className="mx-auto mt-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 inline-flex items-center gap-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
-                      const active = qrTarget === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => {
-                            setQrTarget(key);
-                            setCopiedQr(false);
-                          }}
-                          className={`px-3 py-1 rounded-full text-[10px] font-bold transition-all ${active
-                            ? "text-white shadow-sm"
-                            : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                            }`}
-                          style={active ? { background: QR_TARGETS[key].accent } : undefined}
-                        >
-                          {QR_TARGETS[key].label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Centered QR Code Display */}
-                  <div className="flex flex-col items-center justify-center text-center my-auto py-1.5">
-                    <div className="relative">
-                      <img
-                        src="/Coura - Peak.png"
-                        alt="Coura peeking at QR"
-                        className="w-12 h-auto absolute -top-7 -right-6 drop-shadow-md pointer-events-none select-none"
-                        draggable={false}
-                      />
-                      <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-lg">
-                        <QRCodeSVG
-                          value={activeQr.url}
-                          size={156}
-                          bgColor="#ffffff"
-                          fgColor="#0f172a"
-                          level="H"
-                          imageSettings={{
-                            src: "/letter-r.png",
-                            height: 30,
-                            width: 30,
-                            excavate: true,
-                          }}
-                        />
-                      </div>
+                    {/* Multi-QR Switcher Pills */}
+                    <div
+                      className="relative z-10 mx-auto mt-1 sm:mt-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 inline-flex items-center gap-1 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
+                        const active = qrTarget === key;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              setQrTarget(key);
+                              setCopiedQr(false);
+                            }}
+                            className={`px-2.5 sm:px-3 py-1 rounded-full text-[9.5px] sm:text-[10px] font-bold transition-all ${active
+                              ? "text-white shadow-sm"
+                              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                              }`}
+                            style={active ? { background: QR_TARGETS[key].accent } : undefined}
+                          >
+                            {QR_TARGETS[key].label}
+                          </button>
+                        );
+                      })}
                     </div>
 
-                    <h2 className="mt-3 font-heading font-extrabold text-base text-slate-900 dark:text-white">
-                      {activeQr.title}
-                    </h2>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Scan QR code or tap card to flip back
-                    </p>
-                  </div>
+                    {/* Centered QR Code Display */}
+                    <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto py-1">
+                      <div className="relative">
+                        <img
+                          src="/Coura - Peak.png"
+                          alt="Coura peeking at QR"
+                          className="w-10 sm:w-12 h-auto absolute -top-5 -right-4 sm:-top-7 sm:-right-6 drop-shadow-md pointer-events-none select-none"
+                          draggable={false}
+                        />
+                        <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200 dark:border-sky-300/40 dark:ring-4 dark:ring-sky-400/15 shadow-lg dark:shadow-[0_0_32px_rgba(56,189,248,0.22)]">
+                          <QRCodeSVG
+                            value={activeQr.url}
+                            size={156}
+                            className="w-[126px] h-[126px] sm:w-[156px] sm:h-[156px]"
+                            bgColor="#ffffff"
+                            fgColor="#0f172a"
+                            level="H"
+                            imageSettings={{
+                              src: "/letter-r.png",
+                              height: 30,
+                              width: 30,
+                              excavate: true,
+                            }}
+                          />
+                        </div>
+                      </div>
 
-                  {/* Bottom Share Actions */}
-                  <div
-                    className="grid grid-cols-2 gap-2.5 pt-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={handleCopyQrUrl}
-                      className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
+                      <h3 className="mt-2 sm:mt-3 font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
+                        {activeQr.title}
+                      </h3>
+                      <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        Scan QR code or tap card to flip back
+                      </p>
+                    </div>
+
+                    {/* Bottom Share Actions */}
+                    <div
+                      className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5 pt-0.5 sm:pt-1 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      {copiedQr ? (
-                        <Check size={14} style={{ color: "#10b981" }} />
-                      ) : (
-                        <Copy size={14} />
-                      )}
-                      <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleShareQr}
-                      className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
-                      style={{ background: activeQr.accent }}
-                    >
-                      <Share2 size={14} />
-                      <span>Share {activeQr.label}</span>
-                    </button>
-                  </div>
-                </section>
-              </motion.div>
+                      <button
+                        type="button"
+                        onClick={handleCopyQrUrl}
+                        className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2 sm:py-2.5 px-3 text-[11px] sm:text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
+                      >
+                        {copiedQr ? (
+                          <Check size={14} style={{ color: "#10b981" }} />
+                        ) : (
+                          <Copy size={14} />
+                        )}
+                        <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleShareQr}
+                        className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2 sm:py-2.5 px-3 text-[11px] sm:text-xs font-bold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
+                        style={{ background: activeQr.accent }}
+                      >
+                        <Share2 size={14} />
+                        <span>Share {activeQr.label}</span>
+                      </button>
+                    </div>
+                  </section>
+                </motion.div>
             </div>
 
-            {/* Right Column: Official Links */}
+            {/* Right Column: Bio Links Section */}
             <div className="lg:col-span-7">
+              <BioSectionHeader
+                icon={Link2}
+                title="Bio Links"
+                badge="Tap / Swipe to Open"
+                badgeIcon={MousePointerClick}
+                isDark={isDark}
+              />
+
               {/* Link Hub Section — Frosted Glass Bento Cards */}
-              <section className="space-y-3.5" aria-label="Official Links">
+              <section className="space-y-3 sm:space-y-3.5" aria-label="Official Links">
                 {/* 1. Featured Spotlight Browser Card: Portfolio */}
                 <FeaturedPortfolioCard
                   item={BIO_LINKS.portfolio}
@@ -768,7 +993,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </div>
 
           {/* Full-Width Swipeable Featured Projects & Awards Highlight Carousel */}
-          <div className="mt-4 lg:mt-6">
+          <div className="mt-6">
             <FeaturedHighlightStrip
               isDark={isDark}
               onTrackClick={(title, url) => trackBioClick(title, url)}
@@ -777,7 +1002,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
           {/* Upgraded Modern Footer Card */}
           <footer
-            className="mt-4 lg:mt-6 rounded-3xl p-4 sm:p-5 relative overflow-hidden"
+            className="mt-6 rounded-3xl p-4 sm:p-5 relative overflow-hidden"
             style={heroCardStyle}
           >
             <div
@@ -813,7 +1038,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               </div>
 
               {/* Quick Social Icons + Back to Top */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {[
                   { icon: Globe, url: BIO_PROFILE.portfolioUrl, label: "Portfolio" },
                   { icon: Linkedin, url: BIO_LINKS.linkedin.url, label: "LinkedIn" },

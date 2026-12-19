@@ -31,6 +31,7 @@ export interface BioLinkItem {
 
 export const BIO_PROFILE = {
   name: "Muhammad Rakha Syamputra",
+  displayName: "M Rakha Syamputra",
   shortName: "Rakha.",
   domain: "bio.mrakha.my.id",
   bioUrl: "https://bio.mrakha.my.id",
@@ -45,7 +46,7 @@ export const BIO_PROFILE = {
     "Tech Leader",
   ],
   tagline: "Building digital solutions that make an impact.",
-  location: "Indonesia",
+  location: "Bekasi, Indonesia",
   stats: [
     { label: "GPA", value: "3.97", dotHex: "#6366f1" },
     { label: "Projects", value: "20+", dotHex: "#0ea5e9" },
@@ -56,7 +57,7 @@ export const BIO_PROFILE = {
 export const DEFAULT_MASCOT_MOOD: MascotMood = {
   image: "/Coura - Halo.png",
   alt: "Coura mascot waving hello",
-  bubble: "Hi! Hover over any card or tap me for a fun fact!",
+  bubble: "Hi! Hover a card or tap me for a fun fact!",
   tag: "Coura Ready",
 };
 
@@ -64,31 +65,31 @@ export const MASCOT_QUOTES: MascotMood[] = [
   {
     image: "/Coura - Halo.png",
     alt: "Coura waving",
-    bubble: "Hi there! Welcome to Muhammad Rakha Syamputra's official link hub!",
+    bubble: "Welcome to Rakha's official link hub!",
     tag: "Greeting",
   },
   {
     image: "/Coura - Idea.png",
     alt: "Coura with hologram idea",
-    bubble: "Fun fact: Rakha has led and built 20+ IT & AI projects!",
+    bubble: "Fun fact: Rakha has led 20+ IT & AI projects!",
     tag: "Fun Fact",
   },
   {
     image: "/Coura - Peace.png",
     alt: "Coura celebrating",
-    bubble: "1st Place National Business Competition & Top 10 AI Impact Challenge!",
+    bubble: "1st Place Business Comp & AI Top 10!",
     tag: "Achievement",
   },
   {
     image: "/Coura- Love.png",
     alt: "Coura heart eyes",
-    bubble: "Open for project collaborations, IT consulting & product discussions!",
+    bubble: "Open for IT projects & product collabs!",
     tag: "Open to Work",
   },
   {
     image: "/Coura - Peak.png",
     alt: "Coura peeking",
-    bubble: "Check out mrakha.my.id — there's even a retro terminal hacking mini-game!",
+    bubble: "Try the retro hacking game at mrakha.my.id!",
     tag: "Pro Tip",
   },
 ];
@@ -108,7 +109,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Idea.png",
       alt: "Coura presenting portfolio",
-      bubble: "Explore 20+ projects, experience & certifications at mrakha.my.id!",
+      bubble: "Explore projects & certs at mrakha.my.id!",
       tag: "Portfolio",
     },
   },
@@ -117,8 +118,8 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     category: "social",
     title: "LinkedIn",
     handle: "/in/rakha05",
-    subtitle: "Professional career, achievements & network",
-    url: "https://www.linkedin.com/in/rakha05/",
+    subtitle: "Career journey & network",
+    url: "https://linkedin.com/in/rakha05/",
     badge: "PRO NETWORK",
     ctaLabel: "Connect",
     accentHex: "#0A66C2",
@@ -126,7 +127,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Peace.png",
       alt: "Coura cheering on LinkedIn",
-      bubble: "Let's connect professionally with Rakha on LinkedIn!",
+      bubble: "Let's connect with Rakha on LinkedIn!",
       tag: "LinkedIn",
     },
   },
@@ -135,7 +136,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     category: "social",
     title: "GitHub",
     handle: "@Couraa0",
-    subtitle: "Source code & open-source repos",
+    subtitle: "Open-source projects & code repos",
     url: "https://github.com/Couraa0",
     badge: "CODE LAB",
     ctaLabel: "View Repos",
@@ -144,7 +145,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Hmm.png",
       alt: "Coura inspecting code",
-      bubble: "Browse repositories, commits & code experiments at @Couraa0!",
+      bubble: "Browse repos & code labs at @Couraa0!",
       tag: "GitHub",
     },
   },
@@ -153,7 +154,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     category: "social",
     title: "Instagram",
     handle: "@couraa0",
-    subtitle: "Behind the scenes & daily updates",
+    subtitle: "Personal updates & daily life",
     url: "https://www.instagram.com/couraa0",
     badge: "SOCIAL FEED",
     ctaLabel: "Follow",
@@ -162,7 +163,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura- Love.png",
       alt: "Coura loving Instagram",
-      bubble: "Follow @couraa0 for behind-the-scenes, events & daily updates!",
+      bubble: "Follow @couraa0 for daily updates & reels!",
       tag: "Instagram",
     },
   },
@@ -171,7 +172,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     category: "contact",
     title: "WhatsApp",
     handle: "0878-7131-0560",
-    subtitle: "Fast chat for collaboration & inquiry",
+    subtitle: "Fast chat & collaboration",
     url: "https://wa.me/6287871310560",
     badge: "FAST REPLY",
     ctaLabel: "Chat Now",
@@ -180,7 +181,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura - Peak.png",
       alt: "Coura peeking for WhatsApp",
-      bubble: "Need a quick reply about a project or collab? Message on WhatsApp!",
+      bubble: "Need a fast reply? Chat on WhatsApp!",
       tag: "WhatsApp",
     },
   },
@@ -189,7 +190,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     category: "contact",
     title: "Gmail",
     handle: "muhammadrakhasyamputra@gmail.com",
-    subtitle: "Direct email for formal proposals, hiring & business inquiries",
+    subtitle: "Direct email for hiring & business inquiries",
     url: "mailto:muhammadrakhasyamputra@gmail.com",
     badge: "DIRECT MAIL",
     ctaLabel: "Send Mail",
@@ -198,7 +199,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     mascot: {
       image: "/Coura.png",
       alt: "Coura ready for email",
-      bubble: "Send an email directly or click Copy to grab Rakha's Gmail address!",
+      bubble: "Send an email or click Copy for Gmail!",
       tag: "Gmail",
     },
   },
