@@ -804,3 +804,212 @@ export const updateMaintenanceSettings = async (
   return data;
 };
 
+// ===================== DATABASE & STORAGE USAGE =====================
+
+export interface TableUsage {
+  table: string;
+  rows: number;
+  bytes: number;
+}
+
+export interface BucketUsage {
+  bucket: string;
+  files: number;
+  bytes: number;
+}
+
+export interface SupabaseUsageSummary {
+  dbBytes: number;
+  dbLimitBytes: number;
+  totalRows: number;
+  tables: TableUsage[];
+  storageBytes: number;
+  storageLimitBytes: number;
+  totalFiles: number;
+  buckets: BucketUsage[];
+  source: 'rpc' | 'client';
+  measuredAt: string;
+}
+
+export const SUPABASE_FREE_DB_LIMIT_BYTES = 500 * 1024 * 1024; // 500 MB
+export const SUPABASE_FREE_STORAGE_LIMIT_BYTES = 1024 * 1024 * 1024; // 1 GB
+
+const PORTFOLIO_TABLES = [
+  'projects',
+  'project_categories',
+  'achievements',
+  'experiences',
+  'competitions',
+  'education',
+  'cv_settings',
+  'social_posts',
+  'guestbook',
+  'website_logs',
+  'maintenance_settings',
+] as const;
+
+const KNOWN_STORAGE_BUCKETS = ['projects', 'achievements', 'experiences'] as const;
+
+export const formatBytes = (bytes: number): string => {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const exp = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / Math.pow(1024, exp);
+  return `${value >= 10 || exp === 0 ? value.toFixed(exp === 0 ? 0 : 1) : value.toFixed(2)} ${units[exp]}`;
+};
+
+const utf8ByteLength = (value: unknown): number => {
+  const serialized = JSON.stringify(value) ?? '';
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(serialized).length;
+  }
+  return serialized.length;
+};
+
+interface StorageObjectEntry {
+  name: string;
+  id?: string | null;
+  metadata?: { size?: number } | null;
+}
+
+const listBucketRecursive = async (
+  bucket: string,
+  prefix = '',
+  depth = 0
+): Promise<{ files: number; bytes: number }> => {
+  if (depth > 3) return { files: 0, bytes: 0 };
+
+  const { data, error } = await supabase.storage
+    .from(bucket)
+    .list(prefix, { limit: 1000, offset: 0 });
+
+  if (error || !Array.isArray(data)) {
+    return { files: 0, bytes: 0 };
+  }
+
+  let files = 0;
+  let bytes = 0;
+  const subfolders: string[] = [];
+
+  for (const entry of data as StorageObjectEntry[]) {
+    if (!entry.name || entry.name === '.emptyFolderPlaceholder') continue;
+    // Storage folders typically have id === null and no metadata.size
+    if (entry.id === null || entry.metadata == null) {
+      subfolders.push(prefix ? `${prefix}/${entry.name}` : entry.name);
+    } else {
+      files += 1;
+      const fileSize = typeof entry.metadata.size === 'number' ? entry.metadata.size : 0;
+      bytes += fileSize;
+    }
+  }
+
+  if (subfolders.length > 0) {
+    const nested = await Promise.all(
+      subfolders.map((sub) => listBucketRecursive(bucket, sub, depth + 1))
+    );
+    for (const item of nested) {
+      files += item.files;
+      bytes += item.bytes;
+    }
+  }
+
+  return { files, bytes };
+};
+
+export const getSupabaseUsage = async (): Promise<SupabaseUsageSummary> => {
+  // Attempt optional exact Postgres + Storage RPC if defined in Supabase
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc('get_supabase_usage');
+    if (!rpcError && rpcData && typeof rpcData === 'object') {
+      const parsed = rpcData as Partial<{
+        db_bytes: number;
+        storage_bytes: number;
+        total_rows: number;
+        total_files: number;
+        tables: TableUsage[];
+        buckets: BucketUsage[];
+      }>;
+      if (typeof parsed.db_bytes === 'number' && typeof parsed.storage_bytes === 'number') {
+        return {
+          dbBytes: parsed.db_bytes,
+          dbLimitBytes: SUPABASE_FREE_DB_LIMIT_BYTES,
+          totalRows: parsed.total_rows ?? 0,
+          tables: Array.isArray(parsed.tables) ? parsed.tables : [],
+          storageBytes: parsed.storage_bytes,
+          storageLimitBytes: SUPABASE_FREE_STORAGE_LIMIT_BYTES,
+          totalFiles: parsed.total_files ?? 0,
+          buckets: Array.isArray(parsed.buckets) ? parsed.buckets : [],
+          source: 'rpc',
+          measuredAt: new Date().toISOString(),
+        };
+      }
+    }
+  } catch {
+    // Fallback to client-side table + bucket scan
+  }
+
+  // 1. Measure table payload size & row counts across all portfolio tables
+  const tableResults = await Promise.all(
+    PORTFOLIO_TABLES.map(async (table): Promise<TableUsage> => {
+      try {
+        const { data, count, error } = await supabase
+          .from(table)
+          .select('*', { count: 'exact' });
+        const rowsList: unknown[] | null = Array.isArray(data) ? data : null;
+        if (error || !rowsList) {
+          return { table, rows: 0, bytes: 0 };
+        }
+        return {
+          table,
+          rows: typeof count === 'number' ? count : rowsList.length,
+          bytes: utf8ByteLength(rowsList),
+        };
+      } catch {
+        return { table, rows: 0, bytes: 0 };
+      }
+    })
+  );
+
+  tableResults.sort((a, b) => b.bytes - a.bytes);
+  const dbBytes = tableResults.reduce((sum, t) => sum + t.bytes, 0);
+  const totalRows = tableResults.reduce((sum, t) => sum + t.rows, 0);
+
+  // 2. Discover buckets & measure Storage object metadata sizes recursively
+  const bucketNames = new Set<string>(KNOWN_STORAGE_BUCKETS);
+  try {
+    const { data: listedBuckets } = await supabase.storage.listBuckets();
+    if (Array.isArray(listedBuckets)) {
+      for (const b of listedBuckets) {
+        if (b?.name) bucketNames.add(b.name);
+      }
+    }
+  } catch {
+    // Non-service-role clients may not list buckets; known buckets still scan cleanly
+  }
+
+  const bucketResults = await Promise.all(
+    Array.from(bucketNames).map(async (bucket): Promise<BucketUsage> => {
+      const { files, bytes } = await listBucketRecursive(bucket);
+      return { bucket, files, bytes };
+    })
+  );
+
+  bucketResults.sort((a, b) => b.bytes - a.bytes);
+  const storageBytes = bucketResults.reduce((sum, b) => sum + b.bytes, 0);
+  const totalFiles = bucketResults.reduce((sum, b) => sum + b.files, 0);
+
+  return {
+    dbBytes,
+    dbLimitBytes: SUPABASE_FREE_DB_LIMIT_BYTES,
+    totalRows,
+    tables: tableResults,
+    storageBytes,
+    storageLimitBytes: SUPABASE_FREE_STORAGE_LIMIT_BYTES,
+    totalFiles,
+    buckets: bucketResults,
+    source: 'client',
+    measuredAt: new Date().toISOString(),
+  };
+};
+
+

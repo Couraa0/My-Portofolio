@@ -9,7 +9,9 @@ import { SYSTEM_PROMPT, getLatestSystemPrompt } from "@/lib/chatbot-knowledge";
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "openai/gpt-oss-20b";
+const GROQ_PRIMARY_MODEL = "openai/gpt-oss-20b";
+const GROQ_FALLBACK_MODEL = "llama-3.1-8b-instant";
+const MAX_CHAT_HISTORY = 6;
 
 const QUICK_QUESTIONS = [
   { icon: Code2, label: "Projects", question: "Apa saja project yang pernah dibuat Rakha?" },
@@ -126,31 +128,52 @@ export default function Chatbot() {
     }
   }, [open]);
 
+  const callGroqApi = async (
+    apiKey: string,
+    model: string,
+    systemPrompt: string,
+    history: ChatMessage[]
+  ): Promise<Response> => {
+    return fetch(GROQ_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...history.map((m) => ({
+            role: m.role,
+            content: m.content.slice(0, 1200),
+          })),
+        ],
+        temperature: 0.7,
+        max_tokens: 700,
+        top_p: 0.9,
+      }),
+    });
+  };
+
   const sendToGroq = async (chatHistory: ChatMessage[]): Promise<string> => {
     const apiKey = import.meta.env.VITE_GROQ_API_KEY;
     if (!apiKey) throw new Error("Groq API key not configured.");
 
     const activeSystemPrompt = await getLatestSystemPrompt().catch(() => SYSTEM_PROMPT);
+    const recentHistory = chatHistory.slice(-MAX_CHAT_HISTORY);
 
-    const apiMessages = [
-      { role: "system", content: activeSystemPrompt },
-      ...chatHistory.map(m => ({ role: m.role, content: m.content }))
-    ];
+    let res: Response;
+    try {
+      res = await callGroqApi(apiKey, GROQ_PRIMARY_MODEL, activeSystemPrompt, recentHistory);
+    } catch {
+      // Transient connection reset: retry once with lightweight fallback model & latest 2 turns
+      res = await callGroqApi(apiKey, GROQ_FALLBACK_MODEL, SYSTEM_PROMPT, recentHistory.slice(-2));
+    }
 
-    const res = await fetch(GROQ_API_URL, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: apiMessages,
-        temperature: 0.7,
-        max_tokens: 1200,
-        top_p: 0.9,
-      })
-    });
+    if (res.status === 413 || res.status === 429) {
+      res = await callGroqApi(apiKey, GROQ_FALLBACK_MODEL, SYSTEM_PROMPT, recentHistory.slice(-2));
+    }
 
     if (!res.ok) {
       const errorBody = await res.text().catch(() => "");
