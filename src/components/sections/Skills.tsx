@@ -344,7 +344,7 @@ const Skills = () => {
                     {
                       id: "programming",
                       label: t("Programming & Frameworks").split(" & ")[0],
-                      icon: <Code2 size={14} />,
+                      icon: <Cpu size={14} />,
                     },
                     {
                       id: "tools",
