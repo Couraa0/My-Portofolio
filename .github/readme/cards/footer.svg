@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="248" viewBox="0 0 900 248" role="img" aria-label="Explore Live Portfolio at mrakha.my.id">
+<title>Explore Live Portfolio at mrakha.my.id</title>
+<style>
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .8s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .7s cubic-bezier(.3,1.35,.5,1) both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .9s cubic-bezier(.2,.8,.2,1) both}
+.drift{animation:drift .9s cubic-bezier(.2,.8,.2,1) both}
+.float{animation:float 7s ease-in-out infinite alternate}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+.shine{animation:shine 1.2s cubic-bezier(.4,0,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes spin{from{opacity:0;transform:rotate(-40deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes drift{from{opacity:0;transform:translate(24px,-16px)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:translate(0,0)}to{transform:translate(6px,-8px)}}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes shine{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="card"><path d="M40 0H844C880.4 0 884 3.6 884 40V192C884 228.4 880.4 232 844 232H40C3.6 232 0 228.4 0 192V40C0 3.6 3.6 0 40 0Z"/></clipPath></defs>
+<g transform="translate(8 8)">
+<path d="M40 0H844C880.4 0 884 3.6 884 40V192C884 228.4 880.4 232 844 232H40C3.6 232 0 228.4 0 192V40C0 3.6 3.6 0 40 0Z" fill="url(#footbg1)" stroke="#1E40AF" stroke-width="1"/>
+<g clip-path="url(#card)"><defs>
+      <linearGradient id="footbg1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#071B36"/>
+        <stop offset="65%" stop-color="#0F2C5C"/>
+        <stop offset="100%" stop-color="#1D4ED8"/>
+      </linearGradient>
+    </defs><defs><pattern id="gp2" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.08"/></pattern></defs><rect width="884" height="232" fill="url(#gp2)"/><circle cx="792" cy="48" r="142" fill="#00B7FF" fill-opacity="0.16" class="float"/><circle cx="792" cy="48" r="36" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.18"/><circle cx="792" cy="48" r="54" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.18"/><circle cx="792" cy="48" r="72" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.18"/><circle cx="738" cy="34" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="750" cy="34" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="762" cy="34" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="774" cy="34" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="786" cy="34" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="738" cy="46" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="750" cy="46" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="762" cy="46" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="774" cy="46" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="786" cy="46" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="738" cy="58" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="750" cy="58" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="762" cy="58" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="774" cy="58" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><circle cx="786" cy="58" r="2.2" fill="#FFFFFF" fill-opacity="0.3"/><path d="M826 44Q829.96 58.04 844 62Q829.96 65.96 826 80Q822.04 65.96 808 62Q822.04 58.04 826 44Z" fill="#38BDF8" class="spin" style="animation-delay:0.35s"/></g>
+<text x="42" y="46" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="0.44" fill="#38BDF8">CRAFTED FOR CLARITY, SPEED &amp; UX</text><text x="42" y="106" font-family="&quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.1" fill="#FFFFFF" class="rise" style="animation-delay:0.06s">Explore the live</text><text x="42" y="158" font-family="&quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.25" fill="#38BDF8" class="rise" style="animation-delay:0.12s">mrakha.my.id</text><text x="42" y="198" font-family="Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" letter-spacing="0" fill="#CBD5E1">Muhammad Rakha Syamputra · Built with React, Supabase, Groq AI &amp; Cloudflare</text>
+</g>
+</svg>

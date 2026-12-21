@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="104" viewBox="0 0 900 104" role="img" aria-label="Public Routes &amp; Pages — MRAKHA.MY.ID">
+<title>Public Routes &amp; Pages — MRAKHA.MY.ID</title>
+<style>
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .8s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .7s cubic-bezier(.3,1.35,.5,1) both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .9s cubic-bezier(.2,.8,.2,1) both}
+.drift{animation:drift .9s cubic-bezier(.2,.8,.2,1) both}
+.float{animation:float 7s ease-in-out infinite alternate}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+.shine{animation:shine 1.2s cubic-bezier(.4,0,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes spin{from{opacity:0;transform:rotate(-40deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes drift{from{opacity:0;transform:translate(24px,-16px)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:translate(0,0)}to{transform:translate(6px,-8px)}}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes shine{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="card"><path d="M40 0H844C880.4 0 884 3.6 884 40V48C884 84.4 880.4 88 844 88H40C3.6 88 0 84.4 0 48V40C0 3.6 3.6 0 40 0Z"/></clipPath></defs>
+<g transform="translate(8 8)">
+<path d="M40 0H844C880.4 0 884 3.6 884 40V48C884 84.4 880.4 88 844 88H40C3.6 88 0 84.4 0 48V40C0 3.6 3.6 0 40 0Z" fill="#0C172D" stroke="#1E3A5F" stroke-width="1"/>
+<g clip-path="url(#card)"><defs><pattern id="gp1" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M 24 0 L 0 0 0 24" fill="none" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.052000000000000005"/></pattern></defs><rect width="884" height="88" fill="url(#gp1)"/><circle cx="848" cy="44" r="54" fill="#2563EB" fill-opacity="0.1"/><circle cx="848" cy="44" r="24" fill="none" stroke="#2563EB" stroke-width="1.2" stroke-opacity="0.22"/><circle cx="848" cy="44" r="37" fill="none" stroke="#2563EB" stroke-width="1.2" stroke-opacity="0.22"/><circle cx="738" cy="30" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="748" cy="30" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="758" cy="30" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="768" cy="30" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="738" cy="40" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="748" cy="40" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="758" cy="40" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="768" cy="40" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="738" cy="50" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="748" cy="50" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="758" cy="50" r="1.8" fill="#94A3B8" fill-opacity="0.25"/><circle cx="768" cy="50" r="1.8" fill="#94A3B8" fill-opacity="0.25"/></g>
+<path d="M36 32Q38.64 41.36 48 44Q38.64 46.64 36 56Q33.36 46.64 24 44Q33.36 41.36 36 32Z" fill="#2563EB" class="spin" style="animation-delay:0.15s"/><text x="62" y="54" font-family="&quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.7" fill="#F8FAFC" class="rise">Public Routes &amp; Pages</text><g class="fade" style="animation-delay:0.15s"><path d="M639 31H845A13 13 0 0 1 845 57H639A13 13 0 0 1 639 31Z" fill="#112B54" stroke="#2563EB" stroke-width="1"/><text x="638" y="47.5" font-family="&quot;JetBrains Mono&quot;, &quot;Fira Code&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="0.4" fill="#38BDF8">01 // WEBSITE PAGES · MRAKHA.MY.ID</text></g>
+</g>
+</svg>
