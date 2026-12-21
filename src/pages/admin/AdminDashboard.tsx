@@ -114,13 +114,16 @@ export default function AdminDashboard() {
       const logsResult = logsRes.status === 'fulfilled' ? logsRes.value : { logs: [], source: 'local' as const };
       const cvSettings = cvRes.status === 'fulfilled' ? cvRes.value : [];
       const socialPosts = socialRes.status === 'fulfilled' ? socialRes.value : [];
-      const guestbookData = guestbookRes.status === 'fulfilled' && (guestbookRes.value as any).data ? (guestbookRes.value as any).data : [];
+      const guestbookData =
+        guestbookRes.status === 'fulfilled' && Array.isArray(guestbookRes.value.data)
+          ? (guestbookRes.value.data as Array<{ id: string; reply?: string | null }>)
+          : [];
 
       const realLogs = logsResult.logs || [];
-      const unrepliedCount = guestbookData.filter((m: any) => !m.reply).length;
+      const unrepliedCount = guestbookData.filter((m) => !m.reply).length;
 
-      const cvEn = cvSettings.find((c: any) => c.id === 'cv_en')?.url;
-      const cvId = cvSettings.find((c: any) => c.id === 'cv_id')?.url;
+      const cvEn = cvSettings.find((c) => c.id === 'cv_en')?.url;
+      const cvId = cvSettings.find((c) => c.id === 'cv_id')?.url;
 
       setStats({
         projects: projects.length,
@@ -262,7 +265,7 @@ export default function AdminDashboard() {
           </div>
           <div className="relative hidden md:flex items-center justify-center shrink-0">
             <img
-              src="/Coura - Idea.png"
+              src="/Coura - Idea.webp"
               alt="Coura Mascot"
               className="w-28 h-auto drop-shadow-md select-none pointer-events-none hover:rotate-6 transition-transform"
               onError={(e) => {

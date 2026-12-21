@@ -27,9 +27,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/x-icon" href="/letter-r.png" />
-  <link rel="canonical" href="https://www.mrakha.my.id/" />
+  <link rel="icon" type="image/png" href="/letter-r.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link id="app-manifest" rel="manifest" href="/manifest.webmanifest" />
+  <script>
+    if (!location.hostname.toLowerCase().startsWith('bio.') && location.pathname.startsWith('/bio')) {
+      document.getElementById('app-manifest').setAttribute('href', '/bio-manifest.webmanifest');
+    }
+  </script>
+  <link rel="canonical" href="https://mrakha.my.id/" />
   <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rakha | Portofolio" />
   <meta name="geo.region" content="ID-JB" />
   <meta name="geo.placename" content="Jawa Barat, Indonesia" />
   <title>Rakha | Portofolio</title>
@@ -44,9 +55,9 @@
   <meta property="og:description"
     content="Portofolio resmi Muhammad Rakha Syamputra. Spesialis manajemen proyek teknologi dan pengembangan perangkat lunak modern." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.mrakha.my.id/" />
+  <meta property="og:url" content="https://mrakha.my.id/" />
   <meta property="og:site_name" content="Muhammad Rakha Syamputra" />
-  <meta property="og:image" content="https://www.mrakha.my.id/OG-Rakha.png" />
+  <meta property="og:image" content="https://mrakha.my.id/OG-Rakha.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer" />
@@ -57,7 +68,7 @@
   <meta name="twitter:title" content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer" />
   <meta name="twitter:description"
     content="Portofolio of Muhammad Rakha Syamputra, IT Project Manager & Software Developer." />
-  <meta name="twitter:image" content="https://www.mrakha.my.id/OG-Rakha.png" />
+  <meta name="twitter:image" content="https://mrakha.my.id/OG-Rakha.png" />
   <meta name="twitter:image:alt" content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer" />
 
   <script type="application/ld+json">
@@ -66,8 +77,8 @@
       "@graph": [
         {
           "@type": "WebSite",
-          "@id": "https://www.mrakha.my.id/#website",
-          "url": "https://www.mrakha.my.id/",
+          "@id": "https://mrakha.my.id/#website",
+          "url": "https://mrakha.my.id/",
           "name": "Muhammad Rakha Syamputra",
           "alternateName": [
             "Rakha Syamputra",
@@ -77,17 +88,17 @@
           ],
           "description": "IT Project Manager & Software Developer Portfolio",
           "publisher": {
-            "@id": "https://www.mrakha.my.id/#person"
+            "@id": "https://mrakha.my.id/#person"
           },
           "inLanguage": ["id-ID", "en-US"]
         },
         {
           "@type": "Person",
-          "@id": "https://www.mrakha.my.id/#person",
+          "@id": "https://mrakha.my.id/#person",
           "name": "Muhammad Rakha Syamputra",
           "alternateName": "Rakha Syamputra",
-          "url": "https://www.mrakha.my.id/",
-          "image": "https://www.mrakha.my.id/Rakha-Formal-NoBg.png",
+          "url": "https://mrakha.my.id/",
+          "image": "https://mrakha.my.id/Rakha-Formal-NoBg.webp",
           "jobTitle": "IT Project Manager & Software Developer",
           "knowsAbout": [
             "IT Project Management",
@@ -117,7 +128,7 @@
         },
         {
           "@type": "ItemList",
-          "@id": "https://www.mrakha.my.id/#navigation",
+          "@id": "https://mrakha.my.id/#navigation",
           "name": "Sitelinks Navigation Menu",
           "description": "Struktur navigasi utama situs portofolio Muhammad Rakha Syamputra",
           "itemListElement": [
@@ -126,35 +137,35 @@
               "position": 1,
               "name": "About Me",
               "description": "Profil lengkap, latar belakang, dan keahlian Muhammad Rakha Syamputra.",
-              "url": "https://www.mrakha.my.id/about"
+              "url": "https://mrakha.my.id/about"
             },
             {
               "@type": "SiteNavigationElement",
               "position": 2,
               "name": "Projects",
               "description": "Showcase proyek teknologi, web app, dan studi kasus sistem IT.",
-              "url": "https://www.mrakha.my.id/projects"
+              "url": "https://mrakha.my.id/projects"
             },
             {
               "@type": "SiteNavigationElement",
               "position": 3,
               "name": "Experience",
               "description": "Riwayat pengalaman karier dalam IT Project Management dan Software Development.",
-              "url": "https://www.mrakha.my.id/experience"
+              "url": "https://mrakha.my.id/experience"
             },
             {
               "@type": "SiteNavigationElement",
               "position": 4,
               "name": "Achievements",
               "description": "Daftar sertifikasi kompetensi, penghargaan kompetisi, dan prestasi.",
-              "url": "https://www.mrakha.my.id/achievements"
+              "url": "https://mrakha.my.id/achievements"
             },
             {
               "@type": "SiteNavigationElement",
               "position": 5,
               "name": "Contact",
               "description": "Formulir kontak langsung dan informasi kerja sama proyek.",
-              "url": "https://www.mrakha.my.id/contact"
+              "url": "https://mrakha.my.id/contact"
             }
           ]
         }

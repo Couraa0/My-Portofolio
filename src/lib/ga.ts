@@ -2,8 +2,8 @@ import { type LogEntry } from './logger';
 
 declare global {
   interface Window {
-    dataLayer: any[];
-    gtag: (...args: any[]) => void;
+    dataLayer: unknown[];
+    gtag: (...args: unknown[]) => void;
   }
 }
 
@@ -38,7 +38,7 @@ export const initGA = (): void => {
 
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== 'function') {
-    window.gtag = function (...args: any[]) {
+    window.gtag = function (...args: unknown[]) {
       window.dataLayer.push(args);
     };
   }

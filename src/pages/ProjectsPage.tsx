@@ -1,4 +1,4 @@
-import Projects from "@/components/Projects";
+import Projects from "@/components/sections/Projects";
 import { Helmet } from "react-helmet-async";
 
 const ProjectsPage = () => {
@@ -10,8 +10,8 @@ const ProjectsPage = () => {
         <meta name="keywords" content="Muhammad Rakha Syamputra Projects, Proyek Muhammad Rakha Syamputra, IT Portfolio, Portofolio IT, Software Developer Portfolio, Portofolio Pengembang Perangkat Lunak, Web Development Projects, Proyek Pembuatan Website, IT Project Manager Case Studies, Studi Kasus Manajer Proyek IT" />
         <meta property="og:title" content="Projects & Portfolio - Muhammad Rakha Syamputra" />
         <meta property="og:description" content="Explore a collection of my recent IT projects, software development work, and product management showcases." />
-        <meta property="og:url" content="https://www.mrakha.my.id/projects" />
-        <link rel="canonical" href="https://www.mrakha.my.id/projects" />
+        <meta property="og:url" content="https://mrakha.my.id/projects" />
+        <link rel="canonical" href="https://mrakha.my.id/projects" />
         <script type="application/ld+json">
           {`
             {
@@ -19,12 +19,12 @@ const ProjectsPage = () => {
               "@graph": [
                 {
                   "@type": "CollectionPage",
-                  "@id": "https://www.mrakha.my.id/projects#webpage",
+                  "@id": "https://mrakha.my.id/projects#webpage",
                   "name": "Projects Portfolio of Muhammad Rakha Syamputra",
                   "description": "Koleksi proyek pengembangan web, aplikasi, dan IT Project Management oleh Muhammad Rakha Syamputra.",
-                  "url": "https://www.mrakha.my.id/projects",
+                  "url": "https://mrakha.my.id/projects",
                   "isPartOf": {
-                    "@id": "https://www.mrakha.my.id/#website"
+                    "@id": "https://mrakha.my.id/#website"
                   },
                   "author": {
                     "@type": "Person",
@@ -33,19 +33,19 @@ const ProjectsPage = () => {
                 },
                 {
                   "@type": "BreadcrumbList",
-                  "@id": "https://www.mrakha.my.id/projects#breadcrumb",
+                  "@id": "https://mrakha.my.id/projects#breadcrumb",
                   "itemListElement": [
                     {
                       "@type": "ListItem",
                       "position": 1,
                       "name": "Beranda",
-                      "item": "https://www.mrakha.my.id/"
+                      "item": "https://mrakha.my.id/"
                     },
                     {
                       "@type": "ListItem",
                       "position": 2,
                       "name": "Proyek",
-                      "item": "https://www.mrakha.my.id/projects"
+                      "item": "https://mrakha.my.id/projects"
                     }
                   ]
                 }

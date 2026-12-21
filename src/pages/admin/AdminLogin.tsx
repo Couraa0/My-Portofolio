@@ -132,6 +132,7 @@ export default function AdminLogin() {
     <div className="admin-login-page" style={pageBgStyle}>
       <Helmet>
         <title>Rakha | Admin</title>
+        <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="login-bg">
         <div
@@ -330,7 +331,7 @@ export default function AdminLogin() {
 
             <div className="flex items-center gap-3 mb-6">
               <img
-                src="/Coura - Idea.png"
+                src="/Coura - Idea.webp"
                 alt="Coura Idea Mascot"
                 className="w-16 h-16 drop-shadow-lg select-none"
                 onError={(e) => {

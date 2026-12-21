@@ -25,7 +25,7 @@ import {
   AdminFilterMeta,
 } from '@/components/admin/AdminFilterBar';
 import { toast } from 'sonner';
-import { GenzAvatar, parseNameAndAvatar } from '@/components/GenzAvatars';
+import { GenzAvatar, parseNameAndAvatar } from '@/components/sections/GenzAvatars';
 import { AdminCardsGridSkeleton, AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
 
 interface GuestbookMessage {
@@ -67,9 +67,10 @@ export default function AdminGuestbook() {
 
       if (err) throw err;
       setMessages(data || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching guestbook:', err);
-      setError(err.message || 'Gagal memuat data guestbook');
+      const msg = err instanceof Error ? err.message : 'Gagal memuat data guestbook';
+      setError(msg || 'Gagal memuat data guestbook');
     } finally {
       setLoading(false);
     }
@@ -101,8 +102,9 @@ export default function AdminGuestbook() {
       toast.success('Pesan guestbook berhasil dihapus!');
       setMessages((prev) => prev.filter((m) => m.id !== deleteTargetId));
       setDeleteTargetId(null);
-    } catch (err: any) {
-      toast.error('Gagal menghapus pesan: ' + err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Kesalahan tidak diketahui';
+      toast.error('Gagal menghapus pesan: ' + msg);
     } finally {
       setIsDeleting(false);
     }
@@ -132,8 +134,9 @@ export default function AdminGuestbook() {
       );
       setActiveMessage(null);
       setReplyInput('');
-    } catch (err: any) {
-      toast.error('Gagal menyimpan balasan: ' + err.message);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Kesalahan tidak diketahui';
+      toast.error('Gagal menyimpan balasan: ' + msg);
     } finally {
       setIsSubmitting(false);
     }

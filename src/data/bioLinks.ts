@@ -55,7 +55,7 @@ export const BIO_PROFILE = {
 };
 
 export const DEFAULT_MASCOT_MOOD: MascotMood = {
-  image: "/Coura - Halo.png",
+  image: "/Coura - Halo.webp",
   alt: "Coura mascot waving hello",
   bubble: "Hi! Hover a card or tap me for a fun fact!",
   tag: "Coura Ready",
@@ -63,31 +63,31 @@ export const DEFAULT_MASCOT_MOOD: MascotMood = {
 
 export const MASCOT_QUOTES: MascotMood[] = [
   {
-    image: "/Coura - Halo.png",
+    image: "/Coura - Halo.webp",
     alt: "Coura waving",
     bubble: "Welcome to Rakha's official link hub!",
     tag: "Greeting",
   },
   {
-    image: "/Coura - Idea.png",
+    image: "/Coura - Idea.webp",
     alt: "Coura with hologram idea",
     bubble: "Fun fact: Rakha has led 20+ IT & AI projects!",
     tag: "Fun Fact",
   },
   {
-    image: "/Coura - Peace.png",
+    image: "/Coura - Peace.webp",
     alt: "Coura celebrating",
     bubble: "1st Place Business Comp & AI Top 10!",
     tag: "Achievement",
   },
   {
-    image: "/Coura- Love.png",
+    image: "/Coura- Love.webp",
     alt: "Coura heart eyes",
     bubble: "Open for IT projects & product collabs!",
     tag: "Open to Work",
   },
   {
-    image: "/Coura - Peak.png",
+    image: "/Coura - Peak.webp",
     alt: "Coura peeking",
     bubble: "Try the retro hacking game at mrakha.my.id!",
     tag: "Pro Tip",
@@ -107,7 +107,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     accentHex: "#1a75ff",
     iconBg: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #4f46e5 100%)",
     mascot: {
-      image: "/Coura - Idea.png",
+      image: "/Coura - Idea.webp",
       alt: "Coura presenting portfolio",
       bubble: "Explore projects & certs at mrakha.my.id!",
       tag: "Portfolio",
@@ -125,7 +125,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     accentHex: "#0A66C2",
     iconBg: "linear-gradient(135deg, #0A66C2 0%, #0284c7 100%)",
     mascot: {
-      image: "/Coura - Peace.png",
+      image: "/Coura - Peace.webp",
       alt: "Coura cheering on LinkedIn",
       bubble: "Let's connect with Rakha on LinkedIn!",
       tag: "LinkedIn",
@@ -143,7 +143,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     accentHex: "#6366f1",
     iconBg: "linear-gradient(135deg, #0f172a 0%, #3730a3 55%, #6366f1 100%)",
     mascot: {
-      image: "/Coura - Hmm.png",
+      image: "/Coura - Hmm.webp",
       alt: "Coura inspecting code",
       bubble: "Browse repos & code labs at @Couraa0!",
       tag: "GitHub",
@@ -161,7 +161,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     accentHex: "#e11d48",
     iconBg: "linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #8b5cf6 100%)",
     mascot: {
-      image: "/Coura- Love.png",
+      image: "/Coura- Love.webp",
       alt: "Coura loving Instagram",
       bubble: "Follow @couraa0 for daily updates & reels!",
       tag: "Instagram",
@@ -179,7 +179,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     accentHex: "#10b981",
     iconBg: "linear-gradient(135deg, #22c55e 0%, #10b981 55%, #0d9488 100%)",
     mascot: {
-      image: "/Coura - Peak.png",
+      image: "/Coura - Peak.webp",
       alt: "Coura peeking for WhatsApp",
       bubble: "Need a fast reply? Chat on WhatsApp!",
       tag: "WhatsApp",
@@ -197,7 +197,7 @@ export const BIO_LINKS: Record<BioLinkId, BioLinkItem> = {
     accentHex: "#0284c7",
     iconBg: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)",
     mascot: {
-      image: "/Coura.png",
+      image: "/Coura.webp",
       alt: "Coura ready for email",
       bubble: "Send an email or click Copy for Gmail!",
       tag: "Gmail",

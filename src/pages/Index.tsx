@@ -19,15 +19,15 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Helmet } from "react-helmet-async";
 import { useCVLink } from "@/hooks/useCVLink";
-import { HeroBanner } from "@/components/HeroBanner";
-import LazyViewportSection from "@/components/LazyViewportSection";
+import { HeroBanner } from "@/components/sections/HeroBanner";
+import LazyViewportSection from "@/components/common/LazyViewportSection";
 import { SectionBlockSkeleton } from "@/components/skeletons/PageSkeletons";
 
-const FeaturedProjects = lazy(() => import("@/components/FeaturedProjects"));
-const Skills = lazy(() => import("@/components/Skills"));
-const HomeAchievements = lazy(() => import("@/components/HomeAchievements"));
-const SocialFeed = lazy(() => import("@/components/SocialFeed"));
-const DecryptionGame = lazy(() => import("@/components/DecryptionGame"));
+const FeaturedProjects = lazy(() => import("@/components/sections/FeaturedProjects"));
+const Skills = lazy(() => import("@/components/sections/Skills"));
+const HomeAchievements = lazy(() => import("@/components/sections/HomeAchievements"));
+const SocialFeed = lazy(() => import("@/components/sections/SocialFeed"));
+const DecryptionGame = lazy(() => import("@/components/widgets/DecryptionGame"));
 
 const container: Variants = {
   hidden: {},
@@ -94,10 +94,10 @@ const Index = () => {
       <Helmet>
         <title>Rakha | Portofolio</title>
         <meta name="description" content="Portofolio resmi Muhammad Rakha Syamputra, seorang IT Project Manager dan Software Developer berpengalaman dari Indonesia. Spesialis manajemen proyek IT dan pengembangan aplikasi web modern." />
-        <link rel="canonical" href="https://www.mrakha.my.id/" />
+        <link rel="canonical" href="https://mrakha.my.id/" />
         <meta property="og:title" content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer" />
         <meta property="og:description" content="Portofolio resmi Muhammad Rakha Syamputra. Spesialis manajemen proyek teknologi dan pengembangan perangkat lunak modern." />
-        <meta property="og:url" content="https://www.mrakha.my.id/" />
+        <meta property="og:url" content="https://mrakha.my.id/" />
       </Helmet>
       {/* ═══════════════ HERO SECTION ═══════════════ */}
       <section className={`relative min-h-screen flex items-center overflow-hidden ${layoutMode === "sidebar" ? "pt-10" : "pt-24 sm:pt-28"} pb-12 sm:pb-16 lg:pb-0 bg-background`}>
@@ -362,7 +362,7 @@ const Index = () => {
           className="absolute top-28 right-6 sm:right-12 hidden lg:block pointer-events-none z-20"
         >
           <motion.img
-            src="/Coura - Halo.png"
+            src="/Coura - Halo.webp"
             alt="Coura mascot waving hello"
             className="w-20 lg:w-24 h-auto drop-shadow-lg select-none"
             loading="lazy"

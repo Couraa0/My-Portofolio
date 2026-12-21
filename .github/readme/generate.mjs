@@ -11,22 +11,21 @@ const GUTTER = 8;
 const GUTTER_Y = 8;
 const R = { card: 32, pad: 20, tile: 16, chip: 8 };
 
-// Exact Web Portfolio & Bio Hub Color Tokens (src/index.css & BioPage.tsx)
 const PAL = {
-  midnight: '#071B36',     // Bio Hub dark canvas & deep navy
-  obsidian: '#060D1A',     // Dark background hsl(224 71% 3.5%)
-  navyCard: '#0C172D',     // Dark card hsl(222 47% 9.5%)
-  navyGlass: '#10244A',    // Bio Hub dark glass card
-  royal: '#2563EB',        // Primary royal blue
-  royalBright: '#1A75FF',  // Portfolio primary hsl(215 100% 55%)
-  royalDeep: '#1D4ED8',    // Gradient start
-  sky: '#0EA5E9',          // Sky accent
-  skyBio: '#17ADF2',       // Bio Hub light canvas
-  cyan: '#00B7FF',         // Portfolio cyan hsl(196 100% 47%)
-  skyGlow: '#38BDF8',      // Highlight cyan/sky
-  skyTint: '#BAE6FD',      // Soft ice border/text
-  indigo: '#4F46E5',       // Accent indigo
-  emerald: '#10B981',      // Available / Online status emerald
+  midnight: '#071B36',     
+  obsidian: '#060D1A',     
+  navyCard: '#0C172D',    
+  navyGlass: '#10244A',    
+  royal: '#2563EB',        
+  royalBright: '#1A75FF',  
+  royalDeep: '#1D4ED8',    
+  sky: '#0EA5E9',          
+  skyBio: '#17ADF2',       
+  cyan: '#00B7FF',         
+  skyGlow: '#38BDF8',      
+  skyTint: '#BAE6FD',     
+  indigo: '#4F46E5',      
+  emerald: '#10B981',      
   white: '#FFFFFF',
   snow: '#F8FAFC',
 };

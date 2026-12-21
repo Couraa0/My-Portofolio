@@ -3,12 +3,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import ErrorBoundary from "@/components/ErrorBoundary";
-import NetworkDetector from "@/components/NetworkDetector";
-import Layout from "@/components/Layout";
+import ErrorBoundary from "@/components/common/ErrorBoundary";
+import NetworkDetector from "@/components/common/NetworkDetector";
+import Layout from "@/components/layout/Layout";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import { ThemeProvider } from "@/components/theme-provider";
+import NotFound from "@/pages/system/NotFound";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 
 import { lazy, Suspense, useEffect } from "react";
 import { useLocation } from "react-router-dom";
@@ -30,7 +30,7 @@ const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const AchievementPage = lazy(() => import("./pages/AchievementPage"));
 const BioPage = lazy(() => import("./pages/BioPage"));
-const MaintenancePage = lazy(() => import("./pages/MaintenancePage"));
+const MaintenancePage = lazy(() => import("@/pages/system/MaintenancePage"));
 
 const isBioSubdomain =
   typeof window !== "undefined" &&

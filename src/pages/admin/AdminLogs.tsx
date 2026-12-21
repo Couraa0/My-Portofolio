@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   ScrollText,
   Trash2,
@@ -72,7 +72,7 @@ export default function AdminLogs() {
     search.trim() || selectedCategory !== 'ALL' || selectedLevel !== 'ALL' || timeRange !== 'ALL'
   );
 
-  const fetchLogs = async () => {
+  const fetchLogs = useCallback(async () => {
     setLoading(true);
     try {
       const { logs: data, source } = await getLogs({
@@ -90,11 +90,11 @@ export default function AdminLogs() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedCategory, selectedLevel, timeRange, search]);
 
   useEffect(() => {
     fetchLogs();
-  }, [selectedCategory, selectedLevel, timeRange, search]);
+  }, [fetchLogs]);
 
   const stats = getLogStats(logs);
   const displayedLogs = logs.slice(0, visibleCount);

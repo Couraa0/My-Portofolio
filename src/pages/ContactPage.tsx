@@ -1,4 +1,4 @@
-import Contact from "@/components/Contact";
+import Contact from "@/components/sections/Contact";
 import { Helmet } from "react-helmet-async";
 
 const ContactPage = () => {
@@ -10,8 +10,8 @@ const ContactPage = () => {
         <meta name="keywords" content="Contact Muhammad Rakha Syamputra, Hubungi Muhammad Rakha Syamputra, Kontak Muhammad Rakha Syamputra, Hire IT Project Manager, Pekerjakan Manajer Proyek IT, Hire Software Developer, Jasa Pembuatan Website, Jasa Web Developer, Hire Product Manager, IT Consultant Indonesia, Konsultan IT Indonesia, Freelance Web Developer" />
         <meta property="og:title" content="Contact Muhammad Rakha Syamputra - Let's Work Together" />
         <meta property="og:description" content="Get in touch for IT Project Management, Software Development, and Product Management opportunities." />
-        <meta property="og:url" content="https://www.mrakha.my.id/contact" />
-        <link rel="canonical" href="https://www.mrakha.my.id/contact" />
+        <meta property="og:url" content="https://mrakha.my.id/contact" />
+        <link rel="canonical" href="https://mrakha.my.id/contact" />
         <script type="application/ld+json">
           {`
             {
@@ -19,18 +19,18 @@ const ContactPage = () => {
               "@graph": [
                 {
                   "@type": "ContactPage",
-                  "@id": "https://www.mrakha.my.id/contact#webpage",
+                  "@id": "https://mrakha.my.id/contact#webpage",
                   "name": "Contact Muhammad Rakha Syamputra",
                   "description": "Hubungi Muhammad Rakha Syamputra untuk peluang kerja sama, konsultasi IT, dan manajemen proyek.",
-                  "url": "https://www.mrakha.my.id/contact",
+                  "url": "https://mrakha.my.id/contact",
                   "isPartOf": {
-                    "@id": "https://www.mrakha.my.id/#website"
+                    "@id": "https://mrakha.my.id/#website"
                   },
                   "mainEntity": {
                     "@type": "Person",
                     "name": "Muhammad Rakha Syamputra",
                     "email": "muhammadrakhasyamputra@gmail.com",
-                    "url": "https://www.mrakha.my.id/",
+                    "url": "https://mrakha.my.id/",
                     "jobTitle": "IT Project Manager & Software Developer",
                     "sameAs": [
                       "https://www.linkedin.com/in/rakha05/",
@@ -41,19 +41,19 @@ const ContactPage = () => {
                 },
                 {
                   "@type": "BreadcrumbList",
-                  "@id": "https://www.mrakha.my.id/contact#breadcrumb",
+                  "@id": "https://mrakha.my.id/contact#breadcrumb",
                   "itemListElement": [
                     {
                       "@type": "ListItem",
                       "position": 1,
                       "name": "Beranda",
-                      "item": "https://www.mrakha.my.id/"
+                      "item": "https://mrakha.my.id/"
                     },
                     {
                       "@type": "ListItem",
                       "position": 2,
                       "name": "Kontak",
-                      "item": "https://www.mrakha.my.id/contact"
+                      "item": "https://mrakha.my.id/contact"
                     }
                   ]
                 }

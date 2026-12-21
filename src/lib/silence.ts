@@ -9,16 +9,18 @@ const silencedMessages = [
     "Default export is deprecated"
 ];
 
-const wrapConsole = (method: keyof Console) => {
-    const original = console[method] as (...args: any[]) => void;
-    (console[method] as any) = (...args: any[]) => {
+type ConsoleMethod = (...args: unknown[]) => void;
+
+const wrapConsole = (method: 'log' | 'info' | 'debug') => {
+    const original: ConsoleMethod = console[method].bind(console);
+    console[method] = ((...args: unknown[]) => {
         const shouldHide = args.some(arg =>
             typeof arg === 'string' && silencedMessages.some(msg => arg.includes(msg))
         );
         if (!shouldHide) {
-            original.apply(console, args);
+            original(...args);
         }
-    };
+    }) as Console[typeof method];
 };
 
 // Apply filters in both dev and prod

@@ -60,7 +60,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
           >
             {/* Coura peeking decoration */}
             <motion.img
-              src="/Coura - Peak.png"
+              src="/Coura - Peak.webp"
               alt="Coura peeking"
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}

@@ -160,6 +160,7 @@ export default function AdminLayout() {
     >
       <Helmet>
         <title>{`Rakha | ${pageTitle}`}</title>
+        <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       {/* Sidebar Overlay (mobile) */}
       {sidebarOpen && (
@@ -186,7 +187,7 @@ export default function AdminLayout() {
           <div className="sidebar-logo" title="Admin Panel — Portfolio CMS v2.0">
             <span className="sidebar-logo-icon">
               <img
-                src="/Coura.png"
+                src="/Coura.webp"
                 alt="Coura CMS"
                 className="w-full h-full object-cover"
               />
@@ -240,7 +241,7 @@ export default function AdminLayout() {
           >
             <div className="sidebar-user-avatar">
               <img
-                src="/Coura.png"
+                src="/Coura.webp"
                 alt="Coura Avatar"
                 className="w-full h-full object-cover"
                 loading="lazy"

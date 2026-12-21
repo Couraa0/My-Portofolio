@@ -1,0 +1,27 @@
+{
+  "name": "Rakha | Portofolio",
+  "short_name": "Rakha | Portofolio",
+  "description": "Official Links Hub & Digital Business Card for Muhammad Rakha Syamputra.",
+  "start_url": "/bio",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#071B36",
+  "theme_color": "#17adf2",
+  "lang": "en",
+  "categories": ["portfolio", "social", "business"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

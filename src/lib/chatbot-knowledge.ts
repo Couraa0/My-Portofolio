@@ -318,7 +318,7 @@ Other Languages:
 * LinkedIn: https://www.linkedin.com/in/rakha05/
 * GitHub: https://github.com/Couraa0
 * Instagram: https://www.instagram.com/couraa0 (@couraa0)
-* Official Portfolio Website: https://mrakha.my.id (www.mrakha.my.id)
+* Official Portfolio Website: https://mrakha.my.id (mrakha.my.id)
 * Bio Link Hub: https://bio.mrakha.my.id
 
 ## INTERNAL NAVIGATION LINKS

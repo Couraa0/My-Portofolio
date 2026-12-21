@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import MaintenancePage from '@/pages/MaintenancePage';
+import MaintenancePage from '@/pages/system/MaintenancePage';
 import {
   getMaintenanceSettings,
   updateMaintenanceSettings,

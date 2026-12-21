@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   BarChart3,
   Users,
@@ -49,7 +49,7 @@ export default function AdminAnalytics() {
   const [loading, setLoading] = useState(true);
 
   // Fetch real logs and recompute metrics
-  const refreshAnalyticsData = async () => {
+  const refreshAnalyticsData = useCallback(async () => {
     try {
       const { logs: realLogs } = await getLogs();
       setLogs(realLogs);
@@ -60,7 +60,7 @@ export default function AdminAnalytics() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [timeRange]);
 
   // Auto-refresh analytics every 60 seconds
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function AdminAnalytics() {
     }, 60000);
 
     return () => clearInterval(interval);
-  }, [timeRange]);
+  }, [refreshAnalyticsData]);
 
   const handleSaveGaId = (e: React.FormEvent) => {
     e.preventDefault();

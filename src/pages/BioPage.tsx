@@ -28,12 +28,12 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/layout/theme-provider";
 import { useCVLink } from "@/hooks/useCVLink";
 import { trackEvent } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
 import { downloadRakhaVCard } from "@/lib/vcard";
-import CursorSpotlight from "@/components/CursorSpotlight";
+import CursorSpotlight from "@/components/common/CursorSpotlight";
 import {
   BIO_LINKS,
   BIO_PROFILE,
@@ -406,13 +406,22 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           name="description"
           content="Official links hub for Muhammad Rakha Syamputra (IT Project Manager, Product Manager & Software Developer). Connect via Portfolio, LinkedIn, GitHub, Instagram, Gmail, and WhatsApp."
         />
-        <link rel="canonical" href="https://bio.mrakha.my.id/" />
+        <link
+          rel="canonical"
+          href={isSubdomain ? "https://bio.mrakha.my.id/" : "https://mrakha.my.id/bio"}
+        />
         <meta property="og:title" content="Official Links Hub | Muhammad Rakha Syamputra" />
         <meta
           property="og:description"
           content="IT Project Manager · Product Manager · Software Developer. Connect directly with Rakha."
         />
-        <meta property="og:url" content="https://bio.mrakha.my.id/" />
+        <meta
+          property="og:url"
+          content={isSubdomain ? "https://bio.mrakha.my.id/" : "https://mrakha.my.id/bio"}
+        />
+        <meta property="og:image" content="https://mrakha.my.id/OG-Rakha.png" />
+        <meta name="theme-color" content={isDark ? "#040d1e" : "#17adf2"} />
+        <meta name="apple-mobile-web-app-title" content="Rakha | Portofolio" />
       </Helmet>
 
       <div
@@ -643,7 +652,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                               }}
                             />
                             <img
-                              src="/Rakha-Formal-NoBg.png"
+                              src="/Rakha-Formal-NoBg.webp"
                               alt={BIO_PROFILE.name}
                               className="relative z-10 w-full h-full object-cover object-top scale-[1.12] origin-top select-none"
                               draggable={false}
@@ -652,7 +661,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         </div>
 
                         <motion.img
-                          src="/Coura.png"
+                          src="/Coura.webp"
                           alt="Coura 3D mascot"
                           animate={{ y: [0, -3, 0], rotate: [0, 4, -4, 0] }}
                           transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
@@ -879,7 +888,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto py-1">
                       <div className="relative">
                         <img
-                          src="/Coura - Peak.png"
+                          src="/Coura - Peak.webp"
                           alt="Coura peeking at QR"
                           className="w-10 sm:w-12 h-auto absolute -top-5 -right-4 sm:-top-7 sm:-right-6 drop-shadow-md pointer-events-none select-none"
                           draggable={false}
@@ -1017,7 +1026,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               {/* Brand & Mascot */}
               <div className="flex items-center gap-3">
                 <img
-                  src="/Coura - Yawn.png"
+                  src="/Coura - Yawn.webp"
                   alt="Coura mascot resting"
                   className="w-11 h-auto opacity-95 hover:scale-110 transition-transform duration-300 select-none drop-shadow-sm"
                   draggable={false}

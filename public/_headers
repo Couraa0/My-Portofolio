@@ -3,6 +3,8 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # Cache-Control for media assets in public
+/*.webp
+  Cache-Control: public, max-age=604800
 /*.png
   Cache-Control: public, max-age=604800
 /*.jpg
@@ -13,6 +15,14 @@
   Cache-Control: public, max-age=604800
 /*.mp4
   Cache-Control: public, max-age=604800
+
+# Ensure PWA service worker & manifests check for updates
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/manifest.webmanifest
+  Cache-Control: no-cache
+/bio-manifest.webmanifest
+  Cache-Control: no-cache
 
 # Security headers for all routes
 /*

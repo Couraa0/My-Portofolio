@@ -90,7 +90,7 @@ export interface Experience {
   tools?: string[];
   sort_order?: number;
   created_at?: string;
-  competitions?: any[];
+  competitions?: Competition[];
 }
 
 export interface Education {

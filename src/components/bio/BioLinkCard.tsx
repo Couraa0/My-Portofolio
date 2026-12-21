@@ -429,7 +429,7 @@ export function FeaturedPortfolioCard({
 
                 <div className="shrink-0 flex items-center gap-2">
                   <motion.img
-                    src="/Coura - Idea.png"
+                    src="/Coura - Idea.webp"
                     alt="Coura presenting portfolio"
                     animate={{ y: [0, -4, 0] }}
                     transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}

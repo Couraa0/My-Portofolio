@@ -1,4 +1,4 @@
-import Experience from "@/components/Experience";
+import Experience from "@/components/sections/Experience";
 import { Helmet } from "react-helmet-async";
 
 const ExperiencePage = () => {
@@ -10,8 +10,8 @@ const ExperiencePage = () => {
         <meta name="keywords" content="Muhammad Rakha Syamputra Experience, Pengalaman Kerja Muhammad Rakha Syamputra, Pengalaman IT Project Manager, Software Developer Experience, Pengalaman Pengembang Perangkat Lunak, Fullstack Developer Career, Karir Fullstack Developer, Product Manager History, Riwayat Manajer Produk" />
         <meta property="og:title" content="Experience & Work History - Muhammad Rakha Syamputra" />
         <meta property="og:description" content="Discover my professional journey, roles, and responsibilities in the tech industry." />
-        <meta property="og:url" content="https://www.mrakha.my.id/experience" />
-        <link rel="canonical" href="https://www.mrakha.my.id/experience" />
+        <meta property="og:url" content="https://mrakha.my.id/experience" />
+        <link rel="canonical" href="https://mrakha.my.id/experience" />
         <script type="application/ld+json">
           {`
             {
@@ -19,12 +19,12 @@ const ExperiencePage = () => {
               "@graph": [
                 {
                   "@type": "ProfilePage",
-                  "@id": "https://www.mrakha.my.id/experience#webpage",
+                  "@id": "https://mrakha.my.id/experience#webpage",
                   "name": "Professional Experience of Muhammad Rakha Syamputra",
                   "description": "Riwayat karier dan pengalaman profesional dalam IT Project Management dan Software Development.",
-                  "url": "https://www.mrakha.my.id/experience",
+                  "url": "https://mrakha.my.id/experience",
                   "isPartOf": {
-                    "@id": "https://www.mrakha.my.id/#website"
+                    "@id": "https://mrakha.my.id/#website"
                   },
                   "mainEntity": {
                     "@type": "Person",
@@ -34,19 +34,19 @@ const ExperiencePage = () => {
                 },
                 {
                   "@type": "BreadcrumbList",
-                  "@id": "https://www.mrakha.my.id/experience#breadcrumb",
+                  "@id": "https://mrakha.my.id/experience#breadcrumb",
                   "itemListElement": [
                     {
                       "@type": "ListItem",
                       "position": 1,
                       "name": "Beranda",
-                      "item": "https://www.mrakha.my.id/"
+                      "item": "https://mrakha.my.id/"
                     },
                     {
                       "@type": "ListItem",
                       "position": 2,
                       "name": "Pengalaman",
-                      "item": "https://www.mrakha.my.id/experience"
+                      "item": "https://mrakha.my.id/experience"
                     }
                   ]
                 }
