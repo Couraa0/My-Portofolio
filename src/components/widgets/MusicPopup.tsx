@@ -58,7 +58,7 @@ export default function MusicPopup({ isPlaying, toggleAudio }: MusicPopupProps) 
                 {/* Album art inset */}
                 <div className="absolute inset-[4px] rounded-full overflow-hidden">
                   <img
-                    src="/Amazing.jpg"
+                    src="/Amazing.webp"
                     alt="Amazing"
                     className="w-full h-full object-cover"
                     loading="lazy"

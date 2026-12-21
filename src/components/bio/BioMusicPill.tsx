@@ -55,7 +55,7 @@ export function BioMusicPill() {
     >
       <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-border/60">
         <motion.img
-          src="/Amazing.jpg"
+          src="/Amazing.webp"
           alt="Amazing track art"
           animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
           transition={isPlaying ? { duration: 4, repeat: Infinity, ease: "linear" } : { duration: 0.3 }}

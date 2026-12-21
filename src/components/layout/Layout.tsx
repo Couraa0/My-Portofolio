@@ -1,12 +1,13 @@
 import { Outlet } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollProgress from "@/components/common/ScrollProgress";
 import CursorSpotlight from "@/components/common/CursorSpotlight";
-import Chatbot from "@/components/widgets/Chatbot";
 import MusicPopup from "@/components/widgets/MusicPopup";
 import MobileBottomBar from "@/components/layout/MobileBottomBar";
+
+const Chatbot = lazy(() => import("@/components/widgets/Chatbot"));
 
 const Layout = () => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -50,7 +51,9 @@ const Layout = () => {
       </main>
 
       <Footer />
-      <Chatbot />
+      <Suspense fallback={null}>
+        <Chatbot />
+      </Suspense>
       <MobileBottomBar />
     </div>
   );
