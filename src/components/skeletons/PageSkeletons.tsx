@@ -332,7 +332,7 @@ export function SplitDeckSkeleton({ rows = 5 }: { rows?: number }) {
 export function SectionBlockSkeleton({
   variant = "cards",
 }: {
-  variant?: "skills" | "projects" | "achievements" | "social" | "terminal";
+  variant?: "cards" | "skills" | "projects" | "achievements" | "social" | "terminal";
 }) {
   return (
     <section className="py-12 sm:py-20 border-t border-border/30" aria-busy="true">
@@ -366,7 +366,7 @@ export function SectionBlockSkeleton({
           </div>
         )}
 
-        {(variant === "projects" || variant === "social") && (
+        {(variant === "cards" || variant === "projects" || variant === "social") && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {Array.from({ length: 3 }).map((_, i) => (
               <div
