@@ -28,6 +28,7 @@ import {
   Tags,
   TrendingUp,
   Trophy,
+  Wallet,
   Wrench,
 } from 'lucide-react';
 import {
@@ -393,6 +394,7 @@ export default function AdminDashboard() {
     },
     { label: 'CV / Resume', to: `/${ADMIN_PATH}/cv`, icon: FileText, color: '#059669' },
     { label: 'Analytics', to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, color: '#2563eb' },
+    { label: 'Report Keuangan', to: `/${ADMIN_PATH}/finance`, icon: Wallet, color: '#0284c7' },
     {
       label: 'Website Logs',
       to: `/${ADMIN_PATH}/logs`,
@@ -578,7 +580,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* 3. Pusat Aksi Cepat Admin (Semua 13 Modul) */}
+      {/* 3. Pusat Aksi Cepat Admin (Semua 14 Modul) */}
       <div className="analytics-card">
         <div className="analytics-card-title flex-wrap gap-2 !mb-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -590,7 +592,7 @@ export default function AdminDashboard() {
             </span>
           </div>
           <span className="text-[11px] text-slate-500 font-medium">
-            13 halaman CMS dalam satu klik
+            14 halaman CMS dalam satu klik
           </span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">

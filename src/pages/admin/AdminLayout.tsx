@@ -27,6 +27,7 @@ import {
   Link2,
   QrCode,
   ShieldCheck,
+  Wallet,
   Wrench,
   PanelLeftClose,
   PanelLeftOpen,
@@ -48,6 +49,7 @@ const navGroups: NavGroup[] = [
     items: [
       { to: `/${ADMIN_PATH}/dashboard`, icon: LayoutDashboard, label: 'Dashboard' },
       { to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, label: 'Google Analytics' },
+      { to: `/${ADMIN_PATH}/finance`, icon: Wallet, label: 'Report Keuangan' },
       { to: `/${ADMIN_PATH}/logs`, icon: ScrollText, label: 'Website Logs' },
       { to: `/${ADMIN_PATH}/maintenance`, icon: Wrench, label: 'Maintenance' },
     ],

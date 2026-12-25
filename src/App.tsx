@@ -42,6 +42,7 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminGuard = lazy(() => import("./pages/admin/AdminGuard"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
+const AdminFinanceReport = lazy(() => import("./pages/admin/AdminFinanceReport"));
 const AdminLogs = lazy(() => import("./pages/admin/AdminLogs"));
 const AdminProjects = lazy(() => import("./pages/admin/AdminProjects"));
 const AdminAchievements = lazy(() => import("./pages/admin/AdminAchievements"));
@@ -171,6 +172,7 @@ const App = () => (
                           >
                             <Route path="dashboard" element={<AdminDashboard />} />
                             <Route path="analytics" element={<AdminAnalytics />} />
+                            <Route path="finance" element={<AdminFinanceReport />} />
                             <Route path="logs" element={<AdminLogs />} />
                             <Route path="maintenance" element={<AdminMaintenance />} />
                             <Route path="categories" element={<AdminCategories />} />
