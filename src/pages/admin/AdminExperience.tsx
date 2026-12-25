@@ -4,6 +4,11 @@ import {
 } from 'lucide-react';
 import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
+  AdminPageSizeControl,
+  AdminPaginationBar,
+  useAdminPagination,
+} from '@/components/admin/AdminPagination';
+import {
   getExperiences, createExperience, updateExperience, deleteExperience,
   uploadImage, Experience
 } from '@/lib/supabase';
@@ -192,21 +197,22 @@ export default function AdminExperience() {
       e.role.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pagination = useAdminPagination(filtered, 10, search);
+
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-indigo">
-              <Briefcase size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Experience
-                <span className="count-badge">{experiences.length}</span>
-              </h2>
-              <p className="page-hero-desc">Riwayat pekerjaan dan pengalaman profesional</p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{experiences.length} Pengalaman</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Urutan: Drag / Swipe
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                bucket: /experiences
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -215,24 +221,29 @@ export default function AdminExperience() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Cari perusahaan atau posisi..."
+        {/* Embedded Toolbar */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Cari perusahaan atau posisi..."
+            />
+            <AdminPageSizeControl
+              pageSize={pagination.pageSize}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="pengalaman"
+            />
+          </div>
+          <AdminFilterMeta
+            shownCount={filtered.length}
+            totalCount={experiences.length}
+            itemLabel="pengalaman"
+            hasActiveFilter={Boolean(search.trim())}
+            onReset={() => setSearch('')}
           />
         </div>
-        <AdminFilterMeta
-          shownCount={filtered.length}
-          totalCount={experiences.length}
-          itemLabel="pengalaman"
-          hasActiveFilter={Boolean(search.trim())}
-          onReset={() => setSearch('')}
-        />
       </div>
 
       {loading ? (
@@ -242,7 +253,7 @@ export default function AdminExperience() {
           {/* Mobile Swipe/Drag Reorder Cards */}
           <div className="md:hidden">
             <MobileReorderList
-              items={filtered}
+              items={pagination.paginatedItems}
               canReorder={true}
               savingOrder={savingOrder}
               emptyText="Belum ada data experience"
@@ -329,7 +340,7 @@ export default function AdminExperience() {
                     <td colSpan={8} className="table-empty">Belum ada data experience</td>
                   </tr>
                 ) : (
-                  filtered.map((exp, idx) => (
+                  pagination.paginatedItems.map((exp, idx) => (
                     <tr key={exp.id} className="table-row">
                       <td>
                         {exp.logo_url ? (
@@ -358,11 +369,11 @@ export default function AdminExperience() {
                       </td>
                       <td className="table-secondary">
                         <DesktopOrderCell
-                          index={idx}
+                          index={pagination.startIndex + idx}
                           total={filtered.length}
                           sortOrder={exp.sort_order}
                           disabled={savingOrder}
-                          onMove={(delta) => handleDesktopMove(idx, delta)}
+                          onMove={(delta) => handleDesktopMove(pagination.startIndex + idx, delta)}
                         />
                       </td>
                       <td>
@@ -381,6 +392,16 @@ export default function AdminExperience() {
               </tbody>
             </table>
           </div>
+
+          <AdminPaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            itemLabel="pengalaman"
+            onPageChange={pagination.setCurrentPage}
+          />
         </>
       )}
 

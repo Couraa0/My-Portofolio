@@ -4,6 +4,7 @@ import { useTheme } from "@/components/layout/theme-provider";
 import { useTranslation } from "react-i18next";
 import { GitBranch, GitCommit, Code2, ShieldCheck, AlertTriangle } from "lucide-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { useState, useEffect, Component, ReactNode } from "react";
 
 interface LocalErrorBoundaryProps {
@@ -82,31 +83,24 @@ export default function GithubStats() {
     : `bg_color=ffffff&title_color=2563eb&text_color=475569&hide_border=true`;
 
   return (
-    <div className="w-full mt-16 max-w-6xl mx-auto px-4 sm:px-6">
+    <div className="w-full mt-16 pt-14 border-t border-border/60 max-w-6xl mx-auto px-4 sm:px-6">
       
       {/* Header */}
-      <AnimatedSection>
-        <div className="text-center mb-10 relative">
-          <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold mb-3 border border-border bg-muted/30 text-primary">
-            <GitBranch size={13} className="text-blue-500 animate-pulse" />
-            GitHub Analytics
-          </span>
-          <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
-            {isIndonesian ? "Aktivitas & Kontribusi" : "Activity & Contribution"} <span className="bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent">GitHub</span>
-          </h3>
-
-          {/* Coura Hmm mascot - GitHub Analytics title */}
-          <motion.img
-            src="/Coura - Hmm.webp"
-            alt="Coura mascot thinking"
-            className="absolute -right-2 sm:right-4 lg:right-16 -top-4 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-            loading="lazy"
-            animate={{ y: [0, -5, 0], rotate: [0, -4, 0] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            draggable={false}
-          />
-        </div>
-      </AnimatedSection>
+      <SectionHeader
+        icon={<GitBranch size={22} />}
+        title={
+          <>
+            {isIndonesian ? "Aktivitas & Kontribusi" : "Activity & Contribution"}{" "}
+            <span className="bg-gradient-to-r from-sky-500 to-indigo-600 bg-clip-text text-transparent">
+              GitHub
+            </span>
+          </>
+        }
+        mascotSrc="/Coura - Hmm.webp"
+        mascotAlt="Coura mascot thinking"
+        accentGradient="from-sky-500 to-indigo-600"
+        className="mb-8 sm:mb-10"
+      />
 
       {/* Main Container */}
       <div className="space-y-8">

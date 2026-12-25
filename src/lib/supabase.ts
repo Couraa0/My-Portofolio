@@ -19,10 +19,9 @@ const notifyPortfolioDataUpdated = () => {
 };
 
 const notifySupabaseReadError = (table: string, error: unknown) => {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-  void import('./alerts')
-    .then(({ reportWebsiteError }) => reportWebsiteError(`Supabase:${table}`, error))
-    .catch(() => {});
+  if (import.meta.env.DEV) {
+    console.warn(`[Supabase:${table}]`, error);
+  }
 };
 
 // ===================== TYPES =====================
@@ -524,8 +523,19 @@ const compressImage = (file: File, maxW = 1000, maxH = 1000, quality = 0.8): Pro
   });
 };
 
+export const STORAGE_BUCKETS = {
+  projects: 'projects',
+  achievements: 'achievements',
+  experiences: 'experiences',
+  competitions: 'competitions',
+  education: 'education',
+  cv: 'cv',
+} as const;
+
+export type StorageBucket = (typeof STORAGE_BUCKETS)[keyof typeof STORAGE_BUCKETS];
+
 export const uploadImage = async (
-  bucket: 'projects' | 'achievements' | 'experiences',
+  bucket: StorageBucket,
   file: File,
   fileName: string
 ): Promise<string> => {
@@ -557,7 +567,7 @@ export const uploadImage = async (
 };
 
 export const deleteImage = async (
-  bucket: 'projects' | 'achievements' | 'experiences',
+  bucket: StorageBucket,
   url: string
 ): Promise<void> => {
   const filePath = url.split('/').pop();
@@ -613,28 +623,132 @@ export const uploadCV = async (
   fileName: string
 ): Promise<string> => {
   const fileExt = file.name.split('.').pop();
-  const filePath = `cv/${fileName}-${Date.now()}.${fileExt}`;
+  const filePath = `${fileName}-${Date.now()}.${fileExt}`;
 
   const { error } = await supabase.storage
-    .from('achievements')
+    .from(STORAGE_BUCKETS.cv)
     .upload(filePath, file, { upsert: true });
 
   if (error) throw error;
 
-  const { data } = supabase.storage.from('achievements').getPublicUrl(filePath);
+  const { data } = supabase.storage.from(STORAGE_BUCKETS.cv).getPublicUrl(filePath);
+  logActivity({
+    category: 'SYSTEM',
+    level: 'SUCCESS',
+    action: `Storage: Upload CV "${file.name}"`,
+    details: `Bucket: ${STORAGE_BUCKETS.cv} | Path: ${filePath}`,
+  });
   return data.publicUrl;
 };
 
 export const deleteCVFile = async (url: string): Promise<void> => {
-  if (!url || !url.includes('/storage/v1/object/public/achievements/cv/')) return;
-  const parts = url.split('/public/achievements/');
-  if (parts.length < 2) return;
-  const filePath = parts[1];
+  if (!url) return;
   try {
-    await supabase.storage.from('achievements').remove([filePath]);
+    if (url.includes(`/storage/v1/object/public/${STORAGE_BUCKETS.cv}/`)) {
+      const parts = url.split(`/public/${STORAGE_BUCKETS.cv}/`);
+      if (parts.length >= 2 && parts[1]) {
+        await supabase.storage.from(STORAGE_BUCKETS.cv).remove([parts[1]]);
+      }
+      return;
+    }
+    // Backward compatibility: clean up legacy CV files stored under achievements/cv/
+    if (url.includes('/storage/v1/object/public/achievements/cv/')) {
+      const parts = url.split('/public/achievements/');
+      if (parts.length >= 2 && parts[1]) {
+        await supabase.storage.from(STORAGE_BUCKETS.achievements).remove([parts[1]]);
+      }
+    }
   } catch (e) {
     console.error('Error deleting old CV file:', e);
   }
+};
+
+// ===================== CONTACT MESSAGES =====================
+
+export interface ContactMessage {
+  id?: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  subject?: string | null;
+  message: string;
+  status?: 'unread' | 'replied';
+  replied_via?: 'email' | 'whatsapp' | null;
+  replied_at?: string | null;
+  created_at?: string;
+}
+
+export const normalizeWhatsAppNumber = (phone?: string | null): string | null => {
+  if (!phone) return null;
+  const digits = phone.replace(/[^\d]/g, '');
+  if (digits.length < 8) return null;
+  if (digits.startsWith('0')) return `62${digits.slice(1)}`;
+  if (digits.startsWith('62')) return digits;
+  return digits;
+};
+
+export const getContactMessages = async (): Promise<ContactMessage[]> => {
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) {
+    notifySupabaseReadError('contact_messages', error);
+    throw error;
+  }
+  return data || [];
+};
+
+export const createContactMessage = async (
+  msg: Omit<ContactMessage, 'id' | 'status' | 'replied_via' | 'replied_at' | 'created_at'>
+): Promise<ContactMessage | null> => {
+  const payload = {
+    name: msg.name.trim(),
+    email: msg.email.trim(),
+    phone: msg.phone?.trim() || null,
+    subject: msg.subject?.trim() || null,
+    message: msg.message.trim(),
+    status: 'unread' as const,
+  };
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .insert([payload])
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  return data || (payload as ContactMessage);
+};
+
+export const updateContactMessageStatus = async (
+  id: string,
+  status: 'unread' | 'replied',
+  repliedVia?: 'email' | 'whatsapp' | null
+): Promise<ContactMessage> => {
+  const updatePayload =
+    status === 'replied'
+      ? {
+          status,
+          replied_via: repliedVia ?? null,
+          replied_at: new Date().toISOString(),
+        }
+      : {
+          status,
+          replied_via: null,
+          replied_at: null,
+        };
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .update(updatePayload)
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+};
+
+export const deleteContactMessage = async (id: string): Promise<void> => {
+  const { error } = await supabase.from('contact_messages').delete().eq('id', id);
+  if (error) throw error;
 };
 
 // ===================== SOCIAL FEED =====================
@@ -844,11 +958,19 @@ const PORTFOLIO_TABLES = [
   'cv_settings',
   'social_posts',
   'guestbook',
+  'contact_messages',
   'website_logs',
   'maintenance_settings',
 ] as const;
 
-const KNOWN_STORAGE_BUCKETS = ['projects', 'achievements', 'experiences'] as const;
+const KNOWN_STORAGE_BUCKETS: readonly StorageBucket[] = [
+  STORAGE_BUCKETS.projects,
+  STORAGE_BUCKETS.achievements,
+  STORAGE_BUCKETS.experiences,
+  STORAGE_BUCKETS.competitions,
+  STORAGE_BUCKETS.education,
+  STORAGE_BUCKETS.cv,
+];
 
 export const formatBytes = (bytes: number): string => {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';

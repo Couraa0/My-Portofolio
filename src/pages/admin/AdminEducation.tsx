@@ -4,6 +4,11 @@ import {
 } from 'lucide-react';
 import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
+  AdminPageSizeControl,
+  AdminPaginationBar,
+  useAdminPagination,
+} from '@/components/admin/AdminPagination';
+import {
   getEducation, createEducation, updateEducation, deleteEducation,
   uploadImage, Education
 } from '@/lib/supabase';
@@ -104,8 +109,7 @@ export default function AdminEducation() {
       let logoUrl = form.logo_url;
       if (imageFile) {
         setUploading(true);
-        // Using 'experiences' bucket as it acts as a generic bucket for logos
-        logoUrl = await uploadImage('experiences', imageFile, form.school.replace(/\s+/g, '-').toLowerCase());
+        logoUrl = await uploadImage('education', imageFile, form.school.replace(/\s+/g, '-').toLowerCase());
         setUploading(false);
       }
 
@@ -167,21 +171,22 @@ export default function AdminEducation() {
       e.degree.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pagination = useAdminPagination(filtered, 10, search);
+
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-emerald">
-              <GraduationCap size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Education
-                <span className="count-badge">{educations.length}</span>
-              </h2>
-              <p className="page-hero-desc">Riwayat pendidikan dan institusi akademik</p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{educations.length} Institusi</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
+                Urutan: Drag / Swipe
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                bucket: /education
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -190,24 +195,29 @@ export default function AdminEducation() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Cari sekolah atau jurusan..."
+        {/* Embedded Toolbar */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Cari sekolah atau jurusan..."
+            />
+            <AdminPageSizeControl
+              pageSize={pagination.pageSize}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="riwayat pendidikan"
+            />
+          </div>
+          <AdminFilterMeta
+            shownCount={filtered.length}
+            totalCount={educations.length}
+            itemLabel="riwayat pendidikan"
+            hasActiveFilter={Boolean(search.trim())}
+            onReset={() => setSearch('')}
           />
         </div>
-        <AdminFilterMeta
-          shownCount={filtered.length}
-          totalCount={educations.length}
-          itemLabel="riwayat pendidikan"
-          hasActiveFilter={Boolean(search.trim())}
-          onReset={() => setSearch('')}
-        />
       </div>
 
       {loading ? (
@@ -217,7 +227,7 @@ export default function AdminEducation() {
           {/* Mobile Swipe/Drag Reorder Cards */}
           <div className="md:hidden">
             <MobileReorderList
-              items={filtered}
+              items={pagination.paginatedItems}
               canReorder={true}
               savingOrder={savingOrder}
               emptyText="Belum ada data pendidikan"
@@ -291,7 +301,7 @@ export default function AdminEducation() {
                     <td colSpan={7} className="table-empty">Belum ada data pendidikan</td>
                   </tr>
                 ) : (
-                  filtered.map((edu, idx) => (
+                  pagination.paginatedItems.map((edu, idx) => (
                     <tr key={edu.id} className="table-row">
                       <td>
                         {edu.logo_url ? (
@@ -311,11 +321,11 @@ export default function AdminEducation() {
                       <td className="table-secondary">{edu.gpa || '-'}</td>
                       <td className="table-secondary">
                         <DesktopOrderCell
-                          index={idx}
+                          index={pagination.startIndex + idx}
                           total={filtered.length}
                           sortOrder={edu.sort_order}
                           disabled={savingOrder}
-                          onMove={(delta) => handleDesktopMove(idx, delta)}
+                          onMove={(delta) => handleDesktopMove(pagination.startIndex + idx, delta)}
                         />
                       </td>
                       <td>
@@ -334,6 +344,16 @@ export default function AdminEducation() {
               </tbody>
             </table>
           </div>
+
+          <AdminPaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            itemLabel="riwayat pendidikan"
+            onPageChange={pagination.setCurrentPage}
+          />
         </>
       )}
 

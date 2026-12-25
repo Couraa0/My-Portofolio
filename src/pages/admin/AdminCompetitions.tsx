@@ -4,6 +4,11 @@ import {
 } from 'lucide-react';
 import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
+  AdminPageSizeControl,
+  AdminPaginationBar,
+  useAdminPagination,
+} from '@/components/admin/AdminPagination';
+import {
   getCompetitions, createCompetition, updateCompetition, deleteCompetition,
   uploadImage, Competition
 } from '@/lib/supabase';
@@ -111,7 +116,7 @@ export default function AdminCompetitions() {
       let logoUrl = form.logo_url;
       if (imageFile) {
         setUploading(true);
-        logoUrl = await uploadImage('experiences', imageFile, form.title.replace(/\s+/g, '-').toLowerCase());
+        logoUrl = await uploadImage('competitions', imageFile, form.title.replace(/\s+/g, '-').toLowerCase());
         setUploading(false);
       }
 
@@ -174,21 +179,22 @@ export default function AdminCompetitions() {
       c.award.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pagination = useAdminPagination(filtered, 10, search);
+
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-amber">
-              <Trophy size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Competitive Experience
-                <span className="count-badge">{competitions.length}</span>
-              </h2>
-              <p className="page-hero-desc">Kompetisi, hackathon, dan lomba yang pernah diikuti</p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{competitions.length} Kompetisi</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                Urutan: Drag / Swipe
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                bucket: /competitions
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -197,24 +203,29 @@ export default function AdminCompetitions() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Cari nama lomba, role, atau award..."
+        {/* Embedded Toolbar */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Cari nama lomba, role, atau award..."
+            />
+            <AdminPageSizeControl
+              pageSize={pagination.pageSize}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="kompetisi"
+            />
+          </div>
+          <AdminFilterMeta
+            shownCount={filtered.length}
+            totalCount={competitions.length}
+            itemLabel="kompetisi"
+            hasActiveFilter={Boolean(search.trim())}
+            onReset={() => setSearch('')}
           />
         </div>
-        <AdminFilterMeta
-          shownCount={filtered.length}
-          totalCount={competitions.length}
-          itemLabel="kompetisi"
-          hasActiveFilter={Boolean(search.trim())}
-          onReset={() => setSearch('')}
-        />
       </div>
 
       {loading ? (
@@ -224,7 +235,7 @@ export default function AdminCompetitions() {
           {/* Mobile Swipe/Drag Reorder Cards */}
           <div className="md:hidden">
             <MobileReorderList
-              items={filtered}
+              items={pagination.paginatedItems}
               canReorder={true}
               savingOrder={savingOrder}
               emptyText="Belum ada data kompetisi"
@@ -314,7 +325,7 @@ export default function AdminCompetitions() {
                     <td colSpan={8} className="table-empty">Belum ada data kompetisi</td>
                   </tr>
                 ) : (
-                  filtered.map((comp, idx) => (
+                  pagination.paginatedItems.map((comp, idx) => (
                     <tr key={comp.id} className="table-row">
                       <td>
                         {comp.logo_url ? (
@@ -347,11 +358,11 @@ export default function AdminCompetitions() {
                       </td>
                       <td className="table-secondary">
                         <DesktopOrderCell
-                          index={idx}
+                          index={pagination.startIndex + idx}
                           total={filtered.length}
                           sortOrder={comp.sort_order}
                           disabled={savingOrder}
-                          onMove={(delta) => handleDesktopMove(idx, delta)}
+                          onMove={(delta) => handleDesktopMove(pagination.startIndex + idx, delta)}
                         />
                       </td>
                       <td>
@@ -370,6 +381,16 @@ export default function AdminCompetitions() {
               </tbody>
             </table>
           </div>
+
+          <AdminPaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            itemLabel="kompetisi"
+            onPageChange={pagination.setCurrentPage}
+          />
         </>
       )}
 

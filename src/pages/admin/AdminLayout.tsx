@@ -3,6 +3,8 @@ import { supabase, ADMIN_PATH } from '@/lib/supabase';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { logActivity } from '@/lib/logger';
+import AdminLinksQrModal from '@/components/admin/AdminLinksQrModal';
+import { BIO_PROFILE } from '@/data/bioLinks';
 import './admin.css';
 import {
   Award,
@@ -15,12 +17,15 @@ import {
   X,
   ChevronRight,
   GraduationCap,
+  Inbox,
   MessageSquare,
   FileText,
   BarChart3,
   ScrollText,
   Share2,
   ExternalLink,
+  Link2,
+  QrCode,
   ShieldCheck,
   Wrench,
   PanelLeftClose,
@@ -60,6 +65,7 @@ const navGroups: NavGroup[] = [
   {
     group: 'Media & Interaksi',
     items: [
+      { to: `/${ADMIN_PATH}/messages`, icon: Inbox, label: 'Pesan Masuk' },
       { to: `/${ADMIN_PATH}/social-feed`, icon: Share2, label: 'Social Feed' },
       { to: `/${ADMIN_PATH}/guestbook`, icon: MessageSquare, label: 'Guestbook' },
       { to: `/${ADMIN_PATH}/cv`, icon: FileText, label: 'CV / Resume' },
@@ -71,6 +77,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem('admin_sidebar_collapsed') === 'true';
@@ -122,6 +129,15 @@ export default function AdminLayout() {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [sidebarOpen]);
 
   const handleLogout = async () => {
     logActivity({
@@ -250,7 +266,7 @@ export default function AdminLayout() {
             <div className="sidebar-user-info flex-1 min-w-0">
               <div className="flex items-center gap-1">
                 <p className="sidebar-user-name">M Rakha Syamputra</p>
-                <ShieldCheck size={12} className="text-blue-500 shrink-0" />
+                <ShieldCheck size={12} className="text-sky-500 shrink-0" />
               </div>
               <p className="sidebar-user-email" title={adminEmail}>
                 {adminEmail}
@@ -282,19 +298,54 @@ export default function AdminLayout() {
             >
               <Menu size={20} />
             </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <CurrentIcon size={18} className="text-blue-600 hidden sm:block" />
-                <h1 className="topbar-title">{pageTitle}</h1>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-[12px] bg-gradient-to-br from-sky-400 to-sky-600 text-white shrink-0 shadow-[0_6px_16px_-4px_rgba(14,165,233,0.45)]">
+                <CurrentIcon size={17} />
+              </span>
+              <div className="min-w-0">
+                <h1 className="topbar-title truncate">{pageTitle}</h1>
+                <p className="topbar-breadcrumb">
+                  <span>Studio CMS</span>
+                  {location.pathname.includes('/categories') && (
+                    <>
+                      <span>/</span>
+                      <NavLink to={`/${ADMIN_PATH}/projects`} className="hover:text-sky-600 transition-colors">
+                        Projects
+                      </NavLink>
+                    </>
+                  )}
+                  <span>/</span>
+                  <span className="text-sky-600 font-bold">{pageTitle}</span>
+                </p>
               </div>
-              <p className="topbar-breadcrumb">
-                <span>CMS</span>
-                <span>/</span>
-                <span className="text-blue-600 font-semibold">{pageTitle}</span>
-              </p>
             </div>
           </div>
           <div className="topbar-right">
+            {/* Direct preview Bio Link Hub */}
+            <a
+              href={BIO_PROFILE.bioUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="topbar-bio-btn"
+              title="Buka Bio Link Hub (bio.mrakha.my.id) di Tab Baru"
+              aria-label="Buka Bio Link Hub"
+            >
+              <Link2 size={14} />
+              <span className="hidden md:inline">Bio Hub</span>
+            </a>
+
+            {/* QR Code & All Links modal */}
+            <button
+              type="button"
+              onClick={() => setQrModalOpen(true)}
+              className="topbar-qr-btn"
+              title="Lihat QR Code & Semua Link (Portfolio, Bio, IG, LinkedIn, WA, GitHub)"
+              aria-label="Buka QR Code & Semua Link"
+            >
+              <QrCode size={14} />
+              <span className="hidden md:inline">QR Links</span>
+            </button>
+
             {/* Direct preview website */}
             <a
               href="/"
@@ -327,6 +378,8 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <AdminLinksQrModal open={qrModalOpen} onClose={() => setQrModalOpen(false)} />
     </div>
   );
 }

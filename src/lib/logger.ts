@@ -26,7 +26,29 @@ export interface GetLogsResult {
 
 const LOCAL_STORAGE_KEY = 'portfolio_website_logs';
 const SUPABASE_BATCH_SIZE = 1000;
+const ERROR_LOG_DEDUPE_MS = 60 * 1000; // 1 minute cooldown for identical ERROR logs
+const MAX_ERROR_LOGS_PER_MINUTE = 15; // Circuit breaker against runaway error loops
+const IP_CACHE_RETRY_MS = 5 * 60 * 1000;
+
 let cachedClientIP: string | null = null;
+let clientIPFailedAt = 0;
+let clientIPPromise: Promise<string> | null = null;
+const recentErrorLogs = new Map<string, number>();
+let errorLogWindowStart = 0;
+let errorLogWindowCount = 0;
+
+const isLocalDevelopment = (): boolean => {
+  if (import.meta.env.DEV) return true;
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host.endsWith('.local')
+  );
+};
 
 /**
  * Helper to calculate cutoff date for filtering or purging logs
@@ -53,23 +75,35 @@ export const getCutoffDate = (range: LogTimeRange): Date | null => {
  */
 export const fetchClientIP = async (): Promise<string> => {
   if (cachedClientIP) return cachedClientIP;
-  try {
-    const res = await fetch('https://api.ipify.org?format=json');
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.ip) {
-        cachedClientIP = data.ip;
-        return data.ip;
-      }
-    }
-  } catch {
-    // Fallback to localhost / client browser
+  if (clientIPFailedAt && Date.now() - clientIPFailedAt < IP_CACHE_RETRY_MS) {
+    return '127.0.0.1';
   }
-  return '127.0.0.1';
+  if (clientIPPromise) return clientIPPromise;
+
+  clientIPPromise = (async () => {
+    try {
+      const res = await fetch('https://api.ipify.org?format=json');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ip) {
+          cachedClientIP = data.ip;
+          return data.ip as string;
+        }
+      }
+    } catch {
+      // Fallback to localhost / client browser
+    } finally {
+      clientIPPromise = null;
+    }
+    clientIPFailedAt = Date.now();
+    return '127.0.0.1';
+  })();
+
+  return clientIPPromise;
 };
 
-// Start fetching IP immediately in client environment
-if (typeof window !== 'undefined') {
+// Start fetching IP immediately in production client environment only
+if (typeof window !== 'undefined' && !isLocalDevelopment()) {
   fetchClientIP();
 }
 
@@ -109,6 +143,54 @@ export const logActivity = async (entry: {
   page_url?: string;
   ip_address?: string;
 }): Promise<LogEntry> => {
+  const level = entry.level || 'INFO';
+  const pageUrl = entry.page_url || (typeof window !== 'undefined' ? window.location.pathname : '/');
+
+  // Skip recording logs during local development to keep Supabase logs clean
+  if (isLocalDevelopment()) {
+    return {
+      id: 'log_dev_' + Date.now(),
+      category: entry.category,
+      level,
+      action: entry.action,
+      details: entry.details,
+      page_url: pageUrl,
+      created_at: new Date().toISOString(),
+    };
+  }
+
+  // Deduplicate & rate-limit ERROR logs to prevent database spam loops
+  if (level === 'ERROR') {
+    const now = Date.now();
+    if (now - errorLogWindowStart > 60 * 1000) {
+      errorLogWindowStart = now;
+      errorLogWindowCount = 0;
+    }
+    const fingerprint = `${entry.category}:${entry.action.slice(0, 100)}:${pageUrl}`;
+    const lastLoggedAt = recentErrorLogs.get(fingerprint);
+    if (
+      (lastLoggedAt && now - lastLoggedAt < ERROR_LOG_DEDUPE_MS) ||
+      errorLogWindowCount >= MAX_ERROR_LOGS_PER_MINUTE
+    ) {
+      return {
+        id: 'log_suppressed_' + now,
+        category: entry.category,
+        level,
+        action: entry.action,
+        details: entry.details,
+        page_url: pageUrl,
+        created_at: new Date(now).toISOString(),
+      };
+    }
+    recentErrorLogs.set(fingerprint, now);
+    errorLogWindowCount += 1;
+    // Keep map bounded
+    if (recentErrorLogs.size > 100) {
+      const oldestKey = recentErrorLogs.keys().next().value;
+      if (oldestKey) recentErrorLogs.delete(oldestKey);
+    }
+  }
+
   const referrer = typeof document !== 'undefined' && document.referrer ? document.referrer : 'Direct';
   const detailStr = entry.details
     ? `${entry.details} | Referrer: ${referrer}`
@@ -119,10 +201,10 @@ export const logActivity = async (entry: {
   const newLog: LogEntry = {
     id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
     category: entry.category,
-    level: entry.level || 'INFO',
+    level,
     action: entry.action,
     details: detailStr,
-    page_url: entry.page_url || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+    page_url: pageUrl,
     user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown',
     ip_address: clientIP,
     created_at: new Date().toISOString(),

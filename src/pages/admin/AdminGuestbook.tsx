@@ -174,50 +174,7 @@ export default function AdminGuestbook() {
 
   return (
     <div className="admin-section">
-      {/* Page Hero Header */}
-      <div className="page-hero">
-        <div className="page-hero-inner">
-          <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-rose">
-              <MessageSquare size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                <span>Guestbook Messages</span>
-                <span className="count-badge">{totalCount} Pesan</span>
-                {unrepliedCount > 0 && (
-                  <span
-                    className="count-badge"
-                    style={{
-                      backgroundColor: '#fef3c7',
-                      color: '#b45309',
-                      borderColor: '#fcd34d',
-                    }}
-                  >
-                    {unrepliedCount} Belum Dibalas
-                  </span>
-                )}
-              </h2>
-              <p className="page-hero-desc">
-                Kelola pesan &amp; balasan pengunjung portofolio.
-              </p>
-            </div>
-          </div>
-          <div className="page-hero-actions">
-            <button
-              onClick={fetchMessages}
-              className="btn-secondary"
-              title="Refresh / Muat Ulang Pesan"
-              disabled={loading}
-            >
-              <RefreshCw size={16} className={loading ? 'spin' : ''} />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* KPI Stats Cards */}
+      {/* KPI Stats Cards (Top Summary Row) */}
       <div className="stats-grid">
         <div className="stat-card card-violet">
           <div className="stat-card-top">
@@ -282,64 +239,105 @@ export default function AdminGuestbook() {
         </div>
       </div>
 
-      {/* Toolbar & Filters */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={searchTerm}
-            onChange={setSearchTerm}
-            placeholder="Cari pengirim, isi pesan, atau balasan..."
-          />
-
-          <AdminFilterTabs
-            activeId={activeTab}
-            onChange={(id) => setActiveTab(id as FilterTab)}
-            items={[
-              { id: 'UNREPLIED', label: 'Belum Dibalas', count: unrepliedCount, tone: 'amber' },
-              { id: 'REPLIED', label: 'Sudah Dibalas', count: repliedCount, tone: 'emerald' },
-              { id: 'ALL', label: 'Semua', count: totalCount, tone: 'blue', spanFull: true },
-            ]}
-          />
-
-          {/* View Switcher (Desktop only; mobile uses Card Feed automatically) */}
-          <div className="hidden md:inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+      {/* Unified Command Card (below KPI Summary) */}
+      <div className="page-hero">
+        <div className="page-hero-inner">
+          <div className="page-hero-left">
+            <div className="page-hero-meta">
+              <span className="count-badge">{totalCount} Pesan</span>
+              {unrepliedCount > 0 ? (
+                <span
+                  className="count-badge"
+                  style={{
+                    backgroundColor: '#fef3c7',
+                    color: '#b45309',
+                    borderColor: '#fcd34d',
+                  }}
+                >
+                  {unrepliedCount} Belum Dibalas
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Semua Terbalas
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                {totalReactions} Reaksi
+              </span>
+            </div>
+          </div>
+          <div className="page-hero-actions">
             <button
-              type="button"
-              onClick={() => setViewMode('card')}
-              className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                viewMode === 'card'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Tampilan Kartu / Feed Card"
+              onClick={fetchMessages}
+              className="btn-secondary"
+              title="Refresh / Muat Ulang Pesan"
+              disabled={loading}
             >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-              title="Tampilan Tabel"
-            >
-              <TableIcon size={16} />
+              <RefreshCw size={16} className={loading ? 'spin' : ''} />
+              Refresh
             </button>
           </div>
         </div>
 
-        <AdminFilterMeta
-          shownCount={filteredMessages.length}
-          totalCount={messages.length}
-          itemLabel="pesan"
-          hasActiveFilter={Boolean(searchTerm.trim() || activeTab !== 'ALL')}
-          onReset={() => {
-            setSearchTerm('');
-            setActiveTab('ALL');
-          }}
-        />
+        {/* Embedded Toolbar & Filters */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Cari pengirim, isi pesan, atau balasan..."
+            />
+
+            <AdminFilterTabs
+              activeId={activeTab}
+              onChange={(id) => setActiveTab(id as FilterTab)}
+              items={[
+                { id: 'UNREPLIED', label: 'Belum Dibalas', count: unrepliedCount, tone: 'amber' },
+                { id: 'REPLIED', label: 'Sudah Dibalas', count: repliedCount, tone: 'emerald' },
+                { id: 'ALL', label: 'Semua', count: totalCount, tone: 'blue', spanFull: true },
+              ]}
+            />
+
+            {/* View Switcher (Desktop only; mobile uses Card Feed automatically) */}
+            <div className="hidden md:inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewMode('card')}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === 'card'
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+                title="Tampilan Kartu / Feed Card"
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+                title="Tampilan Tabel"
+              >
+                <TableIcon size={16} />
+              </button>
+            </div>
+          </div>
+
+          <AdminFilterMeta
+            shownCount={filteredMessages.length}
+            totalCount={messages.length}
+            itemLabel="pesan"
+            hasActiveFilter={Boolean(searchTerm.trim() || activeTab !== 'ALL')}
+            onReset={() => {
+              setSearchTerm('');
+              setActiveTab('ALL');
+            }}
+          />
+        </div>
       </div>
 
       {error ? (

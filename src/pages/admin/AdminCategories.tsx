@@ -3,6 +3,11 @@ import { Link } from 'react-router-dom';
 import { Plus, Pencil, Trash2, X, Check, Loader2, FolderOpen, ArrowLeft } from 'lucide-react';
 import { AdminSearchInput, AdminFilterMeta } from '@/components/admin/AdminFilterBar';
 import {
+  AdminPageSizeControl,
+  AdminPaginationBar,
+  useAdminPagination,
+} from '@/components/admin/AdminPagination';
+import {
   getProjectCategories,
   createProjectCategory,
   updateProjectCategory,
@@ -89,21 +94,19 @@ export default function AdminCategories() {
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pagination = useAdminPagination(filtered, 10, search);
+
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-cyan">
-              <FolderOpen size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Project Categories
-                <span className="count-badge">{categories.length}</span>
-              </h2>
-              <p className="page-hero-desc">Kelola kategori untuk pengelompokan project</p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{categories.length} Kategori</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                Relasi: Projects
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -119,24 +122,29 @@ export default function AdminCategories() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Cari nama kategori..."
+        {/* Embedded Toolbar */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Cari nama kategori..."
+            />
+            <AdminPageSizeControl
+              pageSize={pagination.pageSize}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="kategori"
+            />
+          </div>
+          <AdminFilterMeta
+            shownCount={filtered.length}
+            totalCount={categories.length}
+            itemLabel="kategori"
+            hasActiveFilter={Boolean(search.trim())}
+            onReset={() => setSearch('')}
           />
         </div>
-        <AdminFilterMeta
-          shownCount={filtered.length}
-          totalCount={categories.length}
-          itemLabel="kategori"
-          hasActiveFilter={Boolean(search.trim())}
-          onReset={() => setSearch('')}
-        />
       </div>
 
       {loading ? (
@@ -150,7 +158,7 @@ export default function AdminCategories() {
                 Belum ada data kategori
               </div>
             ) : (
-              filtered.map((cat) => (
+              pagination.paginatedItems.map((cat) => (
                 <div key={cat.id} className="admin-mobile-card flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="table-primary truncate">{cat.name}</p>
@@ -187,7 +195,7 @@ export default function AdminCategories() {
                     <td colSpan={3} className="table-empty">Belum ada data kategori</td>
                   </tr>
                 ) : (
-                  filtered.map((cat) => (
+                  pagination.paginatedItems.map((cat) => (
                     <tr key={cat.id} className="table-row">
                       <td>
                         <p className="table-primary">{cat.name}</p>
@@ -211,6 +219,16 @@ export default function AdminCategories() {
               </tbody>
             </table>
           </div>
+
+          <AdminPaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            itemLabel="kategori"
+            onPageChange={pagination.setCurrentPage}
+          />
         </>
       )}
 

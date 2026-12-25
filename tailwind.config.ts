@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from "tailwindcss/colors";
 import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
@@ -50,12 +51,12 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Custom palette
-        violet: "hsl(var(--violet))",
-        cyan: "hsl(var(--cyan))",
-        rose: "hsl(var(--rose))",
-        amber: "hsl(var(--amber))",
-        emerald: "hsl(var(--emerald))",
+        // Custom palette (keep full Tailwind shade scales + DEFAULT tokens)
+        violet: { ...colors.violet, DEFAULT: "hsl(var(--violet))" },
+        cyan: { ...colors.cyan, DEFAULT: "hsl(var(--cyan))" },
+        rose: { ...colors.rose, DEFAULT: "hsl(var(--rose))" },
+        amber: { ...colors.amber, DEFAULT: "hsl(var(--amber))" },
+        emerald: { ...colors.emerald, DEFAULT: "hsl(var(--emerald))" },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

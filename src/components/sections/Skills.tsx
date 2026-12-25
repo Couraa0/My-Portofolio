@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
@@ -309,27 +310,19 @@ const Skills = () => {
 
       <div className="container mx-auto px-4 sm:px-6 relative z-10 max-w-6xl">
         {/* Header */}
-        <AnimatedSection>
-          <div className="text-center mb-14 relative">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold mb-4 border"
-              style={{
-                background: "hsl(215 100% 55% / 0.08)",
-                borderColor: "hsl(215 100% 55% / 0.25)",
-                color: "hsl(215 100% 50%)",
-              }}
-            >
-              <Award size={13} className="text-sky-500" />
-              {t("Expertise")}
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              {t("Skills & Tech Stack").split(" & ")[0]} &{" "}
-              <span className="bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 bg-clip-text text-transparent">
+        <SectionHeader
+          icon={<Cpu size={22} />}
+          title={
+            <>
+              {t("Skills & Tech Stack").split(" & ")[0]} &amp;{" "}
+              <span className="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
                 {t("Skills & Tech Stack").split(" & ")[1] || "Tech Stack"}
               </span>
-            </h2>
-          </div>
-        </AnimatedSection>
+            </>
+          }
+          accentGradient="from-sky-500 to-indigo-600"
+          className="mb-10"
+        />
 
         {/* Dashboard Navigation */}
         <AnimatedSection delay={0.08}>

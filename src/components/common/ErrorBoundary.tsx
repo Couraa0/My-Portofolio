@@ -1,7 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from "react";
 import ServerError from "@/pages/system/ServerError";
 import { logActivity } from "@/lib/logger";
-import { reportWebsiteError } from "@/lib/alerts";
 
 interface Props {
     children: ReactNode;
@@ -24,17 +23,12 @@ class ErrorBoundary extends Component<Props, State> {
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
         console.error("ErrorBoundary caught an error:", error, errorInfo);
-        logActivity({
+        void logActivity({
             category: 'SYSTEM',
             level: 'ERROR',
             action: `Runtime Error Aplikasi: ${error.message || 'Terjadi kesalahan internal UI'}`,
             details: errorInfo?.componentStack || error?.stack || 'Komponen mengalami error saat dimuat',
-        });
-        void reportWebsiteError(
-            'ErrorBoundary',
-            error,
-            errorInfo?.componentStack || error?.stack
-        );
+        }).catch(() => {});
     }
 
     resetErrorBoundary = () => {

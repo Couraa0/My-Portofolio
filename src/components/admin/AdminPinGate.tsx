@@ -427,14 +427,20 @@ function ThiefCaughtIllustration({
                     : 'bg-white/10 text-slate-200 border-white/15'
             }`}
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${isUnlocked
-                ? 'bg-emerald-400'
-                : isCaught
-                  ? 'bg-white animate-ping'
-                  : 'bg-rose-500 animate-ping'
+          <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+            {!isUnlocked && (
+              <span
+                className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-80 ${
+                  isCaught ? 'bg-white' : 'bg-rose-400'
+                }`}
+              />
+            )}
+            <span
+              className={`relative inline-flex rounded-full h-2 w-2 ${
+                isUnlocked ? 'bg-emerald-400' : isCaught ? 'bg-white' : 'bg-rose-500'
               }`}
-          />
+            />
+          </span>
           <span>
             {isUnlocked
               ? 'VERIFIED • CLEAR'

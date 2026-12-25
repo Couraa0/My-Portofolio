@@ -361,108 +361,114 @@ function extractErrorMessage(err: unknown): string {
   return 'Unknown runtime/service error';
 }
 
-function isIgnorableNoise(message: string): boolean {
+let isHandlingGlobalError = false;
+let globalErrorLogCount = 0;
+const MAX_GLOBAL_ERROR_LOGS_PER_SESSION = 10;
+const GLOBAL_ERROR_DEDUPE_MS = 5 * 60 * 1000; // 5 minutes per unique error
+const recentGlobalErrors = new Map<string, number>();
+
+function isIgnorableNoise(message: string, source = ''): boolean {
   const lower = message.toLowerCase();
+  const srcLower = source.toLowerCase();
   return (
     !lower ||
     lower === 'script error.' ||
+    lower === 'script error' ||
     lower.includes('resizeobserver loop') ||
     lower.includes('aborterror') ||
     lower.includes('the user aborted a request') ||
-    lower.includes('loading chunk') // handled gently on refresh, still check if persistent
+    lower.includes('loading chunk') ||
+    lower.includes('failed to fetch dynamically imported module') ||
+    lower.includes('non-error promise rejection') ||
+    lower.includes('networkerror when attempting to fetch resource') ||
+    lower.includes('load failed') ||
+    lower.includes('ipify') ||
+    lower.includes('google-analytics') ||
+    lower.includes('googletagmanager') ||
+    srcLower.startsWith('chrome-extension://') ||
+    srcLower.startsWith('moz-extension://') ||
+    srcLower.startsWith('safari-extension://') ||
+    srcLower.includes('extension://')
   );
 }
 
+function shouldLogGlobalError(fingerprint: string): boolean {
+  if (globalErrorLogCount >= MAX_GLOBAL_ERROR_LOGS_PER_SESSION) return false;
+  const now = Date.now();
+  const lastAt = recentGlobalErrors.get(fingerprint);
+  if (lastAt && now - lastAt < GLOBAL_ERROR_DEDUPE_MS) {
+    return false;
+  }
+  recentGlobalErrors.set(fingerprint, now);
+  globalErrorLogCount += 1;
+  return true;
+}
+
 /**
- * Reports website crashes, runtime exceptions, or backend/Supabase outages via email.
+ * Error email alerts are intentionally disabled to prevent email spam.
+ * Security alerts (3x failed login / 3x wrong admin PIN) remain active.
  */
 export async function reportWebsiteError(
-  source: string,
-  error: unknown,
-  extra?: string
+  _source: string,
+  _error: unknown,
+  _extra?: string
 ): Promise<boolean> {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    return false;
-  }
-
-  const rawMsg = extractErrorMessage(error);
-  if (isIgnorableNoise(rawMsg)) {
-    return false;
-  }
-
-  const normalizedMsg = rawMsg.slice(0, 180);
-  const fingerprint = `${source}_${normalizedMsg}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
-
-  const isServiceOutage =
-    source.toLowerCase().includes('supabase') ||
-    source.toLowerCase().includes('fetch') ||
-    rawMsg.toLowerCase().includes('failed to fetch') ||
-    rawMsg.toLowerCase().includes('networkerror') ||
-    rawMsg.includes('500') ||
-    rawMsg.includes('502') ||
-    rawMsg.includes('503') ||
-    rawMsg.includes('504');
-
-  const severity: AlertSeverity = isServiceOutage ? 'CRITICAL' : 'HIGH';
-  const subjectPrefix = isServiceOutage ? '[WEBSITE DOWN / API ERROR]' : '[WEBSITE RUNTIME ERROR]';
-
-  const summaryLines = [
-    `Sumber Error : ${source}`,
-    `Pesan Error  : ${rawMsg}`,
-  ];
-  if (extra) {
-    summaryLines.push(`Detail Stack : ${extra.slice(0, 600)}`);
-  }
-
-  return sendAlertEmail({
-    subject: `${subjectPrefix} Gangguan pada Portofolio (${source})`,
-    severity,
-    headline: isServiceOutage
-      ? 'Layanan Backend / Website Mengalami Gangguan Koneksi'
-      : 'Terjadi Runtime Error pada Halaman Website',
-    summary: summaryLines.join('\n'),
-    fingerprint,
-  });
+  return false;
 }
 
 /**
  * Registers global browser error and unhandled promise rejection listeners once.
+ * Strictly deduplicated, noise-filtered, recursion-guarded, and capped per session
+ * to prevent runaway ERROR log floods in Supabase website_logs.
  */
 export function initGlobalErrorMonitoring(): void {
   if (typeof window === 'undefined' || monitoringInitialized) return;
   monitoringInitialized = true;
 
   window.addEventListener('error', (event) => {
+    if (isHandlingGlobalError) return;
+    const filename = event.filename || '';
     const msg = event.message || extractErrorMessage(event.error);
-    if (isIgnorableNoise(msg)) return;
+    if (isIgnorableNoise(msg, filename)) return;
 
-    void logActivity({
-      category: 'SYSTEM',
-      level: 'ERROR',
-      action: `Uncaught JS Error: ${msg.slice(0, 120)}`,
-      details: `${event.filename || 'unknown'}:${event.lineno || 0}:${event.colno || 0}`,
-      page_url: window.location.pathname,
-    });
+    const fingerprint = `win:${msg.slice(0, 120)}:${filename}`;
+    if (!shouldLogGlobalError(fingerprint)) return;
 
-    void reportWebsiteError(
-      'GlobalWindowError',
-      event.error || msg,
-      `${event.filename || 'unknown'}:${event.lineno || 0}:${event.colno || 0}`
-    );
+    isHandlingGlobalError = true;
+    try {
+      void logActivity({
+        category: 'SYSTEM',
+        level: 'ERROR',
+        action: `Uncaught JS Error: ${msg.slice(0, 120)}`,
+        details: `${filename || 'unknown'}:${event.lineno || 0}:${event.colno || 0}`,
+        page_url: window.location.pathname,
+      }).catch(() => {});
+    } finally {
+      isHandlingGlobalError = false;
+    }
   });
 
   window.addEventListener('unhandledrejection', (event) => {
+    if (isHandlingGlobalError) return;
     const msg = extractErrorMessage(event.reason);
-    if (isIgnorableNoise(msg)) return;
+    const stack =
+      event.reason instanceof Error && event.reason.stack ? event.reason.stack : '';
+    if (isIgnorableNoise(msg, stack)) return;
 
-    void logActivity({
-      category: 'SYSTEM',
-      level: 'ERROR',
-      action: `Unhandled Promise Rejection: ${msg.slice(0, 120)}`,
-      details: msg,
-      page_url: window.location.pathname,
-    });
+    const fingerprint = `rej:${msg.slice(0, 120)}`;
+    if (!shouldLogGlobalError(fingerprint)) return;
 
-    void reportWebsiteError('UnhandledPromiseRejection', event.reason, msg);
+    isHandlingGlobalError = true;
+    try {
+      void logActivity({
+        category: 'SYSTEM',
+        level: 'ERROR',
+        action: `Unhandled Promise Rejection: ${msg.slice(0, 120)}`,
+        details: msg.slice(0, 400),
+        page_url: window.location.pathname,
+      }).catch(() => {});
+    } finally {
+      isHandlingGlobalError = false;
+    }
   });
 }

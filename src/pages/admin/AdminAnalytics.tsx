@@ -83,69 +83,7 @@ export default function AdminAnalytics() {
 
   return (
     <div className="admin-section">
-      {/* Top Page Hero Banner */}
-      <div className="page-hero">
-        <div className="page-hero-inner">
-          <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-indigo">
-              <BarChart3 size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                <span>Google Analytics & Traffic</span>
-                <span className="count-badge">Real-Time Sync</span>
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
-                  style={{ backgroundColor: '#ecfdf5', borderColor: '#a7f3d0', color: '#047857' }}
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full animate-pulse"
-                    style={{ backgroundColor: '#10b981' }}
-                  />
-                  Auto-Sync (60s)
-                </span>
-              </h2>
-              <p className="page-hero-desc">
-                Statistik lalu lintas pengunjung dihitung dari data log website real-time (Sync Terakhir: {lastSync.toLocaleTimeString('id-ID')}).
-              </p>
-            </div>
-          </div>
-          <div className="page-hero-actions">
-            <button
-              onClick={refreshAnalyticsData}
-              className="btn-secondary"
-              title="Refresh / Muat Ulang Data Analytics"
-              disabled={loading}
-            >
-              <RefreshCw size={16} className={loading ? 'spin' : ''} />
-              Refresh
-            </button>
-            <AdminFilterSelect
-              icon={<Calendar size={14} />}
-              value={timeRange}
-              onChange={(v) => setTimeRange(v as '7d' | '30d' | '90d')}
-              ariaLabel="Rentang waktu statistik"
-              options={[
-                { value: '7d', label: '7 Hari Terakhir' },
-                { value: '30d', label: '30 Hari Terakhir' },
-                { value: '90d', label: '90 Hari Terakhir' },
-              ]}
-            />
-            <a
-              href="https://analytics.google.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-              title="Buka Console Google Analytics Resmi"
-            >
-              <ExternalLink size={16} />
-              <span>Console GA</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* KPI Cards Grid */}
+      {/* KPI Cards Grid (Top Summary Row) */}
       <div className="stats-grid">
         {/* Realtime Active */}
         <div className="stat-card card-cyan">
@@ -230,6 +168,67 @@ export default function AdminAnalytics() {
           </div>
           <div className="stat-footer">
             <span className="stat-pill stat-pill-amber">Rata-rata</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Control Bar (below KPI Summary) */}
+      <div className="page-hero">
+        <div className="page-hero-inner">
+          <div className="page-hero-left">
+            <div className="page-hero-meta">
+              <span className="count-badge">
+                Rentang: {timeRange === '7d' ? '7 Hari' : timeRange === '30d' ? '30 Hari' : '90 Hari'}
+              </span>
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+                style={{ backgroundColor: '#ecfdf5', borderColor: '#a7f3d0', color: '#047857' }}
+              >
+                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                Auto-Sync (60s)
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                Bounce: {metrics.bounceRate}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                Sync {lastSync.toLocaleTimeString('id-ID')}
+              </span>
+            </div>
+          </div>
+          <div className="page-hero-actions">
+            <button
+              onClick={refreshAnalyticsData}
+              className="btn-secondary"
+              title="Refresh / Muat Ulang Data Analytics"
+              disabled={loading}
+            >
+              <RefreshCw size={16} className={loading ? 'spin' : ''} />
+              Refresh
+            </button>
+            <AdminFilterSelect
+              icon={<Calendar size={14} />}
+              value={timeRange}
+              onChange={(v) => setTimeRange(v as '7d' | '30d' | '90d')}
+              ariaLabel="Rentang waktu statistik"
+              options={[
+                { value: '7d', label: '7 Hari Terakhir' },
+                { value: '30d', label: '30 Hari Terakhir' },
+                { value: '90d', label: '90 Hari Terakhir' },
+              ]}
+            />
+            <a
+              href="https://analytics.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+              title="Buka Console Google Analytics Resmi"
+            >
+              <ExternalLink size={16} />
+              <span>Console GA</span>
+            </a>
           </div>
         </div>
       </div>

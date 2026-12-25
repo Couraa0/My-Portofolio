@@ -2,24 +2,30 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
+  Award,
+  AlertCircle,
+  AlertTriangle,
   ArrowRight,
   BarChart3,
   Briefcase,
-  Check,
   CheckCircle2,
   Database,
   ExternalLink,
   FileText,
   FolderOpen,
   Globe,
+  GraduationCap,
   HardDrive,
+  Inbox,
+  Info,
+  Link2,
   MessageSquare,
   RefreshCw,
   ScrollText,
   Share2,
   Shield,
   Sparkles,
-  StickyNote,
+  Tags,
   TrendingUp,
   Trophy,
   Wrench,
@@ -31,7 +37,9 @@ import {
   getAllSocialPosts,
   getCompetitions,
   getCVSettings,
+  getEducation,
   getExperiences,
+  getProjectCategories,
   getProjects,
   getSupabaseUsage,
   supabase,
@@ -41,43 +49,96 @@ import { getLogs, type LogEntry } from '@/lib/logger';
 import { computeRealAnalyticsMetrics, type AnalyticsSummary } from '@/lib/ga';
 import { useMaintenance } from '@/hooks/useMaintenance';
 
+interface LogLevelStats {
+  total: number;
+  info: number;
+  success: number;
+  warning: number;
+  error: number;
+}
+
 interface DashboardStats {
   projects: number;
+  featuredProjects: number;
+  categories: number;
   achievements: number;
   experiences: number;
   competitions: number;
+  education: number;
   guestbookTotal: number;
   guestbookUnreplied: number;
+  contactTotal: number;
+  contactUnread: number;
   socialPosts: number;
+  socialLinkedIn: number;
+  socialInstagram: number;
   hasCvEn: boolean;
   hasCvId: boolean;
+}
+
+function StatusDot({
+  color = 'bg-emerald-500',
+  pingColor = 'bg-emerald-400',
+  ping = false,
+  ring = false,
+}: {
+  color?: string;
+  pingColor?: string;
+  ping?: boolean;
+  ring?: boolean;
+}) {
+  return (
+    <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+      {ping && (
+        <span
+          className={`animate-ping absolute inline-flex h-full w-full rounded-full ${pingColor} opacity-75`}
+        />
+      )}
+      <span
+        className={`relative inline-flex rounded-full h-2 w-2 ${color} ${
+          ring ? 'ring-2 ring-white/45' : ''
+        }`}
+      />
+    </span>
+  );
 }
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats>({
     projects: 0,
+    featuredProjects: 0,
+    categories: 0,
     achievements: 0,
     experiences: 0,
     competitions: 0,
+    education: 0,
     guestbookTotal: 0,
     guestbookUnreplied: 0,
+    contactTotal: 0,
+    contactUnread: 0,
     socialPosts: 0,
+    socialLinkedIn: 0,
+    socialInstagram: 0,
     hasCvEn: false,
     hasCvId: false,
   });
   const [recentLogs, setRecentLogs] = useState<LogEntry[]>([]);
+  const [logStats, setLogStats] = useState<LogLevelStats>({
+    total: 0,
+    info: 0,
+    success: 0,
+    warning: 0,
+    error: 0,
+  });
+  const [logSource, setLogSource] = useState<'database' | 'local'>('database');
   const [analyticsMetrics, setAnalyticsMetrics] = useState<AnalyticsSummary>(
     computeRealAnalyticsMetrics([], '7d')
   );
   const [loading, setLoading] = useState(true);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
   const [usage, setUsage] = useState<SupabaseUsageSummary | null>(null);
   const [usageLoading, setUsageLoading] = useState(true);
   const { settings: maintenanceSettings, loading: maintenanceLoading } = useMaintenance();
-
-  const [scratchpad, setScratchpad] = useState<string>(() => {
-    return localStorage.getItem('admin_scratchpad_notes') || '';
-  });
-  const [scratchpadSaved, setScratchpadSaved] = useState(false);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -105,28 +166,36 @@ export default function AdminDashboard() {
     try {
       const [
         projectsRes,
+        categoriesRes,
         achievementsRes,
         experiencesRes,
         competitionsRes,
+        educationRes,
         logsRes,
         cvRes,
         socialRes,
         guestbookRes,
+        contactRes,
       ] = await Promise.allSettled([
         getProjects(),
+        getProjectCategories(),
         getAchievements(),
         getExperiences(),
         getCompetitions(),
+        getEducation(),
         getLogs(),
         getCVSettings(),
         getAllSocialPosts(),
         supabase.from('guestbook').select('id, reply'),
+        supabase.from('contact_messages').select('id, status'),
       ]);
 
       const projects = projectsRes.status === 'fulfilled' ? projectsRes.value : [];
+      const categories = categoriesRes.status === 'fulfilled' ? categoriesRes.value : [];
       const achievements = achievementsRes.status === 'fulfilled' ? achievementsRes.value : [];
       const experiences = experiencesRes.status === 'fulfilled' ? experiencesRes.value : [];
       const competitions = competitionsRes.status === 'fulfilled' ? competitionsRes.value : [];
+      const education = educationRes.status === 'fulfilled' ? educationRes.value : [];
       const logsResult =
         logsRes.status === 'fulfilled' ? logsRes.value : { logs: [], source: 'local' as const };
       const cvSettings = cvRes.status === 'fulfilled' ? cvRes.value : [];
@@ -135,27 +204,60 @@ export default function AdminDashboard() {
         guestbookRes.status === 'fulfilled' && Array.isArray(guestbookRes.value.data)
           ? (guestbookRes.value.data as Array<{ id: string; reply?: string | null }>)
           : [];
+      const contactData =
+        contactRes.status === 'fulfilled' &&
+        !contactRes.value.error &&
+        Array.isArray(contactRes.value.data)
+          ? (contactRes.value.data as Array<{ id: string; status?: string | null }>)
+          : [];
 
       const realLogs = logsResult.logs || [];
       const unrepliedCount = guestbookData.filter((m) => !m.reply).length;
-
+      const unreadContactCount = contactData.filter((m) => m.status !== 'replied').length;
       const cvEn = cvSettings.find((c) => c.id === 'cv_en')?.url;
       const cvId = cvSettings.find((c) => c.id === 'cv_id')?.url;
 
+      const socialLinkedIn = socialPosts.filter((p) => p.platform === 'linkedin').length;
+      const socialInstagram = socialPosts.filter((p) => p.platform === 'instagram').length;
+
       setStats({
         projects: projects.length,
+        featuredProjects: projects.filter((p) => p.featured).length,
+        categories: categories.length,
         achievements: achievements.length,
         experiences: experiences.length,
         competitions: competitions.length,
+        education: education.length,
         guestbookTotal: guestbookData.length,
         guestbookUnreplied: unrepliedCount,
+        contactTotal: contactData.length,
+        contactUnread: unreadContactCount,
         socialPosts: socialPosts.length,
+        socialLinkedIn,
+        socialInstagram,
         hasCvEn: !!cvEn && cvEn.length > 5,
         hasCvId: !!cvId && cvId.length > 5,
       });
 
-      setRecentLogs(realLogs.slice(0, 4));
+      const levelCounts: LogLevelStats = {
+        total: realLogs.length,
+        info: 0,
+        success: 0,
+        warning: 0,
+        error: 0,
+      };
+      for (const entry of realLogs) {
+        if (entry.level === 'SUCCESS') levelCounts.success += 1;
+        else if (entry.level === 'WARNING') levelCounts.warning += 1;
+        else if (entry.level === 'ERROR') levelCounts.error += 1;
+        else levelCounts.info += 1;
+      }
+
+      setLogStats(levelCounts);
+      setLogSource(logsResult.source);
+      setRecentLogs(realLogs.slice(0, 5));
       setAnalyticsMetrics(computeRealAnalyticsMetrics(realLogs, '7d'));
+      setLastSync(new Date());
     } catch (err) {
       console.error('Error fetching dashboard data:', err);
     } finally {
@@ -165,20 +267,17 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
-
-    const interval = setInterval(() => {
-      fetchDashboardData();
-    }, 60000);
-
-    return () => clearInterval(interval);
   }, [fetchDashboardData]);
 
-  const handleScratchpadChange = (val: string) => {
-    setScratchpad(val);
-    localStorage.setItem('admin_scratchpad_notes', val);
-    setScratchpadSaved(true);
-    setTimeout(() => setScratchpadSaved(false), 2000);
-  };
+  const cvComplete = stats.hasCvEn && stats.hasCvId;
+  const cvBadge = cvComplete
+    ? 'EN & ID Lengkap'
+    : stats.hasCvEn
+      ? 'Hanya EN'
+      : stats.hasCvId
+        ? 'Hanya ID'
+        : 'Belum Diisi';
+  const cvCount = (stats.hasCvEn ? 1 : 0) + (stats.hasCvId ? 1 : 0);
 
   const kpiCards = [
     {
@@ -187,7 +286,7 @@ export default function AdminDashboard() {
       icon: FolderOpen,
       color: 'card-violet',
       link: `/${ADMIN_PATH}/projects`,
-      badge: 'Portofolio Utama',
+      badge: `${stats.featuredProjects} Featured • ${stats.categories} Kat`,
       pillTone: 'stat-pill-blue',
     },
     {
@@ -200,13 +299,52 @@ export default function AdminDashboard() {
       pillTone: 'stat-pill-amber',
     },
     {
-      label: 'Karir & Lomba',
-      value: stats.experiences + stats.competitions,
+      label: 'Experience',
+      value: stats.experiences,
       icon: Briefcase,
       color: 'card-emerald',
       link: `/${ADMIN_PATH}/experience`,
-      badge: `${stats.experiences} Karir • ${stats.competitions} Lomba`,
+      badge: 'Karir & Pengalaman',
       pillTone: 'stat-pill-emerald',
+    },
+    {
+      label: 'Competitions',
+      value: stats.competitions,
+      icon: Award,
+      color: 'card-indigo',
+      link: `/${ADMIN_PATH}/competitions`,
+      badge: 'Riwayat Kompetisi',
+      pillTone: 'stat-pill-blue',
+    },
+    {
+      label: 'Education',
+      value: stats.education,
+      icon: GraduationCap,
+      color: 'card-cyan',
+      link: `/${ADMIN_PATH}/education`,
+      badge: 'Institusi Pendidikan',
+      pillTone: 'stat-pill-cyan',
+    },
+    {
+      label: 'Social Feed',
+      value: stats.socialPosts,
+      icon: Share2,
+      color: 'card-indigo',
+      link: `/${ADMIN_PATH}/social-feed`,
+      badge: `${stats.socialLinkedIn} LI • ${stats.socialInstagram} IG`,
+      pillTone: 'stat-pill-blue',
+    },
+    {
+      label: 'Pesan Masuk',
+      value: stats.contactTotal,
+      icon: Inbox,
+      color: 'card-violet',
+      link: `/${ADMIN_PATH}/messages`,
+      badge:
+        stats.contactUnread > 0
+          ? `${stats.contactUnread} Belum Dibalas`
+          : 'Semua Dibalas',
+      pillTone: stats.contactUnread > 0 ? 'stat-pill-amber' : 'stat-pill-emerald',
     },
     {
       label: 'Guestbook',
@@ -220,25 +358,79 @@ export default function AdminDashboard() {
           : 'Semua Dibalas',
       pillTone: stats.guestbookUnreplied > 0 ? 'stat-pill-amber' : 'stat-pill-emerald',
     },
+    {
+      label: 'CV / Resume',
+      value: `${cvCount}/2`,
+      icon: FileText,
+      color: cvComplete ? 'card-emerald' : 'card-amber',
+      link: `/${ADMIN_PATH}/cv`,
+      badge: cvBadge,
+      pillTone: cvComplete ? 'stat-pill-emerald' : 'stat-pill-amber',
+    },
   ];
 
   const quickActions = [
-    { label: 'Kelola Projects', to: `/${ADMIN_PATH}/projects`, icon: FolderOpen, color: '#2563eb' },
+    { label: 'Projects', to: `/${ADMIN_PATH}/projects`, icon: FolderOpen, color: '#0ea5e9' },
+    { label: 'Categories', to: `/${ADMIN_PATH}/categories`, icon: Tags, color: '#0284c7' },
+    { label: 'Achievements', to: `/${ADMIN_PATH}/achievements`, icon: Trophy, color: '#f59e0b' },
+    { label: 'Experience', to: `/${ADMIN_PATH}/experience`, icon: Briefcase, color: '#10b981' },
+    { label: 'Competitions', to: `/${ADMIN_PATH}/competitions`, icon: Award, color: '#3b82f6' },
+    { label: 'Education', to: `/${ADMIN_PATH}/education`, icon: GraduationCap, color: '#06b6d4' },
+    { label: 'Social Feed', to: `/${ADMIN_PATH}/social-feed`, icon: Share2, color: '#f43f5e' },
     {
-      label: 'Balas Guestbook',
+      label: 'Pesan Masuk',
+      to: `/${ADMIN_PATH}/messages`,
+      icon: Inbox,
+      color: '#0284c7',
+      alertBadge: stats.contactUnread,
+    },
+    {
+      label: 'Guestbook',
       to: `/${ADMIN_PATH}/guestbook`,
       icon: MessageSquare,
-      color: '#0ea5e9',
+      color: '#0891b2',
       alertBadge: stats.guestbookUnreplied,
     },
-    { label: 'Social Feed', to: `/${ADMIN_PATH}/social-feed`, icon: Share2, color: '#f43f5e' },
-    { label: 'Tautan CV', to: `/${ADMIN_PATH}/cv`, icon: FileText, color: '#10b981' },
-    { label: 'Mode Maintenance', to: `/${ADMIN_PATH}/maintenance`, icon: Wrench, color: '#d97706' },
-    { label: 'Analytics GA4', to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, color: '#6366f1' },
+    { label: 'CV / Resume', to: `/${ADMIN_PATH}/cv`, icon: FileText, color: '#059669' },
+    { label: 'Analytics', to: `/${ADMIN_PATH}/analytics`, icon: BarChart3, color: '#2563eb' },
+    {
+      label: 'Website Logs',
+      to: `/${ADMIN_PATH}/logs`,
+      icon: ScrollText,
+      color: '#0ea5e9',
+      alertBadge: logStats.error,
+      alertTone: 'bg-rose-500',
+    },
+    {
+      label: 'Maintenance',
+      to: `/${ADMIN_PATH}/maintenance`,
+      icon: Wrench,
+      color: '#d97706',
+      dotActive: maintenanceSettings.is_enabled,
+    },
   ];
+
+  const totalContentRecords =
+    stats.projects +
+    stats.achievements +
+    stats.experiences +
+    stats.competitions +
+    stats.education +
+    stats.socialPosts +
+    stats.contactTotal +
+    stats.guestbookTotal +
+    cvCount;
 
   const dbUsagePct = ((usage?.dbBytes ?? 0) / (usage?.dbLimitBytes || 1)) * 100;
   const storageUsagePct = ((usage?.storageBytes ?? 0) / (usage?.storageLimitBytes || 1)) * 100;
+  const maxTableBytes = Math.max(1, ...(usage?.tables ?? []).map((t) => t.bytes));
+  const maxBucketBytes = Math.max(1, ...(usage?.buckets ?? []).map((b) => b.bytes));
+
+  const trendPoints = analyticsMetrics.trafficTrend.slice(-7);
+  const maxTrendViews = Math.max(1, ...trendPoints.map((p) => p.pageviews));
+  const topPages = analyticsMetrics.topPages.slice(0, 3);
+
+  const isBioLocked = maintenanceSettings.is_enabled && maintenanceSettings.apply_to_bio;
 
   return (
     <div className="dashboard-page">
@@ -247,32 +439,46 @@ export default function AdminDashboard() {
         <div className="banner-content">
           <div className="banner-text w-full">
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-2.5 sm:mb-3">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold bg-blue-500/10 text-blue-600 border border-blue-500/20">
-                <Sparkles size={11} className="animate-pulse shrink-0" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold bg-white/20 text-white border border-white/35 backdrop-blur-sm">
+                <Sparkles size={11} className="shrink-0" />
                 <span>Command Center • v2.0</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                <span>Supabase Live</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold border backdrop-blur-sm ${
+                  logSource === 'database'
+                    ? 'bg-emerald-400/25 text-white border-emerald-200/45'
+                    : 'bg-amber-400/30 text-white border-amber-200/50'
+                }`}
+              >
+                <StatusDot
+                  color={logSource === 'database' ? 'bg-emerald-300' : 'bg-amber-300'}
+                  pingColor={logSource === 'database' ? 'bg-emerald-200' : 'bg-amber-200'}
+                  ping
+                  ring
+                />
+                <span>{logSource === 'database' ? 'Supabase Live' : 'Local Cache'}</span>
               </span>
               <Link
                 to={`/${ADMIN_PATH}/maintenance`}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold border transition-opacity hover:opacity-90 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold border transition-all hover:scale-[1.02] backdrop-blur-sm ${
                   maintenanceLoading
-                    ? 'bg-slate-100 text-slate-600 border-slate-200'
+                    ? 'bg-white/15 text-white border-white/30'
                     : maintenanceSettings.is_enabled
-                      ? 'bg-amber-50 text-amber-800 border-amber-300'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      ? 'bg-amber-400/30 text-white border-amber-200/50'
+                      : 'bg-white/15 text-white border-white/30'
                 }`}
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
+                <StatusDot
+                  color={
                     maintenanceLoading
-                      ? 'bg-slate-400'
+                      ? 'bg-slate-200'
                       : maintenanceSettings.is_enabled
-                        ? 'bg-amber-500 animate-ping'
-                        : 'bg-emerald-500'
-                  }`}
+                        ? 'bg-amber-300'
+                        : 'bg-emerald-300'
+                  }
+                  pingColor="bg-amber-200"
+                  ping={!maintenanceLoading && maintenanceSettings.is_enabled}
+                  ring
                 />
                 <span>
                   {maintenanceLoading
@@ -282,12 +488,28 @@ export default function AdminDashboard() {
                       : 'Website: Jalan Normal'}
                 </span>
               </Link>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-bold bg-white/15 text-white border border-white/30 backdrop-blur-sm">
+                <span>{loading ? '...' : totalContentRecords} Total Data</span>
+              </span>
             </div>
-            <h2 className="banner-title">{getGreeting()}, Rakha! 👋</h2>
-            <p className="banner-subtitle">
-              Pusat kendali portofolio — pantau metrik konten, trafik pengunjung, kapasitas database &amp; storage, serta aktivitas sistem secara real-time.
-            </p>
-            <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 mt-3.5 sm:mt-4 w-full sm:w-auto">
+            <h2 className="banner-title">{getGreeting()}, Rakha!</h2>
+            <div className="flex flex-wrap items-center gap-2 mt-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white/15 text-white border border-white/25">
+                DB: <strong>{usage ? formatBytes(usage.dbBytes) : '...'}</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white/15 text-white border border-white/25">
+                Storage: <strong>{usage ? `${formatBytes(usage.storageBytes)} (${usage.totalFiles} file)` : '...'}</strong>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-white/15 text-white border border-white/25">
+                Log: <strong>{logStats.total.toLocaleString('id-ID')}</strong>
+                {logStats.error > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-md bg-rose-500/90 text-white text-[10px] font-extrabold">
+                    {logStats.error} Err
+                  </span>
+                )}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-3.5 sm:mt-4 w-full sm:w-auto">
               <a
                 href="/"
                 target="_blank"
@@ -306,6 +528,11 @@ export default function AdminDashboard() {
                 <RefreshCw size={13} className={`shrink-0 ${loading ? 'spin' : ''}`} />
                 <span>Sinkron Data</span>
               </button>
+              {lastSync && (
+                <span className="text-[10.5px] sm:text-[11px] text-white/85 font-mono ml-0 sm:ml-1">
+                  Sync: {lastSync.toLocaleTimeString('id-ID')}
+                </span>
+              )}
             </div>
           </div>
           <div className="relative hidden md:flex items-center justify-center shrink-0">
@@ -322,7 +549,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 2. KPI Indikator Utama */}
+      {/* 2. KPI Indikator Utama (Seluruh 9 Modul Konten) */}
       <div className="stats-grid">
         {kpiCards.map((card) => (
           <Link key={card.label} to={card.link} className={`stat-card ${card.color}`}>
@@ -335,35 +562,35 @@ export default function AdminDashboard() {
             <div className="stat-value-row">
               <p className="stat-value">
                 {loading ? (
-                  <span className="inline-block h-6 w-12 sm:h-7 sm:w-14 rounded-md bg-slate-200 animate-pulse align-middle" />
+                  <span className="inline-block h-6 w-12 sm:h-7 sm:w-14 rounded-md bg-sky-100 animate-pulse align-middle" />
                 ) : (
                   card.value
                 )}
               </p>
               <TrendingUp size={15} className="stat-trend" />
             </div>
-            {card.badge && (
-              <div className="stat-footer">
-                <span className={`stat-pill ${card.pillTone || 'stat-pill-slate'}`}>
-                  {card.badge}
-                </span>
-              </div>
-            )}
+            <div className="stat-footer">
+              <span className={`stat-pill ${card.pillTone || 'stat-pill-slate'}`}>
+                {card.badge}
+              </span>
+            </div>
           </Link>
         ))}
       </div>
 
-      {/* 3. Pusat Aksi Cepat Admin (langsung di bawah KPI Indikator) */}
+      {/* 3. Pusat Aksi Cepat Admin (Semua 13 Modul) */}
       <div className="analytics-card">
         <div className="analytics-card-title flex-wrap gap-2 !mb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-[11px] bg-gradient-to-br from-sky-400 to-sky-600 text-white flex items-center justify-center shrink-0 shadow-[0_6px_14px_-4px_rgba(14,165,233,0.45)]">
               <Sparkles size={15} />
             </div>
-            <span className="font-bold text-sm sm:text-base">Aksi Cepat Admin</span>
+            <span className="font-extrabold text-sm sm:text-base tracking-tight">
+              Aksi Cepat Semua Modul
+            </span>
           </div>
-          <span className="text-[11px] text-slate-400 font-medium">
-            Navigasi pintas ke modul pengelolaan
+          <span className="text-[11px] text-slate-500 font-medium">
+            13 halaman CMS dalam satu klik
           </span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
@@ -371,20 +598,29 @@ export default function AdminDashboard() {
             <Link
               key={action.label}
               to={action.to}
-              className="bg-slate-50/80 hover:bg-white rounded-xl border border-slate-200/80 p-3 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col items-center text-center relative group"
+              className="bg-[#f7fbff] hover:bg-white rounded-2xl border border-[#dcebfa] p-3 hover:border-sky-400 hover:shadow-[0_12px_26px_-12px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all flex flex-col items-center text-center relative group"
             >
               {action.alertBadge && action.alertBadge > 0 ? (
-                <span className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
-                  {action.alertBadge}
+                <span
+                  className={`absolute -top-1.5 -right-1.5 ${
+                    action.alertTone || 'bg-amber-500'
+                  } text-white text-[10px] font-extrabold min-w-5 h-5 px-1 rounded-full flex items-center justify-center shadow-sm ring-2 ring-white`}
+                >
+                  {action.alertBadge > 99 ? '99+' : action.alertBadge}
                 </span>
               ) : null}
+              {action.dotActive && (
+                <span className="absolute top-2 right-2">
+                  <StatusDot color="bg-amber-500" pingColor="bg-amber-400" ping />
+                </span>
+              )}
               <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-110"
-                style={{ background: action.color + '15', color: action.color }}
+                className="w-9 h-9 rounded-[12px] flex items-center justify-center mb-1.5 transition-transform group-hover:scale-110 group-hover:-rotate-3"
+                style={{ background: action.color + '18', color: action.color }}
               >
                 <action.icon size={17} />
               </div>
-              <span className="text-[11px] sm:text-xs font-bold text-slate-800 line-clamp-1 leading-tight">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-sky-700 transition-colors line-clamp-1 leading-tight">
                 {action.label}
               </span>
             </Link>
@@ -392,112 +628,215 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 4. Telemetri GA4 & Aktivitas Terbaru Website */}
+      {/* 4. Telemetri GA4 (dengan Grafik 7H & Top Pages) & Activity Logs */}
       <div className="analytics-grid-2">
         {/* Analytics Card Preview */}
         <div className="analytics-card flex flex-col justify-between">
           <div>
             <div className="analytics-card-title flex-wrap gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-200/60">
                   <BarChart3 size={16} />
                 </div>
                 <span className="font-bold text-sm sm:text-base leading-snug">
-                  Telemetri &amp; Lalu Lintas (GA4)
+                  Telemetri &amp; Lalu Lintas (7H)
                 </span>
               </div>
               <Link
                 to={`/${ADMIN_PATH}/analytics`}
-                className="text-[11px] sm:text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 whitespace-nowrap"
+                className="text-[11px] sm:text-xs bg-sky-50 text-sky-700 hover:bg-sky-500 hover:text-white border border-sky-200 font-bold inline-flex items-center gap-1 px-3 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-colors"
               >
                 Detail <ArrowRight size={12} />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3">
-              <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/60 min-w-0">
-                <p className="text-[11px] sm:text-xs font-semibold text-slate-500 mb-1 truncate">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              <div className="bg-[#f7fbff] p-2.5 rounded-xl border border-[#dcebfa] min-w-0">
+                <p className="text-[10.5px] font-semibold text-slate-500 mb-1 truncate">
                   Aktif (5m)
                 </p>
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="relative flex h-2.5 w-2.5 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                  </span>
-                  <span className="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight">
+                <div className="flex items-center gap-1.5">
+                  <StatusDot color="bg-emerald-500" pingColor="bg-emerald-400" ping />
+                  <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
                     {analyticsMetrics.activeUsersNow}
                   </span>
-                  <span className="text-[10px] sm:text-[11px] text-emerald-600 font-bold">Live</span>
                 </div>
               </div>
-              <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/60 min-w-0">
-                <p className="text-[11px] sm:text-xs font-semibold text-slate-500 mb-1 truncate">
-                  Pageviews (7H)
+              <div className="bg-[#f7fbff] p-2.5 rounded-xl border border-[#dcebfa] min-w-0">
+                <p className="text-[10.5px] font-semibold text-slate-500 mb-1 truncate">
+                  Pageviews
                 </p>
-                <span className="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight">
+                <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
                   {analyticsMetrics.totalPageviews.toLocaleString('id-ID')}
                 </span>
               </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 mb-3">
-              <div className="bg-slate-50/60 px-3 py-2 rounded-xl border border-slate-200/60 flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium">Social Feed</span>
-                <span className="font-bold text-slate-800">{stats.socialPosts} Post</span>
+              <div className="bg-[#f7fbff] p-2.5 rounded-xl border border-[#dcebfa] min-w-0">
+                <p className="text-[10.5px] font-semibold text-slate-500 mb-1 truncate">
+                  Visitors
+                </p>
+                <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
+                  {analyticsMetrics.totalVisitors.toLocaleString('id-ID')}
+                </span>
               </div>
-              <div className="bg-slate-50/60 px-3 py-2 rounded-xl border border-slate-200/60 flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium">CV EN / ID</span>
-                <span
-                  className={`font-bold ${
-                    stats.hasCvEn && stats.hasCvId ? 'text-emerald-600' : 'text-amber-600'
-                  }`}
-                >
-                  {stats.hasCvEn && stats.hasCvId ? 'Lengkap' : 'Sebagian'}
+              <div className="bg-[#f7fbff] p-2.5 rounded-xl border border-[#dcebfa] min-w-0">
+                <p className="text-[10.5px] font-semibold text-slate-500 mb-1 truncate">
+                  Bounce Rate
+                </p>
+                <span className="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">
+                  {analyticsMetrics.bounceRate}
                 </span>
               </div>
             </div>
+
+            {/* Mini 7-Day Trend Bar Chart */}
+            <div className="bg-[#f7fbff] border border-[#dcebfa] rounded-xl p-3 mb-3">
+              <div className="flex items-center justify-between text-[10.5px] text-slate-500 mb-2">
+                <span className="font-bold text-slate-700">Tren Kunjungan 7 Hari</span>
+                <span className="font-mono">Avg: {analyticsMetrics.avgSessionDuration}</span>
+              </div>
+              {trendPoints.length === 0 ? (
+                <p className="text-[11px] text-slate-400 text-center py-4 m-0">
+                  Belum ada data tren kunjungan.
+                </p>
+              ) : (
+                <div className="grid grid-cols-7 gap-1.5 items-end h-20 pt-2">
+                  {trendPoints.map((point) => {
+                    const heightPct =
+                      point.pageviews > 0
+                        ? Math.max(14, Math.round((point.pageviews / maxTrendViews) * 100))
+                        : 6;
+                    return (
+                      <div
+                        key={point.date}
+                        className="flex flex-col items-center gap-1 h-full justify-end min-w-0 group"
+                        title={`${point.date}: ${point.pageviews} pageviews • ${point.visitors} visitors`}
+                      >
+                        <div className="w-full flex-1 flex items-end justify-center">
+                          <div
+                            className={`w-full max-w-[26px] rounded-t-md transition-all duration-500 ${
+                              point.pageviews > 0
+                                ? 'bg-gradient-to-t from-sky-600 to-sky-300 group-hover:from-sky-500 group-hover:to-cyan-300'
+                                : 'bg-slate-200'
+                            }`}
+                            style={{ height: `${heightPct}%` }}
+                          />
+                        </div>
+                        <span className="text-[9.5px] font-mono text-slate-400 truncate w-full text-center">
+                          {point.date.split(' ')[0]}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Top 3 Pages */}
+            <div className="space-y-2">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 m-0">
+                Top 3 Halaman Terpopuler
+              </p>
+              {topPages.length === 0 ? (
+                <p className="text-xs text-slate-400 m-0 py-2">
+                  Belum ada statistik halaman populer.
+                </p>
+              ) : (
+                topPages.map((page) => (
+                  <div key={page.path} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-slate-700 truncate">{page.path}</span>
+                      <span className="font-mono font-bold text-sky-700 shrink-0">
+                        {page.views} ({page.percentage}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-sky-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-1.5 rounded-full bg-gradient-to-r from-sky-500 to-cyan-400"
+                        style={{ width: `${Math.max(4, Math.min(100, page.percentage))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
-          <div className="text-[11px] sm:text-xs text-slate-600 bg-blue-50/60 border border-blue-100 p-2.5 sm:p-3 rounded-xl flex items-center justify-between flex-wrap gap-2">
+          <div className="mt-3 text-[11px] text-slate-600 bg-sky-50/70 border border-sky-200/70 p-2.5 rounded-xl flex items-center justify-between flex-wrap gap-2">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0" />
+              <StatusDot color="bg-emerald-500" pingColor="bg-emerald-400" ping />
               Status GA4: <strong className="text-emerald-700">Aktif &amp; Merekam</strong>
             </span>
-            <span className="text-[10.5px] sm:text-[11px] text-slate-400 font-mono">Sync: Tiap 60s</span>
+            <span className="text-[10.5px] text-slate-500 font-mono">Sinkron: Manual</span>
           </div>
         </div>
 
-        {/* Website Activity Logs Stream */}
+        {/* Website Activity Logs + Level Breakdown */}
         <div className="analytics-card flex flex-col justify-between">
           <div>
             <div className="analytics-card-title flex-wrap gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0 border border-cyan-200/60">
                   <ScrollText size={16} />
                 </div>
                 <span className="font-bold text-sm sm:text-base leading-snug">
-                  Aktivitas Terbaru Website
+                  Aktivitas &amp; Breakdown Log
                 </span>
               </div>
               <Link
                 to={`/${ADMIN_PATH}/logs`}
-                className="text-[11px] sm:text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 whitespace-nowrap"
+                className="text-[11px] sm:text-xs bg-sky-50 text-sky-700 hover:bg-sky-500 hover:text-white border border-sky-200 font-bold inline-flex items-center gap-1 px-3 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-colors"
               >
-                Semua Log <ArrowRight size={12} />
+                Semua ({logStats.total.toLocaleString('id-ID')}) <ArrowRight size={12} />
               </Link>
+            </div>
+
+            {/* 4 Level Breakdown Pills */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              <div className="bg-sky-50/80 border border-sky-200/70 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 uppercase">
+                  <Info size={11} /> Info
+                </span>
+                <span className="font-extrabold text-sm text-sky-900 font-mono">
+                  {logStats.info.toLocaleString('id-ID')}
+                </span>
+              </div>
+              <div className="bg-emerald-50/80 border border-emerald-200/70 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 uppercase">
+                  <CheckCircle2 size={11} /> OK
+                </span>
+                <span className="font-extrabold text-sm text-emerald-900 font-mono">
+                  {logStats.success.toLocaleString('id-ID')}
+                </span>
+              </div>
+              <div className="bg-amber-50/80 border border-amber-200/70 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 uppercase">
+                  <AlertTriangle size={11} /> Warn
+                </span>
+                <span className="font-extrabold text-sm text-amber-900 font-mono">
+                  {logStats.warning.toLocaleString('id-ID')}
+                </span>
+              </div>
+              <div className="bg-rose-50/80 border border-rose-200/70 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5 min-w-0">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 uppercase">
+                  <AlertCircle size={11} /> Err
+                </span>
+                <span className="font-extrabold text-sm text-rose-900 font-mono">
+                  {logStats.error.toLocaleString('id-ID')}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">
               {loading ? (
-                Array.from({ length: 4 }).map((_, i) => (
+                Array.from({ length: 5 }).map((_, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 animate-pulse"
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-sky-50/50 border border-sky-100 animate-pulse"
                   >
-                    <div className="h-5 w-14 rounded-md bg-slate-200 shrink-0" />
+                    <div className="h-5 w-14 rounded-md bg-sky-100 shrink-0" />
                     <div className="flex-1 space-y-1.5">
-                      <div className="h-3.5 w-3/4 rounded bg-slate-200" />
-                      <div className="h-2.5 w-1/2 rounded bg-slate-100" />
+                      <div className="h-3.5 w-3/4 rounded bg-sky-100" />
+                      <div className="h-2.5 w-1/2 rounded bg-sky-50" />
                     </div>
                   </div>
                 ))
@@ -509,17 +848,17 @@ export default function AdminDashboard() {
                 recentLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="flex items-start gap-2.5 text-xs p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/60 hover:bg-slate-100/80 transition-colors"
+                    className="flex items-start gap-2.5 text-xs p-2.5 rounded-xl bg-[#f7fbff] border border-[#dcebfa] hover:bg-white transition-colors"
                   >
                     <span
                       className={`px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wide shrink-0 ${
                         log.level === 'SUCCESS'
                           ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
                           : log.level === 'WARNING'
-                          ? 'bg-amber-100 text-amber-700 border border-amber-200'
-                          : log.level === 'ERROR'
-                          ? 'bg-rose-100 text-rose-700 border border-rose-200'
-                          : 'bg-blue-100 text-blue-700 border border-blue-200'
+                            ? 'bg-amber-100 text-amber-700 border border-amber-200'
+                            : log.level === 'ERROR'
+                              ? 'bg-rose-100 text-rose-700 border border-rose-200'
+                              : 'bg-sky-100 text-sky-700 border border-sky-200'
                       }`}
                     >
                       {log.level}
@@ -536,21 +875,35 @@ export default function AdminDashboard() {
               )}
             </div>
           </div>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 gap-2 flex-wrap">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <StatusDot
+                color={logSource === 'database' ? 'bg-emerald-500' : 'bg-amber-500'}
+                ping={logSource === 'database'}
+              />
+              Sumber:{' '}
+              <strong className={logSource === 'database' ? 'text-emerald-700' : 'text-amber-700'}>
+                {logSource === 'database' ? 'Supabase Live' : 'Local Cache'}
+              </strong>
+            </span>
+            <span className="text-[10.5px] font-mono text-slate-400">Unlimited Retention</span>
+          </div>
         </div>
       </div>
 
-      {/* 5. Kapasitas Database & Cloud Storage (Supabase) */}
+      {/* 5. Kapasitas Database (SEMUA Tabel) & Cloud Storage (SEMUA Bucket) */}
       <div className="analytics-grid-2">
         {/* Database Usage Card */}
         <div className="analytics-card flex flex-col justify-between">
           <div>
             <div className="analytics-card-title flex-wrap gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200/60">
                   <Database size={16} />
                 </div>
                 <span className="font-bold text-sm sm:text-base leading-snug">
-                  Kapasitas Database (Postgres)
+                  Semua Tabel Database (Postgres)
                 </span>
               </div>
               <span className="text-[10.5px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">
@@ -560,11 +913,11 @@ export default function AdminDashboard() {
 
             {usageLoading && !usage ? (
               <div className="space-y-3 py-2 animate-pulse">
-                <div className="h-7 w-32 rounded-lg bg-slate-200" />
-                <div className="h-2.5 w-full rounded-full bg-slate-100" />
+                <div className="h-7 w-32 rounded-lg bg-sky-100" />
+                <div className="h-2.5 w-full rounded-full bg-sky-50" />
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="h-12 rounded-xl bg-slate-100" />
-                  <div className="h-12 rounded-xl bg-slate-100" />
+                  <div className="h-14 rounded-xl bg-sky-50" />
+                  <div className="h-14 rounded-xl bg-sky-50" />
                 </div>
               </div>
             ) : (
@@ -585,7 +938,7 @@ export default function AdminDashboard() {
 
                 <div className="w-full bg-slate-100 rounded-full h-2.5 mb-3 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2.5 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-700"
                     style={{
                       width: `${Math.min(
                         100,
@@ -595,25 +948,42 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  {(usage?.tables ?? []).slice(0, 4).map((tbl) => (
-                    <div
-                      key={tbl.table}
-                      className="bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-mono font-bold text-slate-700 truncate m-0">
-                          {tbl.table}
-                        </p>
-                        <p className="text-[10px] text-slate-400 m-0">
-                          {tbl.rows.toLocaleString('id-ID')} baris
-                        </p>
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-800 shrink-0">
-                        {formatBytes(tbl.bytes)}
-                      </span>
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {(usage?.tables ?? []).length === 0 ? (
+                    <p className="text-xs text-slate-400 col-span-2 py-4 text-center m-0">
+                      Tidak ada statistik tabel tersedia.
+                    </p>
+                  ) : (
+                    (usage?.tables ?? []).map((tbl) => {
+                      const sharePct = Math.max(4, Math.round((tbl.bytes / maxTableBytes) * 100));
+                      return (
+                        <div
+                          key={tbl.table}
+                          className="bg-[#f7fbff] border border-[#dcebfa] rounded-xl px-3 py-2 min-w-0 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-mono font-bold text-slate-800 truncate m-0">
+                                {tbl.table}
+                              </p>
+                              <p className="text-[10px] text-slate-400 m-0">
+                                {tbl.rows.toLocaleString('id-ID')} baris
+                              </p>
+                            </div>
+                            <span className="text-[11px] font-bold text-emerald-700 shrink-0 font-mono">
+                              {formatBytes(tbl.bytes)}
+                            </span>
+                          </div>
+                          <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
+                            <div
+                              className="h-1 rounded-full bg-gradient-to-r from-emerald-500 to-sky-400"
+                              style={{ width: `${sharePct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </>
             )}
@@ -631,7 +1001,7 @@ export default function AdminDashboard() {
               type="button"
               onClick={fetchUsageData}
               disabled={usageLoading}
-              className="text-blue-600 hover:underline font-semibold inline-flex items-center gap-1"
+              className="text-sky-600 hover:underline font-semibold inline-flex items-center gap-1"
             >
               <RefreshCw size={11} className={usageLoading ? 'spin' : ''} />
               Hitung Ulang
@@ -644,26 +1014,25 @@ export default function AdminDashboard() {
           <div>
             <div className="analytics-card-title flex-wrap gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-200/60">
                   <HardDrive size={16} />
                 </div>
                 <span className="font-bold text-sm sm:text-base leading-snug">
-                  Kapasitas Cloud Storage
+                  Semua Bucket Cloud Storage
                 </span>
               </div>
-              <span className="text-[10.5px] sm:text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200 shrink-0">
+              <span className="text-[10.5px] sm:text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200 shrink-0">
                 {usage?.totalFiles ?? 0} File Aktif
               </span>
             </div>
 
             {usageLoading && !usage ? (
               <div className="space-y-3 py-2 animate-pulse">
-                <div className="h-7 w-32 rounded-lg bg-slate-200" />
-                <div className="h-2.5 w-full rounded-full bg-slate-100" />
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="h-12 rounded-xl bg-slate-100" />
-                  <div className="h-12 rounded-xl bg-slate-100" />
-                  <div className="h-12 rounded-xl bg-slate-100" />
+                <div className="h-7 w-32 rounded-lg bg-sky-100" />
+                <div className="h-2.5 w-full rounded-full bg-sky-50" />
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="h-14 rounded-xl bg-sky-50" />
+                  <div className="h-14 rounded-xl bg-sky-50" />
                 </div>
               </div>
             ) : (
@@ -677,14 +1046,14 @@ export default function AdminDashboard() {
                       / {formatBytes(usage?.storageLimitBytes ?? 1024 * 1024 * 1024)}
                     </span>
                   </div>
-                  <span className="text-xs font-mono font-bold text-blue-700">
+                  <span className="text-xs font-mono font-bold text-sky-700">
                     {storageUsagePct.toFixed(3)}%
                   </span>
                 </div>
 
                 <div className="w-full bg-slate-100 rounded-full h-2.5 mb-3 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-blue-600 to-sky-400 h-2.5 rounded-full transition-all duration-700"
+                    className="bg-gradient-to-r from-sky-600 to-cyan-400 h-2.5 rounded-full transition-all duration-700"
                     style={{
                       width: `${Math.min(
                         100,
@@ -694,23 +1063,42 @@ export default function AdminDashboard() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {(usage?.buckets ?? []).map((b) => (
-                    <div
-                      key={b.bucket}
-                      className="bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-w-0"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-mono font-bold text-slate-700 truncate m-0">
-                          /{b.bucket}
-                        </p>
-                        <p className="text-[10px] text-slate-400 m-0">{b.files} file</p>
-                      </div>
-                      <span className="text-[11px] font-bold text-slate-800 shrink-0">
-                        {formatBytes(b.bytes)}
-                      </span>
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {(usage?.buckets ?? []).length === 0 ? (
+                    <p className="text-xs text-slate-400 col-span-2 py-4 text-center m-0">
+                      Tidak ada bucket storage terdeteksi.
+                    </p>
+                  ) : (
+                    (usage?.buckets ?? []).map((b) => {
+                      const sharePct = Math.max(4, Math.round((b.bytes / maxBucketBytes) * 100));
+                      return (
+                        <div
+                          key={b.bucket}
+                          className="bg-[#f7fbff] border border-[#dcebfa] rounded-xl px-3 py-2 min-w-0 space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-mono font-bold text-slate-800 truncate m-0">
+                                /{b.bucket}
+                              </p>
+                              <p className="text-[10px] text-slate-400 m-0">
+                                {b.files.toLocaleString('id-ID')} file
+                              </p>
+                            </div>
+                            <span className="text-[11px] font-bold text-sky-700 shrink-0 font-mono">
+                              {formatBytes(b.bytes)}
+                            </span>
+                          </div>
+                          <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
+                            <div
+                              className="h-1 rounded-full bg-gradient-to-r from-sky-500 to-cyan-400"
+                              style={{ width: `${sharePct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </>
             )}
@@ -733,63 +1121,19 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* 6. Admin Quick Scratchpad */}
-      <div className="analytics-card flex flex-col justify-between">
-        <div>
-          <div className="analytics-card-title flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <StickyNote size={17} />
-              </div>
-              <span className="font-bold text-sm sm:text-base">Admin Quick Scratchpad</span>
-            </div>
-            <div className="flex items-center gap-2">
-              {scratchpadSaved && (
-                <span className="text-[11px] text-emerald-600 font-bold flex items-center gap-1 animate-pulse">
-                  <Check size={12} /> Tersimpan
-                </span>
-              )}
-              <span className="text-[11px] text-slate-400 font-mono">
-                {scratchpad.length} karakter
-              </span>
-            </div>
-          </div>
-
-          <textarea
-            value={scratchpad}
-            onChange={(e) => handleScratchpadChange(e.target.value)}
-            placeholder="Catatan cepat admin (tersimpan otomatis di browser lokal)&#10;• Tambahkan screenshot project terbaru&#10;• Balas pesan guestbook yang masuk&#10;• Perbarui link sertifikat"
-            className="form-textarea min-h-[110px] text-xs font-sans text-slate-800 leading-relaxed bg-amber-50/20 border-amber-200/80 focus:border-amber-400 focus:bg-white"
-          />
-        </div>
-
-        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 gap-2">
-          <span>Tersimpan lokal di perangkat Anda.</span>
-          {scratchpad && (
-            <button
-              type="button"
-              onClick={() => handleScratchpadChange('')}
-              className="text-rose-600 hover:text-rose-800 font-bold underline"
-            >
-              Hapus Catatan
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 7. Status Operasional Website & Arsitektur Layanan */}
+      {/* 6. Status Operasional Website & Arsitektur Layanan */}
       <div className="dashboard-info space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h3 className="section-title !mb-0">Status Website &amp; Arsitektur Layanan</h3>
           <Link
             to={`/${ADMIN_PATH}/maintenance`}
-            className="text-[11px] sm:text-xs text-blue-600 font-bold hover:underline inline-flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg shrink-0 whitespace-nowrap"
+            className="text-[11px] sm:text-xs bg-sky-50 text-sky-700 hover:bg-sky-500 hover:text-white border border-sky-200 font-bold inline-flex items-center gap-1 px-3 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-colors"
           >
             Kelola Maintenance <ArrowRight size={12} />
           </Link>
         </div>
 
-        {/* Status Operasional Website Banner (Normal vs Maintenance) */}
+        {/* Status Operasional Website Banner */}
         <div
           className={`p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             maintenanceLoading
@@ -822,21 +1166,18 @@ export default function AdminDashboard() {
                 </p>
                 {!maintenanceLoading && (
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${
                       maintenanceSettings.is_enabled
                         ? 'bg-amber-200/80 text-amber-900'
                         : 'bg-emerald-200/70 text-emerald-900'
                     }`}
                   >
-                    {maintenanceSettings.is_enabled ? (
-                      <>
-                        <Wrench size={10} /> Maintenance Aktif
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 size={10} /> Operasional Normal
-                      </>
-                    )}
+                    <StatusDot
+                      color={maintenanceSettings.is_enabled ? 'bg-amber-600' : 'bg-emerald-600'}
+                      pingColor={maintenanceSettings.is_enabled ? 'bg-amber-500' : 'bg-emerald-500'}
+                      ping
+                    />
+                    {maintenanceSettings.is_enabled ? 'Maintenance Aktif' : 'Operasional Normal'}
                   </span>
                 )}
               </div>
@@ -859,7 +1200,7 @@ export default function AdminDashboard() {
             className={`text-[11px] sm:text-xs font-bold px-3.5 py-2 rounded-xl border transition-all inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               maintenanceSettings.is_enabled
                 ? 'bg-amber-600 hover:bg-amber-700 text-white border-amber-700'
-                : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
+                : 'bg-white hover:bg-sky-50 text-sky-700 border-sky-200'
             }`}
           >
             <Wrench size={13} />
@@ -867,10 +1208,62 @@ export default function AdminDashboard() {
           </Link>
         </div>
 
-        {/* Status Arsitektur Cloud (4 Tile Sejajar) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-          <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        {/* Status 6 Layanan & Domain */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          <a
+            href="https://mrakha.my.id"
+            target="_blank"
+            rel="noreferrer"
+            className="bg-[#f7fbff] hover:bg-white p-3 sm:p-3.5 rounded-xl border border-[#dcebfa] flex items-center gap-2.5 sm:gap-3 min-w-0 transition-colors"
+          >
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-200/60">
+              <Globe size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase m-0 truncate">
+                Web Utama
+              </p>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1.5 m-0 truncate">
+                <StatusDot
+                  color={maintenanceSettings.is_enabled ? 'bg-amber-500' : 'bg-emerald-500'}
+                  pingColor={maintenanceSettings.is_enabled ? 'bg-amber-400' : 'bg-emerald-400'}
+                  ping
+                />
+                <span className="truncate">
+                  mrakha.my.id • {maintenanceSettings.is_enabled ? 'Maintenance' : 'Online'}
+                </span>
+              </p>
+            </div>
+          </a>
+
+          <a
+            href="https://bio.mrakha.my.id"
+            target="_blank"
+            rel="noreferrer"
+            className="bg-[#f7fbff] hover:bg-white p-3 sm:p-3.5 rounded-xl border border-[#dcebfa] flex items-center gap-2.5 sm:gap-3 min-w-0 transition-colors"
+          >
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0 border border-cyan-200/60">
+              <Link2 size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] sm:text-[11px] text-slate-400 font-semibold uppercase m-0 truncate">
+                Bio Link Hub
+              </p>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1.5 m-0 truncate">
+                <StatusDot
+                  color={isBioLocked ? 'bg-amber-500' : 'bg-emerald-500'}
+                  pingColor={isBioLocked ? 'bg-amber-400' : 'bg-emerald-400'}
+                  ping
+                />
+                <span className="truncate">
+                  bio.mrakha.my.id • {isBioLocked ? 'Dikunci' : 'Online'}
+                </span>
+              </p>
+            </div>
+          </a>
+
+          <div className="bg-[#f7fbff] p-3 sm:p-3.5 rounded-xl border border-[#dcebfa] flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200/60">
               <Database size={16} />
             </div>
             <div className="min-w-0">
@@ -878,7 +1271,7 @@ export default function AdminDashboard() {
                 Database
               </p>
               <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1.5 m-0 truncate">
-                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <StatusDot color="bg-emerald-500" pingColor="bg-emerald-400" ping />
                 <span className="truncate">
                   {usage ? formatBytes(usage.dbBytes) : 'Supabase DB'}
                 </span>
@@ -886,8 +1279,8 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="bg-[#f7fbff] p-3 sm:p-3.5 rounded-xl border border-[#dcebfa] flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200/60">
               <HardDrive size={16} />
             </div>
             <div className="min-w-0">
@@ -895,16 +1288,16 @@ export default function AdminDashboard() {
                 Cloud Storage
               </p>
               <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1.5 m-0 truncate">
-                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-blue-500 shrink-0" />
+                <StatusDot color="bg-blue-500" />
                 <span className="truncate">
-                  {usage ? formatBytes(usage.storageBytes) : 'CV & Assets'}
+                  {usage ? `${formatBytes(usage.storageBytes)} • ${usage.totalFiles} file` : 'CV & Assets'}
                 </span>
               </p>
             </div>
           </div>
 
-          <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+          <div className="bg-[#f7fbff] p-3 sm:p-3.5 rounded-xl border border-[#dcebfa] flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-200/60">
               <Shield size={16} />
             </div>
             <div className="min-w-0">
@@ -912,14 +1305,14 @@ export default function AdminDashboard() {
                 Autentikasi
               </p>
               <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1.5 m-0 truncate">
-                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-indigo-500 shrink-0" />
-                <span className="truncate">JWT Active</span>
+                <StatusDot color="bg-sky-500" />
+                <span className="truncate">PIN + JWT Active</span>
               </p>
             </div>
           </div>
 
-          <div className="bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/80 flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+          <div className="bg-[#f7fbff] p-3 sm:p-3.5 rounded-xl border border-[#dcebfa] flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0 border border-cyan-200/60">
               <Activity size={16} />
             </div>
             <div className="min-w-0">
@@ -927,8 +1320,14 @@ export default function AdminDashboard() {
                 Telemetri
               </p>
               <p className="text-[11px] sm:text-xs font-bold text-slate-900 flex items-center gap-1.5 m-0 truncate">
-                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-cyan-500 shrink-0" />
-                <span className="truncate">GA4 + Logs</span>
+                <StatusDot
+                  color={logStats.error > 0 ? 'bg-rose-500' : 'bg-cyan-500'}
+                  pingColor="bg-rose-400"
+                  ping={logStats.error > 0}
+                />
+                <span className="truncate">
+                  GA4 + {logStats.total.toLocaleString('id-ID')} Logs
+                </span>
               </p>
             </div>
           </div>

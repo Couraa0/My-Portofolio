@@ -15,7 +15,7 @@ import { useLocation } from "react-router-dom";
 import { initGA, trackPageView } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
 import { ADMIN_PATH } from "./lib/supabase";
-import { initGlobalErrorMonitoring, reportWebsiteError } from "@/lib/alerts";
+import { initGlobalErrorMonitoring } from "@/lib/alerts";
 import { useMaintenance } from "@/hooks/useMaintenance";
 import {
   PortfolioPageSkeleton,
@@ -49,6 +49,7 @@ const AdminExperience = lazy(() => import("./pages/admin/AdminExperience"));
 const AdminCompetitions = lazy(() => import("./pages/admin/AdminCompetitions"));
 const AdminEducation = lazy(() => import("./pages/admin/AdminEducation"));
 const AdminGuestbook = lazy(() => import("./pages/admin/AdminGuestbook"));
+const AdminMessages = lazy(() => import("./pages/admin/AdminMessages"));
 const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
 const AdminCV = lazy(() => import("./pages/admin/AdminCV"));
 const AdminSocialFeed = lazy(() => import("./pages/admin/AdminSocialFeed"));
@@ -69,7 +70,9 @@ const PageLoader = () => {
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
-      void reportWebsiteError(`Query:${String(query.queryKey?.[0] || 'unknown')}`, error);
+      if (import.meta.env.DEV) {
+        console.warn(`[Query:${String(query.queryKey?.[0] || 'unknown')}]`, error);
+      }
     },
   }),
 });
@@ -177,6 +180,7 @@ const App = () => (
                             <Route path="competitions" element={<AdminCompetitions />} />
                             <Route path="education" element={<AdminEducation />} />
                             <Route path="guestbook" element={<AdminGuestbook />} />
+                            <Route path="messages" element={<AdminMessages />} />
                             <Route path="cv" element={<AdminCV />} />
                             <Route path="social-feed" element={<AdminSocialFeed />} />
                           </Route>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mail, Instagram, Linkedin, Github, ExternalLink, Terminal, ShieldAlert, Cpu, Loader2, MessageSquare } from "lucide-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +11,7 @@ import { toast } from "sonner";
 import GuestbookFeed from "@/components/sections/GuestbookFeed";
 import { motion } from "framer-motion";
 import { logActivity } from "@/lib/logger";
+import { createContactMessage } from "@/lib/supabase";
 
 const Contact = () => {
   const { t } = useTranslation();
@@ -81,7 +83,7 @@ const Contact = () => {
     },
   ];
 
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [status, setStatus] = useState("idle");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -103,6 +105,23 @@ const Contact = () => {
     const loadingToast = toast.loading(t("Sending...") || "Mengirim pesan Anda...");
 
     try {
+      const cleanPhone = form.phone.trim();
+      const emailMessage = cleanPhone
+        ? `${form.message}\n\n---\nNo. Telepon / WA: ${cleanPhone}`
+        : form.message;
+
+      // Save to Supabase inbox (non-blocking so EmailJS still succeeds even before SQL migration)
+      const savePromise = createContactMessage({
+        name: form.name,
+        email: form.email,
+        phone: cleanPhone || null,
+        subject: form.subject || null,
+        message: form.message,
+      }).catch((dbErr) => {
+        console.warn("Contact message DB save skipped:", dbErr);
+        return null;
+      });
+
       await emailjs.send(
         EMAILJS_CONFIG.serviceId,
         EMAILJS_CONFIG.templateId,
@@ -114,16 +133,19 @@ const Contact = () => {
           from_email: form.email,
           user_email: form.email,
           email: form.email,
+          phone: cleanPhone || "-",
           reply_to: form.email,
           subject: form.subject
             ? `New message: ${form.subject}`
             : "New message from your portfolio",
-          message: form.message,
+          message: emailMessage,
         },
         {
           publicKey: EMAILJS_CONFIG.publicKey,
         }
       );
+
+      await savePromise;
 
       markSent();
       setStatus("success");
@@ -132,11 +154,11 @@ const Contact = () => {
         category: 'FORM',
         level: 'SUCCESS',
         action: 'Pengiriman Formulir Kontak',
-        details: `Pengirim: ${form.name} (${form.email}) | Subjek: ${form.subject || 'Tanpa Subjek'}`,
+        details: `Pengirim: ${form.name} (${form.email})${cleanPhone ? ` | Telp: ${cleanPhone}` : ''} | Subjek: ${form.subject || 'Tanpa Subjek'}`,
         page_url: window.location.pathname,
       });
 
-      setForm({ name: "", email: "", subject: "", message: "" });
+      setForm({ name: "", email: "", phone: "", subject: "", message: "" });
       toast.dismiss(loadingToast);
       toast.success(t("Success!") || "Terkirim!", {
         description: t("Success Desc") || "Pesan Anda telah berhasil dikirim ke email saya.",
@@ -165,29 +187,15 @@ const Contact = () => {
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
 
         {/* Header */}
-        <AnimatedSection>
-          <div className="mb-10 pb-6 border-b border-border/60 relative">
-            <h2 className="font-heading text-2xl md:text-3xl font-bold flex items-center gap-3 mb-3 text-foreground">
-              <Mail size={28} className="text-blue-500" />
-              {t("Contact")}
-            </h2>
-            <p className="text-muted-foreground text-sm max-w-2xl">
-              {t("Contact Subtitle")}
-            </p>
-
-            {/* Coura Love mascot - love pose near contact */}
-            <motion.img
-              src="/Coura- Love.webp"
-              alt="Coura mascot showing love"
-              className="absolute -right-2 sm:right-0 -top-6 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              draggable={false}
-            />
-          </div>
-        </AnimatedSection>
+        <SectionHeader
+          icon={<Mail size={22} />}
+          title={t("Contact")}
+          subtitle={t("Contact Subtitle")}
+          mascotSrc="/Coura- Love.webp"
+          mascotAlt="Coura mascot showing love"
+          accentGradient="from-sky-500 to-indigo-600"
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Console split view */}
         <div className="grid lg:grid-cols-12 gap-8 max-w-6xl mx-auto items-stretch">
@@ -331,6 +339,31 @@ const Contact = () => {
                           placeholder={t("Email placeholder") || "Email"}
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          className="bg-card pl-6 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 h-11 rounded-xl transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50"
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">";</span>
+                      </div>
+                    </div>
+
+                    {/* Phone / WhatsApp field (optional) */}
+                    <div className="space-y-1.5">
+                      <label htmlFor="user_phone" className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold flex items-center gap-2">
+                        <span>const senderPhone =</span>
+                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                          optional
+                        </span>
+                      </label>
+                      <div className="relative group/input">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">"</span>
+                        <Input
+                          id="user_phone"
+                          name="user_phone"
+                          type="tel"
+                          autoComplete="tel"
+                          aria-label={t("Phone placeholder") || "Phone / WhatsApp (Optional)"}
+                          placeholder={t("Phone placeholder") || "Phone / WhatsApp (Optional)"}
+                          value={form.phone}
+                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
                           className="bg-card pl-6 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 h-11 rounded-xl transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">";</span>

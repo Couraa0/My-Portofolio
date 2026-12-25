@@ -156,21 +156,21 @@ export default function AdminSocialFeed() {
 
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-cyan">
-              <Share2 size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                <span>Social Feed Manager</span>
-                <span className="count-badge">{posts.length} Post</span>
-              </h2>
-              <p className="page-hero-desc">
-                Kelola embed LinkedIn & Instagram portofolio.
-              </p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{posts.length} Post</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                {linkedInCount} LinkedIn
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                {instagramCount} Instagram
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                {posts.filter((p) => p.active !== false).length} Aktif
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -179,56 +179,56 @@ export default function AdminSocialFeed() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar / Filters */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Cari label atau URL embed post..."
-          />
+        {/* Embedded Toolbar / Filters */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Cari label atau URL embed post..."
+            />
 
-          <AdminFilterTabs
-            activeId={filterPlatform}
-            onChange={(id) => setFilterPlatform(id as 'all' | 'linkedin' | 'instagram')}
-            items={[
-              {
-                id: 'linkedin',
-                label: 'LinkedIn',
-                count: linkedInCount,
-                icon: <Linkedin size={13} />,
-                tone: 'blue',
-              },
-              {
-                id: 'instagram',
-                label: 'Instagram',
-                count: instagramCount,
-                icon: <Instagram size={13} />,
-                tone: 'instagram',
-              },
-              {
-                id: 'all',
-                label: 'Semua',
-                count: posts.length,
-                tone: 'slate',
-                spanFull: true,
-              },
-            ]}
+            <AdminFilterTabs
+              activeId={filterPlatform}
+              onChange={(id) => setFilterPlatform(id as 'all' | 'linkedin' | 'instagram')}
+              items={[
+                {
+                  id: 'linkedin',
+                  label: 'LinkedIn',
+                  count: linkedInCount,
+                  icon: <Linkedin size={13} />,
+                  tone: 'blue',
+                },
+                {
+                  id: 'instagram',
+                  label: 'Instagram',
+                  count: instagramCount,
+                  icon: <Instagram size={13} />,
+                  tone: 'instagram',
+                },
+                {
+                  id: 'all',
+                  label: 'Semua',
+                  count: posts.length,
+                  tone: 'slate',
+                  spanFull: true,
+                },
+              ]}
+            />
+          </div>
+
+          <AdminFilterMeta
+            shownCount={filtered.length}
+            totalCount={posts.length}
+            itemLabel="postingan"
+            hasActiveFilter={Boolean(search.trim() || filterPlatform !== 'all')}
+            onReset={() => {
+              setSearch('');
+              setFilterPlatform('all');
+            }}
           />
         </div>
-
-        <AdminFilterMeta
-          shownCount={filtered.length}
-          totalCount={posts.length}
-          itemLabel="postingan"
-          hasActiveFilter={Boolean(search.trim() || filterPlatform !== 'all')}
-          onReset={() => {
-            setSearch('');
-            setFilterPlatform('all');
-          }}
-        />
       </div>
 
       {error && !showModal && (

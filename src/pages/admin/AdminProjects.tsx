@@ -10,6 +10,11 @@ import {
   AdminFilterMeta,
 } from '@/components/admin/AdminFilterBar';
 import {
+  AdminPageSizeControl,
+  AdminPaginationBar,
+  useAdminPagination,
+} from '@/components/admin/AdminPagination';
+import {
   getProjects, createProject, updateProject, deleteProject,
   uploadImage, Project, getProjectCategories, ProjectCategory, ADMIN_PATH
 } from '@/lib/supabase';
@@ -269,21 +274,29 @@ export default function AdminProjects() {
     return matchSearch && matchCategory && matchFeatured;
   });
 
+  const pagination = useAdminPagination(
+    filtered,
+    10,
+    `${search}|${categoryFilter}|${featuredFilter}`
+  );
+
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card (Meta, Actions & Filters) */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-blue">
-              <FolderOpen size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Projects
-                <span className="count-badge">{projects.length}</span>
-              </h2>
-              <p className="page-hero-desc">Kelola semua project yang tampil di portfolio</p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{projects.length} Project</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                {projects.filter((p) => p.featured).length} Featured
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                {categories.length} Kategori
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                bucket: /projects
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -295,10 +308,9 @@ export default function AdminProjects() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar */}
-      <div className="page-toolbar">
+        {/* Embedded Toolbar */}
+        <div className="page-toolbar">
         <div className="admin-filter-row">
           <AdminSearchInput
             value={search}
@@ -332,6 +344,12 @@ export default function AdminProjects() {
               ]}
             />
           </div>
+
+          <AdminPageSizeControl
+            pageSize={pagination.pageSize}
+            onPageSizeChange={pagination.setPageSize}
+            itemLabel="project"
+          />
         </div>
 
         <AdminFilterMeta
@@ -347,6 +365,7 @@ export default function AdminProjects() {
             setFeaturedFilter('ALL');
           }}
         />
+        </div>
       </div>
 
       {/* Table & Mobile Cards */}
@@ -361,7 +380,7 @@ export default function AdminProjects() {
                 Belum ada data project
               </div>
             ) : (
-              filtered.map((project) => (
+              pagination.paginatedItems.map((project) => (
                 <div key={project.id} className="admin-mobile-card space-y-3">
                   <div className="flex items-start gap-3">
                     {project.image_url ? (
@@ -465,7 +484,7 @@ export default function AdminProjects() {
                     <td colSpan={8} className="table-empty">Belum ada data project</td>
                   </tr>
                 ) : (
-                  filtered.map((project) => (
+                  pagination.paginatedItems.map((project) => (
                     <tr key={project.id} className="table-row">
                       <td>
                         {project.image_url ? (
@@ -553,6 +572,16 @@ export default function AdminProjects() {
               </tbody>
             </table>
           </div>
+
+          <AdminPaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            itemLabel="project"
+            onPageChange={pagination.setCurrentPage}
+          />
         </>
       )}
 
@@ -674,7 +703,7 @@ export default function AdminProjects() {
                     <span>Color</span>
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 capitalize">
                       <span
-                        className="inline-block w-2.5 h-2.5 rounded-full"
+                        className="inline-block w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-slate-900/15"
                         style={{ backgroundColor: COLOR_META[form.color]?.hex || '#8b5cf6' }}
                       />
                       {COLOR_META[form.color]?.label || form.color}

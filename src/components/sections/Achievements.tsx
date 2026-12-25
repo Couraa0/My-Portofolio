@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, type Dispatch, type SetStateAction } from
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { Search, ExternalLink, QrCode, ChevronLeft, ChevronRight, Award, CheckCircle2, X, Trophy, Medal, ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SplitDeckSkeleton } from "@/components/skeletons/PageSkeletons";
@@ -139,30 +140,15 @@ export default function Achievements() {
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         
         {/* Title */}
-        <AnimatedSection>
-          <div className="mb-10 pb-6 border-b border-border/60 relative">
-            <h2 className="font-heading text-2xl md:text-3xl font-bold flex items-center gap-3 mb-3 text-foreground">
-              <Award size={28} className="text-blue-500" />
-              {t("Achievements Title Part2") || "Achievements"}
-            </h2>
-            <p className="text-muted-foreground text-sm max-w-2xl">
-              {t("Achievements Subtitle")}
-            </p>
-
-            {/* Coura mascot - standing proud near achievements */}
-            <motion.img
-              src="/Coura.webp"
-              alt="Coura mascot"
-              className="absolute -right-2 sm:right-0 -top-6 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-              loading="lazy"
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              draggable={false}
-            />
-          </div>
-        </AnimatedSection>
+        <SectionHeader
+          icon={<Award size={22} />}
+          title={t("Achievements Title Part2") || "Achievements"}
+          subtitle={t("Achievements Subtitle")}
+          mascotSrc="/Coura.webp"
+          mascotAlt="Coura mascot"
+          accentGradient="from-amber-500 to-orange-500"
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Dynamic Stats Counter Bar for All Categories */}
         {!loading && !error && achievementsData.length > 0 && (

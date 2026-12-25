@@ -134,7 +134,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
           scrolled ? "pt-2 sm:pt-2.5" : "pt-3 sm:pt-4"
         }`}
       >
-        <div className="container mx-auto px-4 sm:px-6 max-w-6xl pointer-events-auto relative">
+        <div className="container mx-auto px-4 sm:px-6 max-w-7xl pointer-events-auto relative">
           {/* Floating Glass Capsule */}
           <nav
             aria-label="Main navigation"

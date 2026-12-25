@@ -53,7 +53,7 @@ function ReorderCardItem<T extends ReorderableBase>({
           style={{ touchAction: "none" }}
           aria-label="Geser untuk mengubah urutan"
           title="Tahan & geser atas/bawah untuk atur urutan"
-          className="absolute top-3 right-3 z-10 flex items-center justify-center w-8 h-8 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-400 hover:text-blue-600 cursor-grab active:cursor-grabbing transition-colors"
+          className="absolute top-3 right-3 z-10 flex items-center justify-center w-8 h-8 rounded-[10px] bg-[#f0f9ff] hover:bg-sky-500 border border-sky-200 hover:border-sky-500 text-sky-600 hover:text-white cursor-grab active:cursor-grabbing transition-colors"
         >
           <GripVertical size={16} />
         </button>
@@ -65,7 +65,7 @@ function ReorderCardItem<T extends ReorderableBase>({
         <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
           {canReorder ? (
             <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg bg-slate-100 text-slate-600 font-mono text-[11px] font-bold">
+              <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full bg-sky-100 text-sky-700 border border-sky-200 font-mono text-[11px] font-bold">
                 #{index + 1}
               </span>
               {total > 1 && (
@@ -74,7 +74,7 @@ function ReorderCardItem<T extends ReorderableBase>({
                     type="button"
                     disabled={index === 0 || savingOrder}
                     onClick={() => onMoveStep(index, -1)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-600 hover:text-blue-700 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-sky-200 bg-[#f0f9ff] hover:bg-sky-500 hover:border-sky-500 text-sky-700 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors"
                     aria-label="Naikkan urutan"
                     title="Naikkan urutan"
                   >
@@ -84,7 +84,7 @@ function ReorderCardItem<T extends ReorderableBase>({
                     type="button"
                     disabled={index === total - 1 || savingOrder}
                     onClick={() => onMoveStep(index, 1)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-slate-600 hover:text-blue-700 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-sky-200 bg-[#f0f9ff] hover:bg-sky-500 hover:border-sky-500 text-sky-700 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors"
                     aria-label="Turunkan urutan"
                     title="Turunkan urutan"
                   >
@@ -241,11 +241,11 @@ export function DesktopOrderCell({
         disabled={disabled || index === 0}
         onClick={() => onMove(-1)}
         title="Naikkan urutan"
-        className="w-6 h-6 rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 flex items-center justify-center text-slate-500 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+        className="w-6 h-6 rounded-lg border border-sky-200 bg-[#f0f9ff] hover:bg-sky-500 hover:border-sky-500 hover:text-white flex items-center justify-center text-sky-700 disabled:opacity-35 disabled:pointer-events-none transition-colors"
       >
         <ArrowUp size={12} />
       </button>
-      <span className="min-w-[20px] text-center font-mono text-xs font-semibold text-slate-700">
+      <span className="min-w-[20px] text-center font-mono text-xs font-bold text-sky-900">
         {sortOrder ?? index}
       </span>
       <button
@@ -253,7 +253,7 @@ export function DesktopOrderCell({
         disabled={disabled || index >= total - 1}
         onClick={() => onMove(1)}
         title="Turunkan urutan"
-        className="w-6 h-6 rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 flex items-center justify-center text-slate-500 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+        className="w-6 h-6 rounded-lg border border-sky-200 bg-[#f0f9ff] hover:bg-sky-500 hover:border-sky-500 hover:text-white flex items-center justify-center text-sky-700 disabled:opacity-35 disabled:pointer-events-none transition-colors"
       >
         <ArrowDown size={12} />
       </button>

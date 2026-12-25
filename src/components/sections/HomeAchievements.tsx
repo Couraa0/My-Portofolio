@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import {
   getAchievements,
   type Achievement as DBAchievement,
@@ -152,37 +153,15 @@ export const HomeAchievements = () => {
 
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         {/* Header */}
-        <AnimatedSection>
-          <div className="text-center mb-6 relative">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold mb-4 border"
-              style={{
-                background: "hsl(215 100% 55% / 0.08)",
-                borderColor: "hsl(215 100% 55% / 0.25)",
-                color: "hsl(215 100% 50%)",
-              }}
-            >
-              <Trophy size={13} className="text-sky-500" />
-              {t("Recognition")}
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              {t("Achievements")}
-            </h2>
-            <p className="text-muted-foreground mt-3 text-sm max-w-md mx-auto">
-              {t("Achievements Subtitle")}
-            </p>
-
-            {/* Coura mascot */}
-            <motion.img
-              src="/Coura.webp"
-              alt="Coura mascot standing proud"
-              className="absolute -right-2 sm:right-4 lg:right-16 -top-4 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-              animate={{ y: [0, -6, 0], rotate: [0, 3, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              draggable={false}
-            />
-          </div>
-        </AnimatedSection>
+        <SectionHeader
+          icon={<Trophy size={22} />}
+          title={t("Achievements")}
+          subtitle={t("Achievements Subtitle")}
+          mascotSrc="/Coura.webp"
+          mascotAlt="Coura mascot standing proud"
+          accentGradient="from-amber-500 to-orange-500"
+          className="mb-8"
+        />
 
         {/* Dynamic Stats Bar for All Categories */}
         {!loading && !error && achievements.length > 0 && (

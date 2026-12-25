@@ -232,30 +232,32 @@ export default function AdminMaintenance() {
 
   return (
     <div className="admin-section">
-      {/* Page Hero Header */}
+      {/* Compact Action Bar (title already shown in Topbar) */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-blue">
-              <Wrench size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Maintenance Mode
-                <span
-                  className="count-badge"
-                  style={
-                    form.is_enabled
-                      ? { backgroundColor: '#fef3c7', color: '#b45309', borderColor: '#fde68a' }
-                      : { backgroundColor: '#d1fae5', color: '#047857', borderColor: '#a7f3d0' }
-                  }
-                >
-                  {form.is_enabled ? 'AKTIF' : 'ONLINE'}
+            <div className="page-hero-meta">
+              <span
+                className="count-badge"
+                style={
+                  form.is_enabled
+                    ? { backgroundColor: '#fef3c7', color: '#b45309', borderColor: '#fde68a' }
+                    : { backgroundColor: '#d1fae5', color: '#047857', borderColor: '#a7f3d0' }
+                }
+              >
+                {form.is_enabled ? 'AKTIF' : 'ONLINE'}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                Web: {form.is_enabled ? 'Locked' : 'Online'}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
+                Bio: {form.is_enabled && form.apply_to_bio ? 'Locked' : 'Online'}
+              </span>
+              {form.updated_at && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                  Update {new Date(form.updated_at).toLocaleDateString('id-ID')}
                 </span>
-              </h2>
-              <p className="page-hero-desc">
-                Kontrol status maintenance website portofolio & subdomain Bio Hub secara langsung dari admin panel.
-              </p>
+              )}
             </div>
           </div>
 

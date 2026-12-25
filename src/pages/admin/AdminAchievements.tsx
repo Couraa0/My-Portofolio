@@ -8,6 +8,11 @@ import {
   AdminFilterMeta,
 } from '@/components/admin/AdminFilterBar';
 import {
+  AdminPageSizeControl,
+  AdminPaginationBar,
+  useAdminPagination,
+} from '@/components/admin/AdminPagination';
+import {
   getAchievements, createAchievement, updateAchievement, deleteAchievement,
   uploadImage, Achievement
 } from '@/lib/supabase';
@@ -162,21 +167,22 @@ export default function AdminAchievements() {
     return matchSearch && matchType;
   });
 
+  const pagination = useAdminPagination(filtered, 10, `${search}|${typeFilter}`);
+
   return (
     <div className="admin-section">
-      {/* Page Hero */}
+      {/* Unified Command Card */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-amber">
-              <Trophy size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                Achievements
-                <span className="count-badge">{achievements.length}</span>
-              </h2>
-              <p className="page-hero-desc">Sertifikat, penghargaan, dan pencapaian profesional</p>
+            <div className="page-hero-meta">
+              <span className="count-badge">{achievements.length} Data</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                {new Set(achievements.map((a) => a.type).filter(Boolean)).size} Tipe
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                bucket: /achievements
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">
@@ -185,42 +191,48 @@ export default function AdminAchievements() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Toolbar */}
-      <div className="page-toolbar">
-        <div className="admin-filter-row">
-          <AdminSearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Cari judul atau issuer..."
-          />
+        {/* Embedded Toolbar */}
+        <div className="page-toolbar">
+          <div className="admin-filter-row">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Cari judul atau issuer..."
+            />
 
-          <div className="admin-filter-controls" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
-            <AdminFilterSelect
-              icon={<Tag size={14} />}
-              value={typeFilter}
-              onChange={setTypeFilter}
-              isActive={typeFilter !== 'ALL'}
-              ariaLabel="Filter tipe achievement"
-              options={[
-                { value: 'ALL', label: 'Semua Tipe' },
-                ...TYPE_OPTIONS.map((t) => ({ value: t, label: t })),
-              ]}
+            <div className="admin-filter-controls" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}>
+              <AdminFilterSelect
+                icon={<Tag size={14} />}
+                value={typeFilter}
+                onChange={setTypeFilter}
+                isActive={typeFilter !== 'ALL'}
+                ariaLabel="Filter tipe achievement"
+                options={[
+                  { value: 'ALL', label: 'Semua Tipe' },
+                  ...TYPE_OPTIONS.map((t) => ({ value: t, label: t })),
+                ]}
+              />
+            </div>
+
+            <AdminPageSizeControl
+              pageSize={pagination.pageSize}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="achievement"
             />
           </div>
-        </div>
 
-        <AdminFilterMeta
-          shownCount={filtered.length}
-          totalCount={achievements.length}
-          itemLabel="achievement"
-          hasActiveFilter={Boolean(search.trim() || typeFilter !== 'ALL')}
-          onReset={() => {
-            setSearch('');
-            setTypeFilter('ALL');
-          }}
-        />
+          <AdminFilterMeta
+            shownCount={filtered.length}
+            totalCount={achievements.length}
+            itemLabel="achievement"
+            hasActiveFilter={Boolean(search.trim() || typeFilter !== 'ALL')}
+            onReset={() => {
+              setSearch('');
+              setTypeFilter('ALL');
+            }}
+          />
+        </div>
       </div>
 
       {loading ? (
@@ -234,7 +246,7 @@ export default function AdminAchievements() {
                 Belum ada data achievement
               </div>
             ) : (
-              filtered.map((ach) => (
+              pagination.paginatedItems.map((ach) => (
                 <div key={ach.id} className="admin-mobile-card space-y-3">
                   <div className="flex items-start gap-3">
                     {ach.images && ach.images.length > 0 ? (
@@ -304,7 +316,7 @@ export default function AdminAchievements() {
                     <td colSpan={8} className="table-empty">Belum ada data achievement</td>
                   </tr>
                 ) : (
-                  filtered.map((ach) => (
+                  pagination.paginatedItems.map((ach) => (
                     <tr key={ach.id} className="table-row">
                       <td>
                         {ach.images && ach.images.length > 0 ? (
@@ -355,6 +367,16 @@ export default function AdminAchievements() {
               </tbody>
             </table>
           </div>
+
+          <AdminPaginationBar
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            itemLabel="achievement"
+            onPageChange={pagination.setCurrentPage}
+          />
         </>
       )}
 

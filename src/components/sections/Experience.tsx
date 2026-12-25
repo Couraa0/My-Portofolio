@@ -3,6 +3,7 @@ import { Briefcase, MapPin, Terminal, Calendar, ChevronRight, Trophy, Sparkles, 
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { SplitDeckSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useEffect, useState } from "react";
 import {
@@ -127,44 +128,18 @@ const ExperienceComponent = () => {
 
   return (
     <section id="experience" className="py-24 bg-background relative z-10 overflow-x-hidden text-left pb-28 sm:pb-24">
-      <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
 
         {/* === HEADING === */}
-        <AnimatedSection>
-          <div className="mb-8 pb-6 border-b border-border/60 relative">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold mb-3 border"
-              style={{
-                background: "hsl(215 100% 55% / 0.08)",
-                borderColor: "hsl(215 100% 55% / 0.25)",
-                color: "hsl(215 100% 50%)",
-              }}
-            >
-              <Sparkles size={13} className="text-sky-500" />
-              CAREER & COMPETITION TRACK
-            </span>
-            <h2 className="font-heading text-2xl md:text-3xl font-bold flex items-center gap-3 mb-3 text-foreground">
-              <Briefcase size={28} className="text-blue-500" />
-              {t("Experience")}
-            </h2>
-            <p className="text-muted-foreground text-sm max-w-2xl">
-              {t("Experience Subtitle")}
-            </p>
-
-            {/* Mascot */}
-            <motion.img
-              src="/Coura - Peace.webp"
-              alt="Coura mascot celebrating"
-              className="absolute -right-2 sm:right-0 -top-6 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-              loading="lazy"
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              draggable={false}
-            />
-          </div>
-        </AnimatedSection>
+        <SectionHeader
+          icon={<Briefcase size={22} />}
+          title={t("Experience")}
+          subtitle={t("Experience Subtitle")}
+          mascotSrc="/Coura - Peace.webp"
+          mascotAlt="Coura mascot celebrating"
+          accentGradient="from-sky-500 to-indigo-600"
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Loading */}
         {loading && <SplitDeckSkeleton rows={4} />}
@@ -201,7 +176,7 @@ const ExperienceComponent = () => {
             {/* === SECTION 1: PROFESSIONAL EXPERIENCE === */}
             {careerExperiences.length > 0 && (
               <div className="mb-20">
-                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
+                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 max-w-6xl mx-auto items-stretch">
                   
                   {/* Left Column: Work Cards (5 cols) */}
                   <div className="lg:col-span-5 flex flex-col gap-3.5 text-left max-h-[580px] overflow-y-auto px-2 py-1">
@@ -337,7 +312,7 @@ const ExperienceComponent = () => {
                 </AnimatedSection>
 
                 {/* Competitive Experience Workspace */}
-                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
+                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 max-w-6xl mx-auto items-stretch">
                   {/* Left Column: Competition Cards (5 cols) */}
                   <div className="lg:col-span-5 flex flex-col gap-3.5 text-left max-h-[580px] overflow-y-auto px-2 py-1">
                     <h3 className="font-mono text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1 flex items-center gap-1.5 sticky top-0 bg-background/95 backdrop-blur-sm py-1 z-20">

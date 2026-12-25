@@ -7,12 +7,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Share2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { getSocialPosts } from "@/lib/supabase";
 
 // Declare global instgrm for Instagram embed script
@@ -310,7 +312,7 @@ export default function SocialFeed() {
   return (
     <section
       id="social-feed"
-      className="py-24 bg-background relative z-10 overflow-hidden text-left border-t border-border/30"
+      className="pt-0 pb-16 sm:pb-20 bg-background relative z-10 overflow-hidden text-left"
     >
       {/* Background glow orbs */}
       <div
@@ -328,47 +330,21 @@ export default function SocialFeed() {
         }}
       />
 
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10 border-t border-border/60 pt-14 sm:pt-16">
         {/* Header */}
-        <AnimatedSection>
-          <div className="text-center mb-12 relative">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold mb-4 border"
-              style={{
-                background: "hsl(215 100% 55% / 0.08)",
-                borderColor: "hsl(215 100% 55% / 0.25)",
-                color: "hsl(215 100% 50%)",
-              }}
-            >
-              <Sparkles size={13} className="text-sky-500 animate-pulse" />
-              {t("Recent Activity")}
-            </span>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              {t("Social Feed")}
-            </h2>
-            <p className="text-muted-foreground mt-3 text-sm max-w-lg mx-auto">
-              {t("Social Feed Subtitle")}
-            </p>
-
-            {/* Coura mascot */}
-            <motion.img
-              src="/Coura - Peace.webp"
-              alt="Coura mascot celebrating"
-              className="absolute -right-2 sm:right-4 lg:right-16 -top-4 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-              animate={{ y: [0, -6, 0], rotate: [0, 4, 0] }}
-              transition={{
-                duration: 4.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              draggable={false}
-            />
-          </div>
-        </AnimatedSection>
+        <SectionHeader
+          icon={<Share2 size={22} />}
+          title={t("Social Feed")}
+          subtitle={t("Social Feed Subtitle")}
+          mascotSrc="/Coura - Peace.webp"
+          mascotAlt="Coura mascot celebrating"
+          accentGradient="from-sky-500 to-cyan-500"
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Tab Switcher with animated pill */}
         <AnimatedSection delay={0.05}>
-          <div className="flex justify-center mb-10">
+          <div className="flex justify-start sm:justify-center mb-10">
             <div className="relative flex items-center gap-1.5 bg-secondary/50 border border-border/50 p-1.5 rounded-2xl backdrop-blur-sm">
               <button
                 onClick={() => setActiveTab("linkedin")}

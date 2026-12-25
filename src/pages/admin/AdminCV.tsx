@@ -203,21 +203,33 @@ ON CONFLICT (id) DO NOTHING;`;
 
   return (
     <div className="admin-section">
-      {/* Page Hero Header */}
+      {/* Compact Action Bar (title already shown in Topbar) */}
       <div className="page-hero">
         <div className="page-hero-inner">
           <div className="page-hero-left">
-            <div className="page-hero-icon page-hero-icon-blue">
-              <FileText size={24} />
-            </div>
-            <div>
-              <h2 className="page-hero-title">
-                CV & Resume Settings
-                <span className="count-badge">2 Bahasa</span>
-              </h2>
-              <p className="page-hero-desc">
-                Kelola tautan &amp; file PDF CV dual-bahasa.
-              </p>
+            <div className="page-hero-meta">
+              <span className="count-badge">2 Bahasa</span>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  links.cv_en
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                EN: {links.cv_en ? 'Terisi' : 'Kosong'}
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  links.cv_id
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                ID: {links.cv_id ? 'Terisi' : 'Kosong'}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                bucket: /cv
+              </span>
             </div>
           </div>
           <div className="page-hero-actions">

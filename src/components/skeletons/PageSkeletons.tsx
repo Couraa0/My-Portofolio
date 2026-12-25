@@ -191,55 +191,59 @@ export function BioPageSkeleton() {
 export function AdminPageSkeleton() {
   return (
     <div
-      className="min-h-screen bg-[#f8faff] text-slate-900 flex"
+      className="min-h-screen bg-[#f4f9ff] text-slate-900 flex"
       aria-busy="true"
       aria-label="Loading admin panel"
     >
-      {/* Sidebar Skeleton (Desktop) */}
-      <aside className="hidden lg:flex w-64 shrink-0 bg-white border-r border-slate-200 p-5 flex-col gap-5">
-        <div className="flex items-center gap-3">
-          <Skeleton className="w-10 h-10 rounded-xl bg-slate-200" />
+      {/* Sidebar Skeleton (Sky-White Studio Rail) */}
+      <aside className="hidden lg:flex w-[274px] shrink-0 bg-white border-r border-sky-100 p-4 flex-col gap-5">
+        <div className="flex items-center gap-3 px-1">
+          <Skeleton className="w-10 h-10 rounded-xl bg-sky-100" />
           <div className="space-y-1.5">
-            <Skeleton className="h-4 w-24 bg-slate-200" />
-            <Skeleton className="h-3 w-28 bg-slate-100" />
+            <Skeleton className="h-4 w-24 bg-sky-100" />
+            <Skeleton className="h-2.5 w-28 bg-slate-100" />
           </div>
         </div>
-        <div className="space-y-2.5 pt-2">
+        <div className="space-y-2 pt-2">
           {Array.from({ length: 9 }).map((_, i) => (
-            <Skeleton key={i} className="h-9 w-full rounded-xl bg-slate-100" />
+            <Skeleton
+              key={i}
+              className={`h-9 w-full rounded-xl ${i === 0 ? "bg-sky-400/40" : "bg-sky-50"}`}
+            />
           ))}
         </div>
       </aside>
 
       {/* Main Workspace Skeleton */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 sm:h-16 bg-white border-b border-slate-200 px-3.5 sm:px-6 flex items-center justify-between gap-3">
+        <header className="h-[60px] sm:h-[68px] bg-[#f4f9ff]/85 border-b border-sky-100 px-4 sm:px-7 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Skeleton className="lg:hidden h-8 w-8 rounded-lg bg-slate-100 shrink-0" />
+            <Skeleton className="lg:hidden h-9 w-9 rounded-xl bg-sky-100 shrink-0" />
+            <Skeleton className="hidden sm:block h-9 w-9 rounded-xl bg-sky-400/60 shrink-0" />
             <div className="space-y-1">
-              <Skeleton className="h-4 sm:h-5 w-28 sm:w-40 bg-slate-200" />
-              <Skeleton className="h-2.5 w-20 bg-slate-100" />
+              <Skeleton className="h-4 sm:h-5 w-28 sm:w-36 bg-sky-100" />
+              <Skeleton className="h-2.5 w-20 bg-slate-200/70" />
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            <Skeleton className="hidden sm:block h-8 w-28 rounded-lg bg-slate-100" />
-            <Skeleton className="h-8 w-8 rounded-lg bg-slate-200" />
-            <Skeleton className="h-8 w-8 rounded-lg bg-slate-100" />
+            <Skeleton className="h-8 w-20 sm:w-24 rounded-full bg-sky-400/50" />
+            <Skeleton className="hidden sm:block h-8 w-24 rounded-full bg-white border border-sky-100" />
+            <Skeleton className="h-8 w-8 rounded-full bg-white border border-sky-100" />
           </div>
         </header>
 
-        <main className="p-3.5 sm:p-6 space-y-4 sm:space-y-6">
-          {/* Welcome Banner Skeleton */}
-          <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-3">
+        <main className="p-3.5 sm:p-6 space-y-4 sm:space-y-5">
+          {/* Welcome Banner Skeleton (Sky Blue Gradient Hero) */}
+          <div className="rounded-3xl bg-gradient-to-br from-sky-500 to-sky-400 p-5 sm:p-7 space-y-3 shadow-sm">
             <div className="flex gap-2">
-              <Skeleton className="h-5 w-28 rounded-full bg-blue-100/70" />
-              <Skeleton className="h-5 w-24 rounded-full bg-emerald-100/70" />
+              <Skeleton className="h-5 w-32 rounded-full bg-white/30" />
+              <Skeleton className="h-5 w-24 rounded-full bg-white/25" />
             </div>
-            <Skeleton className="h-6 sm:h-7 w-48 sm:w-64 rounded-lg bg-slate-200" />
-            <Skeleton className="h-3.5 w-full max-w-md rounded bg-slate-100" />
+            <Skeleton className="h-7 sm:h-8 w-48 sm:w-64 rounded-lg bg-white/35" />
+            <Skeleton className="h-3.5 w-full max-w-md rounded bg-white/25" />
             <div className="grid grid-cols-2 sm:flex gap-2 pt-1">
-              <Skeleton className="h-9 sm:w-32 rounded-xl bg-blue-200/70" />
-              <Skeleton className="h-9 sm:w-32 rounded-xl bg-slate-100" />
+              <Skeleton className="h-9 sm:w-36 rounded-xl bg-white/80" />
+              <Skeleton className="h-9 sm:w-32 rounded-xl bg-white/25" />
             </div>
           </div>
 
@@ -248,14 +252,14 @@ export function AdminPageSkeleton() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 space-y-2.5"
+                className="bg-white rounded-[22px] border border-sky-100 p-4 sm:p-5 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <Skeleton className="h-3 w-16 sm:w-20 bg-slate-200 rounded" />
-                  <Skeleton className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 shrink-0" />
+                  <Skeleton className="h-3 w-16 sm:w-20 bg-sky-100 rounded" />
+                  <Skeleton className="w-9 h-9 rounded-xl bg-sky-50 shrink-0" />
                 </div>
-                <Skeleton className="h-6 sm:h-7 w-12 sm:w-16 bg-slate-200 rounded" />
-                <Skeleton className="h-5 w-20 sm:w-24 rounded-full bg-slate-100" />
+                <Skeleton className="h-7 sm:h-8 w-12 sm:w-16 bg-slate-200 rounded" />
+                <Skeleton className="h-5 w-20 sm:w-24 rounded-full bg-sky-50" />
               </div>
             ))}
           </div>

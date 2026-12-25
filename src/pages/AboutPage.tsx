@@ -9,7 +9,7 @@ const AboutPage = () => {
     <>
       <Helmet>
         <title>Rakha | About</title>
-        <meta name="description" content="Learn more about Muhammad Rakha Syamputra, his background, education, and passion for IT Project Management, Product Management, and Software Development." />
+        <meta name="description" content="Learn more about Muhammad Rakha Syamputra — Web Developer at PT Metropolitan Land Tbk, former IT Project Manager at Citiasia Internasional, and Information Systems student specializing in Fullstack Development, Product Management, and AI/LLM solutions." />
         <meta name="keywords" content="About Muhammad Rakha Syamputra, Who Is Muhammad Rakha Syamputra, Siapa Muhammad Rakha Syamputra, Tentang Muhammad Rakha Syamputra, Profil Rakha Syamputra, Latar Belakang Muhammad Rakha Syamputra, IT Project Manager Background, Latar Belakang Manajer Proyek IT, Software Developer Bio, Biodata Pengembang Perangkat Lunak, Product Manager Profile, Profil Manajer Produk" />
         <meta property="og:title" content="About Muhammad Rakha Syamputra" />
         <meta property="og:description" content="Get to know the person behind the projects. Discover my journey and background in technology." />

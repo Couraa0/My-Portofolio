@@ -5,6 +5,7 @@ import { ExternalLink, Github, FolderKanban, Star, ChevronLeft, Cpu, Terminal, S
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "@/components/common/AnimatedSection";
+import SectionHeader from "@/components/common/SectionHeader";
 import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 
@@ -124,30 +125,15 @@ const Projects = () => {
     <section id="projects" className="py-24 bg-background relative z-10 min-h-screen text-left">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         {/* Main Projects Page Title Header */}
-        <AnimatedSection>
-          <div className="mb-8 pb-6 border-b border-border/60 relative">
-            <h2 className="font-heading text-2xl md:text-3xl font-bold flex items-center gap-3 mb-3 text-foreground">
-              <FolderKanban size={28} className="text-blue-500" />
-              {t("Projects")}
-            </h2>
-            <p className="text-muted-foreground text-sm max-w-2xl">
-              {t("Projects Header Desc")}
-            </p>
-
-            {/* Coura Peak mascot - peeking from the side */}
-            <motion.img
-              src="/Coura - Peak.webp"
-              alt="Coura mascot peeking"
-              className="absolute -right-2 sm:right-0 -bottom-3 w-16 sm:w-20 h-auto drop-shadow-md select-none hidden md:block pointer-events-none"
-              loading="lazy"
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              draggable={false}
-            />
-          </div>
-        </AnimatedSection>
+        <SectionHeader
+          icon={<FolderKanban size={22} />}
+          title={t("Projects")}
+          subtitle={t("Projects Header Desc")}
+          mascotSrc="/Coura - Peak.webp"
+          mascotAlt="Coura mascot peeking"
+          accentGradient="from-sky-500 to-blue-600"
+          className="mb-8 sm:mb-10"
+        />
 
         {/* Featured Projects Slide Banner (Hidden on mobile) */}
         <div className="mb-12 hidden md:block">
