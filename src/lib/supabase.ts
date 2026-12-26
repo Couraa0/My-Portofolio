@@ -683,6 +683,7 @@ export const normalizeWhatsAppNumber = (phone?: string | null): string | null =>
   const digits = phone.replace(/[^\d]/g, '');
   if (digits.length < 8) return null;
   if (digits.startsWith('0')) return `62${digits.slice(1)}`;
+  if (digits.startsWith('8')) return `62${digits}`;
   if (digits.startsWith('62')) return digits;
   return digits;
 };
@@ -701,7 +702,7 @@ export const getContactMessages = async (): Promise<ContactMessage[]> => {
 
 export const createContactMessage = async (
   msg: Omit<ContactMessage, 'id' | 'status' | 'replied_via' | 'replied_at' | 'created_at'>
-): Promise<ContactMessage | null> => {
+): Promise<ContactMessage> => {
   const payload = {
     name: msg.name.trim(),
     email: msg.email.trim(),
@@ -710,13 +711,13 @@ export const createContactMessage = async (
     message: msg.message.trim(),
     status: 'unread' as const,
   };
-  const { data, error } = await supabase
+  // Jangan pakai .select() di sini karena policy SELECT hanya untuk admin (authenticated).
+  // Pengunjung anonim boleh INSERT (public), tetapi .select() akan memicu error RLS 42501.
+  const { error } = await supabase
     .from('contact_messages')
-    .insert([payload])
-    .select()
-    .maybeSingle();
+    .insert([payload]);
   if (error) throw error;
-  return data || (payload as ContactMessage);
+  return payload as ContactMessage;
 };
 
 export const updateContactMessageStatus = async (

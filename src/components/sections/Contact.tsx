@@ -1,5 +1,22 @@
 import { useState } from "react";
-import { Mail, Instagram, Linkedin, Github, ExternalLink, Terminal, ShieldAlert, Cpu, Loader2, MessageSquare } from "lucide-react";
+import {
+  Mail,
+  Instagram,
+  Linkedin,
+  Github,
+  ExternalLink,
+  Loader2,
+  User,
+  Phone,
+  MessageSquare,
+  Send,
+  CheckCircle2,
+  Sparkles,
+  Clock,
+  ShieldCheck,
+  MapPin,
+  Tag,
+} from "lucide-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
 import { useTranslation } from "react-i18next";
@@ -11,10 +28,26 @@ import { toast } from "sonner";
 import GuestbookFeed from "@/components/sections/GuestbookFeed";
 import { motion } from "framer-motion";
 import { logActivity } from "@/lib/logger";
-import { createContactMessage } from "@/lib/supabase";
+import { createContactMessage, normalizeWhatsAppNumber } from "@/lib/supabase";
+
+const QUICK_TOPICS_ID = [
+  "Tawaran Proyek",
+  "Kolaborasi",
+  "Peluang Kerja",
+  "Diskusi & Sapa",
+];
+
+const QUICK_TOPICS_EN = [
+  "Project Inquiry",
+  "Collaboration",
+  "Job Opportunity",
+  "Just Say Hi",
+];
 
 const Contact = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isID = i18n.language?.startsWith("id");
+  const quickTopics = isID ? QUICK_TOPICS_ID : QUICK_TOPICS_EN;
 
   const socialLinks = [
     {
@@ -84,7 +117,7 @@ const Contact = () => {
   ];
 
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "success">("idle");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,79 +137,128 @@ const Contact = () => {
     setStatus("sending");
     const loadingToast = toast.loading(t("Sending...") || "Mengirim pesan Anda...");
 
+    const cleanName = form.name.trim();
+    const cleanEmail = form.email.trim();
+    const cleanPhone = form.phone.trim();
+    const cleanSubject = form.subject.trim();
+    const cleanMessage = form.message.trim();
+    const waNumber = normalizeWhatsAppNumber(cleanPhone);
+    const sentAt = new Date().toLocaleString("id-ID", {
+      dateStyle: "long",
+      timeStyle: "short",
+      timeZone: "Asia/Jakarta",
+    }) + " WIB";
+
     try {
-      const cleanPhone = form.phone.trim();
-      const emailMessage = cleanPhone
-        ? `${form.message}\n\n---\nNo. Telepon / WA: ${cleanPhone}`
-        : form.message;
-
-      // Save to Supabase inbox (non-blocking so EmailJS still succeeds even before SQL migration)
-      const savePromise = createContactMessage({
-        name: form.name,
-        email: form.email,
+      // 1. Simpan ke Supabase `contact_messages` (tanpa .select() agar anonim tidak kena RLS)
+      const saveResult = createContactMessage({
+        name: cleanName,
+        email: cleanEmail,
         phone: cleanPhone || null,
-        subject: form.subject || null,
-        message: form.message,
-      }).catch((dbErr) => {
-        console.warn("Contact message DB save skipped:", dbErr);
-        return null;
-      });
-
-      await emailjs.send(
-        EMAILJS_CONFIG.serviceId,
-        EMAILJS_CONFIG.templateId,
-        {
-          from_name: form.name,
-          to_name: "Muhammad Rakha Syamputra",
-          user_name: form.name,
-          name: form.name,
-          from_email: form.email,
-          user_email: form.email,
-          email: form.email,
-          phone: cleanPhone || "-",
-          reply_to: form.email,
-          subject: form.subject
-            ? `New message: ${form.subject}`
-            : "New message from your portfolio",
-          message: emailMessage,
-        },
-        {
-          publicKey: EMAILJS_CONFIG.publicKey,
+        subject: cleanSubject || null,
+        message: cleanMessage,
+      }).then(
+        () => ({ ok: true as const }),
+        (dbErr: unknown) => {
+          console.error("Failed to save contact message to Supabase:", dbErr);
+          return { ok: false as const, error: dbErr };
         }
       );
 
-      await savePromise;
+      // 2. Kirim ke email Rakha via EmailJS
+      const emailResult = emailjs
+        .send(
+          EMAILJS_CONFIG.serviceId,
+          EMAILJS_CONFIG.templateId,
+          {
+            from_name: cleanName,
+            to_name: "Muhammad Rakha Syamputra",
+            user_name: cleanName,
+            name: cleanName,
+            from_email: cleanEmail,
+            user_email: cleanEmail,
+            email: cleanEmail,
+            phone: cleanPhone || "Tidak dicantumkan",
+            whatsapp_url: waNumber
+              ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
+                  `Halo ${cleanName}, terima kasih sudah menghubungi saya melalui portofolio mrakha.my.id${
+                    cleanSubject ? ` terkait "${cleanSubject}"` : ""
+                  }.`
+                )}`
+              : `mailto:${encodeURIComponent(cleanEmail)}?subject=${encodeURIComponent(
+                  cleanSubject ? `Re: ${cleanSubject}` : "Balasan dari Muhammad Rakha Syamputra"
+                )}`,
+            has_phone_label: waNumber ? "Balas via WhatsApp" : "Balas via Email",
+            sent_at: sentAt,
+            reply_to: cleanEmail,
+            subject: cleanSubject || "Pesan Baru dari Portofolio mrakha.my.id",
+            message: cleanMessage,
+          },
+          {
+            publicKey: EMAILJS_CONFIG.publicKey,
+          }
+        )
+        .then(
+          () => ({ ok: true as const }),
+          (mailErr: unknown) => {
+            console.error("Failed to send email via EmailJS:", mailErr);
+            return { ok: false as const, error: mailErr };
+          }
+        );
+
+      const [saved, mailed] = await Promise.all([saveResult, emailResult]);
+
+      if (!saved.ok && !mailed.ok) {
+        throw mailed.error || saved.error || new Error("Gagal menyimpan & mengirim pesan.");
+      }
 
       markSent();
       setStatus("success");
 
       logActivity({
-        category: 'FORM',
-        level: 'SUCCESS',
-        action: 'Pengiriman Formulir Kontak',
-        details: `Pengirim: ${form.name} (${form.email})${cleanPhone ? ` | Telp: ${cleanPhone}` : ''} | Subjek: ${form.subject || 'Tanpa Subjek'}`,
+        category: "FORM",
+        level: saved.ok && mailed.ok ? "SUCCESS" : "WARNING",
+        action: "Pengiriman Formulir Kontak",
+        details: `Pengirim: ${cleanName} (${cleanEmail})${
+          cleanPhone ? ` | Telp: ${cleanPhone}` : ""
+        } | Subjek: ${cleanSubject || "Tanpa Subjek"} | DB: ${saved.ok ? "OK" : "FAIL"} | Email: ${
+          mailed.ok ? "OK" : "FAIL"
+        }`,
         page_url: window.location.pathname,
       });
 
       setForm({ name: "", email: "", phone: "", subject: "", message: "" });
       toast.dismiss(loadingToast);
-      toast.success(t("Success!") || "Terkirim!", {
-        description: t("Success Desc") || "Pesan Anda telah berhasil dikirim ke email saya.",
+      toast.success(t("Success!") || "Pesan Terkirim!", {
+        description:
+          saved.ok && mailed.ok
+            ? isID
+              ? "Pesan Anda sudah masuk ke email & inbox admin saya."
+              : "Your message has been delivered to my email and private inbox."
+            : saved.ok
+              ? isID
+                ? "Pesan Anda tersimpan di inbox admin saya."
+                : "Your message was saved to my private inbox."
+              : t("Success Desc") || "Pesan Anda telah berhasil dikirim ke email saya.",
       });
-      setTimeout(() => setStatus("idle"), 3000);
+      setTimeout(() => setStatus("idle"), 3500);
     } catch (error: unknown) {
-      console.error("Failed to send email:", error);
+      console.error("Failed to send contact message:", error);
       const errObj = error as { text?: string; message?: string } | null;
       logActivity({
-        category: 'FORM',
-        level: 'ERROR',
-        action: 'Gagal Mengirim Formulir Kontak',
-        details: `Pengirim: ${form.name} (${form.email}) | Error: ${errObj?.text || errObj?.message || 'EmailJS error'}`,
+        category: "FORM",
+        level: "ERROR",
+        action: "Gagal Mengirim Formulir Kontak",
+        details: `Pengirim: ${cleanName} (${cleanEmail}) | Error: ${
+          errObj?.text || errObj?.message || "Contact submit error"
+        }`,
         page_url: window.location.pathname,
       });
       toast.dismiss(loadingToast);
       toast.error(t("Form fail") || "Gagal mengirim", {
-        description: t("Database connection error") || "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
+        description:
+          t("Database connection error") ||
+          "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
       });
       setStatus("idle");
     }
@@ -199,13 +281,13 @@ const Contact = () => {
 
         {/* Console split view */}
         <div className="grid lg:grid-cols-12 gap-8 max-w-6xl mx-auto items-stretch">
-          
+
           {/* LEFT SIDE: Port sockets (5 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             <h3 className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
               SOCIAL_PORT_CONNECTIONS
             </h3>
-            
+
             {socialLinks.map((link) => {
               const Icon = link.icon;
               return (
@@ -224,7 +306,7 @@ const Contact = () => {
                       <span className="font-mono text-[9px] text-slate-400 font-bold bg-muted/60 p-1 px-1.5 border border-border/40 rounded">
                         {link.port}
                       </span>
-                      
+
                       {/* Live port stats */}
                       <div className="flex items-center gap-2 font-mono text-[8px] text-slate-500 font-bold">
                         <span>LATENCY: {link.ping}</span>
@@ -237,7 +319,7 @@ const Contact = () => {
                       <Icon className={`w-5 h-5 ${link.iconColor} shrink-0`} aria-hidden="true" />
                       <h4 className="font-bold text-base leading-none">{link.title}</h4>
                     </div>
-                    
+
                     <p className="text-muted-foreground text-xs mb-5 line-clamp-2 leading-relaxed">
                       {link.desc}
                     </p>
@@ -263,188 +345,302 @@ const Contact = () => {
 
         </div>
 
-        {/* Email Form Section */}
+        {/* Modern Private Email Form Section */}
         <AnimatedSection delay={0.2}>
-          <div className="mt-16 pt-10 border-t border-border/50 max-w-4xl mx-auto">
-            <div className="mb-8 text-center relative flex flex-col items-center">
-              <h3 className="font-heading text-2xl font-bold flex items-center justify-center gap-2 mb-2 text-foreground font-mono relative">
-                <Mail size={24} className="text-blue-500" />
-                {t("Send Private Email")}
-                <motion.img
-                  src="/Coura- Love.webp"
-                  alt="Coura mascot showing love"
-                  className="absolute -right-14 -top-3 w-12 h-auto drop-shadow-md select-none hidden sm:block pointer-events-none"
-                  animate={{ y: [0, -4, 0], rotate: [0, -3, 3, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                  draggable={false}
-                />
-              </h3>
-              <p className="text-muted-foreground text-sm max-w-xl mx-auto">
-                {t("Email Form Desc")}
-              </p>
-            </div>
-            
-            <div className="rounded-2xl border border-border bg-slate-50/50 dark:bg-slate-900/10 backdrop-blur-sm p-6 relative overflow-hidden flex flex-col justify-between">
-              
-              {/* Grid backdrop */}
-              <div className="absolute inset-0 bg-grid opacity-[0.08] pointer-events-none" />
+          <div className="mt-16 pt-12 border-t border-border/60 max-w-6xl mx-auto">
+            <div className="rounded-[28px] border border-sky-200/70 dark:border-sky-900/60 bg-card shadow-[0_20px_60px_-28px_rgba(2,132,199,0.28)] overflow-hidden grid lg:grid-cols-12">
 
-              <div className="relative z-10 w-full space-y-4 text-left flex-grow flex flex-col">
-                {/* Transceiver Header */}
-                <div className="flex items-center justify-between font-mono text-[9px] text-slate-500 pb-3.5 border-b border-border/50 shrink-0">
-                  <span className="flex items-center gap-1.5"><Terminal size={12} className="text-blue-500" /> SECURE_COMMS_TRANSCEIVER</span>
-                  <div className="flex items-center gap-1.5 bg-blue-500/10 text-blue-600 dark:text-blue-400 p-1 px-2 border border-blue-500/10 rounded font-bold">
-                    <Cpu size={10} />
-                    <span>ENCRYPTED_SSL</span>
+              {/* LEFT INFO PANEL (Sky Gradient + Coura Mascot) */}
+              <div className="lg:col-span-5 relative p-7 sm:p-8 bg-gradient-to-br from-sky-500 via-sky-600 to-indigo-600 text-white flex flex-col justify-between gap-6 overflow-hidden">
+                {/* Ambient glow & subtle dot pattern */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-20"
+                  style={{
+                    backgroundImage: "radial-gradient(rgba(255,255,255,0.85) 1px, transparent 1px)",
+                    backgroundSize: "18px 18px",
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-16 -right-12 w-56 h-56 rounded-full bg-white/15 blur-2xl"
+                />
+
+                <div className="relative z-10 space-y-4">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/18 border border-white/25 backdrop-blur-sm text-[11px] font-bold">
+                    <Sparkles size={12} />
+                    {isID ? "Direct & Privat" : "Direct & Private"}
+                  </span>
+
+                  <div className="space-y-2">
+                    <h3 className="font-heading text-2xl sm:text-[28px] font-extrabold leading-tight tracking-tight">
+                      {t("Send Private Email")}
+                    </h3>
+                    <p className="text-sky-50/90 text-xs sm:text-sm leading-relaxed">
+                      {t("Email Form Desc")}
+                    </p>
+                  </div>
+
+                  {/* Quick contact meta pills */}
+                  <div className="space-y-2.5 pt-2 text-xs">
+                    <div className="flex items-center gap-2.5 bg-white/12 border border-white/15 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+                      <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <Mail size={14} />
+                      </span>
+                      <span className="font-medium truncate">muhammadrakhasyamputra@gmail.com</span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 bg-white/12 border border-white/15 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+                      <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <Clock size={14} />
+                      </span>
+                      <span className="font-medium">
+                        {isID ? "Estimasi balasan < 24 jam" : "Typical reply < 24 hours"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 bg-white/12 border border-white/15 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+                      <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <MapPin size={14} />
+                      </span>
+                      <span className="font-medium">Bekasi, Indonesia (WIB)</span>
+                    </div>
                   </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="pt-3 flex-grow flex flex-col justify-between space-y-6">
-                  
-                  <div className="space-y-5">
-                    {/* Name field as coding variable */}
-                    <div className="space-y-1.5">
-                      <label htmlFor="user_name" className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                        const senderName = 
-                      </label>
-                      <div className="relative group/input">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">"</span>
-                        <Input
-                          required
-                          id="user_name"
-                          name="user_name"
-                          aria-label={t("Name placeholder") || "Name"}
-                          placeholder={t("Name placeholder") || "Name"}
-                          value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          className="bg-card pl-6 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 h-11 rounded-xl transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">";</span>
+                {/* Coura Mascot Footer Card */}
+                <div className="relative z-10 flex items-center gap-3 rounded-2xl bg-white/15 border border-white/20 backdrop-blur-md p-3">
+                  <motion.img
+                    src="/Coura - Halo.webp"
+                    alt="Coura mascot waving"
+                    className="w-16 h-16 object-contain drop-shadow-md shrink-0 select-none"
+                    animate={{ y: [0, -4, 0] }}
+                    transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
+                    draggable={false}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold leading-snug">
+                      {isID ? "Hai! Coura siap bantu sampaikan pesanmu" : "Hi! Coura will deliver your note"}
+                    </p>
+                    <p className="text-[11px] text-sky-100/90 mt-0.5 flex items-center gap-1">
+                      <ShieldCheck size={12} className="shrink-0" />
+                      {isID ? "Tersimpan aman di email & inbox" : "Sent to email & private inbox"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT FORM PANEL */}
+              <div className="lg:col-span-7 p-6 sm:p-8 bg-card flex flex-col justify-between">
+                <form onSubmit={handleSubmit} className="space-y-5 h-full flex flex-col justify-between">
+                  <div className="space-y-4">
+                    {/* Quick Topic Chips */}
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                        <Tag size={12} className="text-sky-500" />
+                        {isID ? "Pilih Topik Cepat" : "Quick Topic"}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {quickTopics.map((topic) => {
+                          const active = form.subject === topic;
+                          return (
+                            <button
+                              key={topic}
+                              type="button"
+                              onClick={() => setForm((prev) => ({ ...prev, subject: topic }))}
+                              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                                active
+                                  ? "bg-sky-600 text-white border-sky-600 shadow-sm shadow-sky-600/20"
+                                  : "bg-sky-50/70 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 border-sky-200/80 dark:border-sky-800/60 hover:border-sky-400"
+                              }`}
+                            >
+                              {topic}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    {/* Email field as coding variable */}
-                    <div className="space-y-1.5">
-                      <label htmlFor="user_email" className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                        const senderEmail = 
-                      </label>
-                      <div className="relative group/input">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">"</span>
-                        <Input
-                          required
-                          id="user_email"
-                          name="user_email"
-                          type="email"
-                          aria-label={t("Email placeholder") || "Email"}
-                          placeholder={t("Email placeholder") || "Email"}
-                          value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          className="bg-card pl-6 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 h-11 rounded-xl transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">";</span>
+                    {/* Name & Email 2-col row */}
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="user_name"
+                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                        >
+                          {isID ? "Nama Lengkap" : "Full Name"}
+                          <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <User
+                            size={15}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                          />
+                          <Input
+                            required
+                            id="user_name"
+                            name="user_name"
+                            autoComplete="name"
+                            placeholder={isID ? "Contoh: Budi Santoso" : "e.g. Alex Morgan"}
+                            value={form.name}
+                            onChange={(e) => setForm({ ...form, name: e.target.value })}
+                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border-border/80 focus-visible:ring-4 focus-visible:ring-sky-500/15 focus-visible:border-sky-500 focus-visible:ring-offset-0 text-sm"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="user_email"
+                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                        >
+                          {isID ? "Alamat Email" : "Email Address"}
+                          <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <Mail
+                            size={15}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                          />
+                          <Input
+                            required
+                            id="user_email"
+                            name="user_email"
+                            type="email"
+                            autoComplete="email"
+                            placeholder="nama@email.com"
+                            value={form.email}
+                            onChange={(e) => setForm({ ...form, email: e.target.value })}
+                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border-border/80 focus-visible:ring-4 focus-visible:ring-sky-500/15 focus-visible:border-sky-500 focus-visible:ring-offset-0 text-sm"
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Phone / WhatsApp field (optional) */}
+                    {/* Phone / WhatsApp & Subject 2-col row */}
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="user_phone"
+                          className="text-xs font-bold text-foreground flex items-center justify-between gap-2"
+                        >
+                          <span>{isID ? "No. Telepon / WhatsApp" : "Phone / WhatsApp"}</span>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            {isID ? "Opsional" : "Optional"}
+                          </span>
+                        </label>
+                        <div className="relative">
+                          <Phone
+                            size={15}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                          />
+                          <Input
+                            id="user_phone"
+                            name="user_phone"
+                            type="tel"
+                            autoComplete="tel"
+                            placeholder="0812-3456-7890"
+                            value={form.phone}
+                            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border-border/80 focus-visible:ring-4 focus-visible:ring-sky-500/15 focus-visible:border-sky-500 focus-visible:ring-offset-0 text-sm"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="subject"
+                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                        >
+                          {isID ? "Subjek Pesan" : "Subject"}
+                          <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <MessageSquare
+                            size={15}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                          />
+                          <Input
+                            required
+                            id="subject"
+                            name="subject"
+                            placeholder={isID ? "Perihal pesan Anda" : "What is this about?"}
+                            value={form.subject}
+                            onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border-border/80 focus-visible:ring-4 focus-visible:ring-sky-500/15 focus-visible:border-sky-500 focus-visible:ring-offset-0 text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Message Textarea */}
                     <div className="space-y-1.5">
-                      <label htmlFor="user_phone" className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold flex items-center gap-2">
-                        <span>const senderPhone =</span>
-                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-                          optional
+                      <div className="flex items-center justify-between">
+                        <label
+                          htmlFor="message"
+                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                        >
+                          {isID ? "Isi Pesan" : "Message"}
+                          <span className="text-rose-500">*</span>
+                        </label>
+                        <span className="text-[11px] font-mono text-muted-foreground">
+                          {form.message.length} / 1500
                         </span>
-                      </label>
-                      <div className="relative group/input">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">"</span>
-                        <Input
-                          id="user_phone"
-                          name="user_phone"
-                          type="tel"
-                          autoComplete="tel"
-                          aria-label={t("Phone placeholder") || "Phone / WhatsApp (Optional)"}
-                          placeholder={t("Phone placeholder") || "Phone / WhatsApp (Optional)"}
-                          value={form.phone}
-                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                          className="bg-card pl-6 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 h-11 rounded-xl transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">";</span>
                       </div>
-                    </div>
-
-                    {/* Subject field as coding variable */}
-                    <div className="space-y-1.5">
-                      <label htmlFor="subject" className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                        const messageSubject = 
-                      </label>
-                      <div className="relative group/input">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">"</span>
-                        <Input
-                          required
-                          id="subject"
-                          name="subject"
-                          aria-label={t("Subject placeholder") || "Subject"}
-                          placeholder={t("Subject placeholder") || "Subject"}
-                          value={form.subject}
-                          onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                          className="bg-card pl-6 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 h-11 rounded-xl transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">";</span>
-                      </div>
-                    </div>
-
-                    {/* Message field as coding variable */}
-                    <div className="space-y-1.5">
-                      <label htmlFor="message" className="font-mono text-[10px] text-slate-500 dark:text-slate-400 font-bold block">
-                        const messagePayload = `
-                      </label>
-                      <div className="relative group/input">
-                        <Textarea
-                          required
-                          id="message"
-                          name="message"
-                          aria-label={t("Message placeholder") || "Message"}
-                          placeholder={t("Message placeholder") || "Message"}
-                          value={form.message}
-                          onChange={(e) => setForm({ ...form, message: e.target.value })}
-                          className="bg-card pl-4 pr-4 border-border/60 focus:border-blue-500/40 focus-visible:ring-2 focus-visible:ring-blue-500/10 focus-visible:ring-offset-0 min-h-[120px] sm:min-h-[150px] rounded-xl resize-none transition-all font-mono text-xs text-foreground placeholder:text-muted-foreground/50 leading-relaxed flex-grow"
-                        />
-                        <span className="absolute bottom-2.5 right-3 font-mono text-xs text-blue-500/60 font-semibold group-focus-within/input:text-blue-500">`;</span>
-                      </div>
+                      <Textarea
+                        required
+                        maxLength={1500}
+                        id="message"
+                        name="message"
+                        placeholder={
+                          isID
+                            ? "Ceritakan kebutuhan proyek, tawaran kerja sama, atau pertanyaan Anda..."
+                            : "Tell me about your project, collaboration idea, or question..."
+                        }
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                        className="min-h-[140px] p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/50 border-border/80 focus-visible:ring-4 focus-visible:ring-sky-500/15 focus-visible:border-sky-500 focus-visible:ring-offset-0 text-sm resize-none leading-relaxed"
+                      />
                     </div>
                   </div>
 
-                  {/* Submit Command */}
-                  <div className="pt-2 mt-auto w-full">
+                  {/* Submit Button */}
+                  <div className="pt-2 space-y-2.5">
                     <button
                       type="submit"
                       disabled={status === "sending" || status === "success"}
-                      className={`w-full h-11 rounded-xl text-white font-mono text-xs font-bold transition-all shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 active:scale-[0.99] disabled:opacity-75 disabled:pointer-events-none relative overflow-hidden flex items-center justify-center gap-2 ${
-                        status === "success" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-blue-600 hover:bg-blue-700"
+                      className={`w-full h-12 rounded-2xl text-white text-sm font-extrabold transition-all shadow-lg active:scale-[0.99] disabled:opacity-80 disabled:pointer-events-none relative overflow-hidden flex items-center justify-center gap-2 ${
+                        status === "success"
+                          ? "bg-emerald-600 shadow-emerald-600/25"
+                          : "bg-gradient-to-r from-sky-500 via-sky-600 to-indigo-600 hover:brightness-110 shadow-sky-600/25"
                       }`}
                     >
-                      {/* Transmit scanner effect */}
-                      {status === "sending" && (
-                        <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/20 to-blue-500/0 -translate-x-full animate-[shimmer_1.5s_infinite]" />
-                      )}
-                      
                       {status === "sending" ? (
                         <>
-                          <Loader2 size={13} className="animate-spin" />
-                          <span>TRANSMITTING_COMM...</span>
+                          <Loader2 size={16} className="animate-spin" />
+                          <span>{t("Sending...") || "Mengirim pesan..."}</span>
                         </>
                       ) : status === "success" ? (
-                        <span>TRANSMIT_SUCCESSFUL [200_OK]</span>
+                        <>
+                          <CheckCircle2 size={17} />
+                          <span>{isID ? "Pesan Berhasil Terkirim!" : "Message Sent Successfully!"}</span>
+                        </>
                       ) : (
                         <>
-                          <Terminal size={13} />
-                          <span>AUTHORIZE_AND_TRANSMIT()</span>
+                          <Send size={15} />
+                          <span>{isID ? "Kirim Pesan Sekarang" : "Send Message Now"}</span>
                         </>
                       )}
                     </button>
-                  </div>
 
+                    <p className="text-[11px] text-center text-muted-foreground">
+                      {isID
+                        ? "Data Anda aman & hanya digunakan untuk membalas pesan ini."
+                        : "Your details stay private and are only used to reply to your message."}
+                    </p>
+                  </div>
                 </form>
               </div>
-
             </div>
           </div>
         </AnimatedSection>
