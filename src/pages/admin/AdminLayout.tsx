@@ -19,6 +19,7 @@ import {
   Menu,
   X,
   ChevronDown,
+  Gauge,
   GraduationCap,
   Inbox,
   MessageSquare,
@@ -60,7 +61,7 @@ interface NavItemConfig {
   label: string;
   shortLabel?: string;
   subtitle: string;
-  hub: 'overview' | 'analytics' | 'finance' | 'portfolio' | 'inbox' | 'system';
+  hub: 'overview' | 'performance' | 'analytics' | 'finance' | 'portfolio' | 'inbox' | 'system';
   keywords?: string;
 }
 
@@ -80,6 +81,15 @@ const navGroups: NavGroup[] = [
         subtitle: 'Ringkasan eksekutif seluruh konten, trafik, dan kapasitas cloud.',
         hub: 'overview',
         keywords: 'home overview ringkasan utama',
+      },
+      {
+        to: `/${ADMIN_PATH}/performance`,
+        icon: Gauge,
+        label: 'Web Performance',
+        shortLabel: 'Performance',
+        subtitle: 'Pantau latensi Cloudflare Edge, Anycast DNS, Core Web Vitals, dan profiler query Postgres.',
+        hub: 'performance',
+        keywords: 'cloudflare db database latency speed vitals edge dns performa',
       },
       {
         to: `/${ADMIN_PATH}/analytics`,
@@ -217,6 +227,7 @@ const TOP_HUB_TABS: {
   defaultTo: string;
 }[] = [
   { id: 'overview', label: 'Overview', defaultTo: `/${ADMIN_PATH}/dashboard` },
+  { id: 'performance', label: 'Performance', defaultTo: `/${ADMIN_PATH}/performance` },
   { id: 'analytics', label: 'Analytics', defaultTo: `/${ADMIN_PATH}/analytics` },
   { id: 'finance', label: 'Finance', defaultTo: `/${ADMIN_PATH}/finance` },
   { id: 'portfolio', label: 'Portfolio', defaultTo: `/${ADMIN_PATH}/projects` },
@@ -1191,7 +1202,7 @@ export default function AdminLayout() {
               <div className="px-4 py-2.5 bg-[#f7f8fa] border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-400">
                 <span className="inline-flex items-center gap-1.5 font-medium">
                   <Sparkles size={12} style={{ color: 'var(--a-accent)' }} />
-                  15 Halaman Studio CMS siap diakses
+                  16 Halaman Studio CMS siap diakses
                 </span>
                 <span className="font-mono">Ctrl + K</span>
               </div>

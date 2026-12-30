@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileText,
   FolderOpen,
+  Gauge,
   Globe,
   GraduationCap,
   HardDrive,
@@ -437,6 +438,16 @@ export default function AdminDashboard() {
         to: `/${ADMIN_PATH}/maintenance`,
         icon: Wrench,
       },
+      {
+        code: 'MOD_15',
+        label: 'Web Performance',
+        category: 'Cloudflare Edge & DB Profiler',
+        metric: 'Edge RTT · DoH · Web Vitals',
+        status: 'Monitoring',
+        tone: 'emerald' as const,
+        to: `/${ADMIN_PATH}/performance`,
+        icon: Gauge,
+      },
     ],
     [
       stats,
@@ -476,11 +487,11 @@ export default function AdminDashboard() {
   }, [moduleDirectory, activitySearch]);
 
   const quickDockShortcuts = [
+    { label: 'Performance', to: `/${ADMIN_PATH}/performance`, icon: Gauge },
     { label: 'Projects', to: `/${ADMIN_PATH}/projects`, icon: FolderOpen },
     { label: 'Achievements', to: `/${ADMIN_PATH}/achievements`, icon: Trophy },
     { label: 'Experience', to: `/${ADMIN_PATH}/experience`, icon: Briefcase },
     { label: 'Competitions', to: `/${ADMIN_PATH}/competitions`, icon: Award },
-    { label: 'Education', to: `/${ADMIN_PATH}/education`, icon: GraduationCap },
     { label: 'Finance', to: `/${ADMIN_PATH}/finance`, icon: Wallet },
     { label: 'CV / PDF', to: `/${ADMIN_PATH}/cv`, icon: FileText },
   ];
@@ -967,15 +978,23 @@ export default function AdminDashboard() {
               <h3 className="text-[15px] font-extrabold text-[#141417] tracking-[-0.02em] m-0">
                 Kapasitas Cloud &amp; Database
               </h3>
-              <button
-                type="button"
-                onClick={fetchUsageData}
-                disabled={usageLoading}
-                className="w-7 h-7 rounded-full bg-[#f7f8fa] hover:bg-zinc-200/70 border border-[#ebecef] flex items-center justify-center text-zinc-600 cursor-pointer transition-colors"
-                title="Hitung ulang pemakaian database & storage"
-              >
-                <RefreshCw size={12} className={usageLoading ? 'spin' : ''} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to={`/${ADMIN_PATH}/performance`}
+                  className="px-2.5 py-1 rounded-full bg-[#f7f8fa] hover:bg-[#18181b] text-[#141417] hover:text-white border border-[#ebecef] text-[10.5px] font-bold no-underline transition-colors"
+                >
+                  Performance ↗
+                </Link>
+                <button
+                  type="button"
+                  onClick={fetchUsageData}
+                  disabled={usageLoading}
+                  className="w-7 h-7 rounded-full bg-[#f7f8fa] hover:bg-zinc-200/70 border border-[#ebecef] flex items-center justify-center text-zinc-600 cursor-pointer transition-colors"
+                  title="Hitung ulang pemakaian database & storage"
+                >
+                  <RefreshCw size={12} className={usageLoading ? 'spin' : ''} />
+                </button>
+              </div>
             </div>
 
             {/* Diagonal-Hatched Track + Vibrant Accent Fill */}
@@ -1132,7 +1151,7 @@ export default function AdminDashboard() {
                 <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
                   Akses Cepat Modul
                 </span>
-                <span className="text-[11px] text-zinc-400">14 modul</span>
+                <span className="text-[11px] text-zinc-400">15 modul</span>
               </div>
               <div className="flex items-center justify-between gap-1.5 overflow-x-auto pb-1">
                 {quickDockShortcuts.map((item) => (
@@ -1164,7 +1183,7 @@ export default function AdminDashboard() {
                 {activityTab === 'logs'
                   ? 'Aktivitas Terbaru'
                   : activityTab === 'modules'
-                    ? 'Direktori 14 Modul CMS'
+                    ? 'Direktori 15 Modul CMS'
                     : 'Tabel Postgres & Bucket'}
               </h2>
 
@@ -1189,7 +1208,7 @@ export default function AdminDashboard() {
                       : 'bg-transparent text-zinc-500 hover:text-zinc-900'
                   }`}
                 >
-                  Modul (14)
+                  Modul (15)
                 </button>
                 <button
                   type="button"

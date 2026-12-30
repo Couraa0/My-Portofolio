@@ -14,6 +14,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { initGA, trackPageView } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
+import { schedulePublicWebVitalsCapture } from "@/lib/performanceMonitor";
 import { ADMIN_PATH } from "./lib/supabase";
 import { initGlobalErrorMonitoring } from "@/lib/alerts";
 import { useMaintenance } from "@/hooks/useMaintenance";
@@ -41,6 +42,7 @@ const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
 const AdminGuard = lazy(() => import("./pages/admin/AdminGuard"));
 const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminPerformance = lazy(() => import("./pages/admin/AdminPerformance"));
 const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics"));
 const AdminFinanceReport = lazy(() => import("./pages/admin/AdminFinanceReport"));
 const AdminLogs = lazy(() => import("./pages/admin/AdminLogs"));
@@ -90,7 +92,7 @@ const PageTracker = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     trackPageView(location.pathname);
 
-    // Only log public pageviews to activity logger
+    // Only log public pageviews to activity logger & Web Vitals RUM
     if (!location.pathname.startsWith(`/${ADMIN_PATH}`)) {
       logActivity({
         category: 'VISITOR',
@@ -98,6 +100,7 @@ const PageTracker = ({ children }: { children: React.ReactNode }) => {
         action: `Navigasi ke ${location.pathname}`,
         page_url: location.pathname,
       });
+      schedulePublicWebVitalsCapture(location.pathname);
     }
   }, [location.pathname]);
 
@@ -171,6 +174,7 @@ const App = () => (
                             }
                           >
                             <Route path="dashboard" element={<AdminDashboard />} />
+                            <Route path="performance" element={<AdminPerformance />} />
                             <Route path="analytics" element={<AdminAnalytics />} />
                             <Route path="finance" element={<AdminFinanceReport />} />
                             <Route path="logs" element={<AdminLogs />} />
