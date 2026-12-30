@@ -17,7 +17,7 @@ const ServerError = ({ resetErrorBoundary }: ServerErrorProps) => {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-10">
+    <div className="relative studio-page-ambient min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-10">
       <Helmet>
         <title>Rakha | Server Error</title>
         <meta name="robots" content="noindex, nofollow" />
@@ -39,7 +39,7 @@ const ServerError = ({ resetErrorBoundary }: ServerErrorProps) => {
             draggable={false}
           />
 
-          <span className="font-heading font-extrabold text-5xl sm:text-6xl text-gradient leading-none">
+          <span className="font-heading font-extrabold text-4xl sm:text-5xl text-gradient leading-none">
             500
           </span>
 
@@ -48,7 +48,7 @@ const ServerError = ({ resetErrorBoundary }: ServerErrorProps) => {
             <span>Terjadi Kesalahan</span>
           </div>
 
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground mt-3 m-0">
+          <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-foreground mt-3 m-0">
             Sesuatu tidak berjalan <span className="text-gradient">semestinya</span>
           </h2>
 

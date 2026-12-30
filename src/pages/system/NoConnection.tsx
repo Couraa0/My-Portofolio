@@ -24,7 +24,7 @@ const NoConnection = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-8">
+    <div className="relative studio-page-ambient min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-8">
       <Helmet>
         <title>Rakha | Offline</title>
         <meta name="robots" content="noindex, nofollow" />
@@ -97,7 +97,7 @@ const NoConnection = () => {
             <span>Tidak Ada Koneksi Internet</span>
           </div>
 
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground m-0">
+          <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-foreground m-0">
             Kamu sedang <span className="text-gradient">offline</span>
           </h2>
 

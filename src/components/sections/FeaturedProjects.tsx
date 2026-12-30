@@ -20,6 +20,7 @@ import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import { FeaturedSpotlightSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getProjects } from "@/lib/supabase";
 import { adaptProject, type Project } from "@/components/sections/Projects";
 
@@ -104,16 +105,7 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
           />
         )}
 
-        {loading && (
-          <div className="space-y-5">
-            <div className="studio-bento-card overflow-hidden animate-pulse h-[380px]" />
-            <div className="flex justify-center gap-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="w-6 h-2 bg-muted rounded-full" />
-              ))}
-            </div>
-          </div>
-        )}
+        {loading && <FeaturedSpotlightSkeleton />}
 
         {error && !loading && (
           <div className="studio-bento-card flex flex-col items-center justify-center gap-3 py-12 text-center p-6">

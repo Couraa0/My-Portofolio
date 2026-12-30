@@ -102,7 +102,7 @@ export default function AdminAnalytics() {
           <div className="stat-value-row">
             <p className="stat-value">
               {loading ? (
-                <Skeleton className="h-7 w-16 bg-slate-200 inline-block align-middle" />
+                <Skeleton className="h-7 w-16 rounded-lg inline-block align-middle" />
               ) : (
                 metrics.activeUsersNow
               )}
@@ -124,7 +124,11 @@ export default function AdminAnalytics() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? <Skeleton className="h-7 w-20 bg-slate-200" /> : metrics.totalPageviews.toLocaleString('id-ID')}
+              {loading ? (
+                <Skeleton className="h-7 w-20 rounded-lg inline-block align-middle" />
+              ) : (
+                metrics.totalPageviews.toLocaleString('id-ID')
+              )}
             </p>
             <TrendingUp size={15} className="stat-trend" />
           </div>
@@ -143,7 +147,11 @@ export default function AdminAnalytics() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? <Skeleton className="h-7 w-20 bg-slate-200" /> : metrics.totalVisitors.toLocaleString('id-ID')}
+              {loading ? (
+                <Skeleton className="h-7 w-20 rounded-lg inline-block align-middle" />
+              ) : (
+                metrics.totalVisitors.toLocaleString('id-ID')
+              )}
             </p>
             <TrendingUp size={15} className="stat-trend" />
           </div>
@@ -162,7 +170,11 @@ export default function AdminAnalytics() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? <Skeleton className="h-7 w-16 bg-slate-200" /> : metrics.avgSessionDuration}
+              {loading ? (
+                <Skeleton className="h-7 w-16 rounded-lg inline-block align-middle" />
+              ) : (
+                metrics.avgSessionDuration
+              )}
             </p>
             <TrendingUp size={15} className="stat-trend" />
           </div>
@@ -263,7 +275,7 @@ export default function AdminAnalytics() {
             }}
           >
             {loading ? (
-              <Skeleton className="w-full h-full rounded-xl bg-zinc-100" />
+              <Skeleton className="w-full h-full rounded-[18px]" />
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart data={metrics.trafficTrend} margin={{ top: 10, right: 16, left: -4, bottom: 6 }}>

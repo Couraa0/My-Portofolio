@@ -29,6 +29,7 @@ import {
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useTheme } from "@/components/layout/theme-provider";
+import { STUDIO_ACCENTS, useStudioAccent } from "@/lib/studioAccent";
 import { useCVLink } from "@/hooks/useCVLink";
 import { trackEvent } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
@@ -152,6 +153,7 @@ interface BioPageProps {
 
 export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const { theme, setTheme } = useTheme();
+  const { accent, setAccent } = useStudioAccent();
   const { cvLink } = useCVLink();
   const [hoveredLink, setHoveredLink] = useState<BioLinkItem | null>(null);
   const [quoteIdx, setQuoteIdx] = useState<number>(-1);
@@ -339,27 +341,27 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
         {/* Vibrant Sky-Blue Halftone Dot-Matrix Background Elements */}
         <BioHalftoneBackground isDark={isDark} />
 
-        {/* Fixed Floating White Navbar */}
+        {/* Fixed Floating Studio Navbar */}
         <motion.header
           initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="fixed top-0 left-0 right-0 z-40 px-4 pt-3 sm:pt-4 pointer-events-none"
+          className="fixed top-0 left-0 right-0 z-40 px-4 pt-3 sm:pt-3.5 pointer-events-none"
         >
           <div
-            className="max-w-[528px] lg:max-w-[1008px] mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-2 rounded-full"
+            className="max-w-[560px] lg:max-w-6xl mx-auto pointer-events-auto flex items-center justify-between gap-2 px-3 py-1.5 rounded-full"
             style={navGlassStyle}
           >
-            <div className="flex items-center gap-2 pl-1.5">
+            <div className="flex items-center gap-2 pl-1">
               {!isSubdomain ? (
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
                   title="Back to Portfolio"
                 >
                   <ArrowLeft size={14} />
-                  <span className="font-heading font-extrabold text-base text-gradient">
-                    {BIO_PROFILE.shortName}
+                  <span className="font-heading font-extrabold text-[15px] text-foreground">
+                    Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
                   </span>
                 </Link>
               ) : (
@@ -367,48 +369,78 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   href={BIO_PROFILE.portfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-heading font-extrabold text-base text-gradient"
+                  className="font-heading font-extrabold text-[15px] text-foreground"
                 >
-                  {BIO_PROFILE.shortName}
+                  Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
                 </a>
               )}
-              <span className="hidden sm:inline-flex text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-sky-500/15 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
+              <span className="hidden sm:inline-flex text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full studio-badge-accent">
                 {BIO_PROFILE.domain}
               </span>
             </div>
 
             <div className="flex items-center gap-1.5">
+              {/* Compact 3-Dot Studio Accent Switcher */}
+              <div
+                className="hidden sm:flex items-center gap-1.5 px-2 h-8 rounded-full bg-secondary border border-border shrink-0"
+                role="group"
+                aria-label="Studio accent color"
+              >
+                {STUDIO_ACCENTS.map((item) => {
+                  const active = accent === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setAccent(item.id)}
+                      title={item.label}
+                      aria-label={`Accent ${item.label}`}
+                      aria-pressed={active}
+                      className={`w-3 h-3 rounded-full transition-transform cursor-pointer ${
+                        active
+                          ? "scale-110 ring-2 ring-foreground/80 ring-offset-1 ring-offset-card"
+                          : "opacity-65 hover:opacity-100 hover:scale-105"
+                      }`}
+                      style={{ backgroundColor: item.swatch }}
+                    />
+                  );
+                })}
+              </div>
+
               <BioMusicPill />
 
               <button
+                type="button"
                 onClick={() => handleCopyBioUrl()}
                 aria-label="Copy Bio Link"
                 title="Copy bio.mrakha.my.id"
-                className="hidden sm:flex w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 items-center justify-center text-slate-700 dark:text-slate-200 transition-colors shadow-sm"
+                className="hidden sm:flex w-8 h-8 rounded-full border border-border bg-secondary hover:bg-muted items-center justify-center text-foreground transition-colors cursor-pointer"
               >
                 {copiedUrl ? (
-                  <Check size={14} style={{ color: "#10b981" }} />
+                  <Check size={13.5} className="text-emerald-500" />
                 ) : (
-                  <Copy size={14} />
+                  <Copy size={13.5} />
                 )}
               </button>
 
               <button
+                type="button"
                 onClick={() => setQrOpen(true)}
                 aria-label="Show QR Code"
                 title="QR Code & Share"
-                className="w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors shadow-sm"
+                className="w-8 h-8 rounded-full border border-border bg-secondary hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
               >
-                <QrCode size={15} />
+                <QrCode size={14} />
               </button>
 
               <button
+                type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle Light or Dark theme"
                 title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                className="w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors shadow-sm"
+                className="w-8 h-8 rounded-full border border-border bg-secondary hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
               >
-                {isDark ? <Sun size={15} style={{ color: "#fbbf24" }} /> : <Moon size={15} />}
+                {isDark ? <Sun size={14} /> : <Moon size={14} />}
               </button>
             </div>
           </div>
@@ -518,8 +550,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         Available for Work
                       </span>
 
-                      <span className="inline-flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors whitespace-nowrap">
-                        <RotateCw size={10} className="text-blue-600 dark:text-sky-400" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-semibold bg-secondary text-foreground border border-border hover:bg-muted transition-colors whitespace-nowrap">
+                        <RotateCw size={10} style={{ color: "var(--p-accent)" }} />
                         <span>Tap / Swipe Flip</span>
                       </span>
                     </div>
@@ -532,27 +564,19 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       <div className="relative shrink-0">
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute -inset-1.5 rounded-[1.25rem] blur-md opacity-75"
-                          style={{
-                            background: isDark
-                              ? "linear-gradient(145deg, rgba(56, 189, 248, 0.55), rgba(99, 102, 241, 0.5))"
-                              : "linear-gradient(145deg, rgba(37, 99, 235, 0.3), rgba(56, 189, 248, 0.35))",
-                          }}
+                          className="pointer-events-none absolute -inset-1.5 rounded-[1.25rem] blur-md opacity-70"
+                          style={{ background: "var(--p-accent-tint)" }}
                         />
                         <div
-                          className="relative w-[78px] h-[94px] sm:w-[96px] sm:h-[116px] rounded-2xl p-[2.5px] shadow-lg"
-                          style={{
-                            background:
-                              "linear-gradient(145deg, #2563eb 0%, #38bdf8 52%, #6366f1 100%)",
-                          }}
+                          className="relative w-[78px] h-[94px] sm:w-[96px] sm:h-[116px] rounded-2xl p-[2px] shadow-md"
+                          style={{ background: "var(--p-accent-gradient)" }}
                         >
-                          <div className="relative w-full h-full rounded-[13.5px] bg-slate-50 dark:bg-[#08152e] overflow-hidden flex items-start justify-center">
+                          <div className="relative w-full h-full rounded-[14px] bg-secondary overflow-hidden flex items-start justify-center">
                             <div
                               className="pointer-events-none absolute inset-0"
                               style={{
-                                background: isDark
-                                  ? "radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.28), rgba(6, 14, 34, 0.65) 78%)"
-                                  : "radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.16), transparent 70%)",
+                                background:
+                                  "radial-gradient(circle at 50% 25%, var(--p-accent-tint), transparent 72%)",
                               }}
                             />
                             <img
@@ -569,11 +593,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                           alt="Coura 3D mascot"
                           animate={{ y: [0, -3, 0], rotate: [0, 4, -4, 0] }}
                           transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-                          className="w-10 h-10 sm:w-12 sm:h-12 object-contain absolute -bottom-2 -right-3 sm:-bottom-2.5 sm:-right-3.5 z-20 pointer-events-none select-none"
-                          style={{
-                            filter:
-                              "drop-shadow(0 8px 12px rgba(15, 23, 42, 0.28)) drop-shadow(0 2px 5px rgba(37, 99, 235, 0.26))",
-                          }}
+                          className="w-10 h-10 sm:w-11 sm:h-11 object-contain absolute -bottom-2 -right-3 z-20 pointer-events-none select-none drop-shadow-md"
                           draggable={false}
                         />
                       </div>
@@ -581,42 +601,57 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       {/* Right Identity Details — edge-to-edge alignment */}
                       <div className="flex-1 min-w-0 w-full">
                         <div className="flex items-center justify-between gap-2 w-full">
-                          <span className="text-[8.5px] sm:text-[9.5px] font-mono font-bold uppercase tracking-widest text-blue-600 dark:text-sky-400 whitespace-nowrap">
+                          <span
+                            className="text-[9px] sm:text-[9.5px] font-mono font-bold tracking-wider whitespace-nowrap"
+                            style={{ color: "var(--p-accent)" }}
+                          >
                             ID · MR-2026
                           </span>
-                          <span className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[8px] sm:text-[8.5px] font-mono font-bold uppercase tracking-wider bg-blue-50 dark:bg-sky-500/15 text-blue-700 dark:text-sky-300 border border-blue-200/70 dark:border-sky-400/25 shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400" />
-                            VERIFIED
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] font-bold studio-badge-accent shrink-0">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full"
+                              style={{ backgroundColor: "var(--p-accent)" }}
+                            />
+                            <span>Verified</span>
                           </span>
                         </div>
 
-                        <h1 className="mt-1 sm:mt-1.5 font-heading font-extrabold text-[15px] sm:text-[18px] leading-tight tracking-tight text-slate-900 dark:text-white flex items-center justify-between gap-1.5 w-full">
+                        <h1 className="mt-1 sm:mt-1.5 font-heading font-extrabold text-[15px] sm:text-[17px] leading-tight tracking-tight text-foreground flex items-center justify-between gap-1.5 w-full m-0">
                           <span className="truncate">{BIO_PROFILE.displayName}</span>
                           <CheckCircle2
                             size={15}
-                            className="sm:w-4 sm:h-4 text-blue-600 dark:text-sky-400 shrink-0 fill-blue-500/15"
+                            className="sm:w-4 sm:h-4 shrink-0"
+                            style={{ color: "var(--p-accent)" }}
                             aria-label="Verified"
                           />
                         </h1>
 
                         <div className="mt-1.5 sm:mt-2 w-full flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 min-w-0">
-                            <Briefcase size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
-                            <span className="inline-flex items-center h-[22px] sm:h-6 rounded-lg px-2 sm:px-2.5 text-[10.5px] sm:text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 text-blue-700 dark:text-sky-300 whitespace-nowrap overflow-hidden min-w-0">
+                            <Briefcase
+                              size={11}
+                              style={{ color: "var(--p-accent)" }}
+                              className="shrink-0"
+                            />
+                            <span className="inline-flex items-center h-[22px] sm:h-6 rounded-lg px-2 sm:px-2.5 text-[10.5px] sm:text-xs font-semibold bg-secondary border border-border text-foreground whitespace-nowrap overflow-hidden min-w-0">
                               <TypingRole roles={BIO_PROFILE.roles} />
                             </span>
                           </span>
-                          <span className="text-[8.5px] sm:text-[9.5px] font-mono font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">
+                          <span className="text-[8.5px] sm:text-[9px] font-mono font-semibold text-muted-foreground shrink-0">
                             ROLE
                           </span>
                         </div>
 
-                        <div className="mt-1 sm:mt-1.5 w-full flex items-center justify-between gap-2 text-[10.5px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <div className="mt-1 sm:mt-1.5 w-full flex items-center justify-between gap-2 text-[10.5px] sm:text-[11px] font-medium text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5 min-w-0">
-                            <MapPin size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                            <MapPin
+                              size={11}
+                              style={{ color: "var(--p-accent)" }}
+                              className="shrink-0"
+                            />
                             <span className="truncate">{BIO_PROFILE.location}</span>
                           </span>
-                          <span className="text-[8.5px] sm:text-[9.5px] font-mono font-semibold text-slate-400 dark:text-slate-500 shrink-0">
+                          <span className="text-[8.5px] sm:text-[9px] font-mono font-semibold text-muted-foreground shrink-0">
                             IDN
                           </span>
                         </div>
@@ -628,21 +663,18 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       {BIO_PROFILE.stats.map((stat) => (
                         <div
                           key={stat.label}
-                          className="rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-center border bg-slate-50/85 dark:bg-slate-950/60 border-slate-200/80 dark:border-sky-400/20 dark:shadow-[inset_0_1px_0_rgba(125,211,252,0.08)]"
+                          className="studio-subcard rounded-[14px] px-2 py-1.5 sm:px-2.5 sm:py-2 text-center"
                         >
                           <div className="flex items-center justify-center gap-1">
                             <span
                               className="w-1.5 h-1.5 rounded-full shrink-0"
-                              style={{
-                                backgroundColor: stat.dotHex,
-                                boxShadow: isDark ? `0 0 8px ${stat.dotHex}` : undefined,
-                              }}
+                              style={{ backgroundColor: stat.dotHex }}
                             />
-                            <span className="font-heading font-extrabold text-[13px] sm:text-sm text-slate-900 dark:text-white leading-none">
+                            <span className="font-heading font-extrabold text-[13px] sm:text-sm text-foreground leading-none">
                               {stat.value}
                             </span>
                           </div>
-                          <span className="block text-[8.5px] sm:text-[9.5px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1 leading-none">
+                          <span className="block text-[9px] sm:text-[9.5px] font-semibold text-muted-foreground mt-1 leading-none">
                             {stat.label}
                           </span>
                         </div>
@@ -671,18 +703,26 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackBioClick("Hero: View Resume", cvLink)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95 whitespace-nowrap"
+                          className="studio-btn-secondary px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs whitespace-nowrap"
                         >
-                          <FileText size={13} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                          <FileText
+                            size={13}
+                            style={{ color: "var(--p-accent)" }}
+                            className="shrink-0"
+                          />
                           <span>View Resume</span>
                         </a>
 
                         <button
                           type="button"
                           onClick={handleSaveContact}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/25 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-all active:scale-95 whitespace-nowrap"
+                          className="studio-btn-secondary px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs whitespace-nowrap cursor-pointer"
                         >
-                          <UserPlus size={13} className="text-blue-600 dark:text-sky-400 shrink-0" />
+                          <UserPlus
+                            size={13}
+                            style={{ color: "var(--p-accent)" }}
+                            className="shrink-0"
+                          />
                           <span>Save Contact</span>
                         </button>
                       </div>
@@ -743,106 +783,105 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
                     {/* Top Header Row */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800/80 text-blue-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 truncate max-w-[190px]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[10px] font-mono font-bold studio-badge-accent truncate max-w-[190px]">
                         {activeQr.handle}
                       </span>
 
-                      <span className="inline-flex items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20 hover:bg-slate-200/70 transition-colors shrink-0">
+                      <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-semibold bg-secondary text-foreground border border-border hover:bg-muted transition-colors shrink-0">
                         <RotateCw size={10} />
                         <span>Flip Back</span>
                       </span>
                     </div>
                   </div>
 
-                    {/* Multi-QR Switcher Pills */}
-                    <div
-                      className="relative z-10 mx-auto mt-1 sm:mt-2 p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-sky-400/20 inline-flex items-center gap-1 shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
-                        const active = qrTarget === key;
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            onClick={() => {
-                              setQrTarget(key);
-                              setCopiedQr(false);
-                            }}
-                            className={`px-2.5 sm:px-3 py-1 rounded-full text-[9.5px] sm:text-[10px] font-bold transition-all ${active
-                              ? "text-white shadow-sm"
-                              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                              }`}
-                            style={active ? { background: QR_TARGETS[key].accent } : undefined}
-                          >
-                            {QR_TARGETS[key].label}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  {/* Multi-QR Switcher Pills */}
+                  <div
+                    className="relative z-10 mx-auto mt-1 p-1 rounded-full bg-secondary border border-border inline-flex items-center gap-1 shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {(Object.keys(QR_TARGETS) as QrTargetKey[]).map((key) => {
+                      const active = qrTarget === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setQrTarget(key);
+                            setCopiedQr(false);
+                          }}
+                          className={`px-2.5 sm:px-3 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
+                            active
+                              ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] shadow-2xs"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {QR_TARGETS[key].label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    {/* Centered QR Code Display */}
-                    <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto py-1">
-                      <div className="relative">
-                        <img
-                          src="/Coura - Peak.webp"
-                          alt="Coura peeking at QR"
-                          className="w-10 sm:w-12 h-auto absolute -top-5 -right-4 sm:-top-7 sm:-right-6 drop-shadow-md pointer-events-none select-none"
-                          draggable={false}
+                  {/* Centered QR Code Display */}
+                  <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto py-1">
+                    <div className="relative">
+                      <img
+                        src="/Coura - Peak.webp"
+                        alt="Coura peeking at QR"
+                        className="w-10 sm:w-12 h-auto absolute -top-5 -right-4 sm:-top-7 sm:-right-6 drop-shadow-md pointer-events-none select-none"
+                        draggable={false}
+                      />
+                      <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-[#ebecef] shadow-sm">
+                        <QRCodeSVG
+                          value={activeQr.url}
+                          size={156}
+                          className="w-[126px] h-[126px] sm:w-[156px] sm:h-[156px]"
+                          bgColor="#ffffff"
+                          fgColor="#141417"
+                          level="H"
+                          imageSettings={{
+                            src: "/letter-r.png",
+                            height: 30,
+                            width: 30,
+                            excavate: true,
+                          }}
                         />
-                        <div className="p-2.5 sm:p-3 rounded-2xl bg-white border border-slate-200 dark:border-sky-300/40 dark:ring-4 dark:ring-sky-400/15 shadow-lg dark:shadow-[0_0_32px_rgba(56,189,248,0.22)]">
-                          <QRCodeSVG
-                            value={activeQr.url}
-                            size={156}
-                            className="w-[126px] h-[126px] sm:w-[156px] sm:h-[156px]"
-                            bgColor="#ffffff"
-                            fgColor="#0f172a"
-                            level="H"
-                            imageSettings={{
-                              src: "/letter-r.png",
-                              height: 30,
-                              width: 30,
-                              excavate: true,
-                            }}
-                          />
-                        </div>
                       </div>
-
-                      <h3 className="mt-2 sm:mt-3 font-heading font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
-                        {activeQr.title}
-                      </h3>
-                      <p className="text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        Scan QR code or tap card to flip back
-                      </p>
                     </div>
 
-                    {/* Bottom Share Actions */}
-                    <div
-                      className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5 pt-0.5 sm:pt-1 shrink-0"
-                      onClick={(e) => e.stopPropagation()}
+                    <h3 className="mt-2 sm:mt-3 font-heading font-extrabold text-sm sm:text-base text-foreground m-0">
+                      {activeQr.title}
+                    </h3>
+                    <p className="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 m-0">
+                      Scan QR code or tap card to flip back
+                    </p>
+                  </div>
+
+                  {/* Bottom Share Actions */}
+                  <div
+                    className="relative z-10 grid grid-cols-2 gap-2 sm:gap-2.5 pt-0.5 sm:pt-1 shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={handleCopyQrUrl}
+                      className="studio-btn-secondary py-2 sm:py-2.5 px-3 text-[11px] sm:text-xs cursor-pointer"
                     >
-                      <button
-                        type="button"
-                        onClick={handleCopyQrUrl}
-                        className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2 sm:py-2.5 px-3 text-[11px] sm:text-xs font-bold border border-slate-200 dark:border-sky-400/25 bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-white transition-all active:scale-95"
-                      >
-                        {copiedQr ? (
-                          <Check size={14} style={{ color: "#10b981" }} />
-                        ) : (
-                          <Copy size={14} />
-                        )}
-                        <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleShareQr}
-                        className="flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl py-2 sm:py-2.5 px-3 text-[11px] sm:text-xs font-bold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
-                        style={{ background: activeQr.accent }}
-                      >
-                        <Share2 size={14} />
-                        <span>Share {activeQr.label}</span>
-                      </button>
-                    </div>
+                      {copiedQr ? (
+                        <Check size={14} className="text-emerald-500" />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                      <span>{copiedQr ? "Copied!" : `Copy ${activeQr.label}`}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShareQr}
+                      className="studio-btn-accent py-2 sm:py-2.5 px-3 text-[11px] sm:text-xs cursor-pointer"
+                    >
+                      <Share2 size={14} />
+                      <span>Share {activeQr.label}</span>
+                    </button>
+                  </div>
                   </section>
                 </motion.div>
             </div>

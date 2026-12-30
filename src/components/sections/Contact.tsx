@@ -252,9 +252,9 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 text-left"
+      className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Mail size={18} />}
           title={t("Contact")}

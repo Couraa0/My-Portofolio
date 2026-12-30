@@ -115,9 +115,9 @@ const ExperienceComponent = () => {
   return (
     <section
       id="experience"
-      className="pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 overflow-x-hidden text-left"
+      className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 overflow-x-hidden text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Briefcase size={18} />}
           title={t("Experience")}
@@ -127,7 +127,7 @@ const ExperienceComponent = () => {
           className="mb-5 sm:mb-7"
         />
 
-        {loading && <SplitDeckSkeleton rows={4} />}
+        {loading && <SplitDeckSkeleton rows={4} heightClass="lg:h-[540px]" />}
 
         {error && !loading && (
           <div className="studio-bento-card flex flex-col items-center justify-center gap-3 py-10 text-center p-6 max-w-xl mx-auto">

@@ -59,6 +59,7 @@ import {
   AdminCardsGridSkeleton,
   AdminTableSkeleton,
 } from '@/components/skeletons/PageSkeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const FINANCE_APP_URL = 'https://finance.mrakha.my.id';
 
@@ -297,7 +298,11 @@ export default function AdminFinanceReport() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value text-xl sm:text-2xl">
-              {loading ? '...' : formatCompactIDR(totalNetBalance)}
+              {loading ? (
+                <Skeleton className="h-7 w-28 rounded-lg inline-block align-middle" />
+              ) : (
+                formatCompactIDR(totalNetBalance)
+              )}
             </p>
           </div>
           <div className="stat-footer">
@@ -316,7 +321,11 @@ export default function AdminFinanceReport() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value text-xl sm:text-2xl text-emerald-600">
-              {loading ? '...' : formatCompactIDR(periodSummary.income)}
+              {loading ? (
+                <Skeleton className="h-7 w-24 rounded-lg inline-block align-middle" />
+              ) : (
+                formatCompactIDR(periodSummary.income)
+              )}
             </p>
           </div>
           <div className="stat-footer">
@@ -335,7 +344,11 @@ export default function AdminFinanceReport() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value text-xl sm:text-2xl text-rose-600">
-              {loading ? '...' : formatCompactIDR(periodSummary.expense)}
+              {loading ? (
+                <Skeleton className="h-7 w-24 rounded-lg inline-block align-middle" />
+              ) : (
+                formatCompactIDR(periodSummary.expense)
+              )}
             </p>
           </div>
           <div className="stat-footer">
@@ -354,7 +367,11 @@ export default function AdminFinanceReport() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value text-xl sm:text-2xl text-[#141417]">
-              {loading ? '...' : formatCompactIDR(goalsSummary.saved)}
+              {loading ? (
+                <Skeleton className="h-7 w-24 rounded-lg inline-block align-middle" />
+              ) : (
+                formatCompactIDR(goalsSummary.saved)
+              )}
             </p>
           </div>
           <div className="stat-footer">

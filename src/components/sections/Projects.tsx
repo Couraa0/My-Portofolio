@@ -18,6 +18,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import { ProjectGridSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 
@@ -187,9 +188,9 @@ const Projects = () => {
   return (
     <section
       id="projects"
-      className="pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 min-h-screen text-left"
+      className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 min-h-screen text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<FolderKanban size={18} />}
           title={t("Projects")}
@@ -249,20 +250,7 @@ const Projects = () => {
           </div>
         </AnimatedSection>
 
-        {loading && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="studio-bento-card p-3.5 animate-pulse space-y-3">
-                <div className="h-44 bg-muted rounded-[18px]" />
-                <div className="p-2 space-y-2.5">
-                  <div className="h-4 bg-muted rounded w-3/4" />
-                  <div className="h-3 bg-muted rounded w-full" />
-                  <div className="h-3 bg-muted rounded w-2/3" />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        {loading && <ProjectGridSkeleton count={6} />}
 
         {error && !loading && (
           <div className="studio-bento-card flex flex-col items-center justify-center gap-3 py-12 text-center p-6">
@@ -287,7 +275,25 @@ const Projects = () => {
           </div>
         )}
 
-        {!loading && !error && (
+        {!loading && !error && filtered.length === 0 && (
+          <div className="studio-bento-card flex flex-col items-center justify-center gap-3 py-14 text-center p-6 max-w-lg mx-auto">
+            <FolderKanban size={32} className="text-muted-foreground/50" />
+            <p className="text-xs sm:text-sm font-semibold text-muted-foreground m-0">
+              {t("No results found") || "Belum ada proyek pada kategori ini."}
+            </p>
+            {filter !== "All" && (
+              <button
+                type="button"
+                onClick={() => setFilter("All")}
+                className="studio-btn-obsidian px-4 py-2 text-xs cursor-pointer"
+              >
+                <span>{t("All")} Projects</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {!loading && !error && filtered.length > 0 && (
           <AnimatePresence mode="wait">
             <motion.div
               key={filter}

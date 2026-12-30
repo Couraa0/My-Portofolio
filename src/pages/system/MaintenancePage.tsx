@@ -160,7 +160,7 @@ export default function MaintenancePage({
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col items-center justify-center overflow-x-hidden bg-background text-foreground px-4 py-6 lg:py-4">
+      <div className="relative studio-page-ambient min-h-screen lg:h-screen lg:overflow-hidden flex flex-col items-center justify-center overflow-x-hidden bg-background text-foreground px-4 py-6 lg:py-4">
         {/* Top Bar Controls */}
         <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2">
           {isPreview &&

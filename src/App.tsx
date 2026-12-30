@@ -22,6 +22,7 @@ import {
   PortfolioPageSkeleton,
   BioPageSkeleton,
   AdminPageSkeleton,
+  AdminLoginSkeleton,
 } from "@/components/skeletons/PageSkeletons";
 
 // Lazy-loaded public pages
@@ -60,14 +61,18 @@ const AdminMaintenance = lazy(() => import("./pages/admin/AdminMaintenance"));
 
 // Route-aware Skeleton loader for route transitions & initial maintenance check
 const PageLoader = () => {
-  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  const location = useLocation();
+  const path = location.pathname || "/";
   if (isBioSubdomain || path.startsWith("/bio")) {
     return <BioPageSkeleton />;
+  }
+  if (path === `/${ADMIN_PATH}` || path === `/${ADMIN_PATH}/`) {
+    return <AdminLoginSkeleton />;
   }
   if (path.startsWith(`/${ADMIN_PATH}`)) {
     return <AdminPageSkeleton />;
   }
-  return <PortfolioPageSkeleton />;
+  return <PortfolioPageSkeleton pathname={path} />;
 };
 
 const queryClient = new QueryClient({

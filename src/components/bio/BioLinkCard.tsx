@@ -84,17 +84,15 @@ function Icon3DBadge({
 }
 
 const liquidGlassLight = {
-  background: "#ffffff",
+  background: "#f7f8fa",
   border: "1px solid #ebecef",
-  boxShadow:
-    "0 2px 10px rgba(15, 23, 42, 0.025), 0 14px 34px -16px rgba(15, 23, 42, 0.06)",
+  boxShadow: "0 1px 4px rgba(15, 23, 42, 0.02)",
 };
 
 const liquidGlassDark = {
-  background: "#16171d",
+  background: "#1e2028",
   border: "1px solid #272932",
-  boxShadow:
-    "0 12px 34px -14px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.35)",
+  boxShadow: "0 4px 14px -6px rgba(0, 0, 0, 0.45)",
 };
 
 function openDestinationUrl(url: string) {
@@ -400,22 +398,16 @@ export function FeaturedPortfolioCard({
 
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2
-                        className={`font-heading font-extrabold text-[15px] sm:text-lg leading-tight transition-colors ${
-                          active
-                            ? "text-blue-800 dark:text-sky-300"
-                            : "text-slate-900 dark:text-white group-hover:text-blue-800 dark:group-hover:text-sky-300"
-                        }`}
-                      >
+                      <h2 className="font-heading font-extrabold text-[15px] sm:text-base leading-tight text-foreground m-0">
                         {item.title}
                       </h2>
                       {visited && (
-                        <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-blue-500/10 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300 whitespace-nowrap">
+                        <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full studio-badge-accent whitespace-nowrap">
                           Visited ✓
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] sm:text-xs text-slate-800/85 dark:text-slate-200/90 mt-1 line-clamp-2 leading-relaxed font-medium">
+                    <p className="text-[11.5px] sm:text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed font-medium m-0">
                       {item.subtitle}
                     </p>
                   </div>
@@ -427,16 +419,16 @@ export function FeaturedPortfolioCard({
                     alt="Coura presenting portfolio"
                     animate={{ y: [0, -4, 0] }}
                     transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
-                    className={`hidden sm:block w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-md transition-transform duration-300 select-none pointer-events-none ${
+                    className={`hidden sm:block w-11 h-11 sm:w-12 sm:h-12 object-contain drop-shadow-md transition-transform duration-300 select-none pointer-events-none ${
                       active ? "scale-110 -rotate-6" : "group-hover:scale-110 group-hover:-rotate-6"
                     }`}
                     draggable={false}
                   />
                   <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-all duration-300 shadow-sm ${
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-all duration-300 shadow-2xs ${
                       active
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "border-slate-200/80 dark:border-sky-400/25 bg-white/80 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600"
+                        ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent"
+                        : "border-border bg-card text-foreground group-hover:bg-[var(--p-obsidian)] group-hover:text-[var(--p-obsidian-on)] group-hover:border-transparent"
                     }`}
                   >
                     <ArrowUpRight
@@ -536,11 +528,8 @@ export function BioLinkCard({
 
               {item.id === "gmail" && (
                 <div
-                  className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] opacity-75"
-                  style={{
-                    background:
-                      "repeating-linear-gradient(135deg, #2563eb 0 10px, transparent 10px 16px, #0ea5e9 16px 26px, transparent 26px 32px)",
-                  }}
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-[2.5px] opacity-80"
+                  style={{ background: "var(--p-accent-gradient)" }}
                 />
               )}
 
@@ -568,7 +557,7 @@ export function BioLinkCard({
 
                   <div className="min-w-0 text-left">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-slate-900 dark:text-white truncate">
+                      <h3 className="font-heading font-extrabold text-sm sm:text-[14.5px] text-foreground truncate m-0">
                         {item.title}
                       </h3>
                       {item.id === "whatsapp" ? (
@@ -623,7 +612,7 @@ export function BioLinkCard({
                     <p
                       className={`${
                         fullWidth ? "hidden sm:block break-all" : "truncate"
-                      } text-[11px] font-mono text-slate-800/80 dark:text-slate-300 mt-0.5 font-medium`}
+                      } text-[11px] font-mono text-muted-foreground mt-0.5 font-medium m-0`}
                     >
                       {item.handle}
                     </p>
@@ -638,7 +627,7 @@ export function BioLinkCard({
                       onClick={handleCopy}
                       title={`Copy ${copyValue}`}
                       aria-label={`Copy ${copyValue}`}
-                      className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-900/75 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1 transition-all active:scale-95 shadow-sm"
+                      className="h-8 px-2.5 rounded-xl border border-border bg-card hover:bg-muted text-[11px] font-semibold text-foreground inline-flex items-center gap-1 transition-all active:scale-95 shadow-2xs cursor-pointer"
                     >
                       {copied ? (
                         <>
@@ -655,10 +644,8 @@ export function BioLinkCard({
                   )}
 
                   <div
-                    className={`relative w-8 h-8 rounded-xl border border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-center transition-all duration-300 shadow-sm ${
-                      active
-                        ? "text-white"
-                        : "text-slate-700 dark:text-slate-200 group-hover:text-white"
+                    className={`relative w-8 h-8 rounded-xl border border-border bg-card flex items-center justify-center transition-all duration-300 shadow-2xs ${
+                      active ? "text-white border-transparent" : "text-foreground group-hover:text-white group-hover:border-transparent"
                     }`}
                   >
                     <div
@@ -681,20 +668,23 @@ export function BioLinkCard({
 
               {/* Mobile Full Email Chip (prevents truncation on narrow screens) */}
               {fullWidth && (
-                <div className="sm:hidden relative z-10 mt-2.5 px-2.5 py-1.5 rounded-xl bg-blue-50/80 dark:bg-sky-500/10 border border-blue-200/70 dark:border-sky-400/20 flex items-center gap-1.5 text-left">
-                  <Mail size={12} className="text-blue-600 dark:text-sky-400 shrink-0" />
-                  <span className="text-[11px] font-mono font-semibold text-slate-800 dark:text-sky-200 break-all leading-snug">
+                <div className="sm:hidden relative z-10 mt-2.5 px-2.5 py-1.5 rounded-xl bg-card border border-border flex items-center gap-1.5 text-left">
+                  <Mail size={12} style={{ color: "var(--p-accent)" }} className="shrink-0" />
+                  <span className="text-[11px] font-mono font-semibold text-foreground break-all leading-snug">
                     {item.handle}
                   </span>
                 </div>
               )}
 
               {/* Bottom Row: Subtitle + Mini Mascot Sticker on Hover / Swipe */}
-              <div className="relative z-10 mt-3 flex items-end justify-between gap-2">
-                <p className="min-w-0 flex-1 flex items-center gap-1.5 text-xs text-slate-800/85 dark:text-slate-200/90 text-left leading-relaxed font-medium">
+              <div className="relative z-10 mt-2.5 flex items-end justify-between gap-2">
+                <p className="min-w-0 flex-1 flex items-center gap-1.5 text-xs text-muted-foreground text-left leading-relaxed font-medium m-0">
                   <span className={!fullWidth ? "truncate" : ""}>{item.subtitle}</span>
                   {visited && (
-                    <span className="shrink-0 text-[10px] font-mono text-blue-800 dark:text-sky-300 font-bold whitespace-nowrap">
+                    <span
+                      className="shrink-0 text-[10px] font-bold whitespace-nowrap"
+                      style={{ color: "var(--p-accent)" }}
+                    >
                       · Visited ✓
                     </span>
                   )}

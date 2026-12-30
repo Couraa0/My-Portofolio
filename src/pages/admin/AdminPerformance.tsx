@@ -69,6 +69,7 @@ import {
   AdminCardsGridSkeleton,
   AdminTableSkeleton,
 } from '@/components/skeletons/PageSkeletons';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type PerfViewTab = 'overview' | 'cloudflare' | 'database' | 'rum';
 
@@ -346,7 +347,11 @@ export default function AdminPerformance() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? '—' : `${displayScore}/100`}
+              {loading ? (
+                <Skeleton className="h-7 w-24 rounded-lg bg-white/25 inline-block align-middle" />
+              ) : (
+                `${displayScore}/100`
+              )}
             </p>
           </div>
           <div className="stat-footer">
@@ -366,7 +371,11 @@ export default function AdminPerformance() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading || !cfTrace ? '—' : `${cfTrace.edgeRttMs} ms`}
+              {loading || !cfTrace ? (
+                <Skeleton className="h-7 w-20 rounded-lg inline-block align-middle" />
+              ) : (
+                `${cfTrace.edgeRttMs} ms`
+              )}
             </p>
           </div>
           <div className="stat-footer">
@@ -386,7 +395,11 @@ export default function AdminPerformance() {
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading || !dbReport ? '—' : `${dbReport.restPingMs} ms`}
+              {loading || !dbReport ? (
+                <Skeleton className="h-7 w-20 rounded-lg inline-block align-middle" />
+              ) : (
+                `${dbReport.restPingMs} ms`
+              )}
             </p>
           </div>
           <div className="stat-footer">

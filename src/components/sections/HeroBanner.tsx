@@ -141,13 +141,46 @@ export const HeroBanner = () => {
 
   if (loading) {
     return (
-      <div className="w-full h-full studio-bento-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-5 w-40 rounded-full" />
-          <Skeleton className="h-8 w-20 rounded-full" />
+      <div
+        className="w-full h-full studio-bento-card p-4 sm:p-6 flex flex-col justify-between gap-3.5"
+        aria-busy="true"
+      >
+        <div className="flex items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Skeleton className="w-8 h-8 sm:w-9 sm:h-9 rounded-full shrink-0" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-3.5 w-36 sm:w-44 rounded-md" />
+              <Skeleton className="h-2.5 w-44 sm:w-52 rounded-md" />
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <Skeleton className="h-5 w-11 rounded-full" />
+            <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
+            <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
+          </div>
         </div>
-        <Skeleton className="w-full flex-1 min-h-[200px] rounded-[20px]" />
-        <Skeleton className="w-full h-24 rounded-[18px]" />
+
+        <Skeleton className="w-full flex-1 min-h-[185px] sm:min-h-[215px] rounded-[18px]" />
+
+        <div className="studio-subcard p-3 sm:p-3.5 space-y-2 shrink-0">
+          <div className="flex gap-1.5">
+            <Skeleton className="h-4 w-14 rounded-full" />
+            <Skeleton className="h-4 w-16 rounded-full" />
+            <Skeleton className="h-4 w-12 rounded-full" />
+          </div>
+          <Skeleton className="h-4 w-3/4 rounded-md" />
+          <Skeleton className="h-3 w-11/12 rounded-md" />
+          <div className="pt-1 flex items-center justify-between">
+            <Skeleton className="h-3 w-28 rounded-md" />
+            <Skeleton className="h-7 w-24 rounded-full" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center gap-1.5 shrink-0">
+          <Skeleton className="h-2 w-7 rounded-full" />
+          <Skeleton className="h-2 w-2 rounded-full" />
+          <Skeleton className="h-2 w-2 rounded-full" />
+        </div>
       </div>
     );
   }

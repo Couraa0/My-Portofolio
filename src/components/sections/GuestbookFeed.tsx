@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
 import { supabase } from "@/lib/supabase";
+import { Skeleton } from "@/components/ui/skeleton";
+import { GuestbookMessagesSkeleton } from "@/components/skeletons/PageSkeletons";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG } from "@/lib/emailjs";
 import {
@@ -27,6 +29,7 @@ type Message = {
 export default function GuestbookPopup() {
   const { t } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
@@ -45,6 +48,8 @@ export default function GuestbookPopup() {
       setMessages(data || []);
     } catch (err) {
       console.error("Supabase fetch failed", err);
+    } finally {
+      setInitialLoading(false);
     }
   };
 
@@ -182,14 +187,20 @@ export default function GuestbookPopup() {
           </div>
         </div>
 
-        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold studio-badge-accent shrink-0">
-          {messages.length} Notes
-        </span>
+        {initialLoading ? (
+          <Skeleton className="h-5 w-16 rounded-full shrink-0" />
+        ) : (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold studio-badge-accent shrink-0">
+            {messages.length} Notes
+          </span>
+        )}
       </div>
 
       {/* Messages Feed */}
       <div className="flex-1 min-h-0 overflow-y-auto studio-bento-scroll p-3.5 sm:p-4 space-y-2.5 bg-secondary/55">
-        {messages.length === 0 ? (
+        {initialLoading ? (
+          <GuestbookMessagesSkeleton count={3} />
+        ) : messages.length === 0 ? (
           <div className="text-center py-12 text-xs text-muted-foreground flex flex-col items-center gap-2">
             <MessageSquare className="opacity-30 mb-1" size={30} />
             <span className="font-semibold">{t("No messages yet")}</span>

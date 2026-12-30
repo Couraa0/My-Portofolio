@@ -21,7 +21,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-10">
+    <div className="relative studio-page-ambient min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-10">
       <Helmet>
         <title>Rakha | 404</title>
         <meta name="robots" content="noindex, nofollow" />

@@ -385,6 +385,72 @@
   .studio-accent-fill {
     background: var(--p-accent-gradient);
   }
+
+  /* ── Executive Studio Directional Shimmer Skeleton ── */
+  .studio-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #eaecf1;
+  }
+
+  .dark .studio-skeleton {
+    background-color: #1f222b;
+  }
+
+  .studio-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      rgba(255, 255, 255, 0.68) 48%,
+      transparent 86%
+    );
+    animation: studio-skeleton-wave 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  .dark .studio-skeleton::after {
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      rgba(255, 255, 255, 0.075) 48%,
+      transparent 86%
+    );
+  }
+
+  @keyframes studio-skeleton-wave {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* ── Subtle Architectural Studio Top Ambient Backdrop ── */
+  .studio-page-ambient {
+    position: relative;
+  }
+
+  .studio-page-ambient::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 420px;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 65% 55% at 16% 0%, var(--p-accent-tint) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 45% at 86% 8%, rgba(24, 24, 27, 0.035) 0%, transparent 70%);
+  }
+
+  .dark .studio-page-ambient::before {
+    background:
+      radial-gradient(ellipse 65% 55% at 16% 0%, var(--p-accent-tint) 0%, transparent 72%),
+      radial-gradient(ellipse 50% 45% at 86% 8%, rgba(255, 255, 255, 0.03) 0%, transparent 72%);
+  }
 }
 
 @layer utilities {

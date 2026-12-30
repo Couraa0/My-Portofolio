@@ -252,7 +252,7 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="pt-20 sm:pt-24 lg:pt-[104px] pb-8 sm:pb-12 bg-background relative overflow-hidden text-left">
+    <section id="about" className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-8 sm:pb-12 bg-background relative overflow-hidden text-left">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<User size={18} />}
@@ -704,20 +704,33 @@ const About = () => {
 
         {/* === EDUCATION BENTO GRID === */}
         {loading && (
-          <div className="mt-14 grid sm:grid-cols-2 gap-5 max-w-6xl mx-auto">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="studio-bento-card p-6 space-y-4">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="w-14 h-14 rounded-2xl shrink-0" />
+          <div className="mt-10 sm:mt-12 pt-2">
+            <SectionHeader
+              icon={<GraduationCap size={18} />}
+              title={t("Education")}
+              subtitle={t("Education Subtitle")}
+              mascotSrc="/Coura - Peace.webp"
+              mascotAlt="Coura mascot celebrating"
+              className="mb-5 sm:mb-6"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 max-w-6xl mx-auto items-stretch">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div key={i} className="studio-bento-card p-4 sm:p-5 flex items-start gap-3.5">
+                  <Skeleton className="w-12 h-12 rounded-[15px] shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-3/4 rounded" />
-                    <Skeleton className="h-3 w-1/2 rounded" />
+                    <div className="flex items-center justify-between gap-2">
+                      <Skeleton className="h-4 w-3/5 rounded-md" />
+                      <Skeleton className="h-5 w-16 rounded-full shrink-0" />
+                    </div>
+                    <Skeleton className="h-3.5 w-4/5 rounded-md" />
+                    <div className="pt-2.5 mt-2 border-t border-border flex items-center gap-3">
+                      <Skeleton className="h-3 w-24 rounded-md" />
+                      <Skeleton className="h-3 w-24 rounded-md" />
+                    </div>
                   </div>
                 </div>
-                <Skeleton className="h-3 w-full rounded" />
-                <Skeleton className="h-3 w-2/3 rounded" />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 

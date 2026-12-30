@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   getAchievements,
   type Achievement as DBAchievement,
@@ -183,13 +184,32 @@ export const HomeAchievements = () => {
         )}
 
         {loading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className="studio-bento-card overflow-hidden animate-pulse h-[330px]"
-              />
-            ))}
+          <div className="space-y-6" aria-busy="true">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-10 w-32 rounded-[16px]" />
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className={`studio-bento-card p-3.5 flex flex-col gap-3.5 ${
+                    i > 0 ? "hidden sm:flex" : ""
+                  }`}
+                >
+                  <Skeleton className="h-40 sm:h-44 w-full rounded-[18px]" />
+                  <div className="px-1.5 pb-1 space-y-2">
+                    <Skeleton className="h-4 w-4/5 rounded-md" />
+                    <Skeleton className="h-3 w-1/2 rounded-md" />
+                    <div className="pt-3 mt-2 border-t border-border flex items-center justify-between">
+                      <Skeleton className="h-3 w-20 rounded-md" />
+                      <Skeleton className="h-5 w-16 rounded-full" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

@@ -49,6 +49,7 @@ import {
 import { getLogs, type LogEntry } from '@/lib/logger';
 import { computeRealAnalyticsMetrics, type AnalyticsSummary } from '@/lib/ga';
 import { useMaintenance } from '@/hooks/useMaintenance';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface LogLevelStats {
   total: number;
@@ -585,7 +586,11 @@ export default function AdminDashboard() {
 
             <div className="mt-2 flex items-baseline gap-2.5">
               <p className="font-extrabold text-[34px] sm:text-[38px] tracking-[-0.045em] text-[#141417] leading-none m-0 tabular-nums">
-                {loading ? '—' : totalContentRecords.toLocaleString('id-ID')}
+                {loading ? (
+                  <Skeleton className="h-9 w-24 rounded-xl inline-block align-middle" />
+                ) : (
+                  totalContentRecords.toLocaleString('id-ID')
+                )}
               </p>
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                 Record
@@ -661,7 +666,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-base font-extrabold text-[#141417] m-0 tabular-nums">
-                    {loading ? '…' : stats.projects}
+                    {loading ? <Skeleton className="h-5 w-8 rounded-md my-0.5" /> : stats.projects}
                   </p>
                   <p className="text-[10px] text-zinc-400 m-0 truncate">
                     {stats.featuredProjects} unggulan
@@ -683,7 +688,11 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-base font-extrabold text-[#141417] m-0 tabular-nums">
-                    {loading ? '…' : stats.achievements + stats.competitions}
+                    {loading ? (
+                      <Skeleton className="h-5 w-8 rounded-md my-0.5" />
+                    ) : (
+                      stats.achievements + stats.competitions
+                    )}
                   </p>
                   <p className="text-[10px] text-zinc-400 m-0 truncate">
                     {stats.competitions} lomba
@@ -705,7 +714,11 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-base font-extrabold text-[#141417] m-0 tabular-nums">
-                    {loading ? '…' : stats.experiences + stats.education}
+                    {loading ? (
+                      <Skeleton className="h-5 w-8 rounded-md my-0.5" />
+                    ) : (
+                      stats.experiences + stats.education
+                    )}
                   </p>
                   <p className="text-[10px] text-zinc-400 m-0 truncate">
                     {stats.education} institusi
@@ -735,9 +748,11 @@ export default function AdminDashboard() {
 
             <div className="my-1.5 sm:my-2">
               <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] leading-none m-0 tabular-nums">
-                {loading
-                  ? '—'
-                  : analyticsMetrics.totalPageviews.toLocaleString('id-ID')}
+                {loading ? (
+                  <Skeleton className="h-8 w-20 rounded-xl bg-white/25 inline-block align-middle" />
+                ) : (
+                  analyticsMetrics.totalPageviews.toLocaleString('id-ID')
+                )}
               </p>
             </div>
 
@@ -765,9 +780,11 @@ export default function AdminDashboard() {
 
             <div className="my-1.5 sm:my-2">
               <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
-                {loading
-                  ? '—'
-                  : analyticsMetrics.totalVisitors.toLocaleString('id-ID')}
+                {loading ? (
+                  <Skeleton className="h-8 w-16 rounded-xl inline-block align-middle" />
+                ) : (
+                  analyticsMetrics.totalVisitors.toLocaleString('id-ID')
+                )}
               </p>
             </div>
 
@@ -795,9 +812,11 @@ export default function AdminDashboard() {
 
             <div className="my-1.5 sm:my-2">
               <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
-                {loading
-                  ? '—'
-                  : (stats.contactTotal + stats.guestbookTotal).toLocaleString('id-ID')}
+                {loading ? (
+                  <Skeleton className="h-8 w-14 rounded-xl inline-block align-middle" />
+                ) : (
+                  (stats.contactTotal + stats.guestbookTotal).toLocaleString('id-ID')
+                )}
               </p>
             </div>
 
@@ -830,7 +849,11 @@ export default function AdminDashboard() {
 
             <div className="my-1.5 sm:my-2">
               <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
-                {loading ? '—' : stats.socialPosts}
+                {loading ? (
+                  <Skeleton className="h-8 w-12 rounded-xl inline-block align-middle" />
+                ) : (
+                  stats.socialPosts
+                )}
               </p>
             </div>
 
@@ -1262,8 +1285,20 @@ export default function AdminDashboard() {
                   Array.from({ length: 4 }).map((_, i) => (
                     <div
                       key={i}
-                      className="h-16 rounded-2xl bg-zinc-100 animate-pulse"
-                    />
+                      className="rounded-2xl bg-[#f7f8fa] border border-[#efeff2] p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-1">
+                          <Skeleton className="w-7 h-7 rounded-full shrink-0" />
+                          <Skeleton className="h-3.5 w-3/4 rounded-md" />
+                        </div>
+                        <Skeleton className="h-4 w-16 rounded-full shrink-0" />
+                      </div>
+                      <div className="flex items-center justify-between pl-9">
+                        <Skeleton className="h-3 w-20 rounded-md" />
+                        <Skeleton className="h-3 w-24 rounded-md" />
+                      </div>
+                    </div>
                   ))
                 ) : filteredLogs.length === 0 ? (
                   <p className="py-10 text-center text-xs text-zinc-400 m-0">
@@ -1358,8 +1393,26 @@ export default function AdminDashboard() {
                   {loading ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <tr key={i} className="border-b border-zinc-100">
-                        <td colSpan={7} className="py-3.5 px-3">
-                          <div className="h-5 rounded-lg bg-zinc-100 animate-pulse" />
+                        <td className="py-3.5 pl-3.5 pr-2">
+                          <Skeleton className="w-4 h-4 rounded-[5px]" />
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <Skeleton className="h-4 w-20 rounded-md" />
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <Skeleton className="h-4 w-44 rounded-md" />
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <Skeleton className="h-4 w-24 rounded-md" />
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <Skeleton className="h-5 w-20 rounded-full" />
+                        </td>
+                        <td className="py-3.5 px-3">
+                          <Skeleton className="h-4 w-28 rounded-md" />
+                        </td>
+                        <td className="py-3.5 pl-2 pr-3.5 text-right">
+                          <Skeleton className="h-4 w-6 rounded-md ml-auto" />
                         </td>
                       </tr>
                     ))

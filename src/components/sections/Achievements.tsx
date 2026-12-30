@@ -16,6 +16,7 @@ import {
   Medal,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SplitDeckSkeleton } from "@/components/skeletons/PageSkeletons";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAchievements, type Achievement as DBAchievement } from "@/lib/supabase";
@@ -163,8 +164,8 @@ export default function Achievements() {
     : 0;
 
   return (
-    <section className="pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 min-h-screen text-left">
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+    <section className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 min-h-screen text-left">
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Award size={18} />}
           title={t("Achievements Title Part2") || "Achievements"}
@@ -173,6 +174,14 @@ export default function Achievements() {
           mascotAlt="Coura mascot"
           className="mb-5 sm:mb-6"
         />
+
+        {loading && (
+          <div className="flex items-center gap-2 sm:gap-2.5 mb-5 overflow-hidden" aria-hidden="true">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <Skeleton key={idx} className="h-9 w-28 sm:w-32 rounded-[16px] shrink-0" />
+            ))}
+          </div>
+        )}
 
         {/* Finexy KPI Summary Bento Pills */}
         {!loading && !error && achievementsData.length > 0 && (
@@ -270,7 +279,7 @@ export default function Achievements() {
           </div>
         </AnimatedSection>
 
-        {loading && <SplitDeckSkeleton rows={5} />}
+        {loading && <SplitDeckSkeleton rows={5} heightClass="lg:h-[580px]" />}
 
         {error && !loading && (
           <div className="studio-bento-card flex flex-col items-center justify-center gap-3 py-10 text-center p-6 max-w-xl mx-auto">
