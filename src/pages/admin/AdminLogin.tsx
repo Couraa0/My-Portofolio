@@ -198,8 +198,8 @@ export default function AdminLogin() {
               {/* Header */}
               <div className="login-header text-left">
                 <div className="login-badge-pill">
-                  <Sparkles size={12} className="text-sky-500 animate-pulse" />
-                  <span>Admin Portal • v2.0</span>
+                  <Sparkles size={12} style={{ color: 'var(--a-accent)' }} />
+                  <span>Coura Studio • v2.0</span>
                 </div>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="login-icon-wrap !mb-0 !w-12 !h-12 !rounded-xl">
@@ -272,15 +272,15 @@ export default function AdminLogin() {
                 </div>
 
                 {/* Security Trust Badges */}
-                <div className="flex items-center gap-2 py-1 text-[11px] text-slate-500 font-medium flex-wrap">
-                  <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">
-                    <Lock size={11} className="text-blue-600" /> Supabase JWT
+                <div className="flex items-center gap-2 py-1 text-[11px] text-zinc-500 font-medium flex-wrap">
+                  <span className="inline-flex items-center gap-1 bg-[#f7f8fa] text-zinc-700 px-2.5 py-0.5 rounded-full border border-[#ebecef]">
+                    <Lock size={11} className="text-zinc-900" /> Supabase JWT
                   </span>
-                  <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">
                     <CheckCircle2 size={11} className="text-emerald-600" /> Row-Level Security
                   </span>
-                  <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">
-                    <Zap size={11} className="text-blue-600" /> Audit Trail
+                  <span className="inline-flex items-center gap-1 bg-[#f7f8fa] text-zinc-700 px-2.5 py-0.5 rounded-full border border-[#ebecef]">
+                    <Zap size={11} style={{ color: 'var(--a-accent)' }} /> Audit Trail
                   </span>
                 </div>
 
@@ -340,58 +340,58 @@ export default function AdminLogin() {
                 />
                 <div>
                   <h3 className="text-lg font-extrabold text-white leading-tight">
-                    Rakha Portfolio CMS
+                    Coura Studio CMS
                   </h3>
-                  <p className="text-xs text-blue-100/80 mt-0.5">
-                    Engineered with High-Performance Modern SaaS Architecture
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Executive Bento Admin Workspace • Muhammad Rakha Syamputra
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2.5">
                 <div className="login-feature-item">
-                  <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <Activity size={16} className="text-cyan-300" />
+                  <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                    <Activity size={15} style={{ color: 'var(--a-accent)' }} />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs font-bold text-white">Live Telemetry & Logs</h4>
-                    <p className="text-[11px] text-blue-100/80 leading-snug">
+                    <h4 className="text-xs font-bold text-white">Live Telemetry &amp; Logs</h4>
+                    <p className="text-[11px] text-zinc-400 leading-snug">
                       Pelacakan pengunjung, audit trail sistem, dan download laporan spreadsheet.
                     </p>
                   </div>
                 </div>
 
                 <div className="login-feature-item">
-                  <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <MessageSquare size={16} className="text-amber-300" />
+                  <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                    <MessageSquare size={15} className="text-amber-300" />
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-xs font-bold text-white">Direct Guestbook Interaction</h4>
-                    <p className="text-[11px] text-blue-100/80 leading-snug">
+                    <p className="text-[11px] text-zinc-400 leading-snug">
                       Respon langsung pesan apresiasi pengunjung dengan badge verified admin.
                     </p>
                   </div>
                 </div>
 
                 <div className="login-feature-item">
-                  <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <FileText size={16} className="text-emerald-300" />
+                  <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                    <FileText size={15} className="text-emerald-300" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs font-bold text-white">Dual CV & Resume Engine</h4>
-                    <p className="text-[11px] text-blue-100/80 leading-snug">
-                      Upload & routing otomatis dokumen PDF versi English & Bahasa Indonesia.
+                    <h4 className="text-xs font-bold text-white">Dual CV &amp; Resume Engine</h4>
+                    <p className="text-[11px] text-zinc-400 leading-snug">
+                      Upload &amp; routing otomatis dokumen PDF versi English &amp; Bahasa Indonesia.
                     </p>
                   </div>
                 </div>
 
                 <div className="login-feature-item">
-                  <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <Share2 size={16} className="text-pink-300" />
+                  <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                    <Share2 size={15} className="text-rose-300" />
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-xs font-bold text-white">Social Feed Embed Manager</h4>
-                    <p className="text-[11px] text-blue-100/80 leading-snug">
+                    <p className="text-[11px] text-zinc-400 leading-snug">
                       Sematkan postingan LinkedIn dan Instagram langsung ke beranda portofolio.
                     </p>
                   </div>
@@ -399,15 +399,15 @@ export default function AdminLogin() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/20 mt-6 flex items-center justify-between text-xs text-blue-100">
+            <div className="pt-4 border-t border-white/10 mt-6 flex items-center justify-between text-xs text-zinc-300">
               <span className="flex items-center gap-2 font-semibold">
                 <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-300 ring-2 ring-white/40" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
                 </span>
                 99.9% Database Uptime
               </span>
-              <span className="text-[11px] text-white/70">Supabase Connected</span>
+              <span className="text-[11px] text-zinc-400">Supabase Connected</span>
             </div>
           </div>
         </div>

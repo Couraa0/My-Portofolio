@@ -177,10 +177,10 @@ export default function AdminAchievements() {
           <div className="page-hero-left">
             <div className="page-hero-meta">
               <span className="count-badge">{achievements.length} Data</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 {new Set(achievements.map((a) => a.type).filter(Boolean)).size} Tipe
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#f7f8fa] text-zinc-500 border border-[#ebecef]">
                 bucket: /achievements
               </span>
             </div>
@@ -261,7 +261,7 @@ export default function AdminAchievements() {
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="table-primary leading-snug">{ach.title}</p>
-                      <p className="text-xs font-semibold text-blue-600 truncate mt-0.5">{ach.issuer}</p>
+                      <p className="text-xs font-semibold text-zinc-700 truncate mt-0.5">{ach.issuer}</p>
                       <p className="text-[11px] text-slate-500 mt-0.5 truncate">
                         {ach.issue_date}{ach.credential_id ? ` • ${ach.credential_id}` : ''}
                       </p>

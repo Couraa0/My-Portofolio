@@ -210,7 +210,7 @@ export default function AdminExperience() {
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Urutan: Drag / Swipe
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#f7f8fa] text-zinc-500 border border-[#ebecef]">
                 bucket: /experiences
               </span>
             </div>
@@ -275,7 +275,7 @@ export default function AdminExperience() {
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="table-primary leading-snug">{exp.company}</p>
-                      <p className="text-xs font-semibold text-blue-600 leading-snug mt-0.5">{exp.role}</p>
+                      <p className="text-xs font-semibold text-zinc-700 leading-snug mt-0.5">{exp.role}</p>
                       <p className="text-[11px] text-slate-500 mt-1 leading-snug">
                         {exp.period}{exp.location ? ` • ${exp.location}` : ''}
                       </p>

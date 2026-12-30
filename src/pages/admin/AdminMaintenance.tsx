@@ -111,9 +111,9 @@ function ToggleSwitch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+      className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-zinc-900/20"
       style={{
-        backgroundColor: checked ? '#2563eb' : '#cbd5e1',
+        backgroundColor: checked ? '#18181b' : '#d4d4d8',
       }}
     >
       <span
@@ -127,7 +127,7 @@ function ToggleSwitch({
 }
 
 const inputBaseClass =
-  'w-full rounded-xl border-[1.5px] border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all hover:border-slate-300 hover:bg-white focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/10';
+  'w-full rounded-2xl border-[1.5px] border-[#ebecef] bg-[#f7f8fa] px-4 py-2.5 text-sm text-[#141417] placeholder:text-zinc-400 transition-all hover:border-zinc-300 hover:bg-white focus:border-[#18181b] focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/5';
 
 export default function AdminMaintenance() {
   const [form, setForm] = useState<MaintenanceSettings>(DEFAULT_MAINTENANCE_SETTINGS);
@@ -247,14 +247,14 @@ export default function AdminMaintenance() {
               >
                 {form.is_enabled ? 'AKTIF' : 'ONLINE'}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 Web: {form.is_enabled ? 'Locked' : 'Online'}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 Bio: {form.is_enabled && form.apply_to_bio ? 'Locked' : 'Online'}
               </span>
               {form.updated_at && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#f7f8fa] text-zinc-500 border border-[#ebecef]">
                   Update {new Date(form.updated_at).toLocaleDateString('id-ID')}
                 </span>
               )}
@@ -395,11 +395,11 @@ export default function AdminMaintenance() {
                 type="button"
                 onClick={handleQuickToggle}
                 disabled={toggling}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white shadow-sm transition-all hover:opacity-95 active:scale-95 shrink-0 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-full font-bold text-xs sm:text-sm text-white shadow-sm transition-all hover:opacity-95 active:scale-95 shrink-0 disabled:opacity-60 cursor-pointer border-0"
                 style={{
                   background: form.is_enabled
                     ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
-                    : 'linear-gradient(135deg, #d97706 0%, #f59e0b 100%)',
+                    : '#18181b',
                 }}
               >
                 {toggling ? <Loader2 size={16} className="spin" /> : <Power size={16} />}
@@ -413,18 +413,18 @@ export default function AdminMaintenance() {
           {/* 2-Column Configuration Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
             {/* Left Column: Text & Schedule Form */}
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5 flex flex-col justify-between">
+            <div className="lg:col-span-7 bg-white rounded-[26px] border border-[#ebecef] p-5 sm:p-6 shadow-xs space-y-5 flex flex-col justify-between">
               {/* Section Header */}
-              <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-zinc-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-                    <MessageSquare size={17} />
+                  <div className="w-9 h-9 rounded-full bg-[#f7f8fa] text-[#141417] border border-[#ebecef] flex items-center justify-center shrink-0">
+                    <MessageSquare size={16} />
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                    <h3 className="font-bold text-[#141417] text-sm sm:text-base">
                       Konten Halaman Maintenance
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-zinc-500">
                       Atur judul, pesan, dan estimasi waktu selesai.
                     </p>
                   </div>
@@ -433,7 +433,7 @@ export default function AdminMaintenance() {
 
               {/* Quick Template Pills */}
               <div className="space-y-2">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                   Template Cepat
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -450,10 +450,10 @@ export default function AdminMaintenance() {
                             message: tpl.message,
                           }))
                         }
-                        className={`text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${
+                        className={`text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                            : 'bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border-slate-200'
+                            ? 'bg-[#18181b] text-white border-[#18181b] shadow-2xs'
+                            : 'bg-[#f7f8fa] hover:bg-zinc-200/70 text-zinc-700 border-[#ebecef]'
                         }`}
                       >
                         {tpl.label}
@@ -550,7 +550,7 @@ export default function AdminMaintenance() {
                       key={preset.label}
                       type="button"
                       onClick={() => addMinutesPreset(preset.mins)}
-                      className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200/80 transition-colors"
+                      className="text-xs font-semibold px-3 py-1 rounded-full bg-[#f7f8fa] text-zinc-700 hover:bg-[#18181b] hover:text-white border border-[#ebecef] transition-colors cursor-pointer"
                     >
                       {preset.label}
                     </button>
@@ -560,17 +560,17 @@ export default function AdminMaintenance() {
             </div>
 
             {/* Right Column: Scope & Display Options */}
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 bg-white rounded-[26px] border border-[#ebecef] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-5">
               <div className="space-y-4">
-                <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                  <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
-                    <Globe size={17} />
+                <div className="flex items-center gap-3 pb-4 border-b border-zinc-100">
+                  <div className="w-9 h-9 rounded-full bg-[#f7f8fa] text-[#141417] border border-[#ebecef] flex items-center justify-center shrink-0">
+                    <Globe size={16} />
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base">
-                      Cakupan & Opsi Tampilan
+                    <h3 className="font-bold text-[#141417] text-sm sm:text-base">
+                      Cakupan &amp; Opsi Tampilan
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-zinc-500">
                       Pilih area yang terdampak saat maintenance aktif.
                     </p>
                   </div>
@@ -581,7 +581,7 @@ export default function AdminMaintenance() {
                   onClick={() =>
                     setForm((prev) => ({ ...prev, apply_to_bio: !prev.apply_to_bio }))
                   }
-                  className="flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 bg-slate-50/70 cursor-pointer transition-all"
+                  className="flex items-start justify-between gap-4 p-4 rounded-2xl border border-[#ebecef] hover:border-zinc-300 bg-[#f7f8fa] cursor-pointer transition-all"
                 >
                   <div className="space-y-1">
                     <p className="font-semibold text-sm text-slate-900 leading-snug">
@@ -610,7 +610,7 @@ export default function AdminMaintenance() {
                       show_contact_links: !(prev.show_contact_links !== false),
                     }))
                   }
-                  className="flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 hover:border-blue-300 bg-slate-50/70 cursor-pointer transition-all"
+                  className="flex items-start justify-between gap-4 p-4 rounded-2xl border border-[#ebecef] hover:border-zinc-300 bg-[#f7f8fa] cursor-pointer transition-all"
                 >
                   <div className="space-y-1">
                     <p className="font-semibold text-sm text-slate-900 leading-snug">

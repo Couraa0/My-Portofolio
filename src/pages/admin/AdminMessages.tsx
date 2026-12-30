@@ -276,11 +276,11 @@ export default function AdminMessages() {
           <div className="stat-card-top">
             <p className="stat-label">Punya No. WA</p>
             <div className="stat-icon-wrap">
-              <MessageCircle size={19} />
+              <MessageCircle size={18} />
             </div>
           </div>
           <div className="stat-value-row">
-            <p className="stat-value text-cyan-700">{withPhoneCount}</p>
+            <p className="stat-value text-[#141417]">{withPhoneCount}</p>
           </div>
           <div className="stat-footer">
             <span className="stat-pill stat-pill-cyan">Bisa Balas WA</span>
@@ -430,7 +430,7 @@ export default function AdminMessages() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="table-primary truncate">{msg.name}</p>
-                        <p className="text-xs text-sky-700 truncate font-medium">{msg.email}</p>
+                        <p className="text-xs text-zinc-500 truncate font-medium">{msg.email}</p>
                         {msg.phone ? (
                           <p className="text-[11px] text-emerald-700 font-mono mt-0.5 inline-flex items-center gap-1">
                             <Phone size={10} /> {msg.phone}
@@ -465,7 +465,7 @@ export default function AdminMessages() {
                         <a
                           href={buildEmailReplyHref(msg)}
                           onClick={() => handleReplyClick(msg, 'email')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-bold no-underline"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#18181b] hover:bg-[#27272a] text-white text-[11px] font-bold no-underline"
                         >
                           <Mail size={12} /> Email
                         </a>
@@ -475,7 +475,7 @@ export default function AdminMessages() {
                             target="_blank"
                             rel="noreferrer"
                             onClick={() => handleReplyClick(msg, 'whatsapp')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold no-underline"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold no-underline"
                           >
                             <MessageCircle size={12} /> WA
                           </a>
@@ -484,7 +484,7 @@ export default function AdminMessages() {
                             type="button"
                             disabled
                             title="Pengunjung tidak menyertakan nomor telepon"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-bold cursor-not-allowed"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-400 text-[11px] font-bold cursor-not-allowed"
                           >
                             <MessageCircle size={12} /> WA
                           </button>
@@ -566,7 +566,7 @@ export default function AdminMessages() {
                           <p className="table-primary truncate" title={msg.name}>
                             {msg.name}
                           </p>
-                          <p className="text-[11px] text-sky-700 truncate m-0" title={msg.email}>
+                          <p className="text-[11px] text-zinc-500 truncate m-0" title={msg.email}>
                             {msg.email}
                           </p>
                         </td>
@@ -628,7 +628,7 @@ export default function AdminMessages() {
                             <a
                               href={buildEmailReplyHref(msg)}
                               onClick={() => handleReplyClick(msg, 'email')}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-500 text-sky-700 hover:text-white border border-sky-200 hover:border-sky-500 text-[11px] font-bold transition-colors no-underline"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f4f5f7] hover:bg-[#18181b] text-[#141417] hover:text-white border border-[#ebecef] hover:border-[#18181b] text-[11px] font-bold transition-colors no-underline"
                               title="Balas via Email"
                             >
                               <Mail size={13} />
@@ -640,7 +640,7 @@ export default function AdminMessages() {
                                 target="_blank"
                                 rel="noreferrer"
                                 onClick={() => handleReplyClick(msg, 'whatsapp')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-500 text-[11px] font-bold transition-colors no-underline"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-500 text-[11px] font-bold transition-colors no-underline"
                                 title="Balas via WhatsApp"
                               >
                                 <MessageCircle size={13} />
@@ -651,7 +651,7 @@ export default function AdminMessages() {
                                 type="button"
                                 disabled
                                 title="Pengunjung tidak menyertakan nomor telepon"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 text-[11px] font-bold cursor-not-allowed"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-zinc-400 text-[11px] font-bold cursor-not-allowed"
                               >
                                 <MessageCircle size={13} />
                                 <span>WA</span>
@@ -660,10 +660,10 @@ export default function AdminMessages() {
                             <button
                               type="button"
                               onClick={() => msg.id && setDeleteId(msg.id)}
-                              className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
+                              className="btn-delete !w-7 !h-7"
                               title="Hapus Pesan"
                             >
-                              <Trash2 size={14} />
+                              <Trash2 size={13} />
                             </button>
                           </div>
                         </td>
@@ -815,7 +815,7 @@ export default function AdminMessages() {
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => handleReplyClick(activeMsg, 'whatsapp')}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition-colors no-underline shadow-sm"
+                    className="inline-flex items-center justify-center gap-2 rounded-full h-10 px-4 text-xs sm:text-sm font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition-colors no-underline shadow-sm"
                   >
                     <MessageCircle size={16} /> Balas via WhatsApp
                   </a>
@@ -824,7 +824,7 @@ export default function AdminMessages() {
                     type="button"
                     disabled
                     title="Pengunjung tidak menyertakan nomor telepon"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 rounded-full h-10 px-4 text-xs sm:text-sm font-bold bg-zinc-100 border border-zinc-200 text-zinc-400 cursor-not-allowed"
                   >
                     <MessageCircle size={16} /> Balas via WhatsApp
                   </button>

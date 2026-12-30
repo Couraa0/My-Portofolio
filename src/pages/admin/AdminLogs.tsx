@@ -229,26 +229,26 @@ export default function AdminLogs() {
     switch (cat) {
       case 'SYSTEM':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-            <Terminal size={13} className="text-purple-600" /> SYSTEM
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f4f5f7] text-zinc-800 border border-[#ebecef]">
+            <Terminal size={12} /> SYSTEM
           </span>
         );
       case 'VISITOR':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
-            <Globe size={13} className="text-cyan-600" /> VISITOR
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f4f5f7] text-zinc-700 border border-[#ebecef]">
+            <Globe size={12} /> VISITOR
           </span>
         );
       case 'FORM':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <Mail size={13} className="text-emerald-600" /> FORM
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <Mail size={12} /> FORM
           </span>
         );
       case 'SECURITY':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-            <Shield size={13} className="text-amber-600" /> SECURITY
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            <Shield size={12} /> SECURITY
           </span>
         );
     }
@@ -258,26 +258,26 @@ export default function AdminLogs() {
     switch (lvl) {
       case 'INFO':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-            <Info size={11} className="text-blue-600" /> INFO
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-700">
+            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" /> INFO
           </span>
         );
       case 'SUCCESS':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <CheckCircle2 size={11} className="text-emerald-600" /> SUCCESS
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> SUCCESS
           </span>
         );
       case 'WARNING':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-            <AlertTriangle size={11} className="text-amber-600" /> WARNING
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> WARNING
           </span>
         );
       case 'ERROR':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-            <AlertOctagon size={11} className="text-rose-600" /> ERROR
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> ERROR
           </span>
         );
     }
@@ -290,8 +290,8 @@ export default function AdminLogs() {
         <div className="stat-card card-violet">
           <div className="stat-card-top">
             <p className="stat-label">Total Catatan Log</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
-              <ScrollText size={19} />
+            <div className="stat-icon-wrap">
+              <ScrollText size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -305,8 +305,8 @@ export default function AdminLogs() {
         <div className="stat-card card-cyan">
           <div className="stat-card-top">
             <p className="stat-label">Aktivitas Visitor</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(14, 165, 233, 0.1)', color: '#0ea5e9' }}>
-              <Globe size={19} />
+            <div className="stat-icon-wrap">
+              <Globe size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -320,8 +320,8 @@ export default function AdminLogs() {
         <div className="stat-card card-emerald">
           <div className="stat-card-top">
             <p className="stat-label">Kiriman Form</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
-              <Mail size={19} />
+            <div className="stat-icon-wrap">
+              <Mail size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -335,8 +335,8 @@ export default function AdminLogs() {
         <div className="stat-card card-amber">
           <div className="stat-card-top">
             <p className="stat-label">Security &amp; Warn</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
-              <Shield size={19} />
+            <div className="stat-icon-wrap">
+              <Shield size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -358,10 +358,7 @@ export default function AdminLogs() {
               <span className="count-badge">
                 {stats.total.toLocaleString('id-ID')} Catatan
               </span>
-              <span
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
-                style={{ backgroundColor: '#eff6ff', borderColor: '#bfdbfe', color: '#1d4ed8' }}
-              >
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] border border-[#ebecef] text-zinc-700">
                 Unlimited Logs
               </span>
               {dataSource === 'database' ? (
@@ -645,7 +642,7 @@ export default function AdminLogs() {
                   </td>
                   <td className="overflow-hidden">
                     <code
-                      className="text-[11px] bg-sky-50 px-2 py-0.5 rounded text-sky-700 font-semibold border border-sky-200/80 block truncate"
+                      className="text-[11px] bg-[#f7f8fa] px-2.5 py-0.5 rounded-full text-zinc-700 font-semibold border border-[#ebecef] block truncate"
                       title={log.page_url || '/'}
                     >
                       {log.page_url || '/'}
@@ -655,18 +652,18 @@ export default function AdminLogs() {
                     <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => setActiveLog(log)}
-                        className="p-1.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-600 hover:bg-sky-100 transition-all flex items-center justify-center cursor-pointer"
+                        className="btn-action-view !w-7 !h-7"
                         title="Lihat Detail Log"
                       >
-                        <Eye size={14} />
+                        <Eye size={13} />
                       </button>
                       <button
                         onClick={(e) => log.id && handleDeleteSingleLog(log.id, e)}
                         disabled={deletingId === log.id}
-                        className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 transition-all flex items-center justify-center cursor-pointer"
+                        className="btn-delete !w-7 !h-7"
                         title="Hapus Catatan Log Ini"
                       >
-                        {deletingId === log.id ? <Loader2 size={14} className="spin" /> : <Trash2 size={14} />}
+                        {deletingId === log.id ? <Loader2 size={13} className="spin" /> : <Trash2 size={13} />}
                       </button>
                     </div>
                   </td>
@@ -934,14 +931,14 @@ export default function AdminLogs() {
                       style={
                         deleteScope === opt.value
                           ? {
-                              backgroundColor: '#2563eb',
-                              borderColor: '#2563eb',
+                              backgroundColor: '#18181b',
+                              borderColor: '#18181b',
                               color: '#ffffff',
-                              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)',
+                              boxShadow: '0 4px 12px rgba(24, 24, 27, 0.22)',
                             }
                           : {
-                              backgroundColor: '#f8fafc',
-                              borderColor: '#e2e8f0',
+                              backgroundColor: '#f7f8fa',
+                              borderColor: '#ebecef',
                               color: '#334155',
                             }
                       }

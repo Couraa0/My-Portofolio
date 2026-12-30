@@ -291,8 +291,8 @@ export default function AdminFinanceReport() {
         <div className="stat-card card-violet">
           <div className="stat-card-top">
             <p className="stat-label">Total Saldo Bersih</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(2, 132, 199, 0.12)', color: '#0284c7' }}>
-              <Wallet size={19} />
+            <div className="stat-icon-wrap">
+              <Wallet size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -310,8 +310,8 @@ export default function AdminFinanceReport() {
         <div className="stat-card card-emerald">
           <div className="stat-card-top">
             <p className="stat-label">Pemasukan</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669' }}>
-              <TrendingUp size={19} />
+            <div className="stat-icon-wrap">
+              <TrendingUp size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -329,8 +329,8 @@ export default function AdminFinanceReport() {
         <div className="stat-card card-amber">
           <div className="stat-card-top">
             <p className="stat-label">Pengeluaran</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(244, 63, 94, 0.12)', color: '#e11d48' }}>
-              <TrendingDown size={19} />
+            <div className="stat-icon-wrap">
+              <TrendingDown size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -348,12 +348,12 @@ export default function AdminFinanceReport() {
         <div className="stat-card card-cyan">
           <div className="stat-card-top">
             <p className="stat-label">Target Tabungan</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(14, 165, 233, 0.12)', color: '#0ea5e9' }}>
-              <Target size={19} />
+            <div className="stat-icon-wrap">
+              <Target size={18} />
             </div>
           </div>
           <div className="stat-value-row">
-            <p className="stat-value text-xl sm:text-2xl text-sky-700">
+            <p className="stat-value text-xl sm:text-2xl text-[#141417]">
               {loading ? '...' : formatCompactIDR(goalsSummary.saved)}
             </p>
           </div>
@@ -375,7 +375,7 @@ export default function AdminFinanceReport() {
               <span className="count-badge">
                 {periodTransactions.length} Transaksi
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-800 border border-[#ebecef]">
                 Net: {periodSummary.netCashflow >= 0 ? '+' : ''}
                 {formatCompactIDR(periodSummary.netCashflow)}
               </span>
@@ -519,30 +519,54 @@ export default function AdminFinanceReport() {
           <div className="analytics-grid-2">
             <div className="analytics-card">
               <div className="analytics-card-title !mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-200/60">
-                    <BarChart3 size={16} />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#f7f8fa] text-[#141417] flex items-center justify-center border border-[#ebecef]">
+                    <BarChart3 size={15} />
                   </div>
                   <span className="font-bold text-sm sm:text-base">
                     Tren Cashflow 6 Bulan
                   </span>
                 </div>
+                <div className="flex items-center gap-3 text-[11px] font-semibold text-zinc-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: 'var(--a-accent)' }} />
+                    Masuk
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#18181b] inline-block" />
+                    Keluar
+                  </span>
+                </div>
               </div>
-              <div className="h-56 w-full">
+              <div className="h-56 w-full bg-[#f7f8fa] rounded-[20px] p-3 border border-[#efeff2]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={sixMonthTrend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <BarChart data={sixMonthTrend} barGap={4}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#71717a' }} axisLine={false} tickLine={false} />
                     <YAxis
-                      tick={{ fontSize: 10 }}
+                      tick={{ fontSize: 10, fill: '#71717a' }}
+                      axisLine={false}
+                      tickLine={false}
                       width={46}
                       tickFormatter={(v) =>
                         v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}jt` : `${Math.round(v / 1000)}k`
                       }
                     />
-                    <Tooltip formatter={(val: number) => formatIDR(val)} />
-                    <Bar dataKey="income" name="Pemasukan" fill="#10b981" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="expense" name="Pengeluaran" fill="#0284c7" radius={[6, 6, 0, 0]} />
+                    <Tooltip
+                      formatter={(val: number) => formatIDR(val)}
+                      contentStyle={{
+                        background: '#18181b',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '14px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                      }}
+                      itemStyle={{ color: '#ffffff' }}
+                      labelStyle={{ color: '#a1a1aa' }}
+                    />
+                    <Bar dataKey="income" name="Pemasukan" fill="var(--a-accent)" radius={[7, 7, 7, 7]} />
+                    <Bar dataKey="expense" name="Pengeluaran" fill="#18181b" radius={[7, 7, 7, 7]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -550,9 +574,9 @@ export default function AdminFinanceReport() {
 
             <div className="analytics-card">
               <div className="analytics-card-title !mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-200/60">
-                    <PiggyBank size={16} />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#f7f8fa] text-[#141417] flex items-center justify-center border border-[#ebecef]">
+                    <PiggyBank size={15} />
                   </div>
                   <span className="font-bold text-sm sm:text-base">
                     Pengeluaran per Kategori ({formatMonthLabel(monthFilter)})
@@ -619,9 +643,9 @@ export default function AdminFinanceReport() {
           <div className="analytics-grid-2">
             <div className="analytics-card">
               <div className="analytics-card-title !mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-200/60">
-                    <Wallet size={16} />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#f7f8fa] text-[#141417] flex items-center justify-center border border-[#ebecef]">
+                    <Wallet size={15} />
                   </div>
                   <span className="font-bold text-sm sm:text-base">
                     Saldo Sumber Dana ({activeWallets.length})
@@ -629,19 +653,22 @@ export default function AdminFinanceReport() {
                 </div>
               </div>
               {activeWallets.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">Belum ada sumber dana.</p>
+                <p className="text-xs text-zinc-400 py-4 text-center">Belum ada sumber dana.</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {activeWallets.map((w) => (
                     <div
                       key={w.id}
-                      className="rounded-xl bg-[#f7fbff] border border-[#dcebfa] p-3 flex items-center justify-between gap-2"
+                      className="rounded-2xl bg-[#f7f8fa] border border-[#efeff2] p-3.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-800 truncate">{w.name}</p>
-                        <p className="text-[10.5px] text-slate-500 uppercase">{w.wallet_type}</p>
+                        <p className="text-xs font-bold text-[#141417] truncate m-0">{w.name}</p>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          <p className="text-[10.5px] text-zinc-500 uppercase m-0">{w.wallet_type}</p>
+                        </div>
                       </div>
-                      <p className="text-xs font-extrabold font-mono text-slate-900 shrink-0">
+                      <p className="text-xs font-extrabold font-mono text-[#141417] shrink-0 m-0">
                         {formatIDR(w.current_balance)}
                       </p>
                     </div>
@@ -652,9 +679,9 @@ export default function AdminFinanceReport() {
 
             <div className="analytics-card">
               <div className="analytics-card-title !mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-200/60">
-                    <Target size={16} />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-[#f7f8fa] text-[#141417] flex items-center justify-center border border-[#ebecef]">
+                    <Target size={15} />
                   </div>
                   <span className="font-bold text-sm sm:text-base">
                     Progres Target Tabungan ({bundle.goals.length})
@@ -662,25 +689,25 @@ export default function AdminFinanceReport() {
                 </div>
               </div>
               {bundle.goals.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">Belum ada target tabungan.</p>
+                <p className="text-xs text-zinc-400 py-4 text-center">Belum ada target tabungan.</p>
               ) : (
                 <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
                   {bundle.goals.map((g) => {
                     const pct = Math.min(100, Math.round((g.current_amount / Math.max(1, g.target_amount)) * 100));
                     const shortage = Math.max(0, g.target_amount - g.current_amount);
                     return (
-                      <div key={g.id} className="rounded-xl bg-[#f7fbff] border border-[#dcebfa] p-3 space-y-1.5 text-xs">
+                      <div key={g.id} className="rounded-2xl bg-[#f7f8fa] border border-[#efeff2] p-3.5 space-y-2 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-slate-800 truncate">{g.title}</span>
-                          <span className="font-extrabold text-sky-600 shrink-0">{pct}%</span>
+                          <span className="font-bold text-[#141417] truncate">{g.title}</span>
+                          <span className="font-extrabold text-[#141417] shrink-0">{pct}%</span>
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                        <div className="w-full h-2.5 rounded-full adm-hatched-track overflow-hidden p-[1.5px]">
                           <div
-                            className="h-full rounded-full bg-sky-600"
-                            style={{ width: `${pct}%` }}
+                            className="h-full rounded-full adm-accent-fill"
+                            style={{ width: `${Math.max(pct, g.current_amount > 0 ? 6 : 0)}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-[11px] text-slate-500">
+                        <div className="flex justify-between text-[11px] text-zinc-500">
                           <span>{formatCompactIDR(g.current_amount)} / {formatCompactIDR(g.target_amount)}</span>
                           <span className={shortage > 0 ? 'text-amber-600 font-semibold' : 'text-emerald-600 font-semibold'}>
                             {shortage > 0 ? `Kurang ${formatCompactIDR(shortage)}` : 'Tercapai'}
@@ -794,21 +821,23 @@ export default function AdminFinanceReport() {
                             </td>
                             <td>
                               <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                                className={`inline-flex items-center gap-1.5 text-xs font-bold ${
                                   tx.type === 'income'
-                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    ? 'text-emerald-600'
                                     : tx.type === 'transfer'
-                                      ? 'bg-sky-50 text-sky-700 border-sky-200'
-                                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                                      ? 'text-zinc-700'
+                                      : 'text-rose-600'
                                 }`}
                               >
-                                {tx.type === 'income' ? (
-                                  <TrendingUp size={11} />
-                                ) : tx.type === 'transfer' ? (
-                                  <ArrowLeftRight size={11} />
-                                ) : (
-                                  <TrendingDown size={11} />
-                                )}
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    tx.type === 'income'
+                                      ? 'bg-emerald-500'
+                                      : tx.type === 'transfer'
+                                        ? 'bg-zinc-500'
+                                        : 'bg-rose-500'
+                                  }`}
+                                />
                                 {tx.type === 'income'
                                   ? 'Masuk'
                                   : tx.type === 'transfer'
@@ -847,7 +876,7 @@ export default function AdminFinanceReport() {
                                 <button
                                   type="button"
                                   onClick={() => void handleOpenReceipt(tx)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-500 text-sky-700 hover:text-white border border-sky-200 text-[11px] font-bold transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#f4f5f7] hover:bg-[#18181b] text-[#141417] hover:text-white border border-[#ebecef] text-[11px] font-bold transition-colors cursor-pointer"
                                 >
                                   <Eye size={12} /> Struk
                                 </button>

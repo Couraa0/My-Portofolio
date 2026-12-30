@@ -162,7 +162,7 @@ export default function AdminSocialFeed() {
           <div className="page-hero-left">
             <div className="page-hero-meta">
               <span className="count-badge">{posts.length} Post</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 {linkedInCount} LinkedIn
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
@@ -374,8 +374,8 @@ export default function AdminSocialFeed() {
             {filtered.map((post) => (
             <div
               key={post.id}
-              className={`relative bg-white rounded-2xl border shadow-sm p-4 flex flex-col gap-3.5 transition-all duration-200 hover:shadow-md ${
-                post.active ? 'border-slate-200/90' : 'border-slate-200/50 opacity-60 bg-slate-50/50'
+              className={`relative bg-white rounded-[24px] border shadow-xs p-5 flex flex-col gap-3.5 transition-all duration-200 hover:shadow-md ${
+                post.active ? 'border-[#ebecef]' : 'border-[#ebecef] opacity-60 bg-[#f7f8fa]'
               }`}
             >
               {/* Platform Badge */}
@@ -588,8 +588,8 @@ export default function AdminSocialFeed() {
                     <button
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, active: !f.active }))}
-                      className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${
-                        form.active ? 'bg-blue-600' : 'bg-slate-300'
+                      className={`relative w-12 h-6 rounded-full transition-colors duration-200 cursor-pointer border-0 ${
+                        form.active ? 'bg-[#18181b]' : 'bg-zinc-300'
                       }`}
                     >
                       <span

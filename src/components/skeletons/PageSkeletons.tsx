@@ -191,95 +191,130 @@ export function BioPageSkeleton() {
 export function AdminPageSkeleton() {
   return (
     <div
-      className="min-h-screen bg-[#f4f9ff] text-slate-900 flex"
+      className="min-h-screen bg-[#f4f5f7] text-[#141417] flex flex-col"
       aria-busy="true"
       aria-label="Loading admin panel"
     >
-      {/* Sidebar Skeleton (Sky-White Studio Rail) */}
-      <aside className="hidden lg:flex w-[274px] shrink-0 bg-white border-r border-sky-100 p-4 flex-col gap-5">
-        <div className="flex items-center gap-3 px-1">
-          <Skeleton className="w-10 h-10 rounded-xl bg-sky-100" />
-          <div className="space-y-1.5">
-            <Skeleton className="h-4 w-24 bg-sky-100" />
-            <Skeleton className="h-2.5 w-28 bg-slate-100" />
-          </div>
+      {/* Floating Top Pill Navbar Skeleton */}
+      <header className="h-[64px] sm:h-[76px] px-4 sm:px-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 bg-white border border-[#ebecef] rounded-full px-2.5 py-1.5 shadow-2xs">
+          <Skeleton className="w-8 h-8 rounded-full bg-zinc-200" />
+          <Skeleton className="h-4 w-20 rounded-full bg-zinc-200" />
         </div>
-        <div className="space-y-2 pt-2">
-          {Array.from({ length: 9 }).map((_, i) => (
+
+        <div className="hidden lg:flex items-center gap-1.5 bg-white border border-[#ebecef] rounded-full p-1.5 shadow-2xs">
+          {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton
               key={i}
-              className={`h-9 w-full rounded-xl ${i === 0 ? "bg-sky-400/40" : "bg-sky-50"}`}
+              className={`h-9 w-20 rounded-full ${
+                i === 0 ? "bg-zinc-900/80" : "bg-zinc-100"
+              }`}
             />
           ))}
         </div>
-      </aside>
 
-      {/* Main Workspace Skeleton */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-[60px] sm:h-[68px] bg-[#f4f9ff]/85 border-b border-sky-100 px-4 sm:px-7 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="lg:hidden h-9 w-9 rounded-xl bg-sky-100 shrink-0" />
-            <Skeleton className="hidden sm:block h-9 w-9 rounded-xl bg-sky-400/60 shrink-0" />
-            <div className="space-y-1">
-              <Skeleton className="h-4 sm:h-5 w-28 sm:w-36 bg-sky-100" />
-              <Skeleton className="h-2.5 w-20 bg-slate-200/70" />
-            </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 bg-white border border-[#ebecef] rounded-full p-1.5 shadow-2xs">
+            <Skeleton className="w-8 h-8 rounded-full bg-zinc-100" />
+            <Skeleton className="w-8 h-8 rounded-full bg-zinc-100" />
+            <Skeleton className="w-8 h-8 rounded-full bg-zinc-100" />
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Skeleton className="h-8 w-20 sm:w-24 rounded-full bg-sky-400/50" />
-            <Skeleton className="hidden sm:block h-8 w-24 rounded-full bg-white border border-sky-100" />
-            <Skeleton className="h-8 w-8 rounded-full bg-white border border-sky-100" />
+          <div className="flex items-center gap-2 bg-white border border-[#ebecef] rounded-full p-1.5 pr-3 shadow-2xs">
+            <Skeleton className="w-8 h-8 rounded-full bg-zinc-200" />
+            <Skeleton className="hidden sm:block h-4 w-20 rounded-full bg-zinc-200" />
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="p-3.5 sm:p-6 space-y-4 sm:space-y-5">
-          {/* Welcome Banner Skeleton (Sky Blue Gradient Hero) */}
-          <div className="rounded-3xl bg-gradient-to-br from-sky-500 to-sky-400 p-5 sm:p-7 space-y-3 shadow-sm">
-            <div className="flex gap-2">
-              <Skeleton className="h-5 w-32 rounded-full bg-white/30" />
-              <Skeleton className="h-5 w-24 rounded-full bg-white/25" />
-            </div>
-            <Skeleton className="h-7 sm:h-8 w-48 sm:w-64 rounded-lg bg-white/35" />
-            <Skeleton className="h-3.5 w-full max-w-md rounded bg-white/25" />
-            <div className="grid grid-cols-2 sm:flex gap-2 pt-1">
-              <Skeleton className="h-9 sm:w-36 rounded-xl bg-white/80" />
-              <Skeleton className="h-9 sm:w-32 rounded-xl bg-white/25" />
-            </div>
+      {/* Body: Left Floating Capsule Dock + Bento Workspace */}
+      <div className="flex-1 flex min-w-0">
+        <aside className="hidden lg:flex w-[84px] shrink-0 pl-5 pb-5 flex-col justify-between items-start gap-3">
+          <div className="bg-white border border-[#ebecef] rounded-full p-1.5 space-y-1.5 shadow-2xs">
+            <Skeleton className="w-9 h-9 rounded-full bg-zinc-100" />
+            <Skeleton className="w-9 h-9 rounded-full bg-zinc-100" />
           </div>
-
-          {/* 2-col Mobile / 4-col Desktop KPI Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
+          <div className="bg-white border border-[#ebecef] rounded-[30px] p-2 space-y-2 shadow-2xs">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton
                 key={i}
-                className="bg-white rounded-[22px] border border-sky-100 p-4 sm:p-5 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Skeleton className="h-3 w-16 sm:w-20 bg-sky-100 rounded" />
-                  <Skeleton className="w-9 h-9 rounded-xl bg-sky-50 shrink-0" />
-                </div>
-                <Skeleton className="h-7 sm:h-8 w-12 sm:w-16 bg-slate-200 rounded" />
-                <Skeleton className="h-5 w-20 sm:w-24 rounded-full bg-sky-50" />
-              </div>
+                className={`w-10 h-10 rounded-full ${
+                  i === 0 ? "bg-zinc-900/85" : "bg-zinc-100"
+                }`}
+              />
             ))}
           </div>
+          <div className="bg-white border border-[#ebecef] rounded-full p-1.5 space-y-1.5 shadow-2xs">
+            <Skeleton className="w-9 h-9 rounded-full bg-zinc-100" />
+            <Skeleton className="w-9 h-9 rounded-full bg-zinc-100" />
+          </div>
+        </aside>
 
-          {/* Analytics / Activity Cards Skeleton */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {Array.from({ length: 2 }).map((_, i) => (
-              <div
-                key={i}
-                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <Skeleton className="h-4 w-36 bg-slate-200 rounded" />
-                  <Skeleton className="h-6 w-16 bg-slate-100 rounded-full" />
-                </div>
-                {Array.from({ length: 3 }).map((_, j) => (
-                  <Skeleton key={j} className="h-11 w-full rounded-xl bg-slate-100" />
-                ))}
+        <main className="flex-1 px-4 sm:px-6 pb-8 space-y-5 max-w-[1540px] mx-auto w-full">
+          {/* Editorial Greeting Row */}
+          <div className="flex items-end justify-between gap-4 pt-1">
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-56 sm:w-72 rounded-xl bg-zinc-200" />
+              <Skeleton className="h-4 w-72 sm:w-96 rounded-lg bg-zinc-200/70" />
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              <Skeleton className="h-10 w-28 rounded-full bg-white border border-[#ebecef]" />
+              <Skeleton className="h-10 w-28 rounded-full bg-zinc-900/80" />
+            </div>
+          </div>
+
+          {/* 3-Col Finexy Hero Bento Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div className="xl:col-span-4 bg-white rounded-[26px] border border-[#ebecef] p-6 space-y-4">
+              <Skeleton className="h-4 w-32 rounded bg-zinc-100" />
+              <Skeleton className="h-10 w-40 rounded-xl bg-zinc-200" />
+              <div className="grid grid-cols-2 gap-2.5">
+                <Skeleton className="h-11 rounded-full bg-zinc-900/80" />
+                <Skeleton className="h-11 rounded-full bg-zinc-100" />
               </div>
-            ))}
+              <Skeleton className="h-28 w-full rounded-[20px] bg-zinc-100" />
+            </div>
+
+            <div className="xl:col-span-4 bg-white rounded-[26px] border border-[#ebecef] p-3.5 grid grid-cols-2 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton
+                  key={i}
+                  className={`h-[154px] rounded-[22px] ${
+                    i === 0 ? "bg-orange-400/35" : "bg-zinc-100"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="xl:col-span-4 bg-white rounded-[26px] border border-[#ebecef] p-6 space-y-4">
+              <Skeleton className="h-5 w-40 rounded bg-zinc-200" />
+              <Skeleton className="h-52 w-full rounded-[20px] bg-zinc-100" />
+            </div>
+          </div>
+
+          {/* Bottom Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div className="xl:col-span-4 space-y-5">
+              <div className="bg-white rounded-[26px] border border-[#ebecef] p-6 space-y-3">
+                <Skeleton className="h-5 w-44 rounded bg-zinc-200" />
+                <Skeleton className="h-4 w-full rounded-full bg-zinc-100" />
+              </div>
+              <div className="bg-white rounded-[26px] border border-[#ebecef] p-6 space-y-3">
+                <Skeleton className="h-5 w-36 rounded bg-zinc-200" />
+                <div className="grid grid-cols-2 gap-3">
+                  <Skeleton className="h-36 rounded-[22px] bg-zinc-900/80" />
+                  <Skeleton className="h-36 rounded-[22px] bg-orange-400/35" />
+                </div>
+              </div>
+            </div>
+            <div className="xl:col-span-8 bg-white rounded-[26px] border border-[#ebecef] p-6 space-y-3">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-6 w-44 rounded bg-zinc-200" />
+                <Skeleton className="h-9 w-48 rounded-full bg-zinc-100" />
+              </div>
+              {Array.from({ length: 5 }).map((_, j) => (
+                <Skeleton key={j} className="h-12 w-full rounded-xl bg-zinc-100" />
+              ))}
+            </div>
           </div>
         </main>
       </div>

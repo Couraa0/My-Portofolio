@@ -179,8 +179,8 @@ export default function AdminGuestbook() {
         <div className="stat-card card-violet">
           <div className="stat-card-top">
             <p className="stat-label">Total Pesan</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
-              <MessageSquare size={19} />
+            <div className="stat-icon-wrap">
+              <MessageSquare size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -194,8 +194,8 @@ export default function AdminGuestbook() {
         <div className="stat-card card-amber">
           <div className="stat-card-top">
             <p className="stat-label">Belum Dibalas</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
-              <Clock size={19} />
+            <div className="stat-icon-wrap">
+              <Clock size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -211,8 +211,8 @@ export default function AdminGuestbook() {
         <div className="stat-card card-emerald">
           <div className="stat-card-top">
             <p className="stat-label">Sudah Dibalas</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#059669' }}>
-              <CheckCircle2 size={19} />
+            <div className="stat-icon-wrap">
+              <CheckCircle2 size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -226,8 +226,8 @@ export default function AdminGuestbook() {
         <div className="stat-card card-cyan">
           <div className="stat-card-top">
             <p className="stat-label">Total Reaksi</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(244, 63, 94, 0.1)', color: '#f43f5e' }}>
-              <Heart size={19} />
+            <div className="stat-icon-wrap">
+              <Heart size={18} />
             </div>
           </div>
           <div className="stat-value-row">
@@ -299,30 +299,30 @@ export default function AdminGuestbook() {
             />
 
             {/* View Switcher (Desktop only; mobile uses Card Feed automatically) */}
-            <div className="hidden md:inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+            <div className="hidden md:inline-flex items-center bg-[#f4f5f7] p-1 rounded-full border border-[#ebecef] shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('card')}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`p-1.5 rounded-full transition-all cursor-pointer border-0 ${
                   viewMode === 'card'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#18181b] text-white shadow-2xs'
+                    : 'bg-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
                 title="Tampilan Kartu / Feed Card"
               >
-                <LayoutGrid size={16} />
+                <LayoutGrid size={15} />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`p-1.5 rounded-full transition-all cursor-pointer border-0 ${
                   viewMode === 'table'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-[#18181b] text-white shadow-2xs'
+                    : 'bg-transparent text-zinc-500 hover:text-zinc-900'
                 }`}
                 title="Tampilan Tabel"
               >
-                <TableIcon size={16} />
+                <TableIcon size={15} />
               </button>
             </div>
           </div>
@@ -375,9 +375,9 @@ export default function AdminGuestbook() {
             return (
               <div
                 key={msg.id}
-                className={`bg-white rounded-2xl border p-5 transition-all shadow-sm hover:shadow-md relative flex flex-col justify-between ${
+                className={`bg-white rounded-[24px] border p-5 transition-all shadow-xs hover:shadow-md relative flex flex-col justify-between ${
                   isReplied
-                    ? 'border-slate-200'
+                    ? 'border-[#ebecef]'
                     : 'border-amber-300/80 bg-gradient-to-b from-amber-50/20 to-white'
                 }`}
               >
@@ -388,12 +388,12 @@ export default function AdminGuestbook() {
                       <GenzAvatar
                         avatarId={avatarId}
                         size={42}
-                        className="rounded-full border border-slate-200 shadow-sm shrink-0"
+                        className="rounded-full border border-zinc-200 shadow-2xs shrink-0"
                       />
                       <div>
-                        <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5 flex-wrap">
+                        <h4 className="font-bold text-[#141417] text-sm flex items-center gap-1.5 flex-wrap">
                           <span>{cleanName}</span>
-                          <span className="text-[11px] font-mono text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 font-normal">
+                          <span className="text-[11px] font-mono text-zinc-600 bg-[#f7f8fa] px-2 py-0.5 rounded-full border border-[#ebecef] font-normal">
                             @{cleanName.toLowerCase().replace(/\s+/g, '')}
                           </span>
                         </h4>
@@ -421,21 +421,21 @@ export default function AdminGuestbook() {
 
                   {/* Admin Reply Section */}
                   {msg.reply ? (
-                    <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/60 text-xs mb-3 relative">
+                    <div className="p-3.5 rounded-2xl bg-[#f7f8fa] border border-[#ebecef] text-xs mb-3 relative">
                       <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-center gap-1.5 font-bold text-slate-900">
-                          <CornerDownRight size={14} className="text-blue-600" />
+                        <div className="flex items-center gap-1.5 font-bold text-[#141417]">
+                          <CornerDownRight size={14} style={{ color: 'var(--a-accent)' }} />
                           <span>Balasan Anda (Rakha)</span>
-                          <BadgeCheck size={14} className="text-blue-600 fill-blue-600 text-white" />
+                          <BadgeCheck size={14} className="text-emerald-600" />
                         </div>
                         <button
                           onClick={() => openReplyModal(msg)}
-                          className="text-[11px] text-blue-600 hover:text-blue-800 underline font-semibold"
+                          className="text-[11px] text-zinc-700 hover:text-zinc-950 underline font-semibold cursor-pointer bg-transparent border-0"
                         >
                           Edit Balasan
                         </button>
                       </div>
-                      <p className="text-slate-700 italic leading-relaxed pl-3 border-l-2 border-blue-400">
+                      <p className="text-zinc-700 italic leading-relaxed pl-3 border-l-2 border-[#18181b]">
                         "{msg.reply}"
                       </p>
                     </div>
@@ -465,10 +465,10 @@ export default function AdminGuestbook() {
                     <button
                       type="button"
                       onClick={() => openReplyModal(msg)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                         isReplied
-                          ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300'
-                          : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
+                          ? 'bg-[#f4f5f7] hover:bg-zinc-200/80 text-[#141417] border border-[#ebecef]'
+                          : 'bg-[#18181b] hover:bg-[#27272a] text-white border border-[#18181b] shadow-2xs'
                       }`}
                     >
                       <Reply size={14} />
@@ -478,11 +478,11 @@ export default function AdminGuestbook() {
                     <button
                       type="button"
                       onClick={() => setDeleteTargetId(msg.id)}
-                      className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 hover:border-rose-300 transition-all flex items-center justify-center cursor-pointer"
+                      className="btn-delete !w-8 !h-8"
                       title="Hapus Pesan"
                       aria-label="Hapus Pesan"
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
