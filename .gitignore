@@ -7,21 +7,56 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build, Test & TypeScript caches
+dist/
+dist-ssr/
+dev-dist/
+coverage/
+.vitest/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.eslintcache
+
+# Environment & Local Secrets
+.env
+.env.*
+.env.example
+.dev.vars
+.dev.vars.*
 *.local
 
-# Editor directories and files
+# Supabase & Local Docs / Internal Templates
+supabase/
+.supabase/
+docs/
+
+# Cloudflare / Vercel / Deployment Local State
+.wrangler/
+.vercel/
+.cloudflare/
+
+# AI Assistants, Editors & OS Files
+.gemini/
+.agent/
+.agents/
+.claude/
+.cursor/
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-.env
-.env.example
-supabase
+tmp/
+temp/
