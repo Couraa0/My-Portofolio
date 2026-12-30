@@ -283,8 +283,10 @@ export const HeroBanner = () => {
                     <img
                       src={slide.image}
                       alt={slide.title}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/heroBanner:scale-[1.02]"
-                      loading="lazy"
+                      decoding="async"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      {...(i === 0 ? { fetchPriority: "high" as const } : {})}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 md:group-hover/heroBanner:scale-[1.02]"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground">

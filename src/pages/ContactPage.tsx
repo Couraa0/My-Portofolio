@@ -1,67 +1,54 @@
 import Contact from "@/components/sections/Contact";
-import { Helmet } from "react-helmet-async";
+import { SeoMeta } from "@/components/common/SeoMeta";
+
+const CONTACT_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": "https://mrakha.my.id/contact#webpage",
+      name: "Contact Muhammad Rakha Syamputra",
+      description:
+        "Hubungi Muhammad Rakha Syamputra untuk peluang kerja sama, konsultasi IT, dan manajemen proyek.",
+      url: "https://mrakha.my.id/contact",
+      isPartOf: { "@id": "https://mrakha.my.id/#website" },
+      mainEntity: {
+        "@type": "Person",
+        name: "Muhammad Rakha Syamputra",
+        email: "muhammadrakhasyamputra@gmail.com",
+        url: "https://mrakha.my.id/",
+        jobTitle: "IT Project Manager & Software Developer",
+        sameAs: [
+          "https://bio.mrakha.my.id",
+          "https://www.linkedin.com/in/rakha05/",
+          "https://github.com/Couraa0",
+          "https://www.instagram.com/couraa0",
+        ],
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://mrakha.my.id/contact#breadcrumb",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Beranda", item: "https://mrakha.my.id/" },
+        { "@type": "ListItem", position: 2, name: "Kontak", item: "https://mrakha.my.id/contact" },
+      ],
+    },
+  ],
+};
 
 const ContactPage = () => {
   return (
     <>
-      <Helmet>
-        <title>Rakha | Contact</title>
-        <meta name="description" content="Get in touch with Muhammad Rakha Syamputra. Hire an experienced IT Project Manager, Product Manager, and Software Developer in Indonesia. Let's discuss your next project." />
-        <meta name="keywords" content="Contact Muhammad Rakha Syamputra, Hubungi Muhammad Rakha Syamputra, Kontak Muhammad Rakha Syamputra, Hire IT Project Manager, Pekerjakan Manajer Proyek IT, Hire Software Developer, Jasa Pembuatan Website, Jasa Web Developer, Hire Product Manager, IT Consultant Indonesia, Konsultan IT Indonesia, Freelance Web Developer" />
-        <meta property="og:title" content="Contact Muhammad Rakha Syamputra - Let's Work Together" />
-        <meta property="og:description" content="Get in touch for IT Project Management, Software Development, and Product Management opportunities." />
-        <meta property="og:url" content="https://mrakha.my.id/contact" />
-        <link rel="canonical" href="https://mrakha.my.id/contact" />
-        <script type="application/ld+json">
-          {`
-            {
-              "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "ContactPage",
-                  "@id": "https://mrakha.my.id/contact#webpage",
-                  "name": "Contact Muhammad Rakha Syamputra",
-                  "description": "Hubungi Muhammad Rakha Syamputra untuk peluang kerja sama, konsultasi IT, dan manajemen proyek.",
-                  "url": "https://mrakha.my.id/contact",
-                  "isPartOf": {
-                    "@id": "https://mrakha.my.id/#website"
-                  },
-                  "mainEntity": {
-                    "@type": "Person",
-                    "name": "Muhammad Rakha Syamputra",
-                    "email": "muhammadrakhasyamputra@gmail.com",
-                    "url": "https://mrakha.my.id/",
-                    "jobTitle": "IT Project Manager & Software Developer",
-                    "sameAs": [
-                      "https://www.linkedin.com/in/rakha05/",
-                      "https://github.com/Couraa0",
-                      "https://www.instagram.com/couraa0"
-                    ]
-                  }
-                },
-                {
-                  "@type": "BreadcrumbList",
-                  "@id": "https://mrakha.my.id/contact#breadcrumb",
-                  "itemListElement": [
-                    {
-                      "@type": "ListItem",
-                      "position": 1,
-                      "name": "Beranda",
-                      "item": "https://mrakha.my.id/"
-                    },
-                    {
-                      "@type": "ListItem",
-                      "position": 2,
-                      "name": "Kontak",
-                      "item": "https://mrakha.my.id/contact"
-                    }
-                  ]
-                }
-              ]
-            }
-          `}
-        </script>
-      </Helmet>
+      <SeoMeta
+        title="Rakha | Contact"
+        description="Get in touch with Muhammad Rakha Syamputra. Hire an experienced IT Project Manager, Product Manager, and Software Developer in Indonesia. Let's discuss your next project."
+        canonicalPath="/contact"
+        keywords="Contact Muhammad Rakha Syamputra, Hubungi Muhammad Rakha Syamputra, Hire IT Project Manager, Hire Software Developer, Jasa Web Developer, IT Consultant Indonesia"
+        ogTitle="Contact Muhammad Rakha Syamputra — Let's Work Together"
+        ogDescription="Get in touch for IT Project Management, Software Development, and Product Management opportunities."
+        jsonLd={CONTACT_JSON_LD}
+      />
       <div className="page-enter">
         <Contact />
       </div>

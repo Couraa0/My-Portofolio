@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { Helmet } from "react-helmet-async";
 import { useCVLink } from "@/hooks/useCVLink";
+import { SeoMeta } from "@/components/common/SeoMeta";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 import { HeroProfileFlipCard } from "@/components/sections/HeroProfileFlipCard";
 import LazyViewportSection from "@/components/common/LazyViewportSection";
@@ -27,23 +27,14 @@ const Index = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Rakha | Portofolio</title>
-        <meta
-          name="description"
-          content="Portofolio resmi Muhammad Rakha Syamputra, seorang IT Project Manager dan Software Developer berpengalaman dari Indonesia. Spesialis manajemen proyek IT dan pengembangan aplikasi web modern."
-        />
-        <link rel="canonical" href="https://mrakha.my.id/" />
-        <meta
-          property="og:title"
-          content="Muhammad Rakha Syamputra — IT Project Manager & Software Developer"
-        />
-        <meta
-          property="og:description"
-          content="Portofolio resmi Muhammad Rakha Syamputra. Spesialis manajemen proyek teknologi dan pengembangan perangkat lunak modern."
-        />
-        <meta property="og:url" content="https://mrakha.my.id/" />
-      </Helmet>
+      <SeoMeta
+        title="Rakha | Portofolio"
+        description="Portofolio resmi Muhammad Rakha Syamputra, seorang IT Project Manager dan Software Developer berpengalaman dari Indonesia. Spesialis manajemen proyek IT dan pengembangan aplikasi web modern."
+        canonicalPath="/"
+        keywords="Muhammad Rakha Syamputra, Rakha Syamputra, IT Project Manager Indonesia, Software Developer Indonesia, Product Manager Portofolio, Web Developer Indonesia"
+        ogTitle="Muhammad Rakha Syamputra — IT Project Manager & Software Developer"
+        ogDescription="Portofolio resmi Muhammad Rakha Syamputra. Spesialis manajemen proyek teknologi dan pengembangan perangkat lunak modern."
+      />
 
       {/* ═══════════════ EXECUTIVE STUDIO BENTO HERO ═══════════════ */}
       <section className="relative studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-5 sm:pb-12 bg-background overflow-hidden">

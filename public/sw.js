@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rakha-porto-v2';
+const CACHE_NAME = 'rakha-porto-v3';
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -7,6 +7,8 @@ const PRECACHE_URLS = [
   '/icon-192.png',
   '/icon-512.png',
 ];
+
+const IMMUTABLE_HASHED_ASSET_RE = /^\/assets\/.+-[A-Za-z0-9_-]{8}\.(js|css)$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -51,7 +53,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for static local assets
+  // 1. Cache-First for content-hashed Vite bundles (zero redundant background re-fetches)
+  if (IMMUTABLE_HASHED_ASSET_RE.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // 2. Stale-while-revalidate for static local images, avatars, fonts, and manifests
   const isStaticAsset =
     url.pathname.startsWith('/assets/') ||
     /\.(webp|png|jpg|jpeg|svg|ico|woff2|webmanifest)$/i.test(url.pathname);

@@ -4,7 +4,11 @@ import { Send, MessageSquare, Heart, BadgeCheck, Loader2, Plus, Check, Sparkles 
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
-import { supabase } from "@/lib/supabase";
+import {
+  supabase,
+  getGuestbookMessages,
+  invalidatePublicCacheKey,
+} from "@/lib/supabase";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GuestbookMessagesSkeleton } from "@/components/skeletons/PageSkeletons";
 import emailjs from "@emailjs/browser";
@@ -40,15 +44,12 @@ export default function GuestbookPopup() {
   const [selectedAvatar, setSelectedAvatar] = useState(AVATAR_LIST[0].id);
   const [showSelector, setShowSelector] = useState(false);
 
-  const fetchMessages = async () => {
+  const fetchMessages = async (bypassCache = false) => {
     try {
-      const { data, error } = await supabase
-        .from("guestbook")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      const rows = (data || []) as Message[];
+      if (bypassCache) {
+        invalidatePublicCacheKey("guestbook");
+      }
+      const rows = (await getGuestbookMessages(100)) as Message[];
       setMessages(rows);
 
       // Silently revise any legacy avatar tags in DB if permitted by RLS
@@ -69,6 +70,7 @@ export default function GuestbookPopup() {
           })
         );
         if (updatedMap.size > 0) {
+          invalidatePublicCacheKey("guestbook");
           setMessages((prev) =>
             prev.map((r) => (updatedMap.has(r.id) ? { ...r, name: updatedMap.get(r.id)! } : r))
           );
@@ -154,7 +156,7 @@ export default function GuestbookPopup() {
         console.error("EmailJS notification failed:", mailErr);
       }
 
-      await fetchMessages();
+      await fetchMessages(true);
       setName("");
       setText("");
       localStorage.setItem("gb_last_sent", Date.now().toString());

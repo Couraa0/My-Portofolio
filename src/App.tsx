@@ -7,7 +7,6 @@ import ErrorBoundary from "@/components/common/ErrorBoundary";
 import NetworkDetector from "@/components/common/NetworkDetector";
 import Layout from "@/components/layout/Layout";
 import Index from "./pages/Index";
-import NotFound from "@/pages/system/NotFound";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -15,7 +14,6 @@ import { useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { initGA, trackPageView } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
-import { schedulePublicWebVitalsCapture } from "@/lib/performanceMonitor";
 import { ADMIN_PATH } from "./lib/supabase";
 import { initGlobalErrorMonitoring } from "@/lib/alerts";
 import { useMaintenance } from "@/hooks/useMaintenance";
@@ -27,7 +25,8 @@ import {
   AdminLoginSkeleton,
 } from "@/components/skeletons/PageSkeletons";
 
-// Lazy-loaded public pages
+// Lazy-loaded public & system pages
+const NotFound = lazy(() => import("@/pages/system/NotFound"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ExperiencePage = lazy(() => import("./pages/ExperiencePage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
@@ -97,17 +96,24 @@ const PageTracker = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    trackPageView(location.pathname);
+    const pathname = location.pathname;
+    trackPageView(pathname);
 
-    // Only log public pageviews to activity logger & Web Vitals RUM
-    if (!location.pathname.startsWith(`/${ADMIN_PATH}`)) {
-      logActivity({
-        category: 'VISITOR',
-        level: 'INFO',
-        action: `Navigasi ke ${location.pathname}`,
-        page_url: location.pathname,
-      });
-      schedulePublicWebVitalsCapture(location.pathname);
+    // Defer non-critical visitor activity logging & RUM capture until after route paint
+    if (!pathname.startsWith(`/${ADMIN_PATH}`)) {
+      const idleTimer = window.setTimeout(() => {
+        void logActivity({
+          category: 'VISITOR',
+          level: 'INFO',
+          action: `Navigasi ke ${pathname}`,
+          page_url: pathname,
+        });
+        void import("@/lib/performanceMonitor")
+          .then((m) => m.schedulePublicWebVitalsCapture(pathname))
+          .catch(() => {});
+      }, 1500);
+
+      return () => window.clearTimeout(idleTimer);
     }
   }, [location.pathname]);
 

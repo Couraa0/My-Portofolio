@@ -49,35 +49,42 @@ export function useMaintenance() {
 
     window.addEventListener('maintenanceUpdated', onLocalUpdate);
 
-    // Subscribe to realtime changes from Supabase so visitors see updates immediately
-    const channel = supabase
-      .channel('maintenance_settings_changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'maintenance_settings',
-          filter: 'id=eq.global',
-        },
-        (payload) => {
-          if (!active) return;
-          if (payload.new && typeof payload.new === 'object') {
-            setSettings({
-              ...DEFAULT_MAINTENANCE_SETTINGS,
-              ...(payload.new as Partial<MaintenanceSettings>),
-            });
-          } else {
-            load();
+    // Defer Realtime WebSocket handshake until after initial LCP & REST queries settle
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    const wsTimer = window.setTimeout(() => {
+      if (!active) return;
+      channel = supabase
+        .channel('maintenance_settings_changes')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'maintenance_settings',
+            filter: 'id=eq.global',
+          },
+          (payload) => {
+            if (!active) return;
+            if (payload.new && typeof payload.new === 'object') {
+              setSettings({
+                ...DEFAULT_MAINTENANCE_SETTINGS,
+                ...(payload.new as Partial<MaintenanceSettings>),
+              });
+            } else {
+              load();
+            }
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
+    }, 3500);
 
     return () => {
       active = false;
+      window.clearTimeout(wsTimer);
       window.removeEventListener('maintenanceUpdated', onLocalUpdate);
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
     };
   }, []);
 

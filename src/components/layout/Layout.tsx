@@ -11,9 +11,45 @@ const Chatbot = lazy(() => import("@/components/widgets/Chatbot"));
 
 const Layout = () => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [mountChatbot, setMountChatbot] = useState(false);
+  const pendingChatToggleRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Defer background Chatbot bundle & video mount until after first paint / idle,
+  // while still opening immediately if the user taps a "Coura AI" trigger early.
   useEffect(() => {
+    const onEarlyToggle = () => {
+      if (!mountChatbot) {
+        pendingChatToggleRef.current = true;
+        setMountChatbot(true);
+      }
+    };
+    window.addEventListener("toggleChatbot", onEarlyToggle);
+
+    const timer = window.setTimeout(() => {
+      setMountChatbot(true);
+    }, 1200);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("toggleChatbot", onEarlyToggle);
+    };
+  }, [mountChatbot]);
+
+  useEffect(() => {
+    if (mountChatbot && pendingChatToggleRef.current) {
+      pendingChatToggleRef.current = false;
+      const t = window.setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("toggleChatbot"));
+      }, 60);
+      return () => window.clearTimeout(t);
+    }
+  }, [mountChatbot]);
+
+  useEffect(() => {
+    // Only instantiate Audio element when user actually plays music
+    if (!isPlaying && !audioRef.current) return;
+
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.src = "/Music.mp3";
@@ -51,9 +87,11 @@ const Layout = () => {
       </main>
 
       <Footer />
-      <Suspense fallback={null}>
-        <Chatbot />
-      </Suspense>
+      {mountChatbot && (
+        <Suspense fallback={null}>
+          <Chatbot />
+        </Suspense>
+      )}
       <MobileBottomBar />
     </div>
   );

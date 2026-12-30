@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Home,
@@ -33,6 +33,30 @@ const MobileBottomBar = () => {
   const location = useLocation();
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [enableMobileVideo, setEnableMobileVideo] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let timer: number | undefined;
+    const syncVideo = () => {
+      if (window.innerWidth >= 1024) {
+        setEnableMobileVideo(false);
+        return;
+      }
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (window.innerWidth < 1024) {
+          setEnableMobileVideo(true);
+        }
+      }, 1400);
+    };
+    syncVideo();
+    window.addEventListener("resize", syncVideo, { passive: true });
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      window.removeEventListener("resize", syncVideo);
+    };
+  }, []);
 
   const isActive = (to: string) => {
     if (to === "/") return location.pathname === "/";
@@ -157,14 +181,25 @@ const MobileBottomBar = () => {
                     style={{ background: "var(--p-accent-gradient)" }}
                   >
                     <div className="w-full h-full rounded-full bg-[#18181b] flex items-center justify-center overflow-hidden relative">
-                      <video
-                        src="/Coura-Gif.mp4"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover rounded-full"
-                      />
+                      {enableMobileVideo ? (
+                        <video
+                          src="/Coura-Gif.mp4"
+                          poster="/Coura.webp"
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover rounded-full"
+                        />
+                      ) : (
+                        <img
+                          src="/Coura.webp"
+                          alt="Coura AI"
+                          className="w-full h-full object-contain p-1.5 rounded-full"
+                          loading="lazy"
+                        />
+                      )}
                       <Sparkles
                         size={10}
                         className="absolute top-1 right-1 text-white animate-pulse"

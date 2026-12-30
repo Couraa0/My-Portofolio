@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Send, GraduationCap, Briefcase, Code2, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
 import { SYSTEM_PROMPT, getLatestSystemPrompt } from "@/lib/chatbot-knowledge";
+
+const LazyReactMarkdown = lazy(() => import("react-markdown"));
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
@@ -27,9 +28,20 @@ export default function Chatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [notifMode, setNotifMode] = useState<"popup" | "mini" | "hidden">("hidden");
+  const [enableDesktopVideo, setEnableDesktopVideo] = useState(false);
   const loopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMobile = () => typeof window !== "undefined" && window.innerWidth < 1024;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncDesktopVideo = () => {
+      setEnableDesktopVideo(window.innerWidth >= 768);
+    };
+    syncDesktopVideo();
+    window.addEventListener("resize", syncDesktopVideo, { passive: true });
+    return () => window.removeEventListener("resize", syncDesktopVideo);
+  }, []);
 
   const clearLoop = () => {
     if (loopTimerRef.current) clearTimeout(loopTimerRef.current);
@@ -232,15 +244,26 @@ export default function Chatbot() {
             >
               <div className="flex items-start gap-3">
                 <div className="relative shrink-0">
-                  <div className="w-10 h-10 rounded-full overflow-hidden border border-border shadow-xs">
-                    <video
-                      src="/Coura-Gif.mp4"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-border shadow-xs bg-[#18181b]">
+                    {enableDesktopVideo ? (
+                      <video
+                        src="/Coura-Gif.mp4"
+                        poster="/Coura.webp"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src="/Coura.webp"
+                        alt="Coura AI"
+                        className="w-full h-full object-contain p-1"
+                        loading="lazy"
+                      />
+                    )}
                   </div>
                   <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-card" />
                 </div>
@@ -332,7 +355,7 @@ export default function Chatbot() {
           style={{ background: "var(--p-accent-gradient)" }}
           aria-label="Open AI Chatbot"
         >
-          {open ? (
+          {open || !enableDesktopVideo ? (
             <img
               src="/Coura.webp"
               alt="Coura AI"
@@ -342,10 +365,12 @@ export default function Chatbot() {
           ) : (
             <video
               src="/Coura-Gif.mp4"
+              poster="/Coura.webp"
               autoPlay
               loop
               muted
               playsInline
+              preload="metadata"
               className="w-full h-full object-cover rounded-full bg-[#18181b]"
             />
           )}
@@ -467,45 +492,47 @@ export default function Chatbot() {
                     {m.role === "user" ? (
                       m.content
                     ) : (
-                      <ReactMarkdown
-                        components={{
-                          a: ({ node: _node, ...props }) => {
-                            const isInternal = props.href?.startsWith("/");
-                            if (isInternal) {
+                      <Suspense fallback={<span className="whitespace-pre-line">{m.content}</span>}>
+                        <LazyReactMarkdown
+                          components={{
+                            a: ({ node: _node, ...props }) => {
+                              const isInternal = props.href?.startsWith("/");
+                              if (isInternal) {
+                                return (
+                                  <Link
+                                    to={props.href!}
+                                    className="font-bold underline underline-offset-2"
+                                    style={{ color: "var(--p-accent)" }}
+                                  >
+                                    {props.children}
+                                  </Link>
+                                );
+                              }
                               return (
-                                <Link
-                                  to={props.href!}
+                                <a
+                                  {...props}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   className="font-bold underline underline-offset-2"
                                   style={{ color: "var(--p-accent)" }}
-                                >
-                                  {props.children}
-                                </Link>
+                                />
                               );
-                            }
-                            return (
-                              <a
-                                {...props}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-bold underline underline-offset-2"
-                                style={{ color: "var(--p-accent)" }}
-                              />
-                            );
-                          },
-                          p: ({ node: _node, ...props }) => (
-                            <p className="mb-2 last:mb-0" {...props} />
-                          ),
-                          strong: ({ node: _node, ...props }) => (
-                            <strong className="font-extrabold text-foreground" {...props} />
-                          ),
-                          ul: ({ node: _node, ...props }) => (
-                            <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />
-                          ),
-                          li: ({ node: _node, ...props }) => <li className="mb-1" {...props} />,
-                        }}
-                      >
-                        {m.content}
-                      </ReactMarkdown>
+                            },
+                            p: ({ node: _node, ...props }) => (
+                              <p className="mb-2 last:mb-0" {...props} />
+                            ),
+                            strong: ({ node: _node, ...props }) => (
+                              <strong className="font-extrabold text-foreground" {...props} />
+                            ),
+                            ul: ({ node: _node, ...props }) => (
+                              <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />
+                            ),
+                            li: ({ node: _node, ...props }) => <li className="mb-1" {...props} />,
+                          }}
+                        >
+                          {m.content}
+                        </LazyReactMarkdown>
+                      </Suspense>
                     )}
                   </div>
                 </motion.div>
