@@ -6,60 +6,80 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function PortfolioPageSkeleton() {
   return (
     <div
-      className="min-h-screen bg-background text-foreground px-4 sm:px-6 pt-20 sm:pt-24 pb-12 sm:pb-16"
+      className="min-h-screen bg-background text-foreground px-4 sm:px-6 pt-22 sm:pt-26 pb-12 sm:pb-16"
       aria-busy="true"
       aria-label="Loading portfolio page"
     >
-      {/* Floating Navbar Skeleton */}
-      <div className="fixed top-3 sm:top-4 left-3.5 sm:left-4 right-3.5 sm:right-4 z-40">
-        <div className="max-w-5xl mx-auto h-12 sm:h-14 rounded-full border border-border/60 bg-card/80 backdrop-blur-md px-4 sm:px-5 flex items-center justify-between gap-3 shadow-sm">
-          <Skeleton className="h-5 w-20 sm:w-24 rounded-full" />
-          <div className="hidden md:flex items-center gap-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-4 w-16 rounded-full" />
+      {/* 3-Island Floating Studio Capsule Topbar Skeleton */}
+      <div className="fixed top-3 sm:top-4 left-3.5 sm:left-6 right-3.5 sm:right-6 z-40">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="studio-floating-pill pl-1.5 pr-4 py-1.5 flex items-center gap-2.5">
+            <Skeleton className="h-8 w-8 sm:h-9 sm:w-9 rounded-full" />
+            <Skeleton className="h-4 w-20 rounded-full" />
+          </div>
+
+          <div className="hidden lg:flex studio-floating-pill p-1.5 items-center gap-1.5">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton
+                key={i}
+                className={`h-8 w-20 rounded-full ${
+                  i === 0 ? "bg-foreground/80" : ""
+                }`}
+              />
             ))}
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+
+          <div className="studio-floating-pill p-1.5 flex items-center gap-1.5">
+            <Skeleton className="hidden sm:block h-8 w-16 rounded-full" />
             <Skeleton className="h-8 w-8 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full md:hidden" />
+            <Skeleton className="h-8 w-8 rounded-full" />
           </div>
         </div>
       </div>
 
-      {/* Main Content Skeleton */}
-      <div className="max-w-6xl mx-auto pt-4 sm:pt-8 space-y-8 sm:space-y-12">
-        <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-          <div className="lg:col-span-6 space-y-4 sm:space-y-5">
-            <Skeleton className="h-6 sm:h-7 w-32 sm:w-36 rounded-full" />
-            <div className="space-y-2.5 sm:space-y-3">
-              <Skeleton className="h-8 sm:h-12 w-3/4 rounded-xl" />
-              <Skeleton className="h-8 sm:h-12 w-full rounded-xl" />
+      {/* Main Studio Bento Hero & Cards Skeleton */}
+      <div className="max-w-6xl mx-auto pt-4 sm:pt-6 space-y-6 sm:space-y-8">
+        <div className="grid lg:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-6 studio-bento-card p-6 sm:p-8 space-y-5">
+            <Skeleton className="h-7 w-44 rounded-full" />
+            <div className="space-y-2.5">
+              <Skeleton className="h-9 sm:h-11 w-3/4 rounded-xl" />
+              <Skeleton className="h-9 sm:h-11 w-full rounded-xl" />
             </div>
-            <Skeleton className="h-7 sm:h-8 w-44 sm:w-52 rounded-full" />
-            <div className="space-y-2 pt-0.5">
-              <Skeleton className="h-3.5 sm:h-4 w-full rounded-md" />
-              <Skeleton className="h-3.5 sm:h-4 w-5/6 rounded-md" />
+            <div className="space-y-2">
+              <Skeleton className="h-3.5 w-full rounded-md" />
+              <Skeleton className="h-3.5 w-5/6 rounded-md" />
             </div>
-            <div className="flex gap-2.5 sm:gap-3 pt-1">
-              <Skeleton className="h-10 sm:h-11 flex-1 sm:flex-initial sm:w-36 rounded-full" />
-              <Skeleton className="h-10 sm:h-11 flex-1 sm:flex-initial sm:w-32 rounded-full" />
+            <div className="flex gap-2.5 pt-1">
+              <Skeleton className="h-11 w-36 rounded-full" />
+              <Skeleton className="h-11 w-28 rounded-full" />
+            </div>
+            <div className="grid grid-cols-3 gap-2.5 pt-3">
+              <Skeleton className="h-20 rounded-[20px]" />
+              <Skeleton className="h-20 rounded-[20px]" />
+              <Skeleton className="h-20 rounded-[20px]" />
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <Skeleton className="w-full h-[210px] sm:h-[340px] rounded-2xl sm:rounded-3xl" />
+          <div className="lg:col-span-6 studio-bento-card p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-5 w-40 rounded-full" />
+              <Skeleton className="h-8 w-20 rounded-full" />
+            </div>
+            <Skeleton className="w-full h-[220px] sm:h-[260px] rounded-[22px]" />
+            <Skeleton className="w-full h-24 rounded-[20px]" />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className={`rounded-2xl border border-border/60 bg-card p-4 sm:p-5 space-y-3 ${
+              className={`studio-bento-card p-4 space-y-3 ${
                 i > 0 ? "hidden sm:block" : ""
               }`}
             >
-              <Skeleton className="h-32 sm:h-36 w-full rounded-xl" />
+              <Skeleton className="h-36 w-full rounded-[18px]" />
               <Skeleton className="h-4 w-2/3 rounded-md" />
               <Skeleton className="h-3 w-full rounded-md" />
             </div>
@@ -74,14 +94,9 @@ export function PortfolioPageSkeleton() {
  * Route-level Skeleton matching Bio Link Hub (/bio and bio.* subdomain).
  */
 export function BioPageSkeleton() {
-  const isDark =
-    typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark");
-
   return (
     <div
-      className="min-h-screen transition-colors duration-300"
-      style={{ backgroundColor: isDark ? "#040d1e" : "#17adf2" }}
+      className="min-h-screen bg-background text-foreground transition-colors duration-300"
       aria-busy="true"
       aria-label="Loading bio hub"
     >

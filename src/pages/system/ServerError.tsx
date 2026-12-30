@@ -1,234 +1,91 @@
-import { motion, type Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
-import { AlertTriangle, RefreshCw, Bug, Home } from "lucide-react";
-
-const fadeUp: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    show: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: { delay: i * 0.12, duration: 0.6, ease: [0.25, 0.4, 0.25, 1] },
-    }),
-};
+import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 
 interface ServerErrorProps {
-    error?: Error;
-    resetErrorBoundary?: () => void;
+  error?: Error;
+  resetErrorBoundary?: () => void;
 }
 
 const ServerError = ({ resetErrorBoundary }: ServerErrorProps) => {
-    const handleReload = () => {
-        if (resetErrorBoundary) {
-            resetErrorBoundary();
-        } else {
-            window.location.reload();
-        }
-    };
+  const handleReload = () => {
+    if (resetErrorBoundary) {
+      resetErrorBoundary();
+    } else {
+      window.location.reload();
+    }
+  };
 
-    return (
-        <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
-            <Helmet>
-                <title>Rakha | Server Error</title>
-                <meta name="robots" content="noindex, nofollow" />
-            </Helmet>
-            {/* ── Background decorations ── */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                <div
-                    className="absolute inset-0 opacity-[0.5] bg-graph-paper"
-                    style={{
-                        maskImage: "radial-gradient(ellipse at center, black 30%, transparent 70%)",
-                        WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 70%)",
-                    }}
-                />
+  return (
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-10">
+      <Helmet>
+        <title>Rakha | Server Error</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
 
-                {/* Gradient blobs - rose/destructive theme */}
-                <div
-                    className="absolute -top-48 -right-48 w-[500px] h-[500px] rounded-full opacity-[0.12] blur-[100px]"
-                    style={{ background: "radial-gradient(circle, hsl(344 85% 60%), transparent 70%)" }}
-                />
-                <div
-                    className="absolute -bottom-48 -left-48 w-[500px] h-[500px] rounded-full opacity-[0.1] blur-[100px]"
-                    style={{ background: "radial-gradient(circle, hsl(250 84% 60%), transparent 70%)" }}
-                />
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 text-center w-full max-w-lg studio-bento-card p-6 sm:p-9 space-y-5"
+      >
+        <div className="flex flex-col items-center">
+          <motion.img
+            src="/Coura - Yawn.webp"
+            alt="Coura mascot distressed"
+            className="w-24 sm:w-28 h-auto drop-shadow-md select-none mb-2"
+            animate={{ y: [0, -6, 0], rotate: [0, 2, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            draggable={false}
+          />
 
-                {/* Floating code symbols */}
-                <motion.div
-                    animate={{ y: [0, -10, 0], rotate: [0, 15, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute top-[15%] left-[12%] opacity-20 font-mono text-2xl"
-                    style={{ color: "hsl(344 85% 60%)" }}
-                >
-                    {"</>"}
-                </motion.div>
-                <motion.div
-                    animate={{ y: [0, 12, 0], rotate: [0, -8, 0] }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute top-[25%] right-[15%] opacity-20"
-                >
-                    <Bug size={24} style={{ color: "hsl(250 84% 60%)" }} />
-                </motion.div>
-                <motion.div
-                    animate={{ y: [0, -8, 0] }}
-                    transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute bottom-[20%] right-[22%] opacity-15 font-mono text-xl"
-                    style={{ color: "hsl(37 100% 50%)" }}
-                >
-                    {"{ ! }"}
-                </motion.div>
-                <motion.div
-                    animate={{ y: [0, 10, 0], x: [0, -5, 0] }}
-                    transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute bottom-[25%] left-[18%] opacity-20"
-                >
-                    <AlertTriangle size={22} style={{ color: "hsl(344 85% 60%)" }} />
-                </motion.div>
-            </div>
+          <span className="font-heading font-extrabold text-5xl sm:text-6xl text-gradient leading-none">
+            500
+          </span>
 
-            {/* ── Content ── */}
-            <div className="relative z-10 text-center px-6 py-10 max-w-2xl mx-auto">
+          <div className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold studio-badge-accent mt-3">
+            <AlertTriangle size={12} />
+            <span>Terjadi Kesalahan</span>
+          </div>
 
-                {/* Coura Yawn mascot - distressed on server error */}
-                <motion.div
-                    custom={0}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="show"
-                    className="flex justify-center mb-4"
-                >
-                    <motion.img
-                        src="/Coura - Yawn.webp"
-                        alt="Coura mascot distressed"
-                        className="w-28 sm:w-36 h-auto drop-shadow-xl select-none"
-                        animate={{ y: [0, -8, 0], rotate: [0, 3, 0] }}
-                        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                        draggable={false}
-                    />
-                </motion.div>
+          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground mt-3 m-0">
+            Sesuatu tidak berjalan <span className="text-gradient">semestinya</span>
+          </h2>
 
-                {/* Giant 500 */}
-                <motion.div
-                    custom={0}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="show"
-                    className="relative mb-2"
-                >
-                    <h1
-                        className="font-heading font-extrabold leading-none select-none"
-                        style={{
-                            fontSize: "clamp(7rem, 18vw, 12rem)",
-                            background: "linear-gradient(135deg, hsl(344 85% 60%), hsl(37 100% 50%))",
-                            WebkitBackgroundClip: "text",
-                            backgroundClip: "text",
-                            color: "transparent",
-                            opacity: 0.1,
-                        }}
-                    >
-                        500
-                    </h1>
-                    <motion.div
-                        animate={{ y: [0, -6, 0] }}
-                        transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                        className="absolute inset-0 flex items-center justify-center"
-                    >
-                        <span
-                            className="font-heading font-extrabold"
-                            style={{
-                                fontSize: "clamp(3.5rem, 9vw, 6rem)",
-                                background: "linear-gradient(135deg, hsl(344 85% 60%), hsl(37 100% 50%))",
-                                WebkitBackgroundClip: "text",
-                                backgroundClip: "text",
-                                color: "transparent",
-                            }}
-                        >
-                            500
-                        </span>
-                    </motion.div>
-                </motion.div>
-
-                {/* Badge */}
-                <motion.div custom={1} variants={fadeUp} initial="hidden" animate="show">
-                    <div
-                        className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold mb-5"
-                        style={{
-                            background: "hsl(344 85% 60% / 0.08)",
-                            border: "1px solid hsl(344 85% 60% / 0.25)",
-                            color: "hsl(344 85% 45%)",
-                        }}
-                    >
-                        <AlertTriangle size={12} />
-                        Terjadi Kesalahan
-                    </div>
-                </motion.div>
-
-                <motion.h2
-                    custom={2}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="show"
-                    className="font-heading text-2xl sm:text-3xl font-bold text-foreground mb-3"
-                >
-                    Sesuatu tidak berjalan{" "}
-                    <span className="text-gradient-rose">semestinya</span>
-                </motion.h2>
-
-                <motion.p
-                    custom={3}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="show"
-                    className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-8 max-w-md mx-auto"
-                >
-                    Halaman sedang mengalami gangguan sementara. Silakan muat ulang halaman atau kembali ke beranda.
-                </motion.p>
-
-                {/* CTA Buttons */}
-                <motion.div
-                    custom={4}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="show"
-                    className="flex flex-wrap items-center justify-center gap-3"
-                >
-                    <button
-                        onClick={handleReload}
-                        className="group rounded-full px-6 py-3 text-sm font-semibold text-white transition-all duration-300 hover:scale-105 flex items-center gap-2"
-                        style={{
-                            background: "linear-gradient(135deg, hsl(344 85% 60%), hsl(37 100% 50%))",
-                            boxShadow: "0 8px 30px hsl(344 85% 60% / 0.25)",
-                        }}
-                    >
-                        <RefreshCw size={16} />
-                        Muat Ulang
-                    </button>
-                    <a
-                        href="/"
-                        className="rounded-full px-6 py-3 text-sm font-semibold border border-border bg-card hover:bg-muted text-foreground transition-all flex items-center gap-2"
-                    >
-                        <Home size={16} />
-                        Beranda
-                    </a>
-                </motion.div>
-
-                {/* Footer brand */}
-                <motion.div
-                    custom={5}
-                    variants={fadeUp}
-                    initial="hidden"
-                    animate="show"
-                    className="mt-10"
-                >
-                    <span className="font-heading text-lg font-bold tracking-tight">
-                        <span className="text-gradient">Rakha</span>
-                        <span className="text-muted-foreground/50">.</span>
-                    </span>
-                    <p className="text-[10px] text-muted-foreground/50 mt-1">
-                        © {new Date().getFullYear()} Muhammad Rakha Syamputra
-                    </p>
-                </motion.div>
-            </div>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-2 max-w-md m-0">
+            Halaman sedang mengalami gangguan sementara. Silakan muat ulang halaman atau kembali ke beranda.
+          </p>
         </div>
-    );
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handleReload}
+            className="studio-btn-obsidian px-6 py-3 text-xs sm:text-sm cursor-pointer"
+          >
+            <RefreshCw size={15} />
+            <span>Muat Ulang</span>
+          </button>
+          <a
+            href="/"
+            className="studio-btn-secondary px-6 py-3 text-xs sm:text-sm"
+          >
+            <Home size={15} />
+            <span>Beranda</span>
+          </a>
+        </div>
+
+        <div className="pt-4 border-t border-border">
+          <span className="font-heading text-base font-extrabold tracking-tight text-foreground">
+            Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
+          </span>
+          <p className="text-[11px] text-muted-foreground mt-0.5 m-0">
+            © {new Date().getFullYear()} Muhammad Rakha Syamputra
+          </p>
+        </div>
+      </motion.div>
+    </div>
+  );
 };
 
 export default ServerError;

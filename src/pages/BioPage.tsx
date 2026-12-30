@@ -125,61 +125,21 @@ function BioSectionHeader({
   title,
   badge,
   badgeIcon: BadgeIcon,
-  isDark,
 }: BioSectionHeaderProps) {
   return (
-    <div className="flex items-center gap-2 sm:gap-2.5 mb-2 sm:mb-3 px-0.5 sm:px-1">
-      <div
-        className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border shadow-sm"
-        style={
-          isDark
-            ? {
-                background: "rgba(14, 165, 233, 0.16)",
-                borderColor: "rgba(125, 211, 252, 0.28)",
-                color: "#7dd3fc",
-              }
-            : {
-                background: "rgba(255, 255, 255, 0.26)",
-                borderColor: "rgba(255, 255, 255, 0.45)",
-                color: "#ffffff",
-              }
-        }
-      >
+    <div className="flex items-center gap-2 sm:gap-2.5 mb-3 px-0.5">
+      <div className="w-7 h-7 rounded-xl bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0 shadow-2xs">
         <Icon size={14} strokeWidth={2.3} />
       </div>
 
-      <h2 className="font-heading font-extrabold text-sm sm:text-[15px] tracking-tight text-white drop-shadow-sm whitespace-nowrap">
+      <h2 className="font-heading font-extrabold text-sm sm:text-[15px] tracking-tight text-foreground whitespace-nowrap m-0">
         {title}
       </h2>
 
-      <div
-        className="h-px flex-1 min-w-[12px] rounded-full"
-        style={{
-          background: isDark
-            ? "linear-gradient(90deg, rgba(125, 211, 252, 0.35), transparent)"
-            : "linear-gradient(90deg, rgba(255, 255, 255, 0.55), transparent)",
-        }}
-      />
+      <div className="h-px flex-1 min-w-[12px] bg-border rounded-full" />
 
-      <span
-        className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-tight px-2.5 py-1 rounded-full border shrink-0 whitespace-nowrap shadow-sm"
-        style={
-          isDark
-            ? {
-                background: "rgba(15, 36, 74, 0.78)",
-                borderColor: "rgba(125, 211, 252, 0.28)",
-                color: "#bae6fd",
-                backdropFilter: "blur(10px)",
-              }
-            : {
-                background: "rgba(255, 255, 255, 0.24)",
-                borderColor: "rgba(255, 255, 255, 0.48)",
-                color: "#ffffff",
-                backdropFilter: "blur(10px)",
-              }
-        }
-      >
-        {BadgeIcon && <BadgeIcon size={11} className="shrink-0 opacity-90" />}
+      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-tight px-2.5 py-1 rounded-full bg-card border border-border text-muted-foreground shrink-0 whitespace-nowrap shadow-2xs">
+        {BadgeIcon && <BadgeIcon size={11} className="shrink-0" style={{ color: "var(--p-accent)" }} />}
         <span>{badge}</span>
       </span>
     </div>
@@ -311,92 +271,41 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
   const heroCardStyle = isDark
     ? {
-      background:
-        "linear-gradient(145deg, rgba(14, 28, 58, 0.92) 0%, rgba(6, 15, 36, 0.9) 100%)",
-      backdropFilter: "blur(24px) saturate(180%)",
-      WebkitBackdropFilter: "blur(24px) saturate(180%)",
-      border: "1px solid rgba(56, 189, 248, 0.36)",
-      boxShadow:
-        "0 24px 60px -14px rgba(0, 0, 0, 0.78), 0 0 42px -10px rgba(56, 189, 248, 0.28), 0 0 80px -22px rgba(99, 102, 241, 0.22), inset 0 1px 0 rgba(186, 230, 253, 0.26)",
-    }
+        background: "#16171d",
+        border: "1px solid #272932",
+        boxShadow:
+          "0 14px 36px -14px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35)",
+      }
     : {
-      background:
-        "linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 255, 0.96) 100%)",
-      backdropFilter: "blur(20px)",
-      WebkitBackdropFilter: "blur(20px)",
-      border: "1px solid rgba(147, 197, 253, 0.72)",
-      boxShadow:
-        "0 24px 56px -14px rgba(2, 132, 199, 0.32), 0 0 38px -10px rgba(56, 189, 248, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 1)",
-    };
+        background: "#ffffff",
+        border: "1px solid #ebecef",
+        boxShadow:
+          "0 2px 10px rgba(15, 23, 42, 0.025), 0 16px 38px -16px rgba(15, 23, 42, 0.065)",
+      };
 
   const renderCardGlowLayers = () => (
-    <>
-      {/* Holographic Micro-Dot Security Texture */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: isDark
-            ? "radial-gradient(rgba(125, 211, 252, 0.18) 1px, transparent 1px)"
-            : "radial-gradient(rgba(37, 99, 235, 0.11) 1px, transparent 1px)",
-          backgroundSize: "16px 16px",
-          maskImage:
-            "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.2) 85%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.2) 85%)",
-        }}
-      />
-
-      {/* Corner Aura Blooms */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: isDark
-            ? "radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.22) 0%, transparent 46%), radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.22) 0%, transparent 48%), radial-gradient(circle at 86% 14%, rgba(14, 165, 233, 0.14) 0%, transparent 38%)"
-            : "radial-gradient(circle at 14% 16%, rgba(56, 189, 248, 0.16) 0%, transparent 48%), radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.14) 0%, transparent 48%), radial-gradient(circle at 86% 14%, rgba(14, 165, 233, 0.12) 0%, transparent 38%)",
-        }}
-      />
-
-      {/* Luminous Top & Bottom Edge Rim Lines */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-8 top-0 h-[1.5px]"
-        style={{
-          background: isDark
-            ? "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), rgba(165, 180, 252, 0.7), transparent)"
-            : "linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.55), rgba(56, 189, 248, 0.75), transparent)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-12 bottom-0 h-[1px]"
-        style={{
-          background: isDark
-            ? "linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.55), transparent)"
-            : "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45), transparent)",
-        }}
-      />
-    </>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      style={{
+        background:
+          "radial-gradient(circle at 12% 14%, var(--p-accent-tint) 0%, transparent 44%)",
+      }}
+    />
   );
 
   const navGlassStyle = isDark
     ? {
-      background: "rgba(8, 19, 44, 0.84)",
-      backdropFilter: "blur(22px) saturate(175%)",
-      WebkitBackdropFilter: "blur(22px) saturate(175%)",
-      border: "1px solid rgba(56, 189, 248, 0.24)",
-      boxShadow:
-        "0 14px 36px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(186, 230, 253, 0.14)",
-    }
+        background: "#16171d",
+        border: "1px solid #272932",
+        boxShadow: "0 12px 30px -10px rgba(0, 0, 0, 0.65)",
+      }
     : {
-      background: "rgba(255, 255, 255, 0.96)",
-      backdropFilter: "blur(20px)",
-      WebkitBackdropFilter: "blur(20px)",
-      border: "1px solid rgba(255, 255, 255, 1)",
-      boxShadow:
-        "0 14px 36px -8px rgba(3, 105, 161, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1)",
-    };
+        background: "#ffffff",
+        border: "1px solid #ebecef",
+        boxShadow:
+          "0 2px 8px rgba(15, 23, 42, 0.035), 0 10px 26px -12px rgba(15, 23, 42, 0.07)",
+      };
 
   return (
     <>
@@ -420,16 +329,11 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           content={isSubdomain ? "https://bio.mrakha.my.id/" : "https://mrakha.my.id/bio"}
         />
         <meta property="og:image" content="https://mrakha.my.id/OG-Rakha.png" />
-        <meta name="theme-color" content={isDark ? "#040d1e" : "#17adf2"} />
+        <meta name="theme-color" content={isDark ? "#0e0f13" : "#f4f5f7"} />
         <meta name="apple-mobile-web-app-title" content="Rakha | Portofolio" />
       </Helmet>
 
-      <div
-        className="min-h-screen relative text-foreground flex flex-col justify-between overflow-x-clip noise-overlay transition-colors duration-300"
-        style={{
-          backgroundColor: isDark ? "#040d1e" : "#17adf2",
-        }}
-      >
+      <div className="min-h-screen relative bg-background text-foreground flex flex-col justify-between overflow-x-clip transition-colors duration-300">
         <CursorSpotlight />
 
         {/* Vibrant Sky-Blue Halftone Dot-Matrix Background Elements */}
@@ -755,14 +659,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackBioClick("Hero: Explore Portfolio", BIO_PROFILE.portfolioUrl)}
-                        className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-xs font-bold text-white hover:brightness-110 active:scale-95 transition-all"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%)",
-                          boxShadow: isDark
-                            ? "0 10px 26px -6px rgba(14, 165, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25)"
-                            : "0 10px 24px -6px rgba(37, 99, 235, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3)",
-                        }}
+                        className="w-full studio-btn-obsidian px-4 py-2 sm:py-2.5 text-[11.5px] sm:text-xs"
                       >
                         <span>Explore Portfolio</span>
                         <ExternalLink size={12} />
@@ -1077,10 +974,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                   aria-label="Back to top"
                   title="Back to top"
-                  className="ml-1 inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[10px] font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition-all"
-                  style={{
-                    background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                  }}
+                  className="ml-1 studio-btn-obsidian h-8 px-3 text-[10px] cursor-pointer"
                 >
                   <ArrowUp size={12} />
                   <span>Top</span>

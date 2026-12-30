@@ -59,7 +59,7 @@ const CONTACT_CHANNELS = [
     href: "/bio",
     internal: true,
     icon: Sparkles,
-    accent: "#2563eb",
+    accent: "#ff5724",
   },
   {
     label: "WhatsApp",
@@ -80,7 +80,7 @@ const CONTACT_CHANNELS = [
     href: "https://github.com/Couraa0",
     internal: false,
     icon: Github,
-    accent: "#4f46e5",
+    accent: "#18181b",
   },
   {
     label: "Instagram",
@@ -161,49 +161,6 @@ export default function MaintenancePage({
       </Helmet>
 
       <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col items-center justify-center overflow-x-hidden bg-background text-foreground px-4 py-6 lg:py-4">
-        {/* Background decorations matching portfolio aesthetic */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-[0.55] bg-graph-paper"
-            style={{
-              maskImage:
-                "radial-gradient(ellipse at center, black 35%, transparent 78%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse at center, black 35%, transparent 78%)",
-            }}
-          />
-
-          <div
-            className="absolute -top-40 -right-40 w-[460px] h-[460px] rounded-full opacity-[0.16] blur-[110px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(215 100% 55%), transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute -bottom-40 -left-40 w-[460px] h-[460px] rounded-full opacity-[0.14] blur-[110px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(196 100% 47%), transparent 70%)",
-            }}
-          />
-
-          <motion.div
-            animate={{ y: [0, -10, 0], rotate: [0, 12, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden sm:block absolute top-[18%] left-[12%] opacity-20 font-mono text-2xl text-blue-600 dark:text-sky-400"
-          >
-            {"</>"}
-          </motion.div>
-          <motion.div
-            animate={{ y: [0, 10, 0], rotate: [0, -15, 0] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden sm:block absolute bottom-[22%] right-[14%] opacity-20 text-sky-500"
-          >
-            <Wrench size={26} />
-          </motion.div>
-        </div>
-
         {/* Top Bar Controls */}
         <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2">
           {isPreview &&
@@ -211,22 +168,14 @@ export default function MaintenancePage({
               <button
                 type="button"
                 onClick={onClosePreview}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                }}
+                className="studio-btn-obsidian px-4 py-2 text-xs cursor-pointer"
               >
                 <span>Preview Mode · Close</span>
               </button>
             ) : (
               <Link
                 to={`/${ADMIN_PATH}/maintenance`}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                }}
+                className="studio-btn-obsidian px-4 py-2 text-xs"
               >
                 <span>Preview Mode · Back to Admin</span>
               </Link>
@@ -236,88 +185,58 @@ export default function MaintenancePage({
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
             aria-label="Toggle theme"
-            className="w-10 h-10 rounded-full border border-border bg-card/80 backdrop-blur-md flex items-center justify-center text-foreground shadow-sm hover:scale-105 transition-transform"
+            className="w-10 h-10 rounded-full border border-border bg-card flex items-center justify-center text-foreground shadow-2xs hover:scale-105 transition-transform cursor-pointer"
           >
             {isDark ? <Sun size={17} /> : <Moon size={17} />}
           </button>
         </div>
 
-        {/* Main Glass Maintenance Card (1-Column Mobile, Fixed No-Scroll 2-Column Desktop) */}
+        {/* Main Executive Studio Bento Maintenance Card */}
         <motion.main
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-[580px] lg:max-w-[940px] rounded-3xl border border-border/80 bg-card/85 dark:bg-slate-900/75 backdrop-blur-2xl p-6 sm:p-8 lg:px-9 lg:py-7 shadow-[0_24px_60px_-18px_rgba(37,99,235,0.2)]"
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-full max-w-[580px] lg:max-w-[940px] studio-bento-card p-6 sm:p-8 lg:px-9 lg:py-8"
         >
-          {/* Specular top edge line */}
-          <div
-            className="pointer-events-none absolute top-0 left-10 right-10 h-[2px] rounded-full"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent, #2563eb, #0ea5e9, transparent)",
-            }}
-          />
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-            {/* Left Column: Status + Coura Mascot */}
+            {/* Left Column */}
             <div className="lg:col-span-5 flex flex-col items-center text-center">
-              {/* Status Pill */}
               <div className="mb-4">
-                <span
-                  className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold border"
-                  style={{
-                    backgroundColor: isDark
-                      ? "rgba(245, 158, 11, 0.14)"
-                      : "rgba(245, 158, 11, 0.1)",
-                    borderColor: "rgba(245, 158, 11, 0.35)",
-                    color: isDark ? "#fbbf24" : "#b45309",
-                  }}
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: "#f59e0b" }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: "#f59e0b" }}
-                    />
-                  </span>
+                <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold studio-badge-accent">
+                  <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: "var(--p-accent)" }} />
                   <Wrench size={12} />
                   <span>Scheduled Maintenance</span>
                 </span>
               </div>
 
-              {/* Coura Mascot + Speech Bubble */}
               <motion.img
                 src="/Coura - Hmm.webp"
                 alt="Coura mascot working on maintenance"
-                animate={{ y: [0, -7, 0], rotate: [-1.5, 1.5, -1.5] }}
+                animate={{ y: [0, -6, 0], rotate: [-1.5, 1.5, -1.5] }}
                 transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-                className="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 object-contain drop-shadow-xl select-none"
+                className="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 object-contain drop-shadow-md select-none"
                 draggable={false}
               />
-              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium bg-muted/70 border border-border text-muted-foreground">
-                <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold bg-secondary border border-border text-muted-foreground">
+                <Sparkles size={11} style={{ color: "var(--p-accent)" }} className="shrink-0" />
                 <span>Coura says: &ldquo;Hold tight, polishing updates!&rdquo;</span>
               </div>
             </div>
 
-            {/* Right Column: Title, Message, Countdown, CTAs & Contacts */}
+            {/* Right Column */}
             <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight m-0">
                 {settings.title || DEFAULT_MAINTENANCE_SETTINGS.title}
               </h1>
 
-              <p className="mt-2.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-xl whitespace-pre-line">
+              <p className="mt-2.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-xl whitespace-pre-line m-0">
                 {settings.message || DEFAULT_MAINTENANCE_SETTINGS.message}
               </p>
 
-              {/* Optional Countdown Timer */}
               {countdown && (
-                <div className="mt-4 w-full rounded-2xl border border-border/80 bg-muted/40 p-3.5">
-                  <div className="flex items-center justify-center lg:justify-start gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-                    <Clock size={12} className="text-blue-600 dark:text-sky-400" />
+                <div className="mt-4 w-full studio-subcard p-3.5">
+                  <div className="flex items-center justify-center lg:justify-start gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+                    <Clock size={12} style={{ color: "var(--p-accent)" }} />
                     <span>
                       Estimated Back Online
                       {formattedTargetDate ? ` · ${formattedTargetDate}` : ""}
@@ -333,12 +252,12 @@ export default function MaintenancePage({
                     ].map((unit) => (
                       <div
                         key={unit.label}
-                        className="rounded-xl bg-background/90 border border-border/80 py-2 px-2 text-center shadow-sm"
+                        className="rounded-[16px] bg-card border border-border py-2 px-2 text-center shadow-2xs"
                       >
-                        <p className="font-heading font-extrabold text-lg sm:text-xl text-foreground tabular-nums leading-none">
+                        <p className="font-heading font-extrabold text-lg sm:text-xl text-foreground tabular-nums leading-none m-0">
                           {String(unit.value).padStart(2, "0")}
                         </p>
-                        <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-1 m-0">
                           {unit.label}
                         </p>
                       </div>
@@ -347,40 +266,31 @@ export default function MaintenancePage({
                 </div>
               )}
 
-              {/* Action Buttons */}
-              <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
                 <button
                   type="button"
                   onClick={handleCheckStatus}
                   disabled={checking}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all disabled:opacity-70"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%)",
-                  }}
+                  className="studio-btn-obsidian px-5 py-2.5 text-xs sm:text-sm disabled:opacity-70 cursor-pointer"
                 >
-                  <RefreshCw
-                    size={15}
-                    className={checking ? "animate-spin" : ""}
-                  />
+                  <RefreshCw size={15} className={checking ? "animate-spin" : ""} />
                   <span>{checking ? "Checking..." : "Refresh Status"}</span>
                 </button>
 
                 {settings.show_contact_links !== false && !settings.apply_to_bio && (
                   <Link
                     to="/bio"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-5 py-2.5 text-sm font-bold text-foreground hover:bg-muted transition-all active:scale-95"
+                    className="studio-btn-secondary px-5 py-2.5 text-xs sm:text-sm"
                   >
                     <span>Open Bio Hub</span>
-                    <ExternalLink size={14} className="text-blue-600 dark:text-sky-400" />
+                    <ExternalLink size={14} />
                   </Link>
                 )}
               </div>
 
-              {/* Optional Quick Contact Links */}
               {settings.show_contact_links !== false && (
-                <div className="mt-5 pt-4 border-t border-border/70 w-full">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                <div className="mt-5 pt-4 border-t border-border w-full">
+                  <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground mb-2.5 m-0">
                     Need to reach Rakha urgently?
                   </p>
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
@@ -389,14 +299,10 @@ export default function MaintenancePage({
                     ).map((channel) => {
                       const Icon = channel.icon;
                       const className =
-                        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border/80 bg-background/70 hover:bg-muted text-xs font-semibold text-foreground transition-all hover:scale-105";
+                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-secondary hover:bg-card text-xs font-bold text-foreground transition-all";
                       if (channel.internal) {
                         return (
-                          <Link
-                            key={channel.label}
-                            to={channel.href}
-                            className={className}
-                          >
+                          <Link key={channel.label} to={channel.href} className={className}>
                             <Icon size={12} style={{ color: channel.accent }} />
                             <span>{channel.label}</span>
                           </Link>
@@ -407,7 +313,11 @@ export default function MaintenancePage({
                           key={channel.label}
                           href={channel.href}
                           target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
-                          rel={channel.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                          rel={
+                            channel.href.startsWith("mailto:")
+                              ? undefined
+                              : "noopener noreferrer"
+                          }
                           className={className}
                         >
                           <Icon size={12} style={{ color: channel.accent }} />
@@ -421,8 +331,7 @@ export default function MaintenancePage({
             </div>
           </div>
 
-          {/* Brand Footer */}
-          <div className="mt-5 lg:mt-6 pt-3.5 border-t border-border/50 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-6 pt-4 border-t border-border flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
               <strong className="text-foreground">Rakha.</strong> · ©{" "}
               {new Date().getFullYear()} {BIO_PROFILE.name}

@@ -27,8 +27,8 @@ export function ErrorQuickLinks({ title = "Halaman yang tersedia:" }: { title?: 
     window.location.hostname.toLowerCase().startsWith("bio.");
 
   return (
-    <div className="w-full rounded-2xl border border-border/70 bg-card/85 backdrop-blur-md p-4 sm:p-5 text-left shadow-sm">
-      <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-muted-foreground mb-3">
+    <div className="w-full studio-bento-card p-4 sm:p-5 text-left">
+      <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground mb-3 m-0">
         {title}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -41,11 +41,11 @@ export function ErrorQuickLinks({ title = "Halaman yang tersedia:" }: { title?: 
 
           const content = (
             <>
-              <span className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <Icon size={15} />
+              <span className="w-8 h-8 rounded-xl bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
+                <Icon size={14} />
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block text-xs font-bold text-foreground truncate">
+                <span className="block text-xs font-extrabold text-foreground truncate">
                   {item.label}
                 </span>
                 <span className="block text-[10.5px] text-muted-foreground truncate">
@@ -54,13 +54,13 @@ export function ErrorQuickLinks({ title = "Halaman yang tersedia:" }: { title?: 
               </span>
               <ArrowUpRight
                 size={14}
-                className="text-muted-foreground/60 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
               />
             </>
           );
 
           const className =
-            "group flex items-center gap-2.5 rounded-xl border border-border/60 bg-background/60 hover:bg-background hover:border-primary/40 px-3 py-2 transition-all";
+            "group flex items-center gap-2.5 rounded-[16px] border border-border bg-secondary hover:bg-card px-3 py-2 transition-all";
 
           if (isBioSubdomain || !inRouter) {
             return (

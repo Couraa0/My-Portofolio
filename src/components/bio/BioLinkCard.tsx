@@ -84,23 +84,17 @@ function Icon3DBadge({
 }
 
 const liquidGlassLight = {
-  background:
-    "linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.91) 100%)",
-  backdropFilter: "blur(20px)",
-  WebkitBackdropFilter: "blur(20px)",
-  border: "1.5px solid rgba(255, 255, 255, 1)",
+  background: "#ffffff",
+  border: "1px solid #ebecef",
   boxShadow:
-    "0 18px 40px -14px rgba(3, 105, 161, 0.25), inset 0 1.5px 1px rgba(255, 255, 255, 1)",
+    "0 2px 10px rgba(15, 23, 42, 0.025), 0 14px 34px -16px rgba(15, 23, 42, 0.06)",
 };
 
 const liquidGlassDark = {
-  background:
-    "linear-gradient(145deg, rgba(13, 25, 52, 0.84) 0%, rgba(6, 14, 34, 0.78) 100%)",
-  backdropFilter: "blur(24px) saturate(175%)",
-  WebkitBackdropFilter: "blur(24px) saturate(175%)",
-  border: "1px solid rgba(56, 189, 248, 0.22)",
+  background: "#16171d",
+  border: "1px solid #272932",
   boxShadow:
-    "0 20px 45px -14px rgba(0, 0, 0, 0.68), 0 0 24px -10px rgba(14, 165, 233, 0.12), inset 0 1px 0 rgba(186, 230, 253, 0.15)",
+    "0 12px 34px -14px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.35)",
 };
 
 function openDestinationUrl(url: string) {
@@ -359,12 +353,12 @@ export function FeaturedPortfolioCard({
                 style={{ background: item.iconBg }}
               />
 
-              {/* Mini Frosted Glass Browser Header */}
+              {/* Mini Studio Browser Header */}
               <div
                 className="relative z-10 flex items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 border-b"
                 style={{
-                  borderColor: isDark ? "rgba(125, 211, 252, 0.15)" : "#e2e8f0",
-                  backgroundColor: isDark ? "rgba(7, 19, 41, 0.45)" : "rgba(248, 250, 252, 0.95)",
+                  borderColor: isDark ? "#272932" : "#ebecef",
+                  backgroundColor: isDark ? "#1e2028" : "#f7f8fa",
                 }}
               >
                 <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -373,8 +367,8 @@ export function FeaturedPortfolioCard({
                   <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full" style={{ backgroundColor: "#34d399" }} />
                 </div>
 
-                <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 rounded-full bg-white/70 dark:bg-slate-900/75 border border-white/80 dark:border-sky-400/25 text-[10px] font-mono text-slate-800 dark:text-sky-300 shadow-sm min-w-0">
-                  <Lock size={9} className="text-blue-700 dark:text-sky-400 shrink-0" />
+                <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-full bg-card border border-border text-[10px] font-mono text-foreground min-w-0">
+                  <Lock size={9} style={{ color: "var(--p-accent)" }} className="shrink-0" />
                   <span className="truncate">
                     <span className="hidden sm:inline">https://</span>
                     {item.handle}
@@ -382,10 +376,10 @@ export function FeaturedPortfolioCard({
                 </div>
 
                 <span
-                  className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-bold uppercase tracking-wider shadow-sm whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider shadow-2xs whitespace-nowrap shrink-0"
                   style={{
-                    background: "linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #4338ca 100%)",
-                    color: "#ffffff",
+                    background: "var(--p-obsidian)",
+                    color: "var(--p-obsidian-on)",
                   }}
                 >
                   <Sparkles size={8} className="shrink-0" />

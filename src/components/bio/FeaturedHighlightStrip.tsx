@@ -248,21 +248,16 @@ export function FeaturedHighlightStrip({
 
   const cardSurfaceStyle = isDark
     ? {
-        background:
-          "linear-gradient(145deg, rgba(13, 25, 52, 0.88) 0%, rgba(6, 14, 34, 0.84) 100%)",
-        backdropFilter: "blur(24px) saturate(175%)",
-        WebkitBackdropFilter: "blur(24px) saturate(175%)",
-        border: "1px solid rgba(56, 189, 248, 0.24)",
+        background: "#16171d",
+        border: "1px solid #272932",
         boxShadow:
-          "0 20px 45px -15px rgba(0, 0, 0, 0.68), 0 0 28px -12px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(186, 230, 253, 0.15)",
+          "0 12px 34px -14px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.35)",
       }
     : {
-        background: "rgba(255, 255, 255, 0.96)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        border: "1px solid rgba(255, 255, 255, 1)",
+        background: "#ffffff",
+        border: "1px solid #ebecef",
         boxShadow:
-          "0 18px 42px -14px rgba(3, 105, 161, 0.26), inset 0 1px 0 rgba(255, 255, 255, 1)",
+          "0 2px 10px rgba(15, 23, 42, 0.025), 0 14px 34px -16px rgba(15, 23, 42, 0.06)",
       };
 
   if (slides.length === 0) return null;
@@ -274,9 +269,10 @@ export function FeaturedHighlightStrip({
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <span
-              className="w-7 h-7 rounded-xl flex items-center justify-center text-white shadow-sm"
+              className="w-7 h-7 rounded-xl flex items-center justify-center shadow-2xs"
               style={{
-                background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                background: "var(--p-obsidian)",
+                color: "var(--p-obsidian-on)",
               }}
             >
               <Sparkles size={13} />
