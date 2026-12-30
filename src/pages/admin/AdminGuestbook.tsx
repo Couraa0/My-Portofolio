@@ -25,7 +25,13 @@ import {
   AdminFilterMeta,
 } from '@/components/admin/AdminFilterBar';
 import { toast } from 'sonner';
-import { GenzAvatar, parseNameAndAvatar } from '@/components/sections/GenzAvatars';
+import {
+  GenzAvatar,
+  KingRakha,
+  parseNameAndAvatar,
+  needsGuestbookAvatarMigration,
+  migrateRawGuestbookName,
+} from '@/components/sections/GenzAvatars';
 import { AdminCardsGridSkeleton, AdminTableSkeleton } from '@/components/skeletons/PageSkeletons';
 
 interface GuestbookMessage {
@@ -66,7 +72,37 @@ export default function AdminGuestbook() {
         .order('created_at', { ascending: false });
 
       if (err) throw err;
-      setMessages(data || []);
+      const rows = (data || []) as GuestbookMessage[];
+
+      // Automatically normalize any legacy SVG/untagged avatar rows in DB to canonical Finance 3D mascot IDs
+      const legacyRows = rows.filter((row) => needsGuestbookAvatarMigration(row.name));
+      if (legacyRows.length > 0) {
+        const updatedMap = new Map<string, string>();
+        await Promise.all(
+          legacyRows.map(async (row) => {
+            const migratedName = migrateRawGuestbookName(row.name, row.id);
+            const { data: updated, error: updateErr } = await supabase
+              .from('guestbook')
+              .update({ name: migratedName })
+              .eq('id', row.id)
+              .select('id, name');
+            if (!updateErr && updated && updated.length > 0) {
+              updatedMap.set(row.id, migratedName);
+            }
+          })
+        );
+        if (updatedMap.size > 0) {
+          toast.success(
+            `${updatedMap.size} avatar lama di Guestbook otomatis direvisi ke avatar Finance!`
+          );
+          setMessages(
+            rows.map((r) => (updatedMap.has(r.id) ? { ...r, name: updatedMap.get(r.id)! } : r))
+          );
+          return;
+        }
+      }
+
+      setMessages(rows);
     } catch (err: unknown) {
       console.error('Error fetching guestbook:', err);
       const msg = err instanceof Error ? err.message : 'Gagal memuat data guestbook';
@@ -425,6 +461,7 @@ export default function AdminGuestbook() {
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-1.5 font-bold text-[#141417]">
                           <CornerDownRight size={14} style={{ color: 'var(--a-accent)' }} />
+                          <KingRakha size={20} className="border border-amber-300 shadow-2xs" />
                           <span>Balasan Anda (Rakha)</span>
                           <BadgeCheck size={14} className="text-emerald-600" />
                         </div>
@@ -532,7 +569,7 @@ export default function AdminGuestbook() {
                         </p>
                         {msg.reply && (
                           <div className="text-[11px] bg-blue-50 text-blue-900 p-2 rounded-lg border border-blue-200 flex items-start gap-1.5">
-                            <BadgeCheck size={13} className="text-blue-600 fill-blue-600 text-white shrink-0 mt-0.5" />
+                            <KingRakha size={18} className="border border-amber-300 shrink-0 mt-0.5" />
                             <span className="italic font-normal">"{msg.reply}"</span>
                           </div>
                         )}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, MessageSquare, Heart, BadgeCheck, Loader2, Plus } from "lucide-react";
+import { Send, MessageSquare, Heart, BadgeCheck, Loader2, Plus, Check, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +13,9 @@ import {
   GenzAvatar,
   KingRakha,
   parseNameAndAvatar,
+  resolveGuestbookAvatar,
+  needsGuestbookAvatarMigration,
+  migrateRawGuestbookName,
   AVATAR_LIST,
 } from "@/components/sections/GenzAvatars";
 import { logActivity } from "@/lib/logger";
@@ -34,7 +37,7 @@ export default function GuestbookPopup() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [likedMsgs, setLikedMsgs] = useState<Set<string>>(new Set());
-  const [selectedAvatar, setSelectedAvatar] = useState("avatar-1");
+  const [selectedAvatar, setSelectedAvatar] = useState(AVATAR_LIST[0].id);
   const [showSelector, setShowSelector] = useState(false);
 
   const fetchMessages = async () => {
@@ -45,7 +48,32 @@ export default function GuestbookPopup() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setMessages(data || []);
+      const rows = (data || []) as Message[];
+      setMessages(rows);
+
+      // Silently revise any legacy avatar tags in DB if permitted by RLS
+      const legacyRows = rows.filter((row) => needsGuestbookAvatarMigration(row.name));
+      if (legacyRows.length > 0) {
+        const updatedMap = new Map<string, string>();
+        await Promise.all(
+          legacyRows.map(async (row) => {
+            const migratedName = migrateRawGuestbookName(row.name, row.id);
+            const { data: updated, error: updErr } = await supabase
+              .from("guestbook")
+              .update({ name: migratedName })
+              .eq("id", row.id)
+              .select("id, name");
+            if (!updErr && updated && updated.length > 0) {
+              updatedMap.set(row.id, migratedName);
+            }
+          })
+        );
+        if (updatedMap.size > 0) {
+          setMessages((prev) =>
+            prev.map((r) => (updatedMap.has(r.id) ? { ...r, name: updatedMap.get(r.id)! } : r))
+          );
+        }
+      }
     } catch (err) {
       console.error("Supabase fetch failed", err);
     } finally {
@@ -111,7 +139,7 @@ export default function GuestbookPopup() {
             reply_to: "guestbook@portfolio.com",
             subject: `New guestbook message from ${name.trim()}`,
             message: text.trim(),
-            selected_avatar: selectedAvatar,
+            selected_avatar: `${resolveGuestbookAvatar(selectedAvatar).name} (${selectedAvatar})`,
             submission_date: new Date().toLocaleString("en-US", {
               dateStyle: "full",
               timeStyle: "short",
@@ -243,12 +271,12 @@ export default function GuestbookPopup() {
                   <div className="p-3 rounded-[16px] bg-secondary border border-border text-xs space-y-1.5">
                     <div className="flex items-center gap-2">
                       <div
-                        className="rounded-full p-[1.5px] shrink-0"
+                        className="rounded-full p-[1.5px] shrink-0 shadow-2xs"
                         style={{
-                          background: "var(--p-accent-gradient)",
+                          background: "linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #2875fb 100%)",
                         }}
                       >
-                        <KingRakha size={24} className="rounded-full block" />
+                        <KingRakha size={26} className="rounded-full block" />
                       </div>
                       <span className="text-xs font-extrabold text-foreground flex items-center gap-1">
                         <span>Rakha</span>
@@ -318,49 +346,62 @@ export default function GuestbookPopup() {
                       onClick={() => setShowSelector(false)}
                     />
                     <motion.div
-                      initial={{ scale: 0, opacity: 0, y: 15 }}
+                      initial={{ scale: 0.92, opacity: 0, y: 10 }}
                       animate={{ scale: 1, opacity: 1, y: 0 }}
-                      exit={{ scale: 0, opacity: 0, y: 15 }}
-                      transition={{ type: "spring", damping: 16, stiffness: 200 }}
+                      exit={{ scale: 0.92, opacity: 0, y: 10 }}
+                      transition={{ type: "spring", damping: 20, stiffness: 280 }}
                       onClick={(e) => e.stopPropagation()}
-                      className="absolute bottom-12 -left-2 z-50 w-40 h-40 bg-card border border-border rounded-full flex items-center justify-center shadow-xl"
+                      className="absolute bottom-11 left-0 z-50 w-[224px] sm:w-[242px] p-2.5 bg-card border border-border rounded-[20px] shadow-xl space-y-2"
                     >
-                      <div className="relative z-10 flex items-center justify-center bg-secondary rounded-full w-12 h-12 border border-border">
-                        <GenzAvatar avatarId={selectedAvatar} size={28} className="rounded-full" />
+                      <div className="flex items-center justify-between px-1">
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-foreground">
+                          <Sparkles size={11} style={{ color: "var(--p-accent)" }} />
+                          <span>Pilih Maskot 3D</span>
+                        </span>
+                        <span className="text-[9.5px] font-semibold text-muted-foreground">
+                          {AVATAR_LIST.length} Buddy
+                        </span>
                       </div>
 
-                      {AVATAR_LIST.map((av, index) => {
-                        const angle = (index * 2 * Math.PI) / 8;
-                        const radius = 56;
-                        const x = Math.cos(angle) * radius;
-                        const y = Math.sin(angle) * radius;
-                        const isSelected = selectedAvatar === av.id;
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {AVATAR_LIST.map((av) => {
+                          const isSelected = selectedAvatar === av.id;
 
-                        return (
-                          <button
-                            key={av.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedAvatar(av.id);
-                              setShowSelector(false);
-                            }}
-                            style={{
-                              position: "absolute",
-                              left: "calc(50% - 13px)",
-                              top: "calc(50% - 13px)",
-                              transform: `translate(${x}px, ${y}px)`,
-                            }}
-                            className={`rounded-full p-0.5 bg-card border transition-transform duration-150 hover:scale-125 cursor-pointer ${
-                              isSelected
-                                ? "border-foreground scale-110 shadow-sm"
-                                : "border-border"
-                            }`}
-                            title={av.name}
-                          >
-                            <GenzAvatar avatarId={av.id} size={24} className="rounded-full" />
-                          </button>
-                        );
-                      })}
+                          return (
+                            <button
+                              key={av.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedAvatar(av.id);
+                                setShowSelector(false);
+                              }}
+                              className={`relative flex flex-col items-center gap-1 p-1.5 rounded-[14px] border transition-all cursor-pointer ${
+                                isSelected
+                                  ? "bg-secondary border-foreground/70 shadow-2xs"
+                                  : "bg-secondary/45 border-border hover:border-foreground/30 hover:bg-secondary"
+                              }`}
+                              title={`${av.name} • ${av.tagline}`}
+                            >
+                              {isSelected && (
+                                <span
+                                  className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full text-white flex items-center justify-center shadow-2xs z-10"
+                                  style={{ backgroundColor: "var(--p-accent)" }}
+                                >
+                                  <Check size={8.5} strokeWidth={3} />
+                                </span>
+                              )}
+                              <GenzAvatar
+                                avatarId={av.id}
+                                size={36}
+                                className="rounded-full border border-card shadow-2xs"
+                              />
+                              <span className="text-[10px] font-bold text-foreground leading-none truncate max-w-full">
+                                {av.name}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </motion.div>
                   </>
                 )}
