@@ -292,21 +292,21 @@ export default function SocialFeed() {
   return (
     <section
       id="social-feed"
-      className="py-14 sm:py-20 bg-background relative z-10 overflow-hidden text-left"
+      className="py-8 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
-          icon={<Share2 size={22} />}
+          icon={<Share2 size={18} />}
           title={t("Social Feed")}
           subtitle={t("Social Feed Subtitle")}
           mascotSrc="/Coura - Peace.webp"
           mascotAlt="Coura mascot celebrating"
-          className="mb-7"
+          className="mb-5 sm:mb-6"
         />
 
         {/* Studio Capsule Platform Switcher */}
         <AnimatedSection delay={0.04}>
-          <div className="flex justify-start sm:justify-center mb-8">
+          <div className="flex justify-start sm:justify-center mb-6">
             <div className="relative inline-flex items-center gap-1 bg-card border border-border p-1.5 rounded-full shadow-2xs">
               <button
                 type="button"
@@ -369,21 +369,21 @@ export default function SocialFeed() {
               >
                 <div className="relative group/social">
                   <div ref={liEmblaRef} className="overflow-hidden py-1">
-                    <div className="flex gap-4 sm:gap-5">
+                    <div className="flex gap-4 sm:gap-5 items-stretch">
                       {dynamicLinkedIn.map((post, i) => {
                         const isActive = liActiveIndex === i;
                         return (
                           <div
                             key={post.id}
-                            className="flex-[0_0_88%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0"
+                            className="flex-[0_0_88%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0 flex"
                           >
                             <motion.div
                               animate={{
-                                scale: isActive ? 1 : 0.97,
-                                opacity: isActive ? 1 : 0.72,
+                                scale: isActive ? 1 : 0.98,
+                                opacity: isActive ? 1 : 0.78,
                               }}
                               transition={{ duration: 0.25, ease: "easeOut" }}
-                              className="relative studio-bento-card studio-bento-card-hover p-3 flex flex-col h-full w-full overflow-hidden"
+                              className="relative studio-bento-card studio-bento-card-hover p-3 flex flex-col h-[440px] w-full overflow-hidden"
                             >
                               <a
                                 href="https://www.linkedin.com/in/rakha05"
@@ -496,21 +496,21 @@ export default function SocialFeed() {
               >
                 <div className="relative group/social">
                   <div ref={igEmblaRef} className="overflow-hidden py-1">
-                    <div className="flex gap-4 sm:gap-5">
+                    <div className="flex gap-4 sm:gap-5 items-stretch">
                       {dynamicInstagram.map((post, i) => {
                         const isActive = igActiveIndex === i;
                         return (
                           <div
                             key={post.id}
-                            className="flex-[0_0_88%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0"
+                            className="flex-[0_0_88%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0 flex"
                           >
                             <motion.div
                               animate={{
-                                scale: isActive ? 1 : 0.97,
-                                opacity: isActive ? 1 : 0.72,
+                                scale: isActive ? 1 : 0.98,
+                                opacity: isActive ? 1 : 0.78,
                               }}
                               transition={{ duration: 0.25, ease: "easeOut" }}
-                              className="relative studio-bento-card studio-bento-card-hover p-3 flex flex-col h-full w-full overflow-hidden"
+                              className="relative studio-bento-card studio-bento-card-hover p-3 flex flex-col h-[440px] w-full overflow-hidden"
                             >
                               <a
                                 href="https://www.instagram.com/couraa0"

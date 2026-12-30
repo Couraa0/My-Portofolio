@@ -252,10 +252,10 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="pt-24 sm:pt-28 pb-14 sm:pb-20 bg-background relative overflow-hidden text-left">
+    <section id="about" className="pt-20 sm:pt-24 lg:pt-[104px] pb-8 sm:pb-12 bg-background relative overflow-hidden text-left">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
-          icon={<User size={22} />}
+          icon={<User size={18} />}
           title={
             <>
               {t("About Me").split(" ")[0]}{" "}
@@ -267,16 +267,16 @@ const About = () => {
           subtitle={t("About Subtitle")}
           mascotSrc="/Coura - Hmm.webp"
           mascotAlt="Coura mascot thinking"
-          className="mb-8 sm:mb-10"
+          className="mb-5 sm:mb-7"
         />
 
-        {/* 2-Column Executive Studio Bento Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 items-stretch max-w-6xl mx-auto">
+        {/* 2-Column Executive Studio Bento Layout (Symmetrical Desktop Height) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-stretch max-w-6xl mx-auto">
           {/* LEFT COLUMN */}
-          <AnimatedSection delay={0.05} className="w-full flex flex-col gap-4 h-full">
+          <AnimatedSection delay={0.05} className="w-full flex flex-col gap-3.5 h-full">
             {/* 3D Flip Portrait <-> Studio QR Pass */}
             <div
-              className="relative w-full select-none cursor-pointer touch-pan-y"
+              className="relative w-full max-w-[330px] mx-auto lg:max-w-none select-none cursor-pointer touch-pan-y"
               style={{ perspective: "1200px" }}
               role="button"
               tabIndex={0}
@@ -487,19 +487,19 @@ const About = () => {
             </div>
 
             {/* 3 Finexy Mini Stat Cards */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2 w-full max-w-[330px] mx-auto lg:max-w-none">
               {stats.map((s) => (
                 <div
                   key={s.label}
-                  className={`rounded-[20px] p-3 text-center transition-transform hover:-translate-y-0.5 ${
+                  className={`rounded-[18px] p-2.5 text-center transition-transform hover:-translate-y-0.5 ${
                     s.isHighlight ? "studio-accent-card" : "studio-bento-card"
                   }`}
                 >
-                  <p className="font-heading font-extrabold text-lg leading-none m-0">
+                  <p className="font-heading font-extrabold text-base sm:text-lg leading-none m-0">
                     {s.value}
                   </p>
                   <p
-                    className={`text-[9.5px] font-bold mt-1.5 uppercase tracking-wider m-0 ${
+                    className={`text-[10px] font-semibold mt-1 truncate m-0 ${
                       s.isHighlight ? "opacity-90" : "text-muted-foreground"
                     }`}
                   >
@@ -510,47 +510,47 @@ const About = () => {
             </div>
 
             {/* Actions */}
-            <div className="grid grid-cols-[1fr_auto] gap-2">
+            <div className="grid grid-cols-[1fr_auto] gap-2 w-full max-w-[330px] mx-auto lg:max-w-none">
               <a
                 href={cvLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="studio-btn-obsidian px-4 py-3 text-xs"
+                className="studio-btn-obsidian px-4 py-2.5 text-xs"
               >
-                <Download size={14} />
+                <Download size={13} />
                 <span>{t("Download CV")}</span>
               </a>
               <Link
                 to="/experience"
-                className="inline-flex items-center justify-center w-11 rounded-full border border-border bg-card hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] transition-colors"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-card hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] transition-colors"
                 title={t("View All Experience")}
                 aria-label={t("View All Experience")}
               >
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </Link>
             </div>
 
             {/* Core Proficiencies Bento Card */}
-            <div className="flex-1 flex flex-col justify-center studio-bento-card p-5 space-y-4">
-              <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 m-0">
+            <div className="flex-1 flex flex-col justify-center studio-bento-card p-4 sm:p-5 space-y-3.5">
+              <p className="text-xs font-bold text-foreground flex items-center gap-1.5 m-0">
                 <Settings
-                  size={12}
+                  size={13}
                   style={{ color: "var(--p-accent)", animationDuration: "6s" }}
                   className="animate-spin"
                 />
                 <span>{t("Core Proficiencies")}</span>
               </p>
 
-              <div className="space-y-3.5">
+              <div className="space-y-3">
                 {bars.map((s) => (
                   <div key={s.label} className="space-y-1.5 text-left">
                     <div className="flex justify-between text-xs gap-2">
-                      <span className="font-bold text-foreground truncate">{s.label}</span>
-                      <span className="font-extrabold text-foreground font-mono shrink-0">
+                      <span className="font-semibold text-foreground truncate">{s.label}</span>
+                      <span className="font-bold text-muted-foreground font-mono shrink-0 text-[11px]">
                         {s.pct}%
                       </span>
                     </div>
-                    <div className="h-2.5 rounded-full studio-hatched-track overflow-hidden p-[1.5px]">
+                    <div className="h-2 rounded-full studio-hatched-track overflow-hidden p-[1.5px]">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${s.pct}%` }}
@@ -566,44 +566,44 @@ const About = () => {
           </AnimatedSection>
 
           {/* RIGHT COLUMN */}
-          <div className="flex flex-col gap-5 h-full w-full min-w-0">
+          <div className="flex flex-col gap-4 h-full w-full min-w-0">
             {/* Biography Bento Card */}
             <AnimatedSection delay={0.1} className="w-full flex-1 flex flex-col">
               <div className="flex-1 flex flex-col studio-bento-card overflow-hidden">
-                <div className="flex items-center justify-between px-5 py-3.5 border-b border-border shrink-0">
+                <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-border shrink-0">
                   <div className="flex items-center gap-2">
                     <Sparkles size={14} style={{ color: "var(--p-accent)" }} />
-                    <span className="font-heading text-sm font-extrabold text-foreground">
+                    <span className="font-heading text-xs sm:text-sm font-extrabold text-foreground">
                       Executive Summary
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full studio-badge-accent">
-                    UPDATED 2026
+                  <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full studio-badge-accent">
+                    Updated 2026
                   </span>
                 </div>
 
-                <div className="flex-1 flex flex-col justify-between p-4 sm:p-5 gap-4">
+                <div className="flex-1 flex flex-col justify-between p-4 sm:p-5 gap-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {bioPillars.map((pillar) => (
                       <div
                         key={pillar.key}
-                        className="studio-subcard p-4 space-y-2"
+                        className="studio-subcard p-3.5 space-y-1.5"
                       >
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-card text-foreground border border-border">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-card text-foreground border border-border">
                           {pillar.tag}
                         </span>
-                        <p className="text-xs sm:text-[12.5px] text-muted-foreground leading-relaxed m-0">
+                        <p className="text-xs text-muted-foreground leading-relaxed m-0">
                           {t(pillar.key)}
                         </p>
                       </div>
                     ))}
                   </div>
 
-                  <div className="pt-3.5 border-t border-border flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <div className="pt-3 border-t border-border flex flex-wrap items-center gap-1.5">
                     {techHighlights.map((tech) => (
                       <span
                         key={tech}
-                        className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-secondary text-foreground border border-border"
+                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary text-foreground border border-border"
                       >
                         {tech}
                       </span>
@@ -615,13 +615,13 @@ const About = () => {
 
             {/* Career Highlights Bento Card */}
             <AnimatedSection delay={0.16} className="w-full shrink-0">
-              <div className="studio-bento-card p-5 space-y-3.5">
+              <div className="studio-bento-card p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-full bg-secondary text-foreground border border-border flex items-center justify-center shrink-0">
-                      <Briefcase size={14} />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-7 h-7 rounded-[10px] bg-secondary text-foreground border border-border flex items-center justify-center shrink-0">
+                      <Briefcase size={13} />
                     </span>
-                    <h3 className="font-heading font-extrabold text-base text-foreground m-0 truncate">
+                    <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-foreground m-0 truncate">
                       {t("Career Snapshot")}
                     </h3>
                   </div>
@@ -630,11 +630,11 @@ const About = () => {
                     className="studio-btn-obsidian px-3.5 py-1.5 text-xs shrink-0"
                   >
                     <span>{t("View All Experience")}</span>
-                    <ArrowRight size={13} />
+                    <ArrowRight size={12} />
                   </Link>
                 </div>
 
-                <div className="relative max-h-[212px] overflow-y-auto pr-1 space-y-2.5 scroll-smooth overscroll-contain">
+                <div className="relative max-h-[214px] overflow-y-auto studio-bento-scroll pr-1 space-y-2.5 scroll-smooth overscroll-contain">
                   {experienceNodes.map((item) => {
                     const logoUrl = getCompanyLogo(item.matchKeys);
                     return (
@@ -733,21 +733,21 @@ const About = () => {
         )}
 
         {!loading && !error && education.length > 0 && (
-          <div className="mt-14 sm:mt-18 pt-10">
+          <div className="mt-10 sm:mt-12 pt-2">
             <SectionHeader
-              icon={<GraduationCap size={22} />}
+              icon={<GraduationCap size={18} />}
               title={t("Education")}
               subtitle={t("Education Subtitle")}
               mascotSrc="/Coura - Peace.webp"
               mascotAlt="Coura mascot celebrating"
-              className="mb-8"
+              className="mb-5 sm:mb-6"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 max-w-6xl mx-auto items-stretch">
               {education.map((edu, index) => (
-                <AnimatedSection key={edu.id} delay={index * 0.06}>
-                  <div className="studio-bento-card studio-bento-card-hover p-5 sm:p-6 flex items-start gap-4 h-full">
-                    <div className="flex-shrink-0 w-14 h-14 rounded-[18px] bg-white flex items-center justify-center p-2 border border-[#ebecef]">
+                <AnimatedSection key={edu.id} delay={index * 0.06} className="h-full">
+                  <div className="studio-bento-card studio-bento-card-hover p-4 sm:p-5 flex items-start gap-3.5 h-full">
+                    <div className="flex-shrink-0 w-12 h-12 rounded-[15px] bg-white flex items-center justify-center p-1.5 border border-[#ebecef]">
                       {edu.logo ? (
                         <img
                           src={edu.logo}
@@ -766,34 +766,34 @@ const About = () => {
                         />
                       ) : null}
                       <GraduationCap
-                        className={`text-zinc-700 w-6 h-6 fallback-icon ${
+                        className={`text-zinc-700 w-5 h-5 fallback-icon ${
                           edu.logo ? "hidden" : "flex"
                         }`}
                       />
                     </div>
 
-                    <div className="flex-1 flex flex-col min-w-0 text-left">
-                      <div className="flex justify-between items-start gap-2 mb-1.5">
-                        <h3 className="font-heading font-extrabold text-base text-foreground line-clamp-2 leading-snug m-0">
+                    <div className="flex-1 flex flex-col min-w-0 text-left h-full">
+                      <div className="flex justify-between items-start gap-2 mb-1">
+                        <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-foreground line-clamp-2 leading-snug m-0">
                           {edu.school}
                         </h3>
                         {edu.gpa && (
-                          <span className="font-mono text-[10.5px] font-bold px-2.5 py-0.5 rounded-full studio-badge-accent shrink-0">
+                          <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full studio-badge-accent shrink-0">
                             GPA {edu.gpa}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs sm:text-sm text-muted-foreground mb-3 leading-relaxed">
+                      <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
                         {edu.degree}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-medium mt-auto pt-3 border-t border-border w-full">
+                      <div className="flex flex-wrap items-center gap-3 text-[11.5px] text-muted-foreground font-medium mt-auto pt-2.5 border-t border-border w-full">
                         <span className="flex items-center gap-1">
-                          <MapPin size={12} style={{ color: "var(--p-accent)" }} />
+                          <MapPin size={11} style={{ color: "var(--p-accent)" }} />
                           <span>{edu.location}</span>
                         </span>
                         <span className="flex items-center gap-1">
-                          <Calendar size={12} style={{ color: "var(--p-accent)" }} />
+                          <Calendar size={11} style={{ color: "var(--p-accent)" }} />
                           <span>{edu.period}</span>
                         </span>
                       </div>

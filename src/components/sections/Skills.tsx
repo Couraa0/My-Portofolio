@@ -153,11 +153,11 @@ const TechCard = ({ item, idx }: { item: TechItem; idx: number }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: idx * 0.025, duration: 0.35 }}
-      className="group studio-bento-card studio-bento-card-hover flex flex-col justify-between gap-3.5 p-5 cursor-pointer"
+      className="group studio-bento-card studio-bento-card-hover flex flex-col justify-between gap-3 p-4 cursor-pointer h-full"
     >
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-[16px] bg-secondary border border-border flex items-center justify-center p-2.5 flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-[14px] bg-secondary border border-border flex items-center justify-center p-2 flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
             <img
               src={getIconUrl(item.slug, item.hex)}
               alt={item.name}
@@ -180,16 +180,16 @@ const TechCard = ({ item, idx }: { item: TechItem; idx: number }) => {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1.5">
-              <h4 className="font-heading font-extrabold text-foreground text-sm truncate m-0">
+              <h4 className="font-heading font-bold text-foreground text-[13.5px] truncate m-0">
                 {item.name}
               </h4>
               {item.tag && (
-                <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground shrink-0">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground shrink-0">
                   {item.tag}
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-bold font-mono text-muted-foreground block mt-0.5">
+            <span className="text-[11px] font-medium text-muted-foreground block mt-0.5">
               {item.level} · Proficient
             </span>
           </div>
@@ -201,7 +201,7 @@ const TechCard = ({ item, idx }: { item: TechItem; idx: number }) => {
       </div>
 
       {/* Finexy Diagonal Hatched Progress Bar */}
-      <div className="w-full h-2.5 studio-hatched-track rounded-full overflow-hidden p-[1.5px]">
+      <div className="w-full h-2 studio-hatched-track rounded-full overflow-hidden p-[1.5px]">
         <motion.div
           initial={{ width: 0 }}
           whileInView={{ width: item.level }}
@@ -237,10 +237,10 @@ const Skills = () => {
       : toolIcons.filter((item) => item.tag === selectedTag);
 
   return (
-    <section id="skills" className="py-14 sm:py-20 bg-background relative overflow-hidden text-left">
+    <section id="skills" className="py-8 sm:py-12 bg-background relative overflow-hidden text-left">
       <div className="container mx-auto px-4 sm:px-6 relative z-10 max-w-6xl">
         <SectionHeader
-          icon={<Cpu size={22} />}
+          icon={<Cpu size={18} />}
           title={
             <>
               {t("Skills & Tech Stack").split(" & ")[0]} &amp;{" "}
@@ -249,12 +249,12 @@ const Skills = () => {
               </span>
             </>
           }
-          className="mb-8"
+          className="mb-5 sm:mb-6"
         />
 
         {/* Studio Capsule Control Bar */}
         <AnimatedSection delay={0.05}>
-          <div className="max-w-6xl mx-auto space-y-3.5 mb-8">
+          <div className="max-w-6xl mx-auto space-y-3 mb-6">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 rounded-[24px] sm:rounded-full bg-card border border-border shadow-2xs">
               {/* Category Pill Tabs */}
               <div className="relative flex overflow-x-auto no-scrollbar scroll-smooth items-center gap-1 w-full sm:w-auto flex-nowrap">
@@ -463,7 +463,7 @@ const Skills = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                   {softSkillsData.map((s, i) => (
                     <motion.div
                       key={s.name}
@@ -471,13 +471,13 @@ const Skills = () => {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: i * 0.04 }}
-                      className="studio-bento-card studio-bento-card-hover flex flex-col gap-3 p-5 sm:p-6"
+                      className="studio-bento-card studio-bento-card-hover flex flex-col gap-2.5 p-4 sm:p-5 h-full"
                     >
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-12 h-12 rounded-[18px] bg-secondary border border-border flex items-center justify-center text-2xl flex-shrink-0">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-[14px] bg-secondary border border-border flex items-center justify-center text-lg flex-shrink-0">
                           {s.icon}
                         </div>
-                        <h4 className="text-sm font-extrabold text-foreground leading-snug m-0">
+                        <h4 className="text-[13.5px] font-bold text-foreground leading-snug m-0">
                           {t(s.name)}
                         </h4>
                       </div>

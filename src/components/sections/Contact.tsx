@@ -252,142 +252,157 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="pt-24 sm:pt-28 pb-16 sm:pb-24 bg-background relative z-10 text-left"
+      className="pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 text-left"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         <SectionHeader
-          icon={<Mail size={22} />}
+          icon={<Mail size={18} />}
           title={t("Contact")}
           subtitle={t("Contact Subtitle")}
           mascotSrc="/Coura- Love.webp"
           mascotAlt="Coura mascot showing love"
-          className="mb-8 sm:mb-10"
+          className="mb-5 sm:mb-7"
         />
 
-        {/* Top 12-Col Bento Workspace: Direct Channels + Public Guestbook */}
-        <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 max-w-6xl mx-auto items-stretch">
-          {/* LEFT SIDE: Direct Channel Bento Cards */}
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
-            {socialLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target={link.url.startsWith("mailto:") ? undefined : "_blank"}
-                  rel={link.url.startsWith("mailto:") ? undefined : "noreferrer"}
-                  aria-label={`Visit my ${link.title}`}
-                  className="studio-bento-card studio-bento-card-hover p-5 flex flex-col justify-between gap-3.5 group"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-3 min-w-0">
+        {/* Top 12-Col Bento Workspace: Symmetrical Direct Channels + Public Guestbook */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl mx-auto items-stretch">
+          {/* LEFT SIDE: Unified Enclosed Direct Channels Bento Card (Matches Guestbook Height 100%) */}
+          <div className="lg:col-span-5 studio-bento-card p-4 sm:p-5 flex flex-col justify-between lg:h-[540px]">
+            <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-7 h-7 rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
+                  <Sparkles size={13} style={{ color: "var(--p-accent)" }} />
+                </span>
+                <span className="font-heading text-xs sm:text-[13.5px] font-extrabold text-foreground truncate">
+                  {isID ? "Kanal Kontak Langsung" : "Direct Channels"}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>Online</span>
+              </span>
+            </div>
+
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 content-between">
+              {socialLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target={link.url.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={link.url.startsWith("mailto:") ? undefined : "noreferrer"}
+                    aria-label={`Visit my ${link.title}`}
+                    className="studio-subcard hover:border-foreground/20 p-3.5 flex flex-col justify-between gap-2.5 group transition-all"
+                  >
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className="w-10 h-10 rounded-[15px] text-white flex items-center justify-center shrink-0 shadow-xs"
+                          className="w-9 h-9 rounded-[13px] text-white flex items-center justify-center shrink-0 shadow-2xs"
                           style={{ backgroundColor: link.iconBg }}
                         >
-                          <Icon size={18} aria-hidden="true" />
+                          <Icon size={16} aria-hidden="true" />
                         </span>
-                        <h4 className="font-heading font-extrabold text-base text-foreground leading-tight truncate m-0">
-                          {link.title}
-                        </h4>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="font-heading font-bold text-xs sm:text-[13.5px] text-foreground leading-tight truncate m-0">
+                              {link.title}
+                            </h4>
+                            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-card border border-border text-muted-foreground shrink-0">
+                              {link.badge}
+                            </span>
+                          </div>
+                          <p className="text-muted-foreground text-[11.5px] line-clamp-1 leading-snug mt-0.5 m-0">
+                            {link.desc}
+                          </p>
+                        </div>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary border border-border text-muted-foreground shrink-0">
-                        {link.badge}
+
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold inline-flex items-center gap-1 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                          link.isHighlight
+                            ? "studio-btn-accent"
+                            : "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)]"
+                        }`}
+                      >
+                        <span className="hidden xl:inline">{link.btnText}</span>
+                        <ExternalLink size={11} aria-hidden="true" />
                       </span>
                     </div>
+                  </a>
+                );
+              })}
+            </div>
 
-                    <p className="text-muted-foreground text-xs line-clamp-2 leading-relaxed m-0">
-                      {link.desc}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-border">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      <span>Active</span>
-                    </span>
-                    <span
-                      className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 transition-transform group-hover:translate-x-0.5 ${
-                        link.isHighlight
-                          ? "studio-btn-accent"
-                          : "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)]"
-                      }`}
-                    >
-                      <span>{link.btnText}</span>
-                      <ExternalLink size={11} aria-hidden="true" />
-                    </span>
-                  </div>
-                </a>
-              );
-            })}
+            <div className="flex items-center justify-between pt-3 mt-3 border-t border-border text-[11px] text-muted-foreground shrink-0">
+              <span>{isID ? "Respon rata-rata < 24 jam" : "Avg. response < 24 hours"}</span>
+              <span className="font-semibold text-foreground">Bekasi, ID (WIB)</span>
+            </div>
           </div>
 
-          {/* RIGHT SIDE: Studio Guestbook Bento */}
-          <div className="lg:col-span-7 relative h-[600px] lg:h-auto lg:min-h-[600px]">
-            <div className="w-full h-full lg:absolute lg:inset-0">
-              <GuestbookFeed />
-            </div>
+          {/* RIGHT SIDE: Identical Height Studio Guestbook Bento */}
+          <div className="lg:col-span-7 h-[480px] sm:h-[510px] lg:h-[540px]">
+            <GuestbookFeed />
           </div>
         </div>
 
         {/* Executive Private Email Form Bento Card */}
         <AnimatedSection delay={0.14}>
-          <div className="mt-10 max-w-6xl mx-auto">
-            <div className="studio-bento-card overflow-hidden grid lg:grid-cols-12">
+          <div className="mt-6 sm:mt-8 max-w-6xl mx-auto">
+            <div className="studio-bento-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
               {/* LEFT INFO PANEL: Matte Obsidian VIP Card */}
-              <div className="lg:col-span-5 relative p-6 sm:p-8 bg-[#18181b] text-white flex flex-col justify-between gap-6 overflow-hidden">
+              <div className="lg:col-span-5 relative p-5 sm:p-7 bg-[#18181b] text-white flex flex-col justify-between gap-5 overflow-hidden">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -bottom-20 -right-16 w-64 h-64 rounded-full blur-3xl opacity-30"
                   style={{ background: "var(--p-accent)" }}
                 />
 
-                <div className="relative z-10 space-y-4">
+                <div className="relative z-10 space-y-3.5">
                   <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-bold"
                     style={{
                       background: "var(--p-accent-gradient)",
                       color: "var(--p-accent-on)",
                     }}
                   >
-                    <Sparkles size={12} />
+                    <Sparkles size={11} />
                     <span>{isID ? "Direct & Privat" : "Direct & Private"}</span>
                   </span>
 
-                  <div className="space-y-2">
-                    <h3 className="font-heading text-2xl sm:text-[28px] font-extrabold leading-tight tracking-tight text-white m-0">
+                  <div className="space-y-1.5">
+                    <h3 className="font-heading text-lg sm:text-xl lg:text-[22px] font-extrabold leading-snug tracking-tight text-white m-0">
                       {t("Send Private Email")}
                     </h3>
-                    <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed m-0">
+                    <p className="text-zinc-300 text-xs sm:text-[13px] leading-relaxed m-0">
                       {t("Email Form Desc")}
                     </p>
                   </div>
 
-                  <div className="space-y-2.5 pt-2 text-xs">
-                    <div className="flex items-center gap-2.5 bg-white/[0.07] border border-white/10 rounded-[18px] px-3.5 py-2.5">
-                      <span className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                        <Mail size={14} />
+                  <div className="space-y-2 pt-1 text-xs">
+                    <div className="flex items-center gap-2.5 bg-white/[0.07] border border-white/10 rounded-[15px] px-3 py-2">
+                      <span className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                        <Mail size={13} />
                       </span>
-                      <span className="font-medium truncate text-zinc-100">
+                      <span className="font-medium truncate text-zinc-100 text-[11.5px] sm:text-xs">
                         muhammadrakhasyamputra@gmail.com
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5 bg-white/[0.07] border border-white/10 rounded-[18px] px-3.5 py-2.5">
-                      <span className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                        <Clock size={14} />
+                    <div className="flex items-center gap-2.5 bg-white/[0.07] border border-white/10 rounded-[15px] px-3 py-2">
+                      <span className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                        <Clock size={13} />
                       </span>
-                      <span className="font-medium text-zinc-100">
+                      <span className="font-medium text-zinc-100 text-[11.5px] sm:text-xs">
                         {isID ? "Estimasi balasan < 24 jam" : "Typical reply < 24 hours"}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2.5 bg-white/[0.07] border border-white/10 rounded-[18px] px-3.5 py-2.5">
-                      <span className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                        <MapPin size={14} />
+                    <div className="flex items-center gap-2.5 bg-white/[0.07] border border-white/10 rounded-[15px] px-3 py-2">
+                      <span className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                        <MapPin size={13} />
                       </span>
-                      <span className="font-medium text-zinc-100">
+                      <span className="font-medium text-zinc-100 text-[11.5px] sm:text-xs">
                         Bekasi, Indonesia (WIB)
                       </span>
                     </div>
@@ -395,24 +410,24 @@ const Contact = () => {
                 </div>
 
                 {/* Coura Mascot Footer Card */}
-                <div className="relative z-10 flex items-center gap-3 rounded-[20px] bg-white/[0.08] border border-white/12 p-3">
+                <div className="relative z-10 flex items-center gap-3 rounded-[18px] bg-white/[0.08] border border-white/12 p-2.5">
                   <motion.img
                     src="/Coura - Halo.webp"
                     alt="Coura mascot waving"
-                    className="w-14 h-14 object-contain drop-shadow-md shrink-0 select-none"
-                    animate={{ y: [0, -4, 0] }}
+                    className="w-11 h-11 object-contain drop-shadow-md shrink-0 select-none"
+                    animate={{ y: [0, -3, 0] }}
                     transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
                     draggable={false}
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold leading-snug text-white m-0">
+                    <p className="text-xs font-bold leading-snug text-white m-0">
                       {isID
                         ? "Hai! Coura siap bantu sampaikan pesanmu"
                         : "Hi! Coura will deliver your note"}
                     </p>
                     <p className="text-[11px] text-zinc-300 mt-0.5 flex items-center gap-1 m-0">
-                      <ShieldCheck size={12} className="shrink-0 text-emerald-400" />
-                      <span>
+                      <ShieldCheck size={11} className="shrink-0 text-emerald-400" />
+                      <span className="truncate">
                         {isID
                           ? "Tersimpan aman di email & inbox"
                           : "Sent to email & private inbox"}
@@ -423,15 +438,15 @@ const Contact = () => {
               </div>
 
               {/* RIGHT FORM PANEL */}
-              <div className="lg:col-span-7 p-6 sm:p-8 bg-card flex flex-col justify-between">
+              <div className="lg:col-span-7 p-5 sm:p-7 bg-card flex flex-col justify-between">
                 <form
                   onSubmit={handleSubmit}
-                  className="space-y-5 h-full flex flex-col justify-between"
+                  className="space-y-4 h-full flex flex-col justify-between"
                 >
-                  <div className="space-y-4">
+                  <div className="space-y-3.5">
                     {/* Quick Topic Chips */}
-                    <div className="space-y-2">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 m-0">
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5 m-0">
                         <Tag size={12} style={{ color: "var(--p-accent)" }} />
                         <span>{isID ? "Pilih Topik Cepat" : "Quick Topic"}</span>
                       </p>
@@ -443,7 +458,7 @@ const Contact = () => {
                               key={topic}
                               type="button"
                               onClick={() => setForm((prev) => ({ ...prev, subject: topic }))}
-                              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                              className={`px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-all cursor-pointer ${
                                 active
                                   ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-2xs"
                                   : "bg-secondary text-muted-foreground border-border hover:text-foreground"
@@ -457,18 +472,18 @@ const Contact = () => {
                     </div>
 
                     {/* Name & Email */}
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
+                    <div className="grid sm:grid-cols-2 gap-3.5">
+                      <div className="space-y-1">
                         <label
                           htmlFor="user_name"
-                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                          className="text-xs font-semibold text-foreground flex items-center gap-1"
                         >
                           <span>{isID ? "Nama Lengkap" : "Full Name"}</span>
                           <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
                           <User
-                            size={15}
+                            size={14}
                             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                           />
                           <Input
@@ -479,22 +494,22 @@ const Contact = () => {
                             placeholder={isID ? "Contoh: Budi Santoso" : "e.g. Alex Morgan"}
                             value={form.name}
                             onChange={(e) => setForm({ ...form, name: e.target.value })}
-                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-sm"
+                            className="h-10 pl-9 pr-3.5 rounded-xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-xs sm:text-[13px]"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-1.5">
+                      <div className="space-y-1">
                         <label
                           htmlFor="user_email"
-                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                          className="text-xs font-semibold text-foreground flex items-center gap-1"
                         >
                           <span>{isID ? "Alamat Email" : "Email Address"}</span>
                           <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
                           <Mail
-                            size={15}
+                            size={14}
                             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                           />
                           <Input
@@ -506,27 +521,27 @@ const Contact = () => {
                             placeholder="nama@email.com"
                             value={form.email}
                             onChange={(e) => setForm({ ...form, email: e.target.value })}
-                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-sm"
+                            className="h-10 pl-9 pr-3.5 rounded-xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-xs sm:text-[13px]"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Phone & Subject */}
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
+                    <div className="grid sm:grid-cols-2 gap-3.5">
+                      <div className="space-y-1">
                         <label
                           htmlFor="user_phone"
-                          className="text-xs font-bold text-foreground flex items-center justify-between gap-2"
+                          className="text-xs font-semibold text-foreground flex items-center justify-between gap-2"
                         >
                           <span>{isID ? "No. Telepon / WhatsApp" : "Phone / WhatsApp"}</span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
                             {isID ? "Opsional" : "Optional"}
                           </span>
                         </label>
                         <div className="relative">
                           <Phone
-                            size={15}
+                            size={14}
                             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                           />
                           <Input
@@ -537,22 +552,22 @@ const Contact = () => {
                             placeholder="0812-3456-7890"
                             value={form.phone}
                             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-sm"
+                            className="h-10 pl-9 pr-3.5 rounded-xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-xs sm:text-[13px]"
                           />
                         </div>
                       </div>
 
-                      <div className="space-y-1.5">
+                      <div className="space-y-1">
                         <label
                           htmlFor="subject"
-                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                          className="text-xs font-semibold text-foreground flex items-center gap-1"
                         >
                           <span>{isID ? "Subjek Pesan" : "Subject"}</span>
                           <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
                           <MessageSquare
-                            size={15}
+                            size={14}
                             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
                           />
                           <Input
@@ -562,18 +577,18 @@ const Contact = () => {
                             placeholder={isID ? "Perihal pesan Anda" : "What is this about?"}
                             value={form.subject}
                             onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                            className="h-11 pl-10 pr-3.5 rounded-2xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-sm"
+                            className="h-10 pl-9 pr-3.5 rounded-xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-xs sm:text-[13px]"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Message */}
-                    <div className="space-y-1.5">
+                    <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <label
                           htmlFor="message"
-                          className="text-xs font-bold text-foreground flex items-center gap-1"
+                          className="text-xs font-semibold text-foreground flex items-center gap-1"
                         >
                           <span>{isID ? "Isi Pesan" : "Message"}</span>
                           <span className="text-rose-500">*</span>
@@ -594,17 +609,17 @@ const Contact = () => {
                         }
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="min-h-[132px] p-4 rounded-2xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-sm resize-none leading-relaxed"
+                        className="min-h-[108px] p-3.5 rounded-xl bg-secondary border-border focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:border-foreground focus-visible:ring-offset-0 text-xs sm:text-[13px] resize-none leading-relaxed"
                       />
                     </div>
                   </div>
 
                   {/* Submit Button */}
-                  <div className="pt-2 space-y-2.5">
+                  <div className="pt-1 space-y-2">
                     <button
                       type="submit"
                       disabled={status === "sending" || status === "success"}
-                      className={`w-full h-12 rounded-full text-sm font-extrabold transition-all active:scale-[0.99] disabled:opacity-80 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer ${
+                      className={`w-full h-11 rounded-full text-xs sm:text-[13px] font-bold transition-all active:scale-[0.99] disabled:opacity-80 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer ${
                         status === "success"
                           ? "bg-emerald-600 text-white"
                           : "studio-btn-accent"
@@ -612,12 +627,12 @@ const Contact = () => {
                     >
                       {status === "sending" ? (
                         <>
-                          <Loader2 size={16} className="animate-spin" />
+                          <Loader2 size={15} className="animate-spin" />
                           <span>{t("Sending...") || "Mengirim pesan..."}</span>
                         </>
                       ) : status === "success" ? (
                         <>
-                          <CheckCircle2 size={17} />
+                          <CheckCircle2 size={16} />
                           <span>
                             {isID
                               ? "Pesan Berhasil Terkirim!"
@@ -626,7 +641,7 @@ const Contact = () => {
                         </>
                       ) : (
                         <>
-                          <Send size={15} />
+                          <Send size={14} />
                           <span>
                             {isID ? "Kirim Pesan Sekarang" : "Send Message Now"}
                           </span>

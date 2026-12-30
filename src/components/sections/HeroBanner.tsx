@@ -141,33 +141,65 @@ export const HeroBanner = () => {
 
   if (loading) {
     return (
-      <div className="w-full studio-bento-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+      <div className="w-full h-full studio-bento-card p-5 sm:p-6 flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between">
           <Skeleton className="h-5 w-40 rounded-full" />
           <Skeleton className="h-8 w-20 rounded-full" />
         </div>
-        <Skeleton className="w-full h-[220px] sm:h-[280px] rounded-[22px]" />
-        <Skeleton className="w-full h-24 rounded-[20px]" />
+        <Skeleton className="w-full flex-1 min-h-[200px] rounded-[20px]" />
+        <Skeleton className="w-full h-24 rounded-[18px]" />
       </div>
     );
   }
 
-  if (slides.length === 0) return null;
+  if (slides.length === 0) {
+    return (
+      <div className="w-full h-full studio-bento-card p-5 sm:p-6 flex flex-col justify-between gap-4 text-left">
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
+            <Layers size={15} />
+          </span>
+          <div>
+            <h2 className="font-heading text-sm sm:text-[15px] font-extrabold text-foreground leading-tight m-0">
+              {isID ? "Sorotan Karya & Prestasi" : "Featured Works & Honors"}
+            </h2>
+            <p className="text-[11px] text-muted-foreground m-0">
+              {isID ? "Eksplorasi portofolio lengkap" : "Explore full portfolio directory"}
+            </p>
+          </div>
+        </div>
+        <div className="flex-1 min-h-[190px] rounded-[20px] bg-secondary border border-border flex flex-col items-center justify-center gap-2 p-6 text-center">
+          <FolderKanban size={36} className="text-muted-foreground/60" />
+          <p className="text-xs text-muted-foreground max-w-xs m-0">
+            {isID
+              ? "Lihat daftar proyek pilihan dan sertifikasi resmi di halaman direktori."
+              : "Browse curated flagship projects and verified credentials in the directory."}
+          </p>
+        </div>
+        <div className="flex items-center justify-end gap-2">
+          <Link to="/projects" className="studio-btn-obsidian px-4 py-2 text-xs">
+            <span>{isID ? "Buka Projects" : "Open Projects"}</span>
+            <ArrowRight size={13} />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className="w-full studio-bento-card p-4 sm:p-6 flex flex-col justify-between gap-4 group/heroBanner"
+      className="w-full h-full studio-bento-card p-4 sm:p-6 flex flex-col justify-between gap-3.5 group/heroBanner"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Finexy-Style Bento Card Header */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2.5 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
-            <Layers size={15} />
+          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
+            <Layers size={14} />
           </span>
           <div className="min-w-0 text-left">
-            <h2 className="font-heading text-sm sm:text-base font-extrabold text-foreground leading-tight truncate m-0">
+            <h2 className="font-heading text-xs sm:text-[15px] font-extrabold text-foreground leading-tight truncate m-0">
               {isID ? "Sorotan Karya & Prestasi" : "Featured Works & Honors"}
             </h2>
             <p className="text-[11px] text-muted-foreground truncate m-0">
@@ -176,32 +208,32 @@ export const HeroBanner = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-secondary border border-border text-muted-foreground">
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold bg-secondary border border-border text-muted-foreground">
             {String(activeIndex + 1).padStart(2, "0")}/{String(slides.length).padStart(2, "0")}
           </span>
           <button
             type="button"
             onClick={() => emblaApi?.scrollPrev()}
-            className="w-8 h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Previous slide"
           >
-            <ChevronLeft size={15} />
+            <ChevronLeft size={14} />
           </button>
           <button
             type="button"
             onClick={() => emblaApi?.scrollNext()}
-            className="w-8 h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Next slide"
           >
-            <ChevronRight size={15} />
+            <ChevronRight size={14} />
           </button>
         </div>
       </div>
 
-      {/* Embla Viewport */}
-      <div ref={emblaRef} className="overflow-hidden rounded-[22px] flex-1">
-        <div className="flex h-full">
+      {/* Embla Viewport — Flex-stretches cleanly to keep Left & Right Hero Cards 100% symmetrical */}
+      <div ref={emblaRef} className="overflow-hidden rounded-[20px] flex-1 flex flex-col min-h-0">
+        <div className="flex flex-1 h-full">
           {slides.map((slide, i) => {
             const isProject = slide.type === "project";
             const isLoaded =
@@ -211,26 +243,26 @@ export const HeroBanner = () => {
               (activeIndex === slides.length - 1 && i === 0);
 
             return (
-              <div key={slide.id} className="flex-[0_0_100%] min-w-0 flex flex-col gap-3">
+              <div key={slide.id} className="flex-[0_0_100%] min-w-0 flex flex-col gap-3 h-full">
                 {/* Clean Rounded Image Frame */}
-                <div className="relative h-[200px] sm:h-[248px] lg:h-[268px] w-full rounded-[22px] overflow-hidden bg-secondary border border-border">
+                <div className="relative flex-1 min-h-[185px] sm:min-h-[215px] w-full rounded-[18px] overflow-hidden bg-secondary border border-border">
                   {slide.image && isLoaded ? (
                     <img
                       src={slide.image}
                       alt={slide.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover/heroBanner:scale-[1.02]"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/heroBanner:scale-[1.02]"
                       loading="lazy"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground">
-                      {isProject ? <FolderKanban size={44} /> : <Trophy size={44} />}
+                      {isProject ? <FolderKanban size={40} /> : <Trophy size={40} />}
                     </div>
                   )}
 
                   {/* Top Floating Pill Badge */}
-                  <div className="absolute top-3 left-3 z-10">
+                  <div className="absolute top-2.5 left-2.5 z-10">
                     <span
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm"
                       style={{
                         background: "var(--p-accent-gradient)",
                         color: "var(--p-accent-on)",
@@ -247,29 +279,29 @@ export const HeroBanner = () => {
                 </div>
 
                 {/* Nested Editorial Sub-Card Caption */}
-                <div className="studio-subcard p-3.5 sm:p-4 text-left flex flex-col justify-between gap-2.5 flex-1">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap gap-1.5">
+                <div className="studio-subcard p-3 sm:p-3.5 text-left flex flex-col justify-between gap-2 shrink-0">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap gap-1">
                       {slide.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2.5 py-0.5 text-[10px] font-bold font-mono rounded-full bg-card text-muted-foreground border border-border"
+                          className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-card text-muted-foreground border border-border"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <h3 className="font-heading text-base sm:text-lg font-extrabold text-foreground line-clamp-1 leading-snug m-0">
+                    <h3 className="font-heading text-sm sm:text-[15px] font-extrabold text-foreground line-clamp-1 leading-snug m-0">
                       {slide.title}
                     </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed m-0">
+                    <p className="text-xs text-muted-foreground line-clamp-1 leading-relaxed m-0">
                       {slide.subtitle}
                     </p>
                   </div>
 
                   <div className="pt-1 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-muted-foreground">
+                    <span className="text-[11px] font-medium text-muted-foreground truncate">
                       {isProject
                         ? isID
                           ? "Studi Kasus Portofolio"
@@ -284,18 +316,18 @@ export const HeroBanner = () => {
                         href={slide.link}
                         target="_blank"
                         rel="noreferrer"
-                        className="studio-btn-obsidian px-3.5 py-1.5 text-[11px]"
+                        className="studio-btn-obsidian px-3 py-1.5 text-[11px] shrink-0"
                       >
                         <span>Verify</span>
-                        <ExternalLink size={12} />
+                        <ExternalLink size={11} />
                       </a>
                     ) : (
                       <Link
                         to={slide.link || "/projects"}
-                        className="studio-btn-obsidian px-3.5 py-1.5 text-[11px]"
+                        className="studio-btn-obsidian px-3 py-1.5 text-[11px] shrink-0"
                       >
                         <span>Explore {isProject ? "Project" : "Award"}</span>
-                        <ArrowRight size={12} />
+                        <ArrowRight size={11} />
                       </Link>
                     )}
                   </div>
@@ -307,7 +339,7 @@ export const HeroBanner = () => {
       </div>
 
       {/* Dots Indicator */}
-      <div className="flex items-center justify-center gap-1.5 pt-0.5">
+      <div className="flex items-center justify-center gap-1.5 shrink-0">
         {slides.map((_, i) => (
           <button
             key={i}

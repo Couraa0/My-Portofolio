@@ -167,28 +167,28 @@ export default function GuestbookPopup() {
   return (
     <div className="w-full h-full studio-bento-card overflow-hidden flex flex-col relative">
       {/* Studio Header */}
-      <div className="px-5 py-4 border-b border-border bg-card flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="w-10 h-10 rounded-[15px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
-            <MessageSquare size={17} />
+      <div className="px-4 sm:px-5 py-3.5 border-b border-border bg-card flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-8 h-8 rounded-[11px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
+            <MessageSquare size={14} />
           </span>
           <div className="min-w-0">
-            <h3 className="font-heading text-base font-extrabold text-foreground leading-tight m-0 truncate">
+            <h3 className="font-heading text-xs sm:text-[14px] font-extrabold text-foreground leading-tight m-0 truncate">
               {t("Public Guestbook")}
             </h3>
-            <p className="text-xs text-muted-foreground truncate m-0 mt-0.5">
+            <p className="text-[11px] text-muted-foreground truncate m-0">
               {t("Guestbook Subtitle")}
             </p>
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold studio-badge-accent shrink-0">
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold studio-badge-accent shrink-0">
           {messages.length} Notes
         </span>
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-secondary/55">
+      <div className="flex-1 min-h-0 overflow-y-auto studio-bento-scroll p-3.5 sm:p-4 space-y-2.5 bg-secondary/55">
         {messages.length === 0 ? (
           <div className="text-center py-12 text-xs text-muted-foreground flex flex-col items-center gap-2">
             <MessageSquare className="opacity-30 mb-1" size={30} />
@@ -205,25 +205,25 @@ export default function GuestbookPopup() {
                 layout
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-4 rounded-[20px] bg-card border border-border shadow-2xs group/msg space-y-2.5"
+                className="p-3 sm:p-3.5 rounded-[16px] bg-card border border-border shadow-2xs group/msg space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <GenzAvatar
                       avatarId={avatarId}
-                      size={34}
+                      size={30}
                       className="rounded-full border border-border shrink-0"
                     />
-                    <span className="font-heading text-sm font-extrabold text-foreground truncate">
+                    <span className="font-heading text-xs sm:text-[13.5px] font-bold text-foreground truncate">
                       {cleanName}
                     </span>
                   </div>
-                  <span className="text-[10.5px] font-mono text-muted-foreground shrink-0">
+                  <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                     {new Date(m.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap m-0">
+                <p className="text-xs sm:text-[13px] text-foreground/90 leading-relaxed whitespace-pre-wrap m-0">
                   {m.text}
                 </p>
 
@@ -279,8 +279,8 @@ export default function GuestbookPopup() {
       </div>
 
       {/* Composer Footer */}
-      <div className="p-4 border-t border-border bg-card shrink-0 relative z-10">
-        <form onSubmit={handleSubmit} className="space-y-2.5">
+      <div className="p-3.5 border-t border-border bg-card shrink-0 relative z-10">
+        <form onSubmit={handleSubmit} className="space-y-2">
           <div className="flex gap-2.5 items-center">
             {/* Avatar Trigger */}
             <div className="relative shrink-0">
@@ -380,7 +380,7 @@ export default function GuestbookPopup() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={t("Leave a message placeholder")}
-            className="w-full bg-secondary border border-border rounded-2xl py-2.5 px-3.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground resize-none h-16 transition-colors"
+            className="w-full bg-secondary border border-border rounded-xl py-2 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground resize-none h-14 transition-colors"
             required
             maxLength={200}
           />

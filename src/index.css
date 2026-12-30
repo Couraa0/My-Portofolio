@@ -228,15 +228,21 @@
   .studio-bento-card {
     background-color: var(--p-surface);
     border: 1px solid var(--p-hairline);
-    border-radius: 28px;
+    border-radius: 24px;
     box-shadow: var(--p-shadow-card);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.28s ease;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease;
+  }
+
+  @media (min-width: 640px) {
+    .studio-bento-card {
+      border-radius: 26px;
+    }
   }
 
   .studio-bento-card-hover:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     box-shadow: var(--p-shadow-hover);
     border-color: var(--p-accent-border);
   }
@@ -244,8 +250,34 @@
   .studio-subcard {
     background-color: var(--p-subsurface);
     border: 1px solid var(--p-hairline);
-    border-radius: 20px;
-    transition: border-color 0.22s ease, background-color 0.22s ease;
+    border-radius: 18px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  /* Sleek inset scrollbar for symmetrical split-bento panels */
+  .studio-bento-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(24, 24, 27, 0.16) transparent;
+  }
+  .dark .studio-bento-scroll {
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+  .studio-bento-scroll::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .studio-bento-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .studio-bento-scroll::-webkit-scrollbar-thumb {
+    background: rgba(24, 24, 27, 0.16);
+    border-radius: 999px;
+  }
+  .dark .studio-bento-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .studio-bento-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--p-accent);
   }
 
   .studio-floating-pill {

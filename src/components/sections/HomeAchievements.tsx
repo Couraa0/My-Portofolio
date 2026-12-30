@@ -123,22 +123,22 @@ export const HomeAchievements = () => {
   return (
     <section
       id="home-achievements"
-      className="py-14 sm:py-20 bg-background relative z-10 overflow-hidden text-left"
+      className="py-8 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
-          icon={<Trophy size={22} />}
+          icon={<Trophy size={18} />}
           title={t("Achievements")}
           subtitle={t("Achievements Subtitle")}
           mascotSrc="/Coura.webp"
           mascotAlt="Coura mascot standing proud"
-          className="mb-7"
+          className="mb-5 sm:mb-6"
         />
 
         {/* Finexy KPI Summary Bento Pills */}
         {!loading && !error && achievements.length > 0 && (
           <AnimatedSection delay={0.04}>
-            <div className="flex flex-wrap items-center gap-3 mb-8">
+            <div className="flex flex-wrap items-center gap-2.5 mb-6">
               {Array.from(
                 achievements.reduce((map, item) => {
                   const key = item.type || "Certification";
@@ -158,17 +158,17 @@ export const HomeAchievements = () => {
                 return (
                   <div
                     key={type}
-                    className={`flex items-center gap-3 px-4 py-2.5 rounded-[20px] transition-transform hover:-translate-y-0.5 ${
+                    className={`flex items-center gap-2.5 px-3.5 py-2 rounded-[16px] transition-transform hover:-translate-y-0.5 ${
                       isHighlight ? "studio-accent-card" : "studio-bento-card"
                     }`}
                   >
-                    <span className="text-lg">{emoji}</span>
+                    <span className="text-base">{emoji}</span>
                     <div className="text-left flex items-baseline gap-1.5">
-                      <span className="text-lg font-extrabold leading-none">
+                      <span className="text-base font-extrabold leading-none">
                         {count}
                       </span>
                       <span
-                        className={`text-[10.5px] font-bold uppercase tracking-wider font-mono ${
+                        className={`text-[11px] font-semibold ${
                           isHighlight ? "opacity-90" : "text-muted-foreground"
                         }`}
                       >
@@ -219,7 +219,7 @@ export const HomeAchievements = () => {
                 onMouseLeave={() => setIsHovered(false)}
               >
                 <div ref={emblaRef} className="overflow-hidden py-1">
-                  <div className="flex gap-4 sm:gap-5">
+                  <div className="flex gap-4 sm:gap-5 items-stretch">
                     {achievements.map((item, i) => {
                       const isAward = item.type?.toLowerCase() === "award";
                       const isLoaded =
@@ -231,11 +231,11 @@ export const HomeAchievements = () => {
                         <div
                           key={item.id}
                           onClick={() => emblaApi?.scrollTo(i)}
-                          className="flex-[0_0_86%] sm:flex-[0_0_47%] lg:flex-[0_0_31.8%] min-w-0 cursor-pointer"
+                          className="flex-[0_0_86%] sm:flex-[0_0_47%] lg:flex-[0_0_31.8%] min-w-0 cursor-pointer flex"
                         >
-                          <div className="group studio-bento-card studio-bento-card-hover p-3.5 flex flex-col h-full">
+                          <div className="w-full group studio-bento-card studio-bento-card-hover p-3.5 flex flex-col h-full">
                             {/* Image Frame */}
-                            <div className="relative h-44 rounded-[20px] overflow-hidden bg-secondary border border-border flex items-center justify-center">
+                            <div className="relative h-40 sm:h-44 rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
                               {item.images && item.images.length > 0 && isLoaded ? (
                                 <img
                                   src={item.images[0]}

@@ -127,18 +127,18 @@ function BioSectionHeader({
   badgeIcon: BadgeIcon,
 }: BioSectionHeaderProps) {
   return (
-    <div className="flex items-center gap-2 sm:gap-2.5 mb-3 px-0.5">
-      <div className="w-7 h-7 rounded-xl bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0 shadow-2xs">
-        <Icon size={14} strokeWidth={2.3} />
+    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="w-7 h-7 rounded-[10px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0 shadow-2xs">
+          <Icon size={13} strokeWidth={2.3} />
+        </div>
+
+        <h2 className="font-heading font-extrabold text-xs sm:text-[14px] tracking-tight text-foreground truncate m-0">
+          {title}
+        </h2>
       </div>
 
-      <h2 className="font-heading font-extrabold text-sm sm:text-[15px] tracking-tight text-foreground whitespace-nowrap m-0">
-        {title}
-      </h2>
-
-      <div className="h-px flex-1 min-w-[12px] bg-border rounded-full" />
-
-      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-tight px-2.5 py-1 rounded-full bg-card border border-border text-muted-foreground shrink-0 whitespace-nowrap shadow-2xs">
+      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground shrink-0 whitespace-nowrap">
         {BadgeIcon && <BadgeIcon size={11} className="shrink-0" style={{ color: "var(--p-accent)" }} />}
         <span>{badge}</span>
       </span>
@@ -414,11 +414,11 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </div>
         </motion.header>
 
-        {/* Main Responsive Hub (1-Column Mobile, 2-Column Desktop) */}
-        <main className="relative z-10 w-full max-w-[560px] lg:max-w-[1040px] mx-auto px-4 pt-[84px] pb-8 sm:pt-24 sm:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-            {/* Left Column: Profile Flip Card */}
-            <div className="lg:col-span-5 relative" style={{ perspective: 1400 }}>
+        {/* Main Responsive Hub (1-Column Mobile, Symmetrical 2-Column Desktop) */}
+        <main className="relative z-10 w-full max-w-[560px] lg:max-w-6xl mx-auto px-4 pt-[76px] pb-8 sm:pt-24 sm:pb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+            {/* Left Column: Profile Flip Card (Stretches to Match Right Bento Card Height on Desktop) */}
+            <div className="lg:col-span-5 relative flex" style={{ perspective: 1400 }}>
               <motion.div
                 animate={{ rotateY: (isFlipped ? 180 : 0) + panTilt }}
                 transition={
@@ -443,7 +443,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   }
                 }}
                 style={{ transformStyle: "preserve-3d", touchAction: "pan-y" }}
-                className="relative z-10 w-full h-[404px] sm:h-[520px] lg:h-[584px]"
+                className="relative z-10 w-full grid min-h-[412px] sm:min-h-[500px] lg:h-full"
               >
                 {/* ═════ FRONT FACE: REALISTIC DIGITAL ID CARD ═════ */}
                 <section
@@ -460,7 +460,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     }
                   }}
                   aria-label="Rakha ID card — click or swipe to flip to QR code"
-                  className="absolute inset-0 h-full w-full rounded-[2rem] p-3.5 sm:p-6 cursor-pointer select-none overflow-hidden flex flex-col justify-between"
+                  className="col-start-1 row-start-1 h-full w-full rounded-[26px] p-4 sm:p-5 cursor-pointer select-none overflow-hidden flex flex-col justify-between gap-3"
                   style={{
                     ...heroCardStyle,
                     backfaceVisibility: "hidden",
@@ -715,7 +715,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     }
                   }}
                   aria-label={`${activeQr.label} QR Code — click to flip back to ID card`}
-                  className="absolute inset-0 h-full w-full rounded-[2rem] p-3.5 sm:p-6 cursor-pointer select-none flex flex-col justify-between overflow-hidden"
+                  className="col-start-1 row-start-1 h-full w-full rounded-[26px] p-4 sm:p-5 cursor-pointer select-none flex flex-col justify-between gap-3 overflow-hidden"
                   style={{
                     ...heroCardStyle,
                     transform: "rotateY(180deg)",
@@ -847,18 +847,24 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 </motion.div>
             </div>
 
-            {/* Right Column: Bio Links Section */}
-            <div className="lg:col-span-7">
+            {/* Right Column: Symmetrical Enclosed Bio Links Bento Card */}
+            <div
+              className="lg:col-span-7 rounded-[26px] p-4 sm:p-5 flex flex-col justify-between h-full"
+              style={heroCardStyle}
+            >
               <BioSectionHeader
                 icon={Link2}
-                title="Bio Links"
-                badge="Tap / Swipe to Open"
+                title="Official Bio Links"
+                badge="Tap to Open"
                 badgeIcon={MousePointerClick}
                 isDark={isDark}
               />
 
-              {/* Link Hub Section — Frosted Glass Bento Cards */}
-              <section className="space-y-3 sm:space-y-3.5" aria-label="Official Links">
+              {/* Link Hub Section — Nested Bento Cards */}
+              <section
+                className="flex-1 flex flex-col justify-between gap-3"
+                aria-label="Official Links"
+              >
                 {/* 1. Featured Spotlight Browser Card: Portfolio */}
                 <FeaturedPortfolioCard
                   item={BIO_LINKS.portfolio}
@@ -869,7 +875,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 />
 
                 {/* 2. Bento Grid: LinkedIn, GitHub, Instagram, WhatsApp & Gmail */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {bentoItems.map((item, idx) => (
                     <BioLinkCard
                       key={item.id}
@@ -882,7 +888,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                     />
                   ))}
 
-                  {/* 3. Full-Width Airmail Glass Card: Gmail with Copy Action */}
+                  {/* 3. Full-Width Card: Gmail with Copy Action */}
                   <BioLinkCard
                     item={BIO_LINKS.gmail}
                     isDark={isDark}
@@ -899,7 +905,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
           </div>
 
           {/* Full-Width Swipeable Featured Projects & Awards Highlight Carousel */}
-          <div className="mt-6">
+          <div className="mt-5">
             <FeaturedHighlightStrip
               isDark={isDark}
               onTrackClick={(title, url) => trackBioClick(title, url)}
@@ -908,36 +914,35 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
 
           {/* Upgraded Modern Footer Card */}
           <footer
-            className="mt-6 rounded-3xl p-4 sm:p-5 relative overflow-hidden"
+            className="mt-5 rounded-[24px] p-4 sm:p-5 relative overflow-hidden"
             style={heroCardStyle}
           >
             <div
-              className="absolute top-0 left-12 right-12 h-[2px] rounded-b-full opacity-75"
+              className="absolute top-0 left-12 right-12 h-[2px] rounded-b-full opacity-80"
               style={{
-                background:
-                  "linear-gradient(90deg, transparent, #2563eb, #0ea5e9, transparent)",
+                background: "var(--p-accent-gradient)",
               }}
             />
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3.5">
               {/* Brand & Mascot */}
               <div className="flex items-center gap-3">
                 <img
                   src="/Coura - Yawn.webp"
                   alt="Coura mascot resting"
-                  className="w-11 h-auto opacity-95 hover:scale-110 transition-transform duration-300 select-none drop-shadow-sm"
+                  className="w-10 h-auto opacity-95 hover:scale-110 transition-transform duration-300 select-none drop-shadow-sm"
                   draggable={false}
                 />
                 <div className="text-left">
                   <div className="flex items-center gap-2">
-                    <span className="font-heading font-extrabold text-base text-gradient">
+                    <span className="font-heading font-extrabold text-[15px] text-gradient">
                       {BIO_PROFILE.shortName}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-sky-300 border border-slate-200 dark:border-sky-400/20">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border">
                       {BIO_PROFILE.domain}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5 m-0">
                     © {new Date().getFullYear()} {BIO_PROFILE.name}
                   </p>
                 </div>
@@ -962,7 +967,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                       aria-label={s.label}
                       title={s.label}
                       onClick={() => trackBioClick(`Footer: ${s.label}`, s.url)}
-                      className="w-8 h-8 rounded-full border border-slate-200 dark:border-sky-400/20 bg-slate-50 dark:bg-slate-800/80 hover:bg-blue-600 hover:text-white hover:border-blue-600 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all"
+                      className="w-8 h-8 rounded-full border border-border bg-secondary hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent flex items-center justify-center text-muted-foreground transition-all"
                     >
                       <Icon size={13} />
                     </a>
@@ -974,7 +979,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                   aria-label="Back to top"
                   title="Back to top"
-                  className="ml-1 studio-btn-obsidian h-8 px-3 text-[10px] cursor-pointer"
+                  className="ml-1 studio-btn-obsidian h-8 px-3 text-[10.5px] cursor-pointer"
                 >
                   <ArrowUp size={12} />
                   <span>Top</span>

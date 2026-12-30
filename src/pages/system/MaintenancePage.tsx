@@ -225,7 +225,7 @@ export default function MaintenancePage({
 
             {/* Right Column */}
             <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight m-0">
+              <h1 className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-foreground leading-snug m-0">
                 {settings.title || DEFAULT_MAINTENANCE_SETTINGS.title}
               </h1>
 

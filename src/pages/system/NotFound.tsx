@@ -48,7 +48,7 @@ const NotFound = () => {
             <span>404 · Halaman Tidak Ditemukan</span>
           </span>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground leading-tight m-0">
+          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-foreground leading-snug m-0">
             Oops! Halaman yang kamu cari <span className="text-gradient">tidak ada</span>
           </h1>
 

@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function PortfolioPageSkeleton() {
   return (
     <div
-      className="min-h-screen bg-background text-foreground px-4 sm:px-6 pt-22 sm:pt-26 pb-12 sm:pb-16"
+      className="min-h-screen bg-background text-foreground px-4 sm:px-6 pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-14"
       aria-busy="true"
       aria-label="Loading portfolio page"
     >
@@ -354,38 +354,43 @@ export function AdminPageSkeleton() {
  */
 export function SplitDeckSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="grid lg:grid-cols-12 gap-5 sm:gap-8 max-w-6xl mx-auto items-stretch" aria-busy="true">
-      <div className="lg:col-span-5 flex flex-col gap-2.5 sm:gap-3">
-        {Array.from({ length: rows }).map((_, i) => (
-          <div
-            key={i}
-            className={`rounded-xl border border-border/60 bg-card p-3.5 sm:p-4 flex items-center gap-3 ${
-              i >= 3 ? "hidden lg:flex" : ""
-            }`}
-          >
-            <Skeleton className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-3/4 rounded" />
-              <Skeleton className="h-3 w-1/2 rounded" />
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl mx-auto items-stretch" aria-busy="true">
+      <div className="lg:col-span-5 studio-bento-card p-4 sm:p-5 flex flex-col justify-between gap-3 lg:h-[540px]">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
+          <Skeleton className="h-4 w-32 rounded-full" />
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+        <div className="flex-1 flex flex-col gap-2.5 overflow-hidden">
+          {Array.from({ length: Math.min(rows, 5) }).map((_, i) => (
+            <div
+              key={i}
+              className={`studio-subcard p-3.5 flex items-center gap-3 ${
+                i >= 3 ? "hidden lg:flex" : ""
+              }`}
+            >
+              <Skeleton className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-3/4 rounded" />
+                <Skeleton className="h-3 w-1/2 rounded" />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-      <div className="lg:col-span-7">
-        <div className="rounded-2xl border border-border/60 bg-card p-4 sm:p-8 space-y-4 sm:space-y-5 h-full min-h-[260px] sm:min-h-[380px]">
-          <div className="flex items-start gap-3 sm:gap-4">
-            <Skeleton className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl shrink-0" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-5 w-24 sm:w-28 rounded-full" />
-              <Skeleton className="h-5 sm:h-6 w-3/4 rounded" />
-              <Skeleton className="h-3.5 sm:h-4 w-1/2 rounded" />
-            </div>
+      <div className="hidden lg:flex lg:col-span-7 studio-bento-card p-5 sm:p-6 flex-col justify-between gap-4 lg:h-[540px]">
+        <div className="flex items-start gap-3.5 pb-3.5 border-b border-border">
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-5 w-28 rounded-full" />
+            <Skeleton className="h-5 w-3/4 rounded" />
+            <Skeleton className="h-3.5 w-1/2 rounded" />
           </div>
-          <Skeleton className="h-32 sm:h-44 w-full rounded-xl" />
-          <div className="space-y-2">
-            <Skeleton className="h-3 w-full rounded" />
-            <Skeleton className="h-3 w-5/6 rounded" />
-          </div>
+          <Skeleton className="w-11 h-11 rounded-xl shrink-0" />
+        </div>
+        <Skeleton className="flex-1 w-full rounded-[18px]" />
+        <div className="pt-3 border-t border-border flex gap-2">
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-6 w-24 rounded-full" />
+          <Skeleton className="h-6 w-16 rounded-full" />
         </div>
       </div>
     </div>
@@ -401,7 +406,7 @@ export function SectionBlockSkeleton({
   variant?: "cards" | "skills" | "projects" | "achievements" | "social" | "terminal";
 }) {
   return (
-    <section className="py-12 sm:py-20 border-t border-border/30" aria-busy="true">
+    <section className="py-8 sm:py-12" aria-busy="true">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-6 sm:space-y-8">
         <div className="flex flex-col items-center text-center space-y-2.5 sm:space-y-3">
           <Skeleton className="h-5 sm:h-6 w-28 sm:w-32 rounded-full" />

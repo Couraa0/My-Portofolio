@@ -84,7 +84,7 @@ const Counter = ({
   return (
     <span
       ref={ref}
-      className={`font-heading text-3xl sm:text-4xl font-extrabold tracking-tight ${
+      className={`font-heading text-2xl sm:text-[26px] font-extrabold tracking-tight leading-none ${
         isHighlight ? "text-current" : "text-foreground"
       }`}
     >
@@ -124,9 +124,9 @@ const Stats = () => {
   });
 
   return (
-    <section className="py-12 sm:py-16 relative overflow-hidden bg-background">
+    <section className="py-6 sm:py-10 relative overflow-hidden bg-background">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 max-w-6xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 max-w-6xl mx-auto items-stretch">
           {dynamicStats.map((s, i) => {
             const Icon = s.icon;
             const strokeColor = s.isHighlight ? "currentColor" : "var(--p-accent)";
@@ -138,7 +138,7 @@ const Stats = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06, duration: 0.4 }}
-                className={`relative text-left p-5 sm:p-6 flex flex-col justify-between gap-4 ${
+                className={`relative text-left p-4 sm:p-5 flex flex-col justify-between gap-3 h-full ${
                   s.isHighlight
                     ? "studio-accent-card"
                     : "studio-bento-card studio-bento-card-hover"
@@ -146,20 +146,20 @@ const Stats = () => {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`text-xs font-bold ${
+                    className={`text-[11.5px] sm:text-xs font-semibold leading-snug ${
                       s.isHighlight ? "opacity-90" : "text-muted-foreground"
                     }`}
                   >
                     {t(s.label)}
                   </span>
                   <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                       s.isHighlight
                         ? "bg-white/20 text-current"
                         : "bg-secondary border border-border text-foreground"
                     }`}
                   >
-                    <Icon size={17} />
+                    <Icon size={15} />
                   </div>
                 </div>
 
@@ -170,21 +170,21 @@ const Stats = () => {
                     decimals={s.decimals}
                     isHighlight={s.isHighlight}
                   />
-                  <div className="mt-2 flex items-center gap-1.5">
+                  <div className="mt-1.5 flex items-center gap-1.5">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         s.isHighlight
                           ? "bg-white/20 text-current"
                           : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                       }`}
                     >
-                      <TrendingUp size={11} />
-                      <span>{s.badge}</span>
+                      <TrendingUp size={10} />
+                      <span className="truncate">{s.badge}</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="h-10 w-full opacity-80">
+                <div className="h-8 w-full opacity-80">
                   <svg className="w-full h-full" viewBox="-2 -3 124 38" preserveAspectRatio="none">
                     <motion.path
                       d={s.sparkline}

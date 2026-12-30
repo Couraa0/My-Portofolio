@@ -501,10 +501,10 @@ export default function DecryptionGame() {
   };
 
   return (
-    <section className="py-14 sm:py-20 bg-background relative z-10 text-left">
+    <section className="py-8 sm:py-12 bg-background relative z-10 text-left">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         <SectionHeader
-          icon={<Terminal size={22} />}
+          icon={<Terminal size={18} />}
           title={t("Terminal Uplink") || "Cyber Decryptor"}
           subtitle={
             t("Terminal Subtitle") ||
@@ -512,7 +512,7 @@ export default function DecryptionGame() {
           }
           mascotSrc="/Coura - Hmm.webp"
           mascotAlt="Coura mascot thinking"
-          className="mb-8"
+          className="mb-5 sm:mb-6"
         />
 
         {/* Executive Studio Bento Frame Wrapping Obsidian Terminal */}
@@ -646,17 +646,17 @@ export default function DecryptionGame() {
                 )}
               </AnimatePresence>
 
-              <div className="grid lg:grid-cols-12 gap-6 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 relative z-10 items-stretch">
                 {/* Memory Grid */}
-                <div className="lg:col-span-7 flex flex-col gap-4 select-none">
+                <div className="lg:col-span-7 flex flex-col justify-between gap-3 select-none min-w-0">
                   {gridChars.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 bg-zinc-950/90 border border-zinc-800/90 p-3 sm:p-4 rounded-[18px]">
-                      <div className="flex flex-col gap-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 bg-zinc-950/90 border border-zinc-800/90 p-3 sm:p-4 rounded-[18px] overflow-x-auto no-scrollbar">
+                      <div className="flex flex-col gap-0.5 min-w-[230px] sm:min-w-0">
                         {Array.from({ length: 16 }).map((_, idx) => (
                           <div key={idx}>{renderRow(0, idx)}</div>
                         ))}
                       </div>
-                      <div className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-0.5 min-w-[230px] sm:min-w-0">
                         {Array.from({ length: 16 }).map((_, idx) => (
                           <div key={idx}>{renderRow(192, idx)}</div>
                         ))}
@@ -664,20 +664,20 @@ export default function DecryptionGame() {
                     </div>
                   )}
 
-                  <div className="h-8 flex items-center text-xs text-emerald-300/80 bg-zinc-900/90 px-3.5 rounded-full border border-zinc-800">
+                  <div className="h-9 flex items-center text-[11.5px] text-emerald-300/80 bg-zinc-900/90 px-3.5 rounded-full border border-zinc-800 truncate">
                     {hoveredValue ? (
-                      <span>&gt; SELECT TOKEN: &quot;{hoveredValue}&quot;</span>
+                      <span className="truncate">&gt; SELECT TOKEN: &quot;{hoveredValue}&quot;</span>
                     ) : (
-                      <span className="text-zinc-400">&gt; HOVER OR TAP ANY WORD / BRACKET</span>
+                      <span className="text-zinc-400 truncate">&gt; HOVER OR TAP ANY WORD / BRACKET</span>
                     )}
                   </div>
                 </div>
 
-                {/* Console Output */}
-                <div className="lg:col-span-5 flex flex-col justify-between gap-4">
+                {/* Console Output — Stretches Symmetrically with Memory Grid on Desktop */}
+                <div className="lg:col-span-5 flex flex-col justify-between gap-3 h-full min-w-0">
                   <div
                     ref={logContainerRef}
-                    className="h-[205px] lg:h-[265px] flex flex-col gap-1.5 overflow-y-auto terminal-log-container bg-zinc-950/90 p-4 rounded-[18px] border border-zinc-800/90"
+                    className="h-[205px] lg:h-auto lg:flex-1 lg:min-h-[240px] flex flex-col gap-1.5 overflow-y-auto terminal-log-container bg-zinc-950/90 p-3.5 sm:p-4 rounded-[18px] border border-zinc-800/90"
                   >
                     {logs.map((log, i) => (
                       <div
@@ -695,11 +695,11 @@ export default function DecryptionGame() {
                     ))}
                   </div>
 
-                  <div>
+                  <div className="shrink-0">
                     {gameState === "playing" && (
-                      <div className="py-3 px-4 bg-zinc-900 border border-zinc-800 rounded-full flex items-center justify-center gap-2.5 text-xs font-bold text-emerald-400">
-                        <Terminal size={15} className="animate-pulse" />
-                        <span>FIREWALL ACTIVE · DECRYPT KEY</span>
+                      <div className="h-9 px-4 bg-zinc-900 border border-zinc-800 rounded-full flex items-center justify-center gap-2 text-[11.5px] font-bold text-emerald-400">
+                        <Terminal size={14} className="animate-pulse shrink-0" />
+                        <span className="truncate">FIREWALL ACTIVE · DECRYPT KEY</span>
                       </div>
                     )}
 

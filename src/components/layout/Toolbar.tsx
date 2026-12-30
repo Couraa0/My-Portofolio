@@ -35,20 +35,20 @@ const IDFlag = () => (
 );
 
 const AudioEqualizer = () => (
-  <span className="flex items-end gap-[2px] h-3.5 w-3.5 justify-center" aria-hidden="true">
+  <span className="flex items-end gap-[2px] h-3 w-3 justify-center" aria-hidden="true">
     <motion.span
-      className="w-[2.5px] rounded-full"
+      className="w-[2px] rounded-full"
       style={{ backgroundColor: "var(--p-accent)" }}
       animate={{ height: ["35%", "100%", "50%", "90%", "35%"] }}
       transition={{ duration: 0.9, repeat: Infinity, ease: "easeInOut" }}
     />
     <motion.span
-      className="w-[2.5px] rounded-full bg-current"
+      className="w-[2px] rounded-full bg-current"
       animate={{ height: ["80%", "35%", "100%", "45%", "80%"] }}
       transition={{ duration: 0.75, repeat: Infinity, ease: "easeInOut" }}
     />
     <motion.span
-      className="w-[2.5px] rounded-full"
+      className="w-[2px] rounded-full"
       style={{ backgroundColor: "var(--p-accent)" }}
       animate={{ height: ["45%", "90%", "35%", "100%", "45%"] }}
       transition={{ duration: 1.05, repeat: Infinity, ease: "easeInOut" }}
@@ -60,14 +60,12 @@ export const Toolbar = ({
   className = "",
   isPlaying,
   toggleAudio,
-  idPrefix = "toolbar",
 }: ToolbarProps) => {
   const { i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
   const { accent, setAccent } = useStudioAccent();
 
   const isIndonesian = i18n.language?.toLowerCase().startsWith("id");
-  const isEnglish = !isIndonesian;
   const isDark =
     theme === "dark" ||
     (theme === "system" &&
@@ -75,10 +73,10 @@ export const Toolbar = ({
       window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      {/* Studio Accent Switcher (Coral · Lime · Sky) */}
+    <div className={`flex flex-wrap items-center gap-1 ${className}`}>
+      {/* Compact 3-Dot Studio Accent Switcher */}
       <div
-        className="flex items-center gap-1 px-2 h-8 rounded-full bg-secondary border border-border shrink-0"
+        className="flex items-center gap-1.5 px-2 h-8 rounded-full bg-secondary border border-border shrink-0"
         role="group"
         aria-label="Studio accent color"
       >
@@ -92,8 +90,10 @@ export const Toolbar = ({
               title={item.label}
               aria-label={`Accent ${item.label}`}
               aria-pressed={active}
-              className={`w-4 h-4 rounded-full transition-transform cursor-pointer flex items-center justify-center ${
-                active ? "scale-110 ring-2 ring-foreground/75 ring-offset-1 ring-offset-card" : "opacity-70 hover:opacity-100 hover:scale-105"
+              className={`w-3 h-3 rounded-full transition-transform cursor-pointer ${
+                active
+                  ? "scale-110 ring-2 ring-foreground/80 ring-offset-1 ring-offset-card"
+                  : "opacity-65 hover:opacity-100 hover:scale-105"
               }`}
               style={{ backgroundColor: item.swatch }}
             />
@@ -101,129 +101,43 @@ export const Toolbar = ({
         })}
       </div>
 
-      {/* Language Switcher Pill */}
-      <div
-        className="relative isolate flex items-center p-0.5 rounded-full border border-border bg-secondary h-8 shrink-0"
-        role="group"
-        aria-label="Language switcher"
-      >
-        <button
-          type="button"
-          onClick={() => i18n.changeLanguage("en")}
-          className={`relative h-full px-2.5 flex items-center justify-center rounded-full text-[11px] font-bold transition-colors duration-200 cursor-pointer ${
-            isEnglish
-              ? "text-[var(--p-obsidian-on)]"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          title="English"
-          aria-label="Switch to English"
-        >
-          {isEnglish && (
-            <motion.span
-              layoutId={`${idPrefix}-lang-pill`}
-              transition={{ type: "spring", stiffness: 450, damping: 32 }}
-              className="absolute inset-0 rounded-full bg-[var(--p-obsidian)] shadow-2xs z-0"
-            />
-          )}
-          <span className="relative z-10 flex items-center gap-1">
-            <USFlag />
-            <span className="tracking-tight">EN</span>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => i18n.changeLanguage("id")}
-          className={`relative h-full px-2.5 flex items-center justify-center rounded-full text-[11px] font-bold transition-colors duration-200 cursor-pointer ${
-            isIndonesian
-              ? "text-[var(--p-obsidian-on)]"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          title="Bahasa Indonesia"
-          aria-label="Ganti ke Bahasa Indonesia"
-        >
-          {isIndonesian && (
-            <motion.span
-              layoutId={`${idPrefix}-lang-pill`}
-              transition={{ type: "spring", stiffness: 450, damping: 32 }}
-              className="absolute inset-0 rounded-full bg-[var(--p-obsidian)] shadow-2xs z-0"
-            />
-          )}
-          <span className="relative z-10 flex items-center gap-1">
-            <IDFlag />
-            <span className="tracking-tight">ID</span>
-          </span>
-        </button>
-      </div>
-
-      {/* Audio Control with Live Equalizer */}
-      <motion.button
+      {/* Compact Single-Click Language Toggle Pill */}
+      <button
         type="button"
-        whileTap={{ scale: 0.92 }}
+        onClick={() => i18n.changeLanguage(isIndonesian ? "en" : "id")}
+        className="h-8 px-2.5 rounded-full bg-secondary hover:bg-muted border border-border flex items-center gap-1.5 text-[11px] font-bold text-foreground transition-colors cursor-pointer shrink-0"
+        title={isIndonesian ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
+        aria-label="Toggle language"
+      >
+        {isIndonesian ? <IDFlag /> : <USFlag />}
+        <span>{isIndonesian ? "ID" : "EN"}</span>
+      </button>
+
+      {/* Audio Toggle Button */}
+      <button
+        type="button"
         onClick={toggleAudio}
         aria-label={isPlaying ? "Mute background music" : "Play background music"}
         title={isPlaying ? "Music Playing (Click to Mute)" : "Play Ambient Music"}
-        className={`h-8 w-8 shrink-0 flex items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${
+        className={`h-8 w-8 shrink-0 flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
           isPlaying
             ? "studio-badge-accent"
-            : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-card"
+            : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-muted"
         }`}
       >
-        {isPlaying ? <AudioEqualizer /> : <VolumeX size={14} />}
-      </motion.button>
+        {isPlaying ? <AudioEqualizer /> : <VolumeX size={13} />}
+      </button>
 
-      {/* Theme Toggle Pill */}
-      <div
-        className="relative isolate flex items-center p-0.5 rounded-full border border-border bg-secondary h-8 shrink-0"
-        role="group"
-        aria-label="Theme switcher"
+      {/* Compact Single-Click Theme Toggle Button */}
+      <button
+        type="button"
+        onClick={() => setTheme(isDark ? "light" : "dark")}
+        aria-label="Toggle theme"
+        title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        className="h-8 w-8 shrink-0 flex items-center justify-center rounded-full border border-border bg-secondary hover:bg-muted text-foreground transition-colors cursor-pointer"
       >
-        <button
-          type="button"
-          onClick={() => setTheme("light")}
-          className={`relative h-full px-2 flex items-center justify-center rounded-full transition-colors duration-200 cursor-pointer ${
-            !isDark
-              ? "text-[var(--p-obsidian-on)]"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          title="Light Mode"
-          aria-label="Light Mode"
-        >
-          {!isDark && (
-            <motion.span
-              layoutId={`${idPrefix}-theme-pill`}
-              transition={{ type: "spring", stiffness: 450, damping: 32 }}
-              className="absolute inset-0 rounded-full bg-[var(--p-obsidian)] shadow-2xs z-0"
-            />
-          )}
-          <span className="relative z-10 flex items-center justify-center">
-            <Sun size={13} strokeWidth={2.3} />
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setTheme("dark")}
-          className={`relative h-full px-2 flex items-center justify-center rounded-full transition-colors duration-200 cursor-pointer ${
-            isDark
-              ? "text-[var(--p-obsidian-on)]"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-          title="Dark Mode"
-          aria-label="Dark Mode"
-        >
-          {isDark && (
-            <motion.span
-              layoutId={`${idPrefix}-theme-pill`}
-              transition={{ type: "spring", stiffness: 450, damping: 32 }}
-              className="absolute inset-0 rounded-full bg-[var(--p-obsidian)] shadow-2xs z-0"
-            />
-          )}
-          <span className="relative z-10 flex items-center justify-center">
-            <Moon size={13} strokeWidth={2.3} />
-          </span>
-        </button>
-      </div>
+        {isDark ? <Sun size={13.5} /> : <Moon size={13.5} />}
+      </button>
     </div>
   );
 };

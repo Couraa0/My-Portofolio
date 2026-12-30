@@ -187,26 +187,26 @@ const Projects = () => {
   return (
     <section
       id="projects"
-      className="pt-24 sm:pt-28 pb-16 sm:pb-24 bg-background relative z-10 min-h-screen text-left"
+      className="pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 min-h-screen text-left"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         <SectionHeader
-          icon={<FolderKanban size={22} />}
+          icon={<FolderKanban size={18} />}
           title={t("Projects")}
           subtitle={t("Projects Header Desc")}
           mascotSrc="/Coura - Peak.webp"
           mascotAlt="Coura mascot peeking"
-          className="mb-8 sm:mb-10"
+          className="mb-5 sm:mb-7"
         />
 
         {/* Featured Projects Spotlight */}
-        <div className="mb-10 hidden md:block">
+        <div className="mb-7 hidden md:block">
           <FeaturedProjects hideHeader={true} />
         </div>
 
         {/* Studio Capsule Category Filter Bar */}
         <AnimatedSection delay={0.08}>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-8 p-2 rounded-[24px] sm:rounded-full bg-card border border-border shadow-2xs">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-6 p-1.5 rounded-[22px] sm:rounded-full bg-card border border-border shadow-2xs">
             <div className="relative flex overflow-x-auto no-scrollbar scroll-smooth gap-1 w-full sm:w-auto justify-start items-center flex-nowrap sm:flex-wrap">
               {categories.map((f) => {
                 const active = filter === f;
@@ -215,7 +215,7 @@ const Projects = () => {
                     key={f}
                     type="button"
                     onClick={() => setFilter(f)}
-                    className={`relative flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors duration-200 shrink-0 whitespace-nowrap cursor-pointer ${
+                    className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap cursor-pointer ${
                       active
                         ? "text-[var(--p-obsidian-on)]"
                         : "text-muted-foreground hover:text-foreground"
@@ -229,7 +229,7 @@ const Projects = () => {
                       />
                     )}
                     <span className="relative z-10 flex items-center gap-1.5">
-                      {f === "All" ? <Sparkles size={13} /> : <FolderKanban size={13} />}
+                      {f === "All" ? <Sparkles size={12} /> : <FolderKanban size={12} />}
                       <span>{t(f)}</span>
                     </span>
                   </button>
@@ -237,7 +237,7 @@ const Projects = () => {
               })}
             </div>
 
-            <div className="text-xs text-muted-foreground font-mono font-bold flex items-center justify-center gap-2 px-3.5 py-2 rounded-full bg-secondary border border-border shrink-0">
+            <div className="text-[11.5px] text-muted-foreground font-semibold flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-secondary border border-border shrink-0">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
                 style={{ backgroundColor: "var(--p-accent)" }}
@@ -343,7 +343,7 @@ const Projects = () => {
                         </span>
                       ))}
                     </div>
-                    <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-foreground leading-tight m-0">
+                    <h2 className="text-lg sm:text-xl lg:text-2xl font-heading font-extrabold text-foreground leading-tight m-0">
                       {selectedProject.title}
                     </h2>
                   </div>
@@ -428,7 +428,7 @@ const Projects = () => {
                         {selectedProject.tech.map((tech) => (
                           <span
                             key={tech}
-                            className="px-3 py-1 text-xs font-bold font-mono bg-card text-foreground border border-border rounded-full"
+                            className="px-2.5 py-1 text-[11px] font-semibold bg-card text-foreground border border-border rounded-full"
                           >
                             {tech}
                           </span>
@@ -505,13 +505,13 @@ export const ProjectCard = ({
   const { t } = useTranslation();
 
   return (
-    <AnimatedSection delay={index * 0.04}>
+    <AnimatedSection delay={index * 0.04} className="h-full">
       <div
         onClick={onClick}
         className="group studio-bento-card studio-bento-card-hover p-3.5 flex flex-col h-full cursor-pointer"
       >
         {/* Rounded Cover Frame */}
-        <div className="relative h-44 sm:h-48 rounded-[20px] overflow-hidden bg-secondary border border-border flex items-center justify-center">
+        <div className="relative h-40 sm:h-44 rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
           {project.image ? (
             <img
               src={project.image}
@@ -520,27 +520,27 @@ export const ProjectCard = ({
               loading="lazy"
             />
           ) : (
-            <FolderKanban size={42} className="text-muted-foreground/35" />
+            <FolderKanban size={38} className="text-muted-foreground/35" />
           )}
 
           {project.featured && (
             <div className="absolute top-2.5 right-2.5 z-20">
               <span
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] uppercase tracking-wider font-extrabold shadow-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs"
                 style={{
                   background: "var(--p-accent-gradient)",
                   color: "var(--p-accent-on)",
                 }}
               >
                 <Star size={10} fill="currentColor" strokeWidth={0} />
-                <span>FEATURED</span>
+                <span>Featured</span>
               </span>
             </div>
           )}
 
           {project.category.length > 0 && (
             <div className="absolute bottom-2.5 left-2.5 z-20">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-card/90 text-foreground backdrop-blur-md border border-border">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-card/90 text-foreground backdrop-blur-md border border-border">
                 {t(project.category[0])}
               </span>
             </div>
@@ -548,18 +548,18 @@ export const ProjectCard = ({
         </div>
 
         {/* Content */}
-        <div className="pt-4 px-1.5 pb-1 flex flex-col flex-grow text-left">
+        <div className="pt-3.5 px-1 pb-0.5 flex flex-col flex-grow text-left">
           <div className="flex items-start justify-between gap-2 mb-1.5">
-            <h3 className="font-heading font-extrabold text-base text-foreground line-clamp-1 m-0">
+            <h3 className="font-heading font-extrabold text-[15px] sm:text-base text-foreground line-clamp-1 m-0">
               {project.title}
             </h3>
             <ArrowUpRight
-              size={16}
+              size={15}
               className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-0.5"
             />
           </div>
 
-          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed mb-4">
+          <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed mb-3.5">
             {project.description}
           </p>
 
@@ -570,13 +570,13 @@ export const ProjectCard = ({
             {project.tech.slice(0, 3).map((tech) => (
               <span
                 key={tech}
-                className="px-2.5 py-0.5 bg-secondary text-foreground border border-border text-[10px] font-bold font-mono rounded-full"
+                className="px-2.5 py-0.5 bg-secondary text-foreground border border-border text-[10.5px] font-semibold rounded-full"
               >
                 {tech}
               </span>
             ))}
             {project.tech.length > 3 && (
-              <span className="px-2.5 py-0.5 bg-secondary text-muted-foreground border border-border text-[10px] font-bold font-mono rounded-full">
+              <span className="px-2.5 py-0.5 bg-secondary text-muted-foreground border border-border text-[10.5px] font-semibold rounded-full">
                 +{project.tech.length - 3}
               </span>
             )}
@@ -584,7 +584,7 @@ export const ProjectCard = ({
 
           {/* Links Row */}
           {(project.githubUrl || project.liveUrl) && (
-            <div className="flex items-center gap-2 mt-3 pt-1">
+            <div className="flex items-center gap-2 mt-2.5 pt-0.5">
               {project.githubUrl && (
                 <span
                   className="w-7 h-7 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors"
@@ -594,7 +594,7 @@ export const ProjectCard = ({
                 </span>
               )}
               {project.liveUrl && (
-                <span className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold studio-badge-accent">
+                <span className="ml-auto inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold studio-badge-accent">
                   <span>{project.liveUrlLabel || "Live Demo"}</span>
                   <ExternalLink size={10} />
                 </span>

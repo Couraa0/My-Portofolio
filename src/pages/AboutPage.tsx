@@ -64,7 +64,7 @@ const AboutPage = () => {
           `}
         </script>
       </Helmet>
-      <div className="page-enter bg-background pb-16">
+      <div className="page-enter bg-background pb-6">
         <About />
         <SocialFeed />
         <GithubStats />

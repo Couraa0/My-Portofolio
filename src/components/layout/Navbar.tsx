@@ -38,7 +38,6 @@ interface NavbarProps {
 
 const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const { t } = useTranslation();
@@ -56,10 +55,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        setScrolled(y > 20);
-        setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
+        setScrolled(window.scrollY > 12);
         ticking = false;
       });
     };
@@ -121,72 +117,55 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
         )}
       </AnimatePresence>
 
+      {/* Studio Top Header Shelf — Frosted canvas backdrop prevents scrolled content from clashing between pills */}
       <motion.header
-        initial={{ y: -64, opacity: 0 }}
+        initial={{ y: -56, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 pointer-events-none transition-all duration-300 ${
-          scrolled ? "pt-2.5 sm:pt-3" : "pt-3 sm:pt-4"
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled || mobileOpen
+            ? "bg-background/88 backdrop-blur-xl border-b border-border/75 py-2"
+            : "bg-background/70 backdrop-blur-md py-2.5 sm:py-3"
         }`}
       >
-        <div className="container mx-auto px-3.5 sm:px-6 max-w-7xl pointer-events-auto relative">
-          {/* ═══ DESKTOP: Finexy × Monetra 3-Island Floating Capsule Topbar ═══ */}
-          <div className="hidden lg:flex items-center justify-between gap-3">
-            {/* 1. Left Island: Brand Emblem Capsule */}
-            <Link
-              to="/"
-              title={t("Available for Work")}
-              className="studio-floating-pill pl-1.5 pr-4 py-1.5 flex items-center gap-2.5 group/logo shrink-0 transition-transform hover:-translate-y-0.5"
-            >
-              <div
-                className="relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-xs"
-                style={{ background: "var(--p-accent-gradient)" }}
-              >
-                <motion.img
-                  src="/Coura - Halo.webp"
-                  alt="Coura mini mascot"
-                  className="w-6 h-6 object-contain select-none"
-                  animate={{ rotate: [0, 6, -6, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  draggable={false}
-                />
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-card" />
-                </span>
-              </div>
-
-              <div className="flex flex-col leading-none">
-                <span className="font-heading text-base font-extrabold tracking-tight text-foreground">
-                  Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
-                </span>
-                <span className="text-[10px] font-semibold text-muted-foreground mt-0.5">
-                  Portfolio Studio
-                </span>
-              </div>
-            </Link>
-
-            {/* 2. Center Island: Floating Navigation Hub Capsule */}
-            <nav
-              aria-label="Main navigation"
-              className="relative studio-floating-pill p-1.5 flex items-center overflow-hidden"
-            >
-              {/* Subtle Bottom Scroll Progress Hairline */}
-              <div
-                className={`pointer-events-none absolute bottom-0 left-5 right-5 h-[2px] rounded-full overflow-hidden transition-opacity duration-300 ${
-                  scrolled ? "opacity-100" : "opacity-0"
-                }`}
+        <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative">
+          {/* ═══ DESKTOP: Symmetrical 3-Column Finexy × Monetra Floating Capsule Topbar ═══ */}
+          <div className="hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-3">
+            {/* 1. Left Island: Compact Brand Capsule */}
+            <div className="justify-self-start">
+              <Link
+                to="/"
+                title={t("Available for Work")}
+                className="studio-floating-pill h-11 pl-1.5 pr-3.5 inline-flex items-center gap-2.5 group/logo shrink-0 transition-transform hover:-translate-y-0.5"
               >
                 <div
-                  className="h-full rounded-full transition-[width] duration-150 ease-out"
-                  style={{
-                    width: `${scrollProgress * 100}%`,
-                    background: "var(--p-accent-gradient)",
-                  }}
-                />
-              </div>
+                  className="relative w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                  style={{ background: "var(--p-accent-gradient)" }}
+                >
+                  <img
+                    src="/Coura - Halo.webp"
+                    alt="Coura mini mascot"
+                    className="w-5 h-5 object-contain select-none"
+                    draggable={false}
+                  />
+                  <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-card" />
+                  </span>
+                </div>
 
-              <ul className="flex items-center gap-1 isolate">
+                <span className="font-heading text-[15px] font-extrabold tracking-tight text-foreground leading-none">
+                  Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
+                </span>
+              </Link>
+            </div>
+
+            {/* 2. Center Island: Dead-Center Navigation Hub Capsule */}
+            <nav
+              aria-label="Main navigation"
+              className="justify-self-center studio-floating-pill h-11 p-1 flex items-center"
+            >
+              <ul className="flex items-center gap-0.5 isolate">
                 {navLinks.map((link) => {
                   const active = isActive(link.to);
                   return (
@@ -194,7 +173,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                       <Link
                         to={link.to}
                         onClick={() => handleNavClick(link.to)}
-                        className={`relative px-4 py-2 text-[13px] font-bold transition-colors duration-200 rounded-full flex items-center select-none whitespace-nowrap ${
+                        className={`relative px-3.5 py-1.5 text-[12.5px] font-bold transition-colors duration-200 rounded-full flex items-center select-none whitespace-nowrap ${
                           active
                             ? "text-[var(--p-obsidian-on)]"
                             : "text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -206,9 +185,9 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                             transition={{
                               type: "spring",
                               stiffness: 420,
-                              damping: 32,
+                              damping: 34,
                             }}
-                            className="absolute inset-0 rounded-full bg-[var(--p-obsidian)] shadow-[0_6px_16px_-4px_rgba(24,24,27,0.35)] z-0"
+                            className="absolute inset-0 rounded-full bg-[var(--p-obsidian)] shadow-xs z-0"
                           />
                         )}
                         <span className="relative z-10">{t(link.label)}</span>
@@ -219,8 +198,8 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
               </ul>
             </nav>
 
-            {/* 3. Right Island: Studio Utility & Bio Link Capsule */}
-            <div className="studio-floating-pill p-1.5 flex items-center gap-1.5 shrink-0">
+            {/* 3. Right Island: Compact Utility Capsule */}
+            <div className="justify-self-end studio-floating-pill h-11 px-1.5 flex items-center gap-1 shrink-0">
               <Toolbar
                 idPrefix="desktop"
                 isPlaying={isPlaying}
@@ -232,7 +211,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 aria-label="Official Link Hub"
                 className="h-8 w-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-muted-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors shrink-0"
               >
-                <Link2 size={14} />
+                <Link2 size={13.5} />
               </Link>
             </div>
           </div>
@@ -240,49 +219,33 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
           {/* ═══ MOBILE / TABLET: Compact Floating Studio Capsule ═══ */}
           <nav
             aria-label="Mobile navigation"
-            className="lg:hidden relative studio-floating-pill px-2.5 py-1.5 flex items-center justify-between gap-2 overflow-hidden"
+            className="lg:hidden studio-floating-pill h-11 px-2 flex items-center justify-between gap-2"
           >
-            {/* Bottom scroll progress hairline */}
-            <div
-              className={`pointer-events-none absolute bottom-0 left-5 right-5 h-[2px] rounded-full overflow-hidden transition-opacity duration-300 ${
-                scrolled ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <div
-                className="h-full rounded-full transition-[width] duration-150 ease-out"
-                style={{
-                  width: `${scrollProgress * 100}%`,
-                  background: "var(--p-accent-gradient)",
-                }}
-              />
-            </div>
-
             <Link
               to="/"
               title={t("Available for Work")}
-              className="flex items-center gap-2 shrink-0"
+              className="flex items-center gap-2 shrink-0 pl-0.5"
             >
               <div
-                className="relative w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                className="relative w-7 h-7 rounded-full flex items-center justify-center shrink-0"
                 style={{ background: "var(--p-accent-gradient)" }}
               >
                 <img
                   src="/Coura - Halo.webp"
                   alt="Coura mini mascot"
-                  className="w-5 h-5 object-contain select-none"
+                  className="w-4.5 h-4.5 object-contain select-none"
                   draggable={false}
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 ring-2 ring-card" />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-2 w-2">
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 ring-1 ring-card" />
                 </span>
               </div>
-              <span className="font-heading text-base font-extrabold tracking-tight text-foreground">
+              <span className="font-heading text-[15px] font-extrabold tracking-tight text-foreground">
                 Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
               </span>
             </Link>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={toggleAudio}
@@ -293,7 +256,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                     : "bg-secondary border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {isPlaying ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                {isPlaying ? <Volume2 size={14} /> : <VolumeX size={14} />}
               </button>
 
               <button
@@ -302,7 +265,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 aria-label="Toggle theme"
                 className="w-8 h-8 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors cursor-pointer"
               >
-                {isDark ? <Sun size={15} /> : <Moon size={15} />}
+                {isDark ? <Sun size={14} /> : <Moon size={14} />}
               </button>
 
               <button
@@ -312,11 +275,11 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
                   mobileOpen
-                    ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-sm"
+                    ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent"
                     : "bg-secondary border-border text-foreground hover:bg-muted"
                 }`}
               >
-                {mobileOpen ? <X size={16} /> : <Menu size={16} />}
+                {mobileOpen ? <X size={15} /> : <Menu size={15} />}
               </button>
             </div>
           </nav>
@@ -325,24 +288,23 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
           <AnimatePresence>
             {mobileOpen && (
               <motion.div
-                initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                className="lg:hidden mt-2.5 studio-bento-card p-4 overflow-hidden"
+                className="lg:hidden mt-2 studio-bento-card p-3.5 overflow-hidden"
               >
-                <div className="space-y-3.5">
-                  {/* Top Bar Info */}
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       <span>{t("Available for Work")}</span>
                     </span>
                     <div className="flex items-center gap-1.5">
                       <Link
                         to="/bio"
                         onClick={() => setMobileOpen(false)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-secondary text-foreground border border-border"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-secondary text-foreground border border-border"
                       >
                         <Link2 size={11} />
                         <span>Bio Hub</span>
@@ -350,7 +312,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                       <button
                         type="button"
                         onClick={handleOpenChatbot}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold studio-btn-accent cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold studio-btn-accent cursor-pointer"
                       >
                         <Sparkles size={11} />
                         <span>Coura AI</span>
@@ -358,8 +320,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                     </div>
                   </div>
 
-                  {/* Navigation Links Bento Grid */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1.5">
                     {navLinks.map((link) => {
                       const active = isActive(link.to);
                       const Icon = link.icon;
@@ -368,29 +329,26 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                           key={link.label}
                           to={link.to}
                           onClick={() => handleNavClick(link.to)}
-                          className={`group flex items-center justify-between rounded-[18px] py-2.5 px-3 text-xs font-bold transition-all duration-200 border ${
+                          className={`group flex items-center justify-between rounded-[15px] py-2 px-3 text-xs font-bold transition-all duration-200 border ${
                             active
-                              ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-sm"
-                              : "text-muted-foreground hover:text-foreground bg-secondary border-border hover:bg-card"
+                              ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent"
+                              : "text-muted-foreground hover:text-foreground bg-secondary border-border"
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
-                            <Icon size={15} className="shrink-0" />
+                            <Icon size={14} className="shrink-0" />
                             <span className="truncate">{t(link.label)}</span>
                           </span>
                           <ArrowUpRight
-                            size={13}
-                            className={`shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                              active ? "opacity-90" : "opacity-40"
-                            }`}
+                            size={12}
+                            className={`shrink-0 ${active ? "opacity-90" : "opacity-35"}`}
                           />
                         </Link>
                       );
                     })}
                   </div>
 
-                  {/* Controls Dock */}
-                  <div className="pt-3 border-t border-border flex justify-center">
+                  <div className="pt-2.5 border-t border-border flex justify-center">
                     <Toolbar
                       idPrefix="mobile"
                       isPlaying={isPlaying}

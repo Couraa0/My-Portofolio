@@ -77,9 +77,9 @@ export default function GithubStats() {
       : `bg_color=ffffff&title_color=18181b&text_color=63666f&hide_border=true`;
 
   return (
-    <div className="w-full py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6">
+    <div className="w-full py-6 sm:py-10 max-w-6xl mx-auto px-4 sm:px-6">
       <SectionHeader
-        icon={<GitBranch size={22} />}
+        icon={<GitBranch size={18} />}
         title={
           <>
             {isIndonesian ? "Aktivitas & Kontribusi" : "Activity & Contribution"}{" "}
@@ -88,20 +88,20 @@ export default function GithubStats() {
         }
         mascotSrc="/Coura - Hmm.webp"
         mascotAlt="Coura mascot thinking"
-        className="mb-8"
+        className="mb-5 sm:mb-6"
       />
 
-      <div className="space-y-5">
+      <div className="space-y-4 sm:space-y-5">
         {/* Calendar Bento Card */}
         <AnimatedSection delay={0.05}>
-          <div className="studio-bento-card p-5 sm:p-6 relative overflow-hidden">
-            <div className="flex items-center justify-between pb-4 mb-5 border-b border-border flex-wrap gap-2">
-              <span className="text-xs font-extrabold text-foreground flex items-center gap-2">
+          <div className="studio-bento-card p-4 sm:p-5 relative overflow-hidden">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-border flex-wrap gap-2">
+              <span className="text-xs font-bold text-foreground flex items-center gap-2">
                 <GitCommit size={14} style={{ color: "var(--p-accent)" }} />
                 <span>Repository Contribution Heatmap</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold">
-                <ShieldCheck size={12} />
+              <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold">
+                <ShieldCheck size={11} />
                 <span>Live Sync · @{username}</span>
               </span>
             </div>
@@ -147,14 +147,14 @@ export default function GithubStats() {
           </div>
         </AnimatedSection>
 
-        {/* Stats Cards Grid */}
+        {/* Stats Cards Grid — Symmetrical 2-Column Height */}
         <AnimatedSection delay={0.08}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="studio-bento-card p-5 flex flex-col justify-center items-center min-h-[195px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+            <div className="studio-bento-card p-4 sm:p-5 flex flex-col justify-center items-center h-[195px] sm:h-[205px]">
               {streakError ? (
-                <div className="studio-subcard w-full h-full flex flex-col justify-center items-center p-5 text-center min-h-[160px]">
-                  <GitCommit size={20} style={{ color: "var(--p-accent)" }} className="mb-2" />
-                  <span className="text-xs font-extrabold text-foreground">
+                <div className="studio-subcard w-full h-full flex flex-col justify-center items-center p-4 text-center">
+                  <GitCommit size={18} style={{ color: "var(--p-accent)" }} className="mb-1.5" />
+                  <span className="text-xs font-bold text-foreground">
                     Contribution Streak
                   </span>
                   <span className="text-[11px] text-muted-foreground mt-1 max-w-[220px] leading-relaxed">
@@ -164,7 +164,7 @@ export default function GithubStats() {
                     href={`https://github.com/${username}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 studio-btn-obsidian px-4 py-1.5 text-xs"
+                    className="mt-2.5 studio-btn-obsidian px-3.5 py-1.5 text-[11px]"
                   >
                     View on GitHub ↗
                   </a>
@@ -173,18 +173,18 @@ export default function GithubStats() {
                 <img
                   src={`https://github-readme-streak-stats.herokuapp.com/?user=${username}&${streakParams}`}
                   alt="GitHub Contribution Streak"
-                  className="w-full h-auto object-contain max-h-[195px] select-none"
+                  className="w-full h-full object-contain max-h-[170px] select-none"
                   loading="lazy"
                   onError={() => setStreakError(true)}
                 />
               )}
             </div>
 
-            <div className="studio-bento-card p-5 flex flex-col justify-center items-center min-h-[195px]">
+            <div className="studio-bento-card p-4 sm:p-5 flex flex-col justify-center items-center h-[195px] sm:h-[205px]">
               {langsError ? (
-                <div className="studio-subcard w-full h-full flex flex-col justify-center items-center p-5 text-center min-h-[160px]">
-                  <Code2 size={20} style={{ color: "var(--p-accent)" }} className="mb-2" />
-                  <span className="text-xs font-extrabold text-foreground">
+                <div className="studio-subcard w-full h-full flex flex-col justify-center items-center p-4 text-center">
+                  <Code2 size={18} style={{ color: "var(--p-accent)" }} className="mb-1.5" />
+                  <span className="text-xs font-bold text-foreground">
                     Top Languages
                   </span>
                   <span className="text-[11px] text-muted-foreground mt-1 max-w-[220px] leading-relaxed">
@@ -194,7 +194,7 @@ export default function GithubStats() {
                     href={`https://github.com/${username}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 studio-btn-obsidian px-4 py-1.5 text-xs"
+                    className="mt-2.5 studio-btn-obsidian px-3.5 py-1.5 text-[11px]"
                   >
                     View on GitHub ↗
                   </a>
@@ -203,7 +203,7 @@ export default function GithubStats() {
                 <img
                   src={`https://github-stats-extended.vercel.app/api/top-langs/?username=${username}&layout=compact&${langParams}`}
                   alt="GitHub Top Languages"
-                  className="w-full h-auto object-contain max-h-[195px] select-none"
+                  className="w-full h-full object-contain max-h-[170px] select-none"
                   loading="lazy"
                   onError={() => setLangsError(true)}
                 />
