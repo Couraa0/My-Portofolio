@@ -188,16 +188,16 @@ const Projects = () => {
   return (
     <section
       id="projects"
-      className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 min-h-screen text-left"
+      className="studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 min-h-screen text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<FolderKanban size={18} />}
           title={t("Projects")}
           subtitle={t("Projects Header Desc")}
           mascotSrc="/Coura - Peak.webp"
           mascotAlt="Coura mascot peeking"
-          className="mb-5 sm:mb-7"
+          className="mb-4 sm:mb-7"
         />
 
         {/* Featured Projects Spotlight */}
@@ -205,10 +205,10 @@ const Projects = () => {
           <FeaturedProjects hideHeader={true} />
         </div>
 
-        {/* Studio Capsule Category Filter Bar */}
+        {/* Single-Row Studio Capsule Category Filter Bar */}
         <AnimatedSection delay={0.08}>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-6 p-1.5 rounded-[22px] sm:rounded-full bg-card border border-border shadow-2xs">
-            <div className="relative flex overflow-x-auto no-scrollbar scroll-smooth gap-1 w-full sm:w-auto justify-start items-center flex-nowrap sm:flex-wrap">
+          <div className="flex flex-row items-center justify-between gap-1.5 sm:gap-2.5 mb-4 sm:mb-6 p-1 sm:p-1.5 rounded-full bg-card border border-border shadow-2xs">
+            <div className="relative flex-1 min-w-0 flex overflow-x-auto no-scrollbar scroll-smooth gap-0.5 sm:gap-1 justify-start items-center flex-nowrap">
               {categories.map((f) => {
                 const active = filter === f;
                 return (
@@ -216,7 +216,7 @@ const Projects = () => {
                     key={f}
                     type="button"
                     onClick={() => setFilter(f)}
-                    className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap cursor-pointer ${
+                    className={`relative flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-colors duration-200 shrink-0 whitespace-nowrap cursor-pointer ${
                       active
                         ? "text-[var(--p-obsidian-on)]"
                         : "text-muted-foreground hover:text-foreground"
@@ -229,8 +229,12 @@ const Projects = () => {
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
                       />
                     )}
-                    <span className="relative z-10 flex items-center gap-1.5">
-                      {f === "All" ? <Sparkles size={12} /> : <FolderKanban size={12} />}
+                    <span className="relative z-10 flex items-center gap-1 sm:gap-1.5">
+                      {f === "All" ? (
+                        <Sparkles size={11.5} />
+                      ) : (
+                        <FolderKanban size={11.5} className="hidden sm:inline" />
+                      )}
                       <span>{t(f)}</span>
                     </span>
                   </button>
@@ -238,12 +242,13 @@ const Projects = () => {
               })}
             </div>
 
-            <div className="text-[11.5px] text-muted-foreground font-semibold flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-secondary border border-border shrink-0">
+            <div className="text-[10.5px] sm:text-[11.5px] text-muted-foreground font-semibold flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-secondary border border-border shrink-0">
               <span
-                className="w-2 h-2 rounded-full shrink-0"
+                className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0"
                 style={{ backgroundColor: "var(--p-accent)" }}
               />
-              <span>
+              <span className="sm:hidden font-bold text-foreground">{filtered.length}</span>
+              <span className="hidden sm:inline">
                 Showing {filtered.length} {t("projects") || "projects"}
               </span>
             </div>
@@ -301,7 +306,7 @@ const Projects = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
+              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5"
             >
               {filtered.map((project, i) => (
                 <ProjectCard
@@ -316,7 +321,7 @@ const Projects = () => {
         )}
       </div>
 
-      {/* Executive Studio Case Study Modal */}
+      {/* Executive Studio Case Study Modal (Native Bottom-Sheet on Mobile) */}
       {createPortal(
         <AnimatePresence>
           {selectedProject && (
@@ -325,14 +330,14 @@ const Projects = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedProject(null)}
-              className="fixed inset-0 z-[140] bg-black/50 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex items-start justify-center"
+              className="fixed inset-0 z-[140] bg-black/55 backdrop-blur-sm overflow-y-auto p-0 sm:p-6 flex items-end sm:items-start justify-center"
             >
               <motion.div
-                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                initial={{ opacity: 0, y: 24, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 14, scale: 0.98 }}
+                exit={{ opacity: 0, y: 20, scale: 0.98 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-4xl my-4 sm:my-10 studio-bento-card p-5 sm:p-8 text-left space-y-6"
+                className="w-full max-w-4xl my-0 sm:my-10 studio-bento-card rounded-b-none sm:rounded-[26px] max-h-[90dvh] sm:max-h-none overflow-y-auto studio-bento-scroll p-4 sm:p-8 text-left space-y-4 sm:space-y-6"
               >
                 <div className="flex items-start justify-between gap-4 pb-4 border-b border-border">
                   <div className="space-y-2 min-w-0">
@@ -514,10 +519,10 @@ export const ProjectCard = ({
     <AnimatedSection delay={index * 0.04} className="h-full">
       <div
         onClick={onClick}
-        className="group studio-bento-card studio-bento-card-hover p-3.5 flex flex-col h-full cursor-pointer"
+        className="group studio-bento-card studio-bento-card-hover p-3 sm:p-3.5 flex flex-col h-full cursor-pointer"
       >
         {/* Rounded Cover Frame */}
-        <div className="relative h-40 sm:h-44 rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
+        <div className="relative h-36 sm:h-44 rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
           {project.image ? (
             <img
               src={project.image}
@@ -526,27 +531,27 @@ export const ProjectCard = ({
               loading="lazy"
             />
           ) : (
-            <FolderKanban size={38} className="text-muted-foreground/35" />
+            <FolderKanban size={34} className="text-muted-foreground/35" />
           )}
 
           {project.featured && (
-            <div className="absolute top-2.5 right-2.5 z-20">
+            <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20">
               <span
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow-xs"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold shadow-xs"
                 style={{
                   background: "var(--p-accent-gradient)",
                   color: "var(--p-accent-on)",
                 }}
               >
-                <Star size={10} fill="currentColor" strokeWidth={0} />
+                <Star size={9} fill="currentColor" strokeWidth={0} />
                 <span>Featured</span>
               </span>
             </div>
           )}
 
           {project.category.length > 0 && (
-            <div className="absolute bottom-2.5 left-2.5 z-20">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-card/90 text-foreground backdrop-blur-md border border-border">
+            <div className="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 z-20">
+              <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-semibold bg-card/90 text-foreground backdrop-blur-md border border-border">
                 {t(project.category[0])}
               </span>
             </div>
@@ -554,35 +559,35 @@ export const ProjectCard = ({
         </div>
 
         {/* Content */}
-        <div className="pt-3.5 px-1 pb-0.5 flex flex-col flex-grow text-left">
-          <div className="flex items-start justify-between gap-2 mb-1.5">
-            <h3 className="font-heading font-extrabold text-[15px] sm:text-base text-foreground line-clamp-1 m-0">
+        <div className="pt-3 sm:pt-3.5 px-0.5 sm:px-1 pb-0.5 flex flex-col flex-grow text-left">
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <h3 className="font-heading font-extrabold text-sm sm:text-base text-foreground line-clamp-1 m-0">
               {project.title}
             </h3>
             <ArrowUpRight
-              size={15}
+              size={14}
               className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-0.5"
             />
           </div>
 
-          <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed mb-3.5">
+          <p className="text-[11.5px] sm:text-xs text-muted-foreground line-clamp-2 sm:line-clamp-3 leading-relaxed mb-2.5 sm:mb-3.5">
             {project.description}
           </p>
 
           <div className="flex-1" />
 
           {/* Tech Stack Tags */}
-          <div className="flex flex-wrap gap-1.5 pt-3 border-t border-border">
+          <div className="flex flex-wrap gap-1 sm:gap-1.5 pt-2.5 sm:pt-3 border-t border-border">
             {project.tech.slice(0, 3).map((tech) => (
               <span
                 key={tech}
-                className="px-2.5 py-0.5 bg-secondary text-foreground border border-border text-[10.5px] font-semibold rounded-full"
+                className="px-2 sm:px-2.5 py-0.5 bg-secondary text-foreground border border-border text-[10px] sm:text-[10.5px] font-semibold rounded-full"
               >
                 {tech}
               </span>
             ))}
             {project.tech.length > 3 && (
-              <span className="px-2.5 py-0.5 bg-secondary text-muted-foreground border border-border text-[10.5px] font-semibold rounded-full">
+              <span className="px-2 sm:px-2.5 py-0.5 bg-secondary text-muted-foreground border border-border text-[10px] sm:text-[10.5px] font-semibold rounded-full">
                 +{project.tech.length - 3}
               </span>
             )}

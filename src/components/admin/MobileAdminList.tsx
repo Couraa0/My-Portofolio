@@ -53,19 +53,19 @@ function ReorderCardItem<T extends ReorderableBase>({
           style={{ touchAction: "none" }}
           aria-label="Geser untuk mengubah urutan"
           title="Tahan & geser atas/bawah untuk atur urutan"
-          className="absolute top-3 right-3 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-[#f4f5f7] hover:bg-[#18181b] border border-[#ebecef] hover:border-[#18181b] text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing transition-colors"
+          className="absolute top-2.5 right-2.5 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-[#f4f5f7] hover:bg-[#18181b] border border-[#ebecef] hover:border-[#18181b] text-zinc-600 hover:text-white cursor-grab active:cursor-grabbing transition-colors"
         >
-          <GripVertical size={16} />
+          <GripVertical size={14} />
         </button>
       )}
 
       <div>{children}</div>
 
       {(canReorder || actions) && (
-        <div className="mt-3 pt-2.5 border-t border-zinc-100 flex items-center justify-between gap-2 flex-wrap">
+        <div className="mt-2.5 pt-2 border-t border-zinc-100 flex items-center justify-between gap-2 flex-wrap">
           {canReorder ? (
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-full bg-[#18181b] text-white font-mono text-[11px] font-bold">
+            <div className="flex items-center gap-1">
+              <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-[#18181b] text-white font-mono text-[10.5px] font-bold">
                 #{index + 1}
               </span>
               {total > 1 && (
@@ -74,21 +74,21 @@ function ReorderCardItem<T extends ReorderableBase>({
                     type="button"
                     disabled={index === 0 || savingOrder}
                     onClick={() => onMoveStep(index, -1)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#ebecef] bg-[#f4f5f7] hover:bg-[#18181b] hover:border-[#18181b] text-zinc-700 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-[#ebecef] bg-[#f4f5f7] hover:bg-[#18181b] hover:border-[#18181b] text-zinc-700 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors"
                     aria-label="Naikkan urutan"
                     title="Naikkan urutan"
                   >
-                    <ArrowUp size={14} />
+                    <ArrowUp size={13} />
                   </button>
                   <button
                     type="button"
                     disabled={index === total - 1 || savingOrder}
                     onClick={() => onMoveStep(index, 1)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#ebecef] bg-[#f4f5f7] hover:bg-[#18181b] hover:border-[#18181b] text-zinc-700 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-[#ebecef] bg-[#f4f5f7] hover:bg-[#18181b] hover:border-[#18181b] text-zinc-700 hover:text-white disabled:opacity-35 disabled:pointer-events-none transition-colors"
                     aria-label="Turunkan urutan"
                     title="Turunkan urutan"
                   >
-                    <ArrowDown size={14} />
+                    <ArrowDown size={13} />
                   </button>
                 </>
               )}
@@ -98,7 +98,7 @@ function ReorderCardItem<T extends ReorderableBase>({
           )}
 
           {actions && (
-            <div className="flex items-center gap-1.5 ml-auto flex-wrap">
+            <div className="flex items-center gap-1 sm:gap-1.5 ml-auto flex-wrap">
               {actions}
             </div>
           )}
@@ -161,16 +161,16 @@ export function MobileReorderList<T extends ReorderableBase>({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2 px-1 text-[10.5px] text-slate-500">
         <span>
           {canReorder
-            ? "Geser ikon ⋮⋮ di pojok kanan atau pakai ↑/↓ untuk atur urutan."
-            : "Kosongkan pencarian untuk mengatur urutan."}
+            ? "Geser ⋮⋮ atau ↑/↓ untuk atur urutan."
+            : "Kosongkan pencarian untuk atur urutan."}
         </span>
         {savingOrder && (
           <span className="inline-flex items-center gap-1 text-blue-600 font-semibold shrink-0">
-            <Loader2 size={12} className="spin" /> Menyimpan...
+            <Loader2 size={11} className="spin" /> Menyimpan...
           </span>
         )}
       </div>
@@ -180,7 +180,7 @@ export function MobileReorderList<T extends ReorderableBase>({
           axis="y"
           values={items}
           onReorder={handleReorder}
-          className="space-y-3 list-none p-0 m-0"
+          className="space-y-2.5 list-none p-0 m-0"
         >
           {items.map((item, idx) => (
             <ReorderCardItem
@@ -201,12 +201,12 @@ export function MobileReorderList<T extends ReorderableBase>({
           ))}
         </Reorder.Group>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {items.map((item, idx) => (
             <div key={item.id ?? `filtered-${idx}`} className="admin-mobile-card">
               {renderCard(item, idx)}
               {renderActions && (
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-1.5 flex-wrap">
+                <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-end gap-1 sm:gap-1.5 flex-wrap">
                   {renderActions(item, idx)}
                 </div>
               )}

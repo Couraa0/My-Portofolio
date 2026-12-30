@@ -172,16 +172,16 @@ export default function GuestbookPopup() {
   return (
     <div className="w-full h-full studio-bento-card overflow-hidden flex flex-col relative">
       {/* Studio Header */}
-      <div className="px-4 sm:px-5 py-3.5 border-b border-border bg-card flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 rounded-[11px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
-            <MessageSquare size={14} />
+      <div className="px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-border bg-card flex items-center justify-between gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] sm:rounded-[11px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
+            <MessageSquare size={13} />
           </span>
           <div className="min-w-0">
             <h3 className="font-heading text-xs sm:text-[14px] font-extrabold text-foreground leading-tight m-0 truncate">
               {t("Public Guestbook")}
             </h3>
-            <p className="text-[11px] text-muted-foreground truncate m-0">
+            <p className="text-[10.5px] sm:text-[11px] text-muted-foreground truncate m-0">
               {t("Guestbook Subtitle")}
             </p>
           </div>
@@ -190,14 +190,14 @@ export default function GuestbookPopup() {
         {initialLoading ? (
           <Skeleton className="h-5 w-16 rounded-full shrink-0" />
         ) : (
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold studio-badge-accent shrink-0">
+          <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-semibold studio-badge-accent shrink-0">
             {messages.length} Notes
           </span>
         )}
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 min-h-0 overflow-y-auto studio-bento-scroll p-3.5 sm:p-4 space-y-2.5 bg-secondary/55">
+      <div className="flex-1 min-h-0 overflow-y-auto studio-bento-scroll p-2.5 sm:p-4 space-y-2 sm:space-y-2.5 bg-secondary/55">
         {initialLoading ? (
           <GuestbookMessagesSkeleton count={3} />
         ) : messages.length === 0 ? (
@@ -290,9 +290,9 @@ export default function GuestbookPopup() {
       </div>
 
       {/* Composer Footer */}
-      <div className="p-3.5 border-t border-border bg-card shrink-0 relative z-10">
-        <form onSubmit={handleSubmit} className="space-y-2">
-          <div className="flex gap-2.5 items-center">
+      <div className="p-2.5 sm:p-3.5 border-t border-border bg-card shrink-0 relative z-10">
+        <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2">
+          <div className="flex gap-2 items-center">
             {/* Avatar Trigger */}
             <div className="relative shrink-0">
               <button
@@ -301,12 +301,12 @@ export default function GuestbookPopup() {
                 className="relative p-0.5 rounded-full border border-border bg-secondary transition-transform hover:scale-105 cursor-pointer"
                 title="Pilih Avatar"
               >
-                <GenzAvatar avatarId={selectedAvatar} size={36} className="rounded-full" />
+                <GenzAvatar avatarId={selectedAvatar} size={32} className="rounded-full" />
                 <span
                   className="absolute -bottom-0.5 -right-0.5 text-white p-0.5 rounded-full border border-card"
                   style={{ backgroundColor: "var(--p-accent)" }}
                 >
-                  <Plus size={10} className="stroke-[3]" />
+                  <Plus size={9} className="stroke-[3]" />
                 </span>
               </button>
 
@@ -372,7 +372,7 @@ export default function GuestbookPopup() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("Your Name")}
-              className="flex-1 h-10 bg-secondary border border-border rounded-full px-4 text-xs font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
+              className="flex-1 min-w-0 h-9 sm:h-10 bg-secondary border border-border rounded-full px-3.5 sm:px-4 text-xs font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
               required
               maxLength={30}
             />
@@ -380,9 +380,9 @@ export default function GuestbookPopup() {
             <button
               type="submit"
               disabled={loading || !name.trim() || !text.trim()}
-              className="studio-btn-obsidian h-10 px-4 text-xs disabled:opacity-50 cursor-pointer shrink-0"
+              className="studio-btn-obsidian h-9 sm:h-10 px-3 sm:px-4 text-xs disabled:opacity-50 cursor-pointer shrink-0"
             >
-              {loading ? <Loader2 size={14} className="animate-spin" /> : <Send size={13} />}
+              {loading ? <Loader2 size={13} className="animate-spin" /> : <Send size={12.5} />}
               <span className="hidden sm:inline">Send</span>
             </button>
           </div>
@@ -391,7 +391,7 @@ export default function GuestbookPopup() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={t("Leave a message placeholder")}
-            className="w-full bg-secondary border border-border rounded-xl py-2 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground resize-none h-14 transition-colors"
+            className="w-full bg-secondary border border-border rounded-xl py-2 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground resize-none h-12 sm:h-14 transition-colors"
             required
             maxLength={200}
           />

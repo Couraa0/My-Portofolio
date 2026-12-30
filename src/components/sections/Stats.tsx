@@ -84,7 +84,7 @@ const Counter = ({
   return (
     <span
       ref={ref}
-      className={`font-heading text-2xl sm:text-[26px] font-extrabold tracking-tight leading-none ${
+      className={`font-heading text-xl sm:text-[26px] font-extrabold tracking-tight leading-none ${
         isHighlight ? "text-current" : "text-foreground"
       }`}
     >
@@ -124,9 +124,9 @@ const Stats = () => {
   });
 
   return (
-    <section className="py-6 sm:py-10 relative overflow-hidden bg-background">
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 max-w-6xl mx-auto items-stretch">
+    <section className="py-4 sm:py-10 relative overflow-hidden bg-background">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 max-w-6xl mx-auto items-stretch">
           {dynamicStats.map((s, i) => {
             const Icon = s.icon;
             const strokeColor = s.isHighlight ? "currentColor" : "var(--p-accent)";
@@ -138,28 +138,28 @@ const Stats = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06, duration: 0.4 }}
-                className={`relative text-left p-4 sm:p-5 flex flex-col justify-between gap-3 h-full ${
+                className={`relative text-left p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-3 h-full ${
                   s.isHighlight
                     ? "studio-accent-card"
                     : "studio-bento-card studio-bento-card-hover"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <span
-                    className={`text-[11.5px] sm:text-xs font-semibold leading-snug ${
+                    className={`text-[10.5px] sm:text-xs font-semibold leading-snug line-clamp-1 ${
                       s.isHighlight ? "opacity-90" : "text-muted-foreground"
                     }`}
                   >
                     {t(s.label)}
                   </span>
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                    className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 ${
                       s.isHighlight
                         ? "bg-white/20 text-current"
                         : "bg-secondary border border-border text-foreground"
                     }`}
                   >
-                    <Icon size={15} />
+                    <Icon size={13} />
                   </div>
                 </div>
 
@@ -170,21 +170,21 @@ const Stats = () => {
                     decimals={s.decimals}
                     isHighlight={s.isHighlight}
                   />
-                  <div className="mt-1.5 flex items-center gap-1.5">
+                  <div className="mt-1 sm:mt-1.5 flex items-center gap-1.5">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-semibold max-w-full ${
                         s.isHighlight
                           ? "bg-white/20 text-current"
                           : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
                       }`}
                     >
-                      <TrendingUp size={10} />
+                      <TrendingUp size={9.5} className="shrink-0" />
                       <span className="truncate">{s.badge}</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="h-8 w-full opacity-80">
+                <div className="h-6 sm:h-8 w-full opacity-80">
                   <svg className="w-full h-full" viewBox="-2 -3 124 38" preserveAspectRatio="none">
                     <motion.path
                       d={s.sparkline}

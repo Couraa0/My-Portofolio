@@ -2956,40 +2956,40 @@ select,
 
 @media (max-width: 640px) {
   .admin-topbar {
-    height: 60px !important;
-    padding: 0 0.75rem !important;
-    gap: 0.4rem !important;
+    height: 54px !important;
+    padding: 0 0.65rem !important;
+    gap: 0.35rem !important;
   }
 
   .admin-main {
-    padding-top: 60px !important;
+    padding-top: 54px !important;
   }
 
   .admin-content {
-    padding: 0.3rem 0.78rem calc(2rem + env(safe-area-inset-bottom)) !important;
+    padding: 0.25rem 0.7rem calc(1.75rem + env(safe-area-inset-bottom)) !important;
   }
 
   .topbar-menu-btn {
-    width: 36px !important;
-    height: 36px !important;
+    width: 33px !important;
+    height: 33px !important;
   }
 
   .topbar-brand-cluster {
-    gap: 0.45rem !important;
+    gap: 0.38rem !important;
   }
 
   .topbar-brand-link {
-    padding: 0.25rem 0.65rem 0.25rem 0.28rem !important;
-    gap: 0.45rem !important;
+    padding: 0.22rem 0.58rem 0.22rem 0.24rem !important;
+    gap: 0.4rem !important;
   }
 
   .topbar-brand-badge {
-    width: 29px !important;
-    height: 29px !important;
+    width: 27px !important;
+    height: 27px !important;
   }
 
   .topbar-brand-name {
-    font-size: 0.9rem !important;
+    font-size: 0.85rem !important;
   }
 
   .topbar-brand-tag,
@@ -2998,81 +2998,81 @@ select,
   }
 
   .topbar-right {
-    gap: 0.38rem !important;
+    gap: 0.32rem !important;
   }
 
   .topbar-utility-pill {
-    padding: 0.2rem !important;
-    gap: 0.12rem !important;
+    padding: 0.16rem !important;
+    gap: 0.1rem !important;
   }
 
   .topbar-icon-btn {
-    width: 32px !important;
-    height: 32px !important;
+    width: 30px !important;
+    height: 30px !important;
   }
 
   .topbar-profile-pill {
-    padding: 0.18rem !important;
+    padding: 0.15rem !important;
   }
 
   .topbar-profile-avatar {
-    width: 32px !important;
-    height: 32px !important;
+    width: 30px !important;
+    height: 30px !important;
   }
 
   .mobile-hub-bar {
-    margin-bottom: 0.75rem !important;
-    padding: 0.25rem !important;
+    margin-bottom: 0.6rem !important;
+    padding: 0.2rem !important;
   }
 
   .mobile-hub-pill {
-    height: 32px !important;
-    padding: 0 0.78rem !important;
-    font-size: 0.74rem !important;
+    height: 29px !important;
+    padding: 0 0.68rem !important;
+    font-size: 0.71rem !important;
   }
 
   .adm-editorial-title {
-    font-size: 1.32rem !important;
+    font-size: 1.18rem !important;
   }
 
   .adm-editorial-subtitle {
-    font-size: 0.77rem !important;
-    line-height: 1.4 !important;
+    font-size: 0.73rem !important;
+    line-height: 1.38 !important;
   }
 
   .dashboard-page,
   .admin-section,
   .analytics-container {
-    gap: 0.9rem !important;
+    gap: 0.75rem !important;
   }
 
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.6rem !important;
-  }
-
-  .stat-card {
-    padding: 0.92rem !important;
-    border-radius: 19px !important;
     gap: 0.5rem !important;
   }
 
+  .stat-card {
+    padding: 0.78rem !important;
+    border-radius: 17px !important;
+    gap: 0.42rem !important;
+  }
+
   .stat-icon-wrap {
-    width: 31px !important;
-    height: 31px !important;
+    width: 28px !important;
+    height: 28px !important;
   }
 
   .stat-label {
-    font-size: 0.73rem !important;
+    font-size: 0.69rem !important;
   }
 
   .stat-value {
-    font-size: 1.42rem !important;
+    font-size: 1.25rem !important;
   }
 
   .stat-pill {
-    font-size: 0.62rem !important;
-    padding: 0.16rem 0.48rem !important;
+    font-size: 0.6rem !important;
+    padding: 0.14rem 0.44rem !important;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3084,15 +3084,20 @@ select,
   .analytics-card,
   .cv-card,
   .page-hero {
-    padding: 0.95rem !important;
-    border-radius: 20px !important;
+    padding: 0.82rem !important;
+    border-radius: 18px !important;
+  }
+
+  .admin-mobile-card {
+    padding: 0.78rem 0.85rem !important;
+    border-radius: 18px !important;
   }
 
   .analytics-card-title {
-    font-size: 0.9rem !important;
+    font-size: 0.86rem !important;
     flex-wrap: wrap !important;
-    gap: 0.45rem !important;
-    margin-bottom: 0.85rem !important;
+    gap: 0.4rem !important;
+    margin-bottom: 0.7rem !important;
   }
 
   .analytics-config-row {
@@ -3107,9 +3112,9 @@ select,
   .btn-danger,
   .btn-admin-danger,
   .btn-accent {
-    height: 38px !important;
-    padding: 0 0.92rem !important;
-    font-size: 0.77rem !important;
+    height: 34px !important;
+    padding: 0 0.78rem !important;
+    font-size: 0.73rem !important;
   }
 
   .admin-filter-tabs {
@@ -3118,28 +3123,28 @@ select,
 
   .admin-filter-tab {
     flex: 0 0 auto !important;
-    height: 32px !important;
-    padding: 0 0.75rem !important;
-    font-size: 0.74rem !important;
+    height: 29px !important;
+    padding: 0 0.66rem !important;
+    font-size: 0.71rem !important;
   }
 
   .table-wrap {
-    border-radius: 20px !important;
-    padding: 0.5rem !important;
+    border-radius: 18px !important;
+    padding: 0.45rem !important;
   }
 
   .admin-scroll-top-btn {
-    right: 14px !important;
-    bottom: calc(16px + env(safe-area-inset-bottom)) !important;
-    height: 38px !important;
-    padding: 0 0.85rem !important;
+    right: 12px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    height: 34px !important;
+    padding: 0 0.75rem !important;
   }
 
   /* Native Bottom-Sheet Modals */
   .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
   .modal-overlay.is-command-palette {
     align-items: flex-start !important;
-    padding: 3.75rem 0.75rem 0.75rem !important;
+    padding: 3.5rem 0.65rem 0.65rem !important;
   }
   .modal,
   .modal-content {
@@ -3147,25 +3152,25 @@ select,
     max-width: 100% !important;
     max-height: 92dvh !important;
     margin: 0 !important;
-    border-radius: 26px 26px 0 0 !important;
+    border-radius: 22px 22px 0 0 !important;
   }
-  .modal-header { padding: 0.95rem 1.1rem !important; }
-  .modal-body { padding: 0.95rem 1.1rem !important; }
+  .modal-header { padding: 0.85rem 1rem !important; }
+  .modal-body { padding: 0.85rem 1rem !important; }
   .modal-footer {
-    padding: 0.9rem 1.1rem calc(0.9rem + env(safe-area-inset-bottom)) !important;
-    gap: 0.55rem !important;
+    padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom)) !important;
+    gap: 0.5rem !important;
   }
-  .modal-footer > button { flex: 1 1 0 !important; min-height: 42px !important; }
+  .modal-footer > button { flex: 1 1 0 !important; min-height: 38px !important; }
 
   .confirm-modal {
     width: 92vw !important;
     max-width: 92vw !important;
-    padding: 1.45rem 1.1rem !important;
+    padding: 1.25rem 1rem !important;
     margin: auto !important;
-    border-radius: 24px !important;
+    border-radius: 20px !important;
   }
   .confirm-actions { width: 100% !important; }
-  .confirm-actions > button { flex: 1 1 0 !important; min-height: 42px !important; }
+  .confirm-actions > button { flex: 1 1 0 !important; min-height: 38px !important; }
 
   .tech-input-wrap { flex-wrap: wrap !important; }
   .tech-input-wrap .form-input { flex: 1 1 170px !important; min-width: 0 !important; }
@@ -3175,6 +3180,6 @@ select,
   select {
     font-size: 16px !important;
   }
-  .admin-search-input { font-size: 0.82rem !important; height: 38px !important; }
-  .admin-dropdown-trigger { font-size: 0.76rem !important; height: 38px !important; }
+  .admin-search-input { font-size: 0.8rem !important; height: 35px !important; }
+  .admin-dropdown-trigger { font-size: 0.74rem !important; height: 35px !important; }
 }

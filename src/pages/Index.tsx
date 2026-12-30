@@ -129,34 +129,34 @@ const Index = () => {
       </Helmet>
 
       {/* ═══════════════ EXECUTIVE STUDIO BENTO HERO ═══════════════ */}
-      <section className="relative studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-8 sm:pb-12 bg-background overflow-hidden">
-        <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10 w-full">
-          {/* Editorial Studio Top Status Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-semibold bg-card border border-border shadow-2xs text-foreground">
-                <span className="relative flex h-2 w-2 shrink-0">
+      <section className="relative studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-5 sm:pb-12 bg-background overflow-hidden">
+        <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10 w-full">
+          {/* Editorial Studio Top Status Strip (Single Horizontal Row on Mobile) */}
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2.5 mb-3 sm:mb-4 flex-nowrap">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-1 text-[10.5px] sm:text-[11.5px] font-semibold bg-card border border-border shadow-2xs text-foreground truncate">
+                <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-emerald-500" />
                 </span>
-                <span>{t("Available for Work")}</span>
+                <span className="truncate">{t("Available for Work")}</span>
               </span>
 
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-medium bg-card border border-border text-muted-foreground">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-medium bg-card border border-border text-muted-foreground shrink-0">
                 <MapPin size={12} style={{ color: "var(--p-accent)" }} />
                 <span>Bekasi, Indonesia</span>
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <a
                 href="https://github.com/Couraa0"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-[11.5px] font-semibold bg-card hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full w-7 h-7 sm:w-auto sm:h-auto sm:px-3 sm:py-1 text-[11.5px] font-semibold bg-card hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border transition-colors"
               >
-                <Github size={13} />
+                <Github size={12.5} />
                 <span className="hidden sm:inline">GitHub</span>
               </a>
               <a
@@ -164,42 +164,42 @@ const Index = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-[11.5px] font-semibold bg-card hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full w-7 h-7 sm:w-auto sm:h-auto sm:px-3 sm:py-1 text-[11.5px] font-semibold bg-card hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border transition-colors"
               >
-                <Linkedin size={13} />
+                <Linkedin size={12.5} />
                 <span className="hidden sm:inline">LinkedIn</span>
               </a>
               <Link
                 to="/bio"
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold studio-badge-accent transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-[10.5px] sm:text-[11.5px] font-semibold studio-badge-accent transition-transform hover:-translate-y-0.5 whitespace-nowrap"
               >
-                <Link2 size={12} />
-                <span>Link Hub</span>
+                <Link2 size={11.5} />
+                <span>Bio</span>
               </Link>
             </div>
           </div>
 
           {/* Main 12-Column Finexy × Monetra Hero Bento Grid (Symmetrical Desktop Height) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
             {/* LEFT BENTO CARD: Editorial Identity, CTAs & Nested Snapshot Tiles */}
             <motion.div
               variants={container}
               initial="hidden"
               animate="show"
-              className="lg:col-span-6 h-full studio-bento-card p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5 text-left relative overflow-hidden"
+              className="lg:col-span-6 h-full studio-bento-card p-4 sm:p-6 lg:p-7 flex flex-col justify-between gap-3.5 sm:gap-5 text-left relative overflow-hidden"
             >
-              <div className="space-y-3.5 sm:space-y-4">
+              <div className="space-y-2.5 sm:space-y-4">
                 {/* Top Eyebrow + Typing Role Pill + Floating Coura Mascot */}
                 <motion.div
                   variants={fadeUp}
-                  className="flex items-center justify-between gap-3"
+                  className="flex items-center justify-between gap-2.5"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold bg-secondary border border-border text-foreground">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold bg-secondary border border-border text-foreground">
                     <span
-                      className="w-2 h-2 rounded-full shrink-0"
+                      className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0"
                       style={{ backgroundColor: "var(--p-accent)" }}
                     />
-                    <span className="min-w-[140px] text-left text-[11.5px] font-semibold">
+                    <span className="min-w-[132px] sm:min-w-[140px] text-left text-[10.5px] sm:text-[11.5px] font-semibold">
                       <TypingRoles roles={typingRoles} />
                     </span>
                   </div>
@@ -207,7 +207,7 @@ const Index = () => {
                   <motion.img
                     src="/Coura - Halo.webp"
                     alt="Coura mascot waving hello"
-                    className="w-10 sm:w-12 h-auto drop-shadow-sm select-none shrink-0"
+                    className="w-9 sm:w-12 h-auto drop-shadow-sm select-none shrink-0"
                     loading="lazy"
                     animate={{ y: [0, -3, 0], rotate: [0, 3, 0] }}
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
@@ -217,8 +217,8 @@ const Index = () => {
 
                 {/* Main Editorial Headline (Balanced Executive Scale) */}
                 <motion.div variants={fadeUp}>
-                  <h1 className="font-heading text-[1.45rem] sm:text-[1.85rem] xl:text-[2.05rem] font-extrabold leading-[1.18] tracking-[-0.03em] text-foreground m-0">
-                    <span className="text-muted-foreground font-semibold block text-sm sm:text-[15px] tracking-normal mb-1">
+                  <h1 className="font-heading text-[1.28rem] sm:text-[1.85rem] xl:text-[2.05rem] font-extrabold leading-[1.18] tracking-[-0.03em] text-foreground m-0">
+                    <span className="text-muted-foreground font-semibold block text-xs sm:text-[15px] tracking-normal mb-0.5 sm:mb-1">
                       {t("Hii👋🏻,")}
                     </span>
                     <span>I&apos;m Muhammad </span>
@@ -230,7 +230,7 @@ const Index = () => {
                 {/* Bio Paragraph */}
                 <motion.p
                   variants={fadeUp}
-                  className="text-xs sm:text-[13.5px] text-muted-foreground leading-relaxed m-0"
+                  className="text-[11.5px] sm:text-[13.5px] text-muted-foreground leading-relaxed m-0"
                 >
                   {t("Hero Description")}
                 </motion.p>
@@ -238,87 +238,87 @@ const Index = () => {
                 {/* Finexy Capsule CTA Row */}
                 <motion.div
                   variants={fadeUp}
-                  className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 pt-0.5"
+                  className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 pt-0.5"
                 >
                   <Link
                     to="/projects"
-                    className="group studio-btn-obsidian px-4 sm:px-5 py-2.5 text-xs"
+                    className="group studio-btn-obsidian px-4 sm:px-5 py-2 sm:py-2.5 text-[11.5px] sm:text-xs"
                   >
                     <span>{t("View My Projects")}</span>
                     <ArrowRight
-                      size={14}
+                      size={13}
                       className="group-hover:translate-x-0.5 transition-transform"
                     />
                   </Link>
 
-                  <div className="grid grid-cols-2 sm:flex items-center gap-2">
+                  <div className="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2">
                     <a
                       href={cvLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="studio-btn-accent px-3.5 sm:px-4 py-2.5 text-xs"
+                      className="studio-btn-accent px-3 sm:px-4 py-2 sm:py-2.5 text-[11.5px] sm:text-xs"
                     >
-                      <Download size={13} />
+                      <Download size={12.5} />
                       <span>{t("Resume")}</span>
                     </a>
 
                     <Link
                       to="/contact"
-                      className="studio-btn-secondary px-3.5 sm:px-4 py-2.5 text-xs"
+                      className="studio-btn-secondary px-3 sm:px-4 py-2 sm:py-2.5 text-[11.5px] sm:text-xs"
                     >
                       <span>{t("Contact Me")}</span>
-                      <ArrowUpRight size={13} />
+                      <ArrowUpRight size={12.5} />
                     </Link>
                   </div>
                 </motion.div>
               </div>
 
               {/* Nested Finexy "Wallets"-Style 3-Tile Snapshot Strip */}
-              <motion.div variants={fadeUp} className="pt-3.5 border-t border-border space-y-2.5">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Sparkles size={12} style={{ color: "var(--p-accent)" }} />
+              <motion.div variants={fadeUp} className="pt-3 sm:pt-3.5 border-t border-border space-y-2">
+                <div className="flex items-center justify-between text-[10.5px] sm:text-[11px] font-semibold text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Sparkles size={11} style={{ color: "var(--p-accent)" }} />
                     <span>{isID ? "Ringkasan Profil" : "Profile Snapshot"}</span>
                   </span>
                   <Link
                     to="/about"
-                    className="inline-flex items-center gap-1 text-foreground hover:underline"
+                    className="inline-flex items-center gap-0.5 text-foreground hover:underline"
                   >
                     <span>{isID ? "Detail Profil" : "Full Bio"}</span>
-                    <ArrowUpRight size={12} />
+                    <ArrowUpRight size={11} />
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   {heroSnapshots.map((item) => (
                     <div
                       key={item.label}
-                      className={`rounded-[18px] p-2.5 sm:p-3 flex flex-col justify-between gap-1 transition-transform hover:-translate-y-0.5 min-w-0 ${
+                      className={`rounded-[14px] sm:rounded-[18px] p-2 sm:p-3 flex flex-col justify-between gap-0.5 sm:gap-1 transition-transform hover:-translate-y-0.5 min-w-0 ${
                         item.isHighlight
                           ? "studio-accent-card"
                           : "studio-subcard"
                       }`}
                     >
                       <span
-                        className={`text-[10px] font-semibold truncate ${
+                        className={`text-[9.5px] sm:text-[10px] font-semibold truncate ${
                           item.isHighlight ? "opacity-90" : "text-muted-foreground"
                         }`}
                       >
                         {item.label}
                       </span>
-                      <span className="font-heading text-base sm:text-xl font-extrabold leading-tight tracking-tight">
+                      <span className="font-heading text-[15px] sm:text-xl font-extrabold leading-tight tracking-tight">
                         {item.value}
                       </span>
-                      <div className="space-y-0.5 min-w-0">
+                      <div className="space-y-0 min-w-0">
                         <p
-                          className={`text-[10px] truncate m-0 font-medium ${
+                          className={`text-[9px] sm:text-[10px] truncate m-0 font-medium ${
                             item.isHighlight ? "opacity-85" : "text-muted-foreground"
                           }`}
                         >
                           {item.meta}
                         </p>
                         <span
-                          className={`inline-block text-[9.5px] font-bold truncate max-w-full ${
+                          className={`inline-block text-[8.5px] sm:text-[9.5px] font-bold truncate max-w-full ${
                             item.isHighlight
                               ? "opacity-95"
                               : "text-emerald-600 dark:text-emerald-400"

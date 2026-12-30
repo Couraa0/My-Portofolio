@@ -221,51 +221,51 @@ export const HeroBanner = () => {
 
   return (
     <div
-      className="w-full h-full studio-bento-card p-4 sm:p-6 flex flex-col justify-between gap-3.5 group/heroBanner"
+      className="w-full h-full studio-bento-card p-3.5 sm:p-6 flex flex-col justify-between gap-2.5 sm:gap-3.5 group/heroBanner"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Finexy-Style Bento Card Header */}
-      <div className="flex items-center justify-between gap-2.5 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
-            <Layers size={14} />
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <span className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground shrink-0">
+            <Layers size={13} />
           </span>
           <div className="min-w-0 text-left">
             <h2 className="font-heading text-xs sm:text-[15px] font-extrabold text-foreground leading-tight truncate m-0">
               {isID ? "Sorotan Karya & Prestasi" : "Featured Works & Honors"}
             </h2>
-            <p className="text-[11px] text-muted-foreground truncate m-0">
+            <p className="text-[10.5px] sm:text-[11px] text-muted-foreground truncate m-0">
               {isID ? "Proyek unggulan & pencapaian terverifikasi" : "Curated flagship projects & awards"}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-mono font-bold bg-secondary border border-border text-muted-foreground">
+          <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-mono font-bold bg-secondary border border-border text-muted-foreground">
             {String(activeIndex + 1).padStart(2, "0")}/{String(slides.length).padStart(2, "0")}
           </span>
           <button
             type="button"
             onClick={() => emblaApi?.scrollPrev()}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
+            className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Previous slide"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={13} />
           </button>
           <button
             type="button"
             onClick={() => emblaApi?.scrollNext()}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
+            className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Next slide"
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={13} />
           </button>
         </div>
       </div>
 
       {/* Embla Viewport — Flex-stretches cleanly to keep Left & Right Hero Cards 100% symmetrical */}
-      <div ref={emblaRef} className="overflow-hidden rounded-[20px] flex-1 flex flex-col min-h-0">
+      <div ref={emblaRef} className="overflow-hidden rounded-[16px] sm:rounded-[20px] flex-1 flex flex-col min-h-0">
         <div className="flex flex-1 h-full">
           {slides.map((slide, i) => {
             const isProject = slide.type === "project";
@@ -276,9 +276,9 @@ export const HeroBanner = () => {
               (activeIndex === slides.length - 1 && i === 0);
 
             return (
-              <div key={slide.id} className="flex-[0_0_100%] min-w-0 flex flex-col gap-3 h-full">
+              <div key={slide.id} className="flex-[0_0_100%] min-w-0 flex flex-col gap-2 sm:gap-3 h-full">
                 {/* Clean Rounded Image Frame */}
-                <div className="relative flex-1 min-h-[185px] sm:min-h-[215px] w-full rounded-[18px] overflow-hidden bg-secondary border border-border">
+                <div className="relative flex-1 min-h-[158px] sm:min-h-[215px] w-full rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border">
                   {slide.image && isLoaded ? (
                     <img
                       src={slide.image}
@@ -288,23 +288,23 @@ export const HeroBanner = () => {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground">
-                      {isProject ? <FolderKanban size={40} /> : <Trophy size={40} />}
+                      {isProject ? <FolderKanban size={36} /> : <Trophy size={36} />}
                     </div>
                   )}
 
                   {/* Top Floating Pill Badge */}
-                  <div className="absolute top-2.5 left-2.5 z-10">
+                  <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10">
                     <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm"
+                      className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[10px] font-bold shadow-sm"
                       style={{
                         background: "var(--p-accent-gradient)",
                         color: "var(--p-accent-on)",
                       }}
                     >
                       {isProject ? (
-                        <Star size={10} fill="currentColor" strokeWidth={0} />
+                        <Star size={9} fill="currentColor" strokeWidth={0} />
                       ) : (
-                        <Award size={11} />
+                        <Award size={10} />
                       )}
                       <span>{slide.badge}</span>
                     </span>
@@ -312,29 +312,29 @@ export const HeroBanner = () => {
                 </div>
 
                 {/* Nested Editorial Sub-Card Caption */}
-                <div className="studio-subcard p-3 sm:p-3.5 text-left flex flex-col justify-between gap-2 shrink-0">
+                <div className="studio-subcard p-2.5 sm:p-3.5 text-left flex flex-col justify-between gap-1.5 sm:gap-2 shrink-0">
                   <div className="space-y-1">
                     <div className="flex flex-wrap gap-1">
-                      {slide.tags.map((tag) => (
+                      {slide.tags.slice(0, 3).map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-card text-muted-foreground border border-border"
+                          className="px-2 py-0.5 text-[9.5px] sm:text-[10px] font-semibold rounded-full bg-card text-muted-foreground border border-border"
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
 
-                    <h3 className="font-heading text-sm sm:text-[15px] font-extrabold text-foreground line-clamp-1 leading-snug m-0">
+                    <h3 className="font-heading text-[13.5px] sm:text-[15px] font-extrabold text-foreground line-clamp-1 leading-snug m-0">
                       {slide.title}
                     </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-1 leading-relaxed m-0">
+                    <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-1 leading-relaxed m-0">
                       {slide.subtitle}
                     </p>
                   </div>
 
                   <div className="pt-1 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-muted-foreground truncate">
+                    <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground truncate">
                       {isProject
                         ? isID
                           ? "Studi Kasus Portofolio"
@@ -349,18 +349,18 @@ export const HeroBanner = () => {
                         href={slide.link}
                         target="_blank"
                         rel="noreferrer"
-                        className="studio-btn-obsidian px-3 py-1.5 text-[11px] shrink-0"
+                        className="studio-btn-obsidian px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10.5px] sm:text-[11px] shrink-0"
                       >
                         <span>Verify</span>
-                        <ExternalLink size={11} />
+                        <ExternalLink size={10.5} />
                       </a>
                     ) : (
                       <Link
                         to={slide.link || "/projects"}
-                        className="studio-btn-obsidian px-3 py-1.5 text-[11px] shrink-0"
+                        className="studio-btn-obsidian px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10.5px] sm:text-[11px] shrink-0"
                       >
-                        <span>Explore {isProject ? "Project" : "Award"}</span>
-                        <ArrowRight size={11} />
+                        <span>Explore</span>
+                        <ArrowRight size={10.5} />
                       </Link>
                     )}
                   </div>

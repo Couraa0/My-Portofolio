@@ -228,7 +228,7 @@
   .studio-bento-card {
     background-color: var(--p-surface);
     border: 1px solid var(--p-hairline);
-    border-radius: 24px;
+    border-radius: 20px;
     box-shadow: var(--p-shadow-card);
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -250,8 +250,14 @@
   .studio-subcard {
     background-color: var(--p-subsurface);
     border: 1px solid var(--p-hairline);
-    border-radius: 18px;
+    border-radius: 14px;
     transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  @media (min-width: 640px) {
+    .studio-subcard {
+      border-radius: 18px;
+    }
   }
 
   /* Sleek inset scrollbar for symmetrical split-bento panels */
@@ -345,8 +351,14 @@
   .studio-accent-card {
     background: var(--p-accent-gradient);
     color: var(--p-accent-on);
-    border-radius: 24px;
+    border-radius: 20px;
     box-shadow: 0 14px 32px -12px var(--p-accent-glow);
+  }
+
+  @media (min-width: 640px) {
+    .studio-accent-card {
+      border-radius: 24px;
+    }
   }
 
   .studio-badge-accent {

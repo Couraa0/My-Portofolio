@@ -25,10 +25,9 @@ export default function MusicPopup({ isPlaying, toggleAudio }: MusicPopupProps) 
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -12, scale: 0.94 }}
           transition={{ type: "spring", stiffness: 320, damping: 26 }}
-          className="fixed top-22 right-4 md:right-6 z-50 select-none pointer-events-auto cursor-grab active:cursor-grabbing"
-          style={{ width: 274 }}
+          className="fixed top-[60px] sm:top-[72px] right-3 sm:right-6 z-50 select-none pointer-events-auto cursor-grab active:cursor-grabbing w-[228px] sm:w-[266px]"
         >
-          <div className="relative rounded-full overflow-hidden shadow-xl border border-white/12 bg-[#18181b] flex items-center justify-between px-3 py-2 gap-2.5">
+          <div className="relative rounded-full overflow-hidden shadow-xl border border-white/12 bg-[#18181b] flex items-center justify-between px-2.5 sm:px-3 py-1.5 sm:py-2 gap-2">
             {/* Vinyl disc */}
             <div className="relative flex-shrink-0" style={{ width: 34, height: 34 }}>
               <motion.div

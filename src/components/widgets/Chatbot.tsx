@@ -356,16 +356,16 @@ export default function Chatbot() {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 32, scale: 0.95 }}
+            initial={{ opacity: 0, y: 28, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.95 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: "spring", damping: 24, stiffness: 320 }}
-            className="fixed bottom-24 md:bottom-24 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[400px] studio-bento-card z-50 overflow-hidden flex flex-col h-[520px] max-h-[68vh] md:max-h-[75vh]"
+            className="fixed bottom-[72px] md:bottom-24 right-2.5 sm:right-6 w-[calc(100vw-1.25rem)] sm:w-[388px] studio-bento-card z-50 overflow-hidden flex flex-col h-[456px] sm:h-[512px] max-h-[70vh] md:max-h-[75vh]"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 bg-[#18181b] text-white flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 bg-white/15 border border-white/20 flex items-center justify-center">
+            <div className="px-3.5 sm:px-4 py-2.5 sm:py-3.5 bg-[#18181b] text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shrink-0 bg-white/15 border border-white/20 flex items-center justify-center">
                   <img
                     src="/Coura.webp"
                     alt="Coura AI"
@@ -374,10 +374,10 @@ export default function Chatbot() {
                   />
                 </div>
                 <div className="text-left">
-                  <h3 className="font-heading font-extrabold text-sm text-white m-0">
+                  <h3 className="font-heading font-extrabold text-xs sm:text-sm text-white m-0">
                     Coura AI
                   </h3>
-                  <span className="text-[10.5px] text-emerald-400 font-semibold flex items-center gap-1.5">
+                  <span className="text-[10px] sm:text-[10.5px] text-emerald-400 font-semibold flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     <span>Online · Portfolio Assistant</span>
                   </span>
@@ -386,22 +386,22 @@ export default function Chatbot() {
               <button
                 type="button"
                 onClick={handleCloseChat}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Close chatbot"
               >
-                <X size={15} />
+                <X size={14} />
               </button>
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-secondary/55">
+            <div className="flex-1 overflow-y-auto studio-bento-scroll p-3 sm:p-4 space-y-2.5 sm:space-y-3 bg-secondary/55">
               {showWelcome && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col items-center text-center pt-3 pb-2"
+                  className="flex flex-col items-center text-center pt-2 pb-1"
                 >
-                  <div className="w-14 h-14 rounded-full overflow-hidden shadow-sm mb-3.5 bg-card border border-border flex items-center justify-center">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full overflow-hidden shadow-sm mb-2.5 sm:mb-3.5 bg-card border border-border flex items-center justify-center">
                     <img
                       src="/Coura - Halo.webp"
                       alt="Coura mascot waving"
@@ -409,14 +409,14 @@ export default function Chatbot() {
                       draggable={false}
                     />
                   </div>
-                  <h4 className="font-heading font-extrabold text-base text-foreground mb-1">
+                  <h4 className="font-heading font-extrabold text-sm sm:text-base text-foreground mb-1">
                     Halo! Saya Coura 👋
                   </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed max-w-[280px] mb-4">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed max-w-[260px] mb-3 sm:mb-4">
                     AI assistant Rakha yang siap menjawab pertanyaan seputar skill, project, pengalaman, dan lainnya!
                   </p>
 
-                  <div className="w-full grid grid-cols-2 gap-2">
+                  <div className="w-full grid grid-cols-2 gap-1.5 sm:gap-2">
                     {QUICK_QUESTIONS.map((q, idx) => {
                       const Icon = q.icon;
                       return (
@@ -424,12 +424,12 @@ export default function Chatbot() {
                           key={idx}
                           type="button"
                           onClick={() => handleQuickQuestion(q.question)}
-                          className="flex items-center gap-2 p-2.5 rounded-[16px] border border-border bg-card hover:border-foreground/30 text-left transition-all cursor-pointer"
+                          className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 rounded-[13px] sm:rounded-[16px] border border-border bg-card hover:border-foreground/30 text-left transition-all cursor-pointer"
                         >
-                          <div className="w-7 h-7 rounded-xl bg-secondary border border-border flex items-center justify-center shrink-0">
-                            <Icon size={13} style={{ color: "var(--p-accent)" }} />
+                          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-secondary border border-border flex items-center justify-center shrink-0">
+                            <Icon size={12} style={{ color: "var(--p-accent)" }} />
                           </div>
-                          <span className="text-[11px] font-bold text-foreground leading-tight">
+                          <span className="text-[10.5px] sm:text-[11px] font-bold text-foreground leading-tight truncate">
                             {q.label}
                           </span>
                         </button>
@@ -536,7 +536,7 @@ export default function Chatbot() {
             </div>
 
             {/* Input Bar */}
-            <div className="p-3 border-t border-border bg-card shrink-0">
+            <div className="p-2.5 sm:p-3 border-t border-border bg-card shrink-0">
               <form onSubmit={handleSubmit} className="flex items-center gap-2">
                 <input
                   ref={inputRef}
@@ -544,16 +544,16 @@ export default function Chatbot() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Tanya seputar Rakha..."
-                  className="flex-1 bg-secondary border border-border rounded-full py-2.5 px-4 text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
+                  className="flex-1 bg-secondary border border-border rounded-full py-2 sm:py-2.5 px-3.5 sm:px-4 text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
                   disabled={loading}
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
-                  className="w-10 h-10 rounded-full studio-btn-accent disabled:opacity-40 cursor-pointer shrink-0"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full studio-btn-accent disabled:opacity-40 cursor-pointer shrink-0"
                   aria-label="Send message"
                 >
-                  <Send size={15} className="-ml-0.5" />
+                  <Send size={14} className="-ml-0.5" />
                 </button>
               </form>
             </div>

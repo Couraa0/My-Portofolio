@@ -124,11 +124,11 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled || mobileOpen
-            ? "bg-background/88 backdrop-blur-xl border-b border-border/75 py-2"
-            : "bg-background/70 backdrop-blur-md py-2.5 sm:py-3"
+            ? "bg-background/90 backdrop-blur-xl border-b border-border/75 py-1.5 sm:py-2"
+            : "bg-background/75 backdrop-blur-md py-2 sm:py-3"
         }`}
       >
-        <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative">
+        <div className="container mx-auto px-3 sm:px-6 max-w-6xl relative">
           {/* ═══ DESKTOP: Symmetrical 3-Column Finexy × Monetra Floating Capsule Topbar ═══ */}
           <div className="hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-3">
             {/* 1. Left Island: Compact Brand Capsule */}
@@ -219,28 +219,28 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
           {/* ═══ MOBILE / TABLET: Compact Floating Studio Capsule ═══ */}
           <nav
             aria-label="Mobile navigation"
-            className="lg:hidden studio-floating-pill h-11 px-2 flex items-center justify-between gap-2"
+            className="lg:hidden studio-floating-pill h-10 px-2 flex items-center justify-between gap-2"
           >
             <Link
               to="/"
               title={t("Available for Work")}
-              className="flex items-center gap-2 shrink-0 pl-0.5"
+              className="flex items-center gap-1.5 shrink-0 pl-0.5"
             >
               <div
-                className="relative w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                className="relative w-6 h-6 rounded-full flex items-center justify-center shrink-0"
                 style={{ background: "var(--p-accent-gradient)" }}
               >
                 <img
                   src="/Coura - Halo.webp"
                   alt="Coura mini mascot"
-                  className="w-4.5 h-4.5 object-contain select-none"
+                  className="w-4 h-4 object-contain select-none"
                   draggable={false}
                 />
                 <span className="absolute -bottom-0.5 -right-0.5 flex h-2 w-2">
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 ring-1 ring-card" />
                 </span>
               </div>
-              <span className="font-heading text-[15px] font-extrabold tracking-tight text-foreground">
+              <span className="font-heading text-sm font-extrabold tracking-tight text-foreground">
                 Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
               </span>
             </Link>
@@ -250,22 +250,22 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 type="button"
                 onClick={toggleAudio}
                 aria-label={isPlaying ? "Mute audio" : "Play audio"}
-                className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                className={`w-7 h-7 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                   isPlaying
                     ? "studio-badge-accent"
                     : "bg-secondary border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {isPlaying ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                {isPlaying ? <Volume2 size={13} /> : <VolumeX size={13} />}
               </button>
 
               <button
                 type="button"
                 onClick={() => setTheme(isDark ? "light" : "dark")}
                 aria-label="Toggle theme"
-                className="w-8 h-8 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-full bg-secondary border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors cursor-pointer"
               >
-                {isDark ? <Sun size={14} /> : <Moon size={14} />}
+                {isDark ? <Sun size={13} /> : <Moon size={13} />}
               </button>
 
               <button
@@ -273,13 +273,13 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 aria-label="Toggle Menu"
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+                className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
                   mobileOpen
                     ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent"
                     : "bg-secondary border-border text-foreground hover:bg-muted"
                 }`}
               >
-                {mobileOpen ? <X size={15} /> : <Menu size={15} />}
+                {mobileOpen ? <X size={14} /> : <Menu size={14} />}
               </button>
             </div>
           </nav>
@@ -292,29 +292,29 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                className="lg:hidden mt-2 studio-bento-card p-3.5 overflow-hidden"
+                className="lg:hidden mt-1.5 studio-bento-card p-3 overflow-hidden"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-border">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>{t("Available for Work")}</span>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-border">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                      <span className="truncate">{t("Available for Work")}</span>
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1 shrink-0">
                       <Link
                         to="/bio"
                         onClick={() => setMobileOpen(false)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-secondary text-foreground border border-border"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary text-foreground border border-border"
                       >
-                        <Link2 size={11} />
+                        <Link2 size={10} />
                         <span>Bio Hub</span>
                       </Link>
                       <button
                         type="button"
                         onClick={handleOpenChatbot}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold studio-btn-accent cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold studio-btn-accent cursor-pointer"
                       >
-                        <Sparkles size={11} />
+                        <Sparkles size={10} />
                         <span>Coura AI</span>
                       </button>
                     </div>
@@ -329,18 +329,18 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                           key={link.label}
                           to={link.to}
                           onClick={() => handleNavClick(link.to)}
-                          className={`group flex items-center justify-between rounded-[15px] py-2 px-3 text-xs font-bold transition-all duration-200 border ${
+                          className={`group flex items-center justify-between rounded-[12px] py-1.5 px-2.5 text-[11.5px] font-bold transition-all duration-200 border ${
                             active
                               ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent"
                               : "text-muted-foreground hover:text-foreground bg-secondary border-border"
                           }`}
                         >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <Icon size={14} className="shrink-0" />
+                          <span className="flex items-center gap-1.5 min-w-0">
+                            <Icon size={13} className="shrink-0" />
                             <span className="truncate">{t(link.label)}</span>
                           </span>
                           <ArrowUpRight
-                            size={12}
+                            size={11}
                             className={`shrink-0 ${active ? "opacity-90" : "opacity-35"}`}
                           />
                         </Link>
@@ -348,7 +348,7 @@ const Navbar = ({ isPlaying, toggleAudio }: NavbarProps) => {
                     })}
                   </div>
 
-                  <div className="pt-2.5 border-t border-border flex justify-center">
+                  <div className="pt-2 border-t border-border flex justify-center">
                     <Toolbar
                       idPrefix="mobile"
                       isPlaying={isPlaying}

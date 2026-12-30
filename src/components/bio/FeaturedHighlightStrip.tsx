@@ -264,56 +264,56 @@ export function FeaturedHighlightStrip({
 
   return (
     <>
-      <div className="rounded-[24px] p-4 sm:p-5" style={cardSurfaceStyle}>
+      <div className="rounded-[20px] sm:rounded-[24px] p-3.5 sm:p-5" style={cardSurfaceStyle}>
         {/* Carousel Header */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
           <div className="flex items-center gap-2">
             <span
-              className="w-7 h-7 rounded-[10px] flex items-center justify-center shadow-2xs"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-[9px] sm:rounded-[10px] flex items-center justify-center shadow-2xs shrink-0"
               style={{
                 background: "var(--p-obsidian)",
                 color: "var(--p-obsidian-on)",
               }}
             >
-              <Sparkles size={13} />
+              <Sparkles size={12} />
             </span>
             <div className="text-left">
               <h2 className="font-heading font-extrabold text-xs sm:text-sm text-foreground leading-tight m-0">
                 Featured Highlights
               </h2>
-              <p className="text-[10.5px] text-muted-foreground m-0">
-                Swipe projects &amp; awards · Tap to view details
+              <p className="text-[10px] sm:text-[10.5px] text-muted-foreground m-0">
+                Swipe projects &amp; awards · Tap for details
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={() => emblaApi?.scrollPrev()}
               aria-label="Previous highlight"
-              className="w-7 h-7 rounded-full border border-border bg-secondary hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent flex items-center justify-center text-foreground transition-colors cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-border bg-secondary hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent flex items-center justify-center text-foreground transition-colors cursor-pointer"
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={13} />
             </button>
             <button
               type="button"
               onClick={() => emblaApi?.scrollNext()}
               aria-label="Next highlight"
-              className="w-7 h-7 rounded-full border border-border bg-secondary hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent flex items-center justify-center text-foreground transition-colors cursor-pointer"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-border bg-secondary hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent flex items-center justify-center text-foreground transition-colors cursor-pointer"
             >
-              <ChevronRight size={14} />
+              <ChevronRight size={13} />
             </button>
           </div>
         </div>
 
         {/* Embla Swipe Viewport */}
-        <div ref={emblaRef} className="overflow-hidden cursor-grab active:cursor-grabbing rounded-2xl">
-          <div className="flex -ml-3 items-stretch">
+        <div ref={emblaRef} className="overflow-hidden cursor-grab active:cursor-grabbing rounded-xl sm:rounded-2xl">
+          <div className="flex -ml-2.5 sm:-ml-3 items-stretch">
             {slides.map((slide, idx) => {
               const isAward = slide.kind === "award";
               return (
-                <div key={slide.id} className="flex-[0_0_100%] md:flex-[0_0_50%] min-w-0 pl-3 flex">
+                <div key={slide.id} className="flex-[0_0_100%] md:flex-[0_0_50%] min-w-0 pl-2.5 sm:pl-3 flex">
                   <button
                     type="button"
                     onClick={() => {
@@ -321,11 +321,11 @@ export function FeaturedHighlightStrip({
                       setSelectedIndex(idx);
                       onTrackClick?.(`Detail Open: ${slide.title}`, slide.primaryUrl || BIO_PROFILE.portfolioUrl);
                     }}
-                    className="group w-full text-left studio-subcard hover:border-foreground/25 p-3.5 transition-all flex items-center gap-3.5 cursor-pointer"
+                    className="group w-full text-left studio-subcard hover:border-foreground/25 p-2.5 sm:p-3.5 transition-all flex items-center gap-2.5 sm:gap-3.5 cursor-pointer"
                   >
                     {/* Thumbnail or Icon Tile */}
                     <div
-                      className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-[14px] overflow-hidden shrink-0 border border-border flex items-center justify-center"
+                      className="w-[54px] h-[54px] sm:w-[74px] sm:h-[74px] rounded-[11px] sm:rounded-[14px] overflow-hidden shrink-0 border border-border flex items-center justify-center"
                       style={{
                         background: isAward
                           ? "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)"
@@ -340,23 +340,23 @@ export function FeaturedHighlightStrip({
                           loading="lazy"
                         />
                       ) : isAward ? (
-                        <Trophy size={22} className="text-white" />
+                        <Trophy size={19} className="text-white" />
                       ) : (
-                        <Layers size={22} className="text-white" />
+                        <Layers size={19} className="text-white" />
                       )}
                     </div>
 
                     {/* Slide Info */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-1">
+                      <div className="flex items-center gap-1.5 mb-0.5 sm:mb-1">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold ${
+                          className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[9.5px] font-semibold ${
                             isAward
                               ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
                               : "studio-badge-accent"
                           }`}
                         >
-                          {isAward ? <Trophy size={9} /> : <Layers size={9} />}
+                          {isAward ? <Trophy size={8.5} /> : <Layers size={8.5} />}
                           <span>{slide.badge}</span>
                         </span>
                       </div>
@@ -364,16 +364,16 @@ export function FeaturedHighlightStrip({
                       <h3 className="font-heading font-bold text-xs sm:text-[13.5px] text-foreground truncate m-0">
                         {slide.title}
                       </h3>
-                      <p className="text-[11px] text-muted-foreground truncate mt-0.5 m-0">
+                      <p className="text-[10.5px] sm:text-[11px] text-muted-foreground truncate mt-0.5 m-0">
                         {slide.meta}
                       </p>
 
                       {slide.tags.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1 mt-2">
+                        <div className="flex flex-wrap items-center gap-1 mt-1.5 sm:mt-2">
                           {slide.tags.slice(0, 3).map((tag) => (
                             <span
                               key={tag}
-                              className="text-[9.5px] font-semibold px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground"
+                              className="text-[9px] sm:text-[9.5px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-card border border-border text-muted-foreground"
                             >
                               {tag}
                             </span>
@@ -382,8 +382,8 @@ export function FeaturedHighlightStrip({
                       )}
                     </div>
 
-                    <div className="w-8 h-8 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground group-hover:bg-[var(--p-obsidian)] group-hover:text-[var(--p-obsidian-on)] group-hover:border-transparent transition-colors shrink-0">
-                      <ArrowUpRight size={14} />
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground group-hover:bg-[var(--p-obsidian)] group-hover:text-[var(--p-obsidian-on)] group-hover:border-transparent transition-colors shrink-0">
+                      <ArrowUpRight size={13.5} />
                     </div>
                   </button>
                 </div>
@@ -394,7 +394,7 @@ export function FeaturedHighlightStrip({
 
         {/* Dot Indicators */}
         {slides.length > 1 && (
-          <div className="flex items-center justify-center gap-1.5 mt-3">
+          <div className="flex items-center justify-center gap-1.5 mt-2.5 sm:mt-3">
             {slides.map((s, idx) => (
               <button
                 key={s.id}
@@ -511,7 +511,7 @@ export function FeaturedHighlightStrip({
                   </div>
 
                   {/* Detail Content */}
-                  <div className="p-5 space-y-4">
+                  <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4">
                     <div>
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold mb-2 ${
@@ -599,23 +599,23 @@ export function FeaturedHighlightStrip({
 
                     {/* AWARD DETAILS: Issuer & Date */}
                     {selectedSlide.kind === "award" && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="studio-subcard p-3">
-                          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-muted-foreground mb-1">
-                            <Building2 size={12} className="text-amber-500 shrink-0" />
+                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+                        <div className="studio-subcard p-2.5 sm:p-3">
+                          <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-semibold text-muted-foreground mb-1">
+                            <Building2 size={11.5} className="text-amber-500 shrink-0" />
                             <span>Pemberi Award</span>
                           </div>
-                          <p className="text-xs font-bold text-foreground leading-snug m-0">
+                          <p className="text-[11.5px] sm:text-xs font-bold text-foreground leading-snug m-0">
                             {selectedSlide.issuer || "—"}
                           </p>
                         </div>
 
-                        <div className="studio-subcard p-3">
-                          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-muted-foreground mb-1">
-                            <Calendar size={12} style={{ color: "var(--p-accent)" }} className="shrink-0" />
+                        <div className="studio-subcard p-2.5 sm:p-3">
+                          <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-semibold text-muted-foreground mb-1">
+                            <Calendar size={11.5} style={{ color: "var(--p-accent)" }} className="shrink-0" />
                             <span>Tanggal</span>
                           </div>
-                          <p className="text-xs font-bold text-foreground leading-snug m-0">
+                          <p className="text-[11.5px] sm:text-xs font-bold text-foreground leading-snug m-0">
                             {selectedSlide.issueDate || "—"}
                           </p>
                         </div>

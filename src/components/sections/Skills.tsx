@@ -82,8 +82,8 @@ const softSkillsData = [
 ];
 
 const MarqueeItem = ({ item }: { item: TechItem }) => (
-  <div className="studio-bento-card studio-bento-card-hover flex flex-col items-center justify-center gap-3 mx-2.5 px-5 py-4 w-28 h-28 flex-shrink-0 cursor-pointer group">
-    <div className="w-11 h-11 rounded-[15px] bg-secondary border border-border flex items-center justify-center p-2">
+  <div className="studio-bento-card studio-bento-card-hover flex flex-col items-center justify-center gap-2 sm:gap-3 mx-1.5 sm:mx-2.5 px-3 py-2.5 sm:px-5 sm:py-4 w-[88px] h-[88px] sm:w-28 sm:h-28 flex-shrink-0 cursor-pointer group">
+    <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-[12px] sm:rounded-[15px] bg-secondary border border-border flex items-center justify-center p-1.5 sm:p-2">
       <img
         src={getIconUrl(item.slug, item.hex || "000000")}
         alt={item.name}
@@ -103,7 +103,7 @@ const MarqueeItem = ({ item }: { item: TechItem }) => (
         }}
       />
     </div>
-    <span className="text-[11px] font-bold text-foreground text-center truncate w-full">
+    <span className="text-[10px] sm:text-[11px] font-bold text-foreground text-center truncate w-full">
       {item.name}
     </span>
   </div>
@@ -122,14 +122,14 @@ const MarqueeSection = ({
 }) => {
   const list = [...items, ...items];
   return (
-    <div className="studio-bento-card p-6 space-y-5">
+    <div className="studio-bento-card p-3.5 sm:p-6 space-y-3 sm:space-y-5">
       <div className="flex items-center gap-2 px-1">
         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--p-accent)" }} />
-        <h3 className="font-heading font-extrabold text-foreground text-xs uppercase tracking-wider m-0">
+        <h3 className="font-heading font-extrabold text-foreground text-[11px] sm:text-xs uppercase tracking-wider m-0">
           {title}
         </h3>
       </div>
-      <div className="marquee-track-container marquee-wrapper py-2">
+      <div className="marquee-track-container marquee-wrapper py-1 sm:py-2">
         <div
           className="marquee-track px-2"
           style={{
@@ -153,11 +153,11 @@ const TechCard = ({ item, idx }: { item: TechItem; idx: number }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: idx * 0.025, duration: 0.35 }}
-      className="group studio-bento-card studio-bento-card-hover flex flex-col justify-between gap-3 p-4 cursor-pointer h-full"
+      className="group studio-bento-card studio-bento-card-hover flex flex-col justify-between gap-2 sm:gap-3 p-2.5 sm:p-4 cursor-pointer h-full"
     >
-      <div className="space-y-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-[14px] bg-secondary border border-border flex items-center justify-center p-2 flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+      <div className="space-y-1.5 sm:space-y-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[10px] sm:rounded-[14px] bg-secondary border border-border flex items-center justify-center p-1.5 sm:p-2 flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
             <img
               src={getIconUrl(item.slug, item.hex)}
               alt={item.name}
@@ -170,7 +170,7 @@ const TechCard = ({ item, idx }: { item: TechItem; idx: number }) => {
                 if (parent && !parent.querySelector(".fallback-icon")) {
                   const fallback = document.createElement("div");
                   fallback.className =
-                    "fallback-icon w-full h-full flex items-center justify-center text-xs font-bold text-muted-foreground";
+                    "fallback-icon w-full h-full flex items-center justify-center text-[10px] sm:text-xs font-bold text-muted-foreground";
                   fallback.innerText = item.name.substring(0, 2).toUpperCase();
                   parent.appendChild(fallback);
                 }
@@ -180,28 +180,28 @@ const TechCard = ({ item, idx }: { item: TechItem; idx: number }) => {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1.5">
-              <h4 className="font-heading font-bold text-foreground text-[13.5px] truncate m-0">
+              <h4 className="font-heading font-bold text-foreground text-xs sm:text-[13.5px] truncate m-0">
                 {item.name}
               </h4>
               {item.tag && (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground shrink-0">
+                <span className="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-secondary border border-border text-muted-foreground shrink-0">
                   {item.tag}
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-medium text-muted-foreground block mt-0.5">
-              {item.level} · Proficient
+            <span className="text-[10px] sm:text-[11px] font-medium text-muted-foreground block mt-0.5 truncate">
+              {item.level} <span className="hidden sm:inline">· Proficient</span>
             </span>
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 m-0">
+        <p className="text-[10.5px] sm:text-xs text-muted-foreground leading-snug sm:leading-relaxed line-clamp-2 m-0">
           {item.desc}
         </p>
       </div>
 
       {/* Finexy Diagonal Hatched Progress Bar */}
-      <div className="w-full h-2 studio-hatched-track rounded-full overflow-hidden p-[1.5px]">
+      <div className="w-full h-1.5 sm:h-2 studio-hatched-track rounded-full overflow-hidden p-[1px] sm:p-[1.5px]">
         <motion.div
           initial={{ width: 0 }}
           whileInView={{ width: item.level }}
@@ -237,8 +237,8 @@ const Skills = () => {
       : toolIcons.filter((item) => item.tag === selectedTag);
 
   return (
-    <section id="skills" className="py-8 sm:py-12 bg-background relative overflow-hidden text-left">
-      <div className="container mx-auto px-4 sm:px-6 relative z-10 max-w-6xl">
+    <section id="skills" className="py-5 sm:py-12 bg-background relative overflow-hidden text-left">
+      <div className="container mx-auto px-3.5 sm:px-6 relative z-10 max-w-6xl">
         <SectionHeader
           icon={<Cpu size={18} />}
           title={
@@ -249,31 +249,31 @@ const Skills = () => {
               </span>
             </>
           }
-          className="mb-5 sm:mb-6"
+          className="mb-4 sm:mb-6"
         />
 
-        {/* Studio Capsule Control Bar */}
+        {/* Single-Row Compact Studio Capsule Control Bar */}
         <AnimatedSection delay={0.05}>
-          <div className="max-w-6xl mx-auto space-y-3 mb-6">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 rounded-[24px] sm:rounded-full bg-card border border-border shadow-2xs">
+          <div className="max-w-6xl mx-auto space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+            <div className="flex flex-row items-center justify-between gap-1.5 sm:gap-3 p-1 sm:p-1.5 rounded-full bg-card border border-border shadow-2xs">
               {/* Category Pill Tabs */}
-              <div className="relative flex overflow-x-auto no-scrollbar scroll-smooth items-center gap-1 w-full sm:w-auto flex-nowrap">
+              <div className="relative flex-1 min-w-0 flex overflow-x-auto no-scrollbar scroll-smooth items-center gap-0.5 sm:gap-1 flex-nowrap">
                 {(
                   [
                     {
                       id: "programming",
                       label: t("Programming & Frameworks").split(" & ")[0],
-                      icon: <Cpu size={14} />,
+                      icon: <Cpu size={12.5} />,
                     },
                     {
                       id: "tools",
                       label: t("Tools & Environment").split(" & ")[0],
-                      icon: <Layers size={14} />,
+                      icon: <Layers size={12.5} />,
                     },
                     {
                       id: "soft",
                       label: t("Soft Skills").split(" & ")[0] || "Soft Skills",
-                      icon: <Award size={14} />,
+                      icon: <Award size={12.5} />,
                     },
                   ] as const
                 ).map((cat) => {
@@ -286,7 +286,7 @@ const Skills = () => {
                         setActiveCategory(cat.id);
                         setSelectedTag("All");
                       }}
-                      className={`relative flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-colors duration-200 shrink-0 whitespace-nowrap cursor-pointer ${
+                      className={`relative flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 shrink-0 whitespace-nowrap cursor-pointer ${
                         active
                           ? "text-[var(--p-obsidian-on)]"
                           : "text-muted-foreground hover:text-foreground"
@@ -299,7 +299,7 @@ const Skills = () => {
                           transition={{ type: "spring", stiffness: 420, damping: 32 }}
                         />
                       )}
-                      <span className="relative z-10 flex items-center gap-1.5">
+                      <span className="relative z-10 flex items-center gap-1 sm:gap-1.5">
                         {cat.icon}
                         <span>{cat.label}</span>
                       </span>
@@ -308,34 +308,36 @@ const Skills = () => {
                 })}
               </div>
 
-              {/* View Layout Toggle (Grid vs Marquee) */}
+              {/* View Layout Toggle (Compact Icon-Only on Mobile, Labeled on sm+) */}
               {activeCategory !== "soft" && (
-                <div className="flex items-center gap-1 p-1 rounded-full bg-secondary border border-border self-end sm:self-auto shrink-0">
+                <div className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-full bg-secondary border border-border shrink-0">
                   <button
                     type="button"
                     onClick={() => setViewMode("grid")}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`w-7 h-7 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       viewMode === "grid"
                         ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] shadow-2xs"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                     title="Grid Dashboard"
+                    aria-label="Grid view"
                   >
-                    <LayoutGrid size={13} />
-                    <span>Grid</span>
+                    <LayoutGrid size={12.5} />
+                    <span className="hidden sm:inline">Grid</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setViewMode("marquee")}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`w-7 h-7 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       viewMode === "marquee"
                         ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] shadow-2xs"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                     title="Scrolling Marquee"
+                    aria-label="Marquee view"
                   >
-                    <RefreshCw size={13} />
-                    <span>Marquee</span>
+                    <RefreshCw size={12.5} />
+                    <span className="hidden sm:inline">Marquee</span>
                   </button>
                 </div>
               )}
@@ -343,9 +345,10 @@ const Skills = () => {
 
             {/* Sub-category Tag Pills */}
             {viewMode === "grid" && activeCategory !== "soft" && (
-              <div className="flex overflow-x-auto no-scrollbar scroll-smooth items-center justify-start gap-1.5 pt-0.5 flex-nowrap">
-                <span className="text-[11px] font-bold text-muted-foreground mr-1 flex items-center gap-1 shrink-0">
-                  <Search size={12} /> Filter:
+              <div className="flex overflow-x-auto no-scrollbar scroll-smooth items-center justify-start gap-1 sm:gap-1.5 pt-0.5 flex-nowrap">
+                <span className="text-[11px] font-bold text-muted-foreground mr-0.5 sm:mr-1 flex items-center gap-1 shrink-0 pl-0.5">
+                  <Search size={11.5} />
+                  <span className="hidden sm:inline">Filter:</span>
                 </span>
                 {(activeCategory === "programming" ? progTags : toolTags).map((tag) => {
                   const active = selectedTag === tag;
@@ -354,7 +357,7 @@ const Skills = () => {
                       key={tag}
                       type="button"
                       onClick={() => setSelectedTag(tag)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 border shrink-0 whitespace-nowrap cursor-pointer ${
+                      className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all duration-200 border shrink-0 whitespace-nowrap cursor-pointer ${
                         active
                           ? "studio-btn-accent border-transparent"
                           : "bg-card text-muted-foreground border-border hover:text-foreground"
@@ -382,7 +385,7 @@ const Skills = () => {
               >
                 {viewMode === "grid" ? (
                   <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
                       {(showAll
                         ? filteredProgramming
                         : filteredProgramming.slice(0, GRID_ROW_LIMIT)
@@ -391,14 +394,14 @@ const Skills = () => {
                       ))}
                     </div>
                     {filteredProgramming.length > GRID_ROW_LIMIT && (
-                      <div className="flex justify-center mt-8">
+                      <div className="flex justify-center mt-5 sm:mt-8">
                         <button
                           type="button"
                           onClick={() => setShowAll(!showAll)}
-                          className="studio-btn-obsidian px-6 py-2.5 text-xs cursor-pointer"
+                          className="studio-btn-obsidian px-5 sm:px-6 py-2 sm:py-2.5 text-[11.5px] sm:text-xs cursor-pointer"
                         >
                           <span>{showAll ? t("Show Less") : t("View All")}</span>
-                          {showAll ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          {showAll ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                         </button>
                       </div>
                     )}
@@ -423,7 +426,7 @@ const Skills = () => {
               >
                 {viewMode === "grid" ? (
                   <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
                       {(showAll
                         ? filteredTools
                         : filteredTools.slice(0, GRID_ROW_LIMIT)
@@ -432,14 +435,14 @@ const Skills = () => {
                       ))}
                     </div>
                     {filteredTools.length > GRID_ROW_LIMIT && (
-                      <div className="flex justify-center mt-8">
+                      <div className="flex justify-center mt-5 sm:mt-8">
                         <button
                           type="button"
                           onClick={() => setShowAll(!showAll)}
-                          className="studio-btn-obsidian px-6 py-2.5 text-xs cursor-pointer"
+                          className="studio-btn-obsidian px-5 sm:px-6 py-2 sm:py-2.5 text-[11.5px] sm:text-xs cursor-pointer"
                         >
                           <span>{showAll ? t("Show Less") : t("View All")}</span>
-                          {showAll ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          {showAll ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                         </button>
                       </div>
                     )}
@@ -463,7 +466,7 @@ const Skills = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                   {softSkillsData.map((s, i) => (
                     <motion.div
                       key={s.name}
@@ -471,17 +474,17 @@ const Skills = () => {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: i * 0.04 }}
-                      className="studio-bento-card studio-bento-card-hover flex flex-col gap-2.5 p-4 sm:p-5 h-full"
+                      className="studio-bento-card studio-bento-card-hover flex flex-col gap-2 sm:gap-2.5 p-3.5 sm:p-5 h-full"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-[14px] bg-secondary border border-border flex items-center justify-center text-lg flex-shrink-0">
+                      <div className="flex items-center gap-2.5 sm:gap-3">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[10px] sm:rounded-[14px] bg-secondary border border-border flex items-center justify-center text-base sm:text-lg flex-shrink-0">
                           {s.icon}
                         </div>
-                        <h4 className="text-[13.5px] font-bold text-foreground leading-snug m-0">
+                        <h4 className="text-xs sm:text-[13.5px] font-bold text-foreground leading-snug m-0">
                           {t(s.name)}
                         </h4>
                       </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed m-0">
+                      <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed m-0">
                         {s.desc}
                       </p>
                     </motion.div>

@@ -292,26 +292,26 @@ export default function SocialFeed() {
   return (
     <section
       id="social-feed"
-      className="py-8 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
+      className="py-5 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Share2 size={18} />}
           title={t("Social Feed")}
           subtitle={t("Social Feed Subtitle")}
           mascotSrc="/Coura - Peace.webp"
           mascotAlt="Coura mascot celebrating"
-          className="mb-5 sm:mb-6"
+          className="mb-4 sm:mb-6"
         />
 
         {/* Studio Capsule Platform Switcher */}
         <AnimatedSection delay={0.04}>
-          <div className="flex justify-start sm:justify-center mb-6">
-            <div className="relative inline-flex items-center gap-1 bg-card border border-border p-1.5 rounded-full shadow-2xs">
+          <div className="flex justify-center mb-4 sm:mb-6">
+            <div className="relative inline-flex items-center gap-0.5 sm:gap-1 bg-card border border-border p-1 sm:p-1.5 rounded-full shadow-2xs">
               <button
                 type="button"
                 onClick={() => setActiveTab("linkedin")}
-                className={`relative flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                className={`relative flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 cursor-pointer ${
                   activeTab === "linkedin"
                     ? "text-[var(--p-obsidian-on)]"
                     : "text-muted-foreground hover:text-foreground"
@@ -324,8 +324,8 @@ export default function SocialFeed() {
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <Linkedin size={14} />
+                <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
+                  <Linkedin size={13} />
                   <span>{t("LinkedIn Updates")}</span>
                 </span>
               </button>
@@ -333,7 +333,7 @@ export default function SocialFeed() {
               <button
                 type="button"
                 onClick={() => setActiveTab("instagram")}
-                className={`relative flex items-center gap-2 px-5 py-2 rounded-full text-xs font-bold transition-colors duration-200 cursor-pointer ${
+                className={`relative flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 cursor-pointer ${
                   activeTab === "instagram"
                     ? "text-[var(--p-accent-on)]"
                     : "text-muted-foreground hover:text-foreground"
@@ -347,8 +347,8 @@ export default function SocialFeed() {
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <Instagram size={14} />
+                <span className="relative z-10 flex items-center gap-1.5 sm:gap-2">
+                  <Instagram size={13} />
                   <span>{t("Instagram Posts")}</span>
                 </span>
               </button>
@@ -356,7 +356,7 @@ export default function SocialFeed() {
           </div>
         </AnimatedSection>
 
-        <div className="min-h-[440px] relative w-full">
+        <div className="min-h-[390px] sm:min-h-[440px] relative w-full">
           <AnimatePresence mode="wait">
             {activeTab === "linkedin" && (
               <motion.div
@@ -365,17 +365,17 @@ export default function SocialFeed() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-6"
+                className="space-y-4 sm:space-y-6"
               >
                 <div className="relative group/social">
                   <div ref={liEmblaRef} className="overflow-hidden py-1">
-                    <div className="flex gap-4 sm:gap-5 items-stretch">
+                    <div className="flex gap-3 sm:gap-5 items-stretch">
                       {dynamicLinkedIn.map((post, i) => {
                         const isActive = liActiveIndex === i;
                         return (
                           <div
                             key={post.id}
-                            className="flex-[0_0_88%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0 flex"
+                            className="flex-[0_0_85%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0 flex"
                           >
                             <motion.div
                               animate={{
@@ -383,7 +383,7 @@ export default function SocialFeed() {
                                 opacity: isActive ? 1 : 0.78,
                               }}
                               transition={{ duration: 0.25, ease: "easeOut" }}
-                              className="relative studio-bento-card studio-bento-card-hover p-3 flex flex-col h-[440px] w-full overflow-hidden"
+                              className="relative studio-bento-card studio-bento-card-hover p-2.5 sm:p-3 flex flex-col h-[390px] sm:h-[440px] w-full overflow-hidden"
                             >
                               <a
                                 href="https://www.linkedin.com/in/rakha05"
@@ -443,7 +443,7 @@ export default function SocialFeed() {
                   <button
                     type="button"
                     onClick={() => liEmblaApi?.scrollPrev()}
-                    className="absolute left-1 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card border border-border shadow-md text-foreground flex items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
+                    className="hidden sm:flex absolute sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                     aria-label="Previous post"
                   >
                     <ChevronLeft size={18} />
@@ -451,35 +451,53 @@ export default function SocialFeed() {
                   <button
                     type="button"
                     onClick={() => liEmblaApi?.scrollNext()}
-                    className="absolute right-1 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card border border-border shadow-md text-foreground flex items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
+                    className="hidden sm:flex absolute sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                     aria-label="Next post"
                   >
                     <ChevronRight size={18} />
                   </button>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center justify-center gap-2">
-                    {dynamicLinkedIn.map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => liEmblaApi?.scrollTo(i)}
-                        className={`carousel-dot ${liActiveIndex === i ? "active" : ""}`}
-                        aria-label={`Go to LinkedIn post ${i + 1}`}
-                      />
-                    ))}
+                <div className="flex flex-row items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => liEmblaApi?.scrollPrev()}
+                      className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                      aria-label="Previous post"
+                    >
+                      <ChevronLeft size={13} />
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {dynamicLinkedIn.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => liEmblaApi?.scrollTo(i)}
+                          className={`carousel-dot ${liActiveIndex === i ? "active" : ""}`}
+                          aria-label={`Go to LinkedIn post ${i + 1}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => liEmblaApi?.scrollNext()}
+                      className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                      aria-label="Next post"
+                    >
+                      <ChevronRight size={13} />
+                    </button>
                   </div>
 
                   <a
                     href="https://www.linkedin.com/in/rakha05"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="studio-btn-obsidian px-6 py-2.5 text-xs"
+                    className="studio-btn-obsidian px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs shrink-0"
                   >
-                    <Linkedin size={14} />
-                    <span>Follow on LinkedIn</span>
-                    <ExternalLink size={12} />
+                    <Linkedin size={13} />
+                    <span>Follow LinkedIn</span>
+                    <ExternalLink size={11} />
                   </a>
                 </div>
               </motion.div>
@@ -492,17 +510,17 @@ export default function SocialFeed() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3 }}
-                className="space-y-6"
+                className="space-y-4 sm:space-y-6"
               >
                 <div className="relative group/social">
                   <div ref={igEmblaRef} className="overflow-hidden py-1">
-                    <div className="flex gap-4 sm:gap-5 items-stretch">
+                    <div className="flex gap-3 sm:gap-5 items-stretch">
                       {dynamicInstagram.map((post, i) => {
                         const isActive = igActiveIndex === i;
                         return (
                           <div
                             key={post.id}
-                            className="flex-[0_0_88%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0 flex"
+                            className="flex-[0_0_85%] sm:flex-[0_0_46%] lg:flex-[0_0_31.5%] min-w-0 flex"
                           >
                             <motion.div
                               animate={{
@@ -510,7 +528,7 @@ export default function SocialFeed() {
                                 opacity: isActive ? 1 : 0.78,
                               }}
                               transition={{ duration: 0.25, ease: "easeOut" }}
-                              className="relative studio-bento-card studio-bento-card-hover p-3 flex flex-col h-[440px] w-full overflow-hidden"
+                              className="relative studio-bento-card studio-bento-card-hover p-2.5 sm:p-3 flex flex-col h-[390px] sm:h-[440px] w-full overflow-hidden"
                             >
                               <a
                                 href="https://www.instagram.com/couraa0"
@@ -589,7 +607,7 @@ export default function SocialFeed() {
                   <button
                     type="button"
                     onClick={() => igEmblaApi?.scrollPrev()}
-                    className="absolute left-1 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card border border-border shadow-md text-foreground flex items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
+                    className="hidden sm:flex absolute sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                     aria-label="Previous post"
                   >
                     <ChevronLeft size={18} />
@@ -597,35 +615,53 @@ export default function SocialFeed() {
                   <button
                     type="button"
                     onClick={() => igEmblaApi?.scrollNext()}
-                    className="absolute right-1 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card border border-border shadow-md text-foreground flex items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
+                    className="hidden sm:flex absolute sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                     aria-label="Next post"
                   >
                     <ChevronRight size={18} />
                   </button>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="flex items-center justify-center gap-2">
-                    {dynamicInstagram.map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => igEmblaApi?.scrollTo(i)}
-                        className={`carousel-dot ${igActiveIndex === i ? "active" : ""}`}
-                        aria-label={`Go to Instagram post ${i + 1}`}
-                      />
-                    ))}
+                <div className="flex flex-row items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => igEmblaApi?.scrollPrev()}
+                      className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                      aria-label="Previous post"
+                    >
+                      <ChevronLeft size={13} />
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {dynamicInstagram.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => igEmblaApi?.scrollTo(i)}
+                          className={`carousel-dot ${igActiveIndex === i ? "active" : ""}`}
+                          aria-label={`Go to Instagram post ${i + 1}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => igEmblaApi?.scrollNext()}
+                      className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                      aria-label="Next post"
+                    >
+                      <ChevronRight size={13} />
+                    </button>
                   </div>
 
                   <a
                     href="https://www.instagram.com/couraa0"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="studio-btn-accent px-6 py-2.5 text-xs"
+                    className="studio-btn-accent px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs shrink-0"
                   >
-                    <Instagram size={14} />
-                    <span>Follow on Instagram</span>
-                    <ExternalLink size={12} />
+                    <Instagram size={13} />
+                    <span>Follow IG</span>
+                    <ExternalLink size={11} />
                   </a>
                 </div>
               </motion.div>

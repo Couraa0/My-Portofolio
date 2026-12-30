@@ -86,21 +86,21 @@ const MobileBottomBar = () => {
       <AnimatePresence>
         {menuOpen && visible && (
           <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.96 }}
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="lg:hidden fixed bottom-[78px] right-3 z-50 w-[274px] studio-bento-card p-3.5"
+            className="lg:hidden fixed bottom-[66px] right-3 z-50 w-[244px] studio-bento-card p-2.5"
           >
-            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-border">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                <Grid size={12} style={{ color: "var(--p-accent)" }} />
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-border px-0.5">
+              <span className="flex items-center gap-1.5 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground">
+                <Grid size={11} style={{ color: "var(--p-accent)" }} />
                 <span>Quick Pages</span>
               </span>
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--p-accent)" }} />
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--p-accent)" }} />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {[
                 { to: "/about", label: "About", icon: User },
                 { to: "/projects", label: "Projects", icon: FolderKanban },
@@ -113,22 +113,22 @@ const MobileBottomBar = () => {
                     key={m.to}
                     to={m.to}
                     onClick={handleLinkClick}
-                    className={`relative flex flex-col items-center justify-center p-2.5 rounded-[18px] border transition-all duration-200 ${
+                    className={`relative flex flex-col items-center justify-center p-2 rounded-[14px] border transition-all duration-200 ${
                       active
                         ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-sm"
                         : "bg-secondary hover:bg-card border-border text-foreground"
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center mb-1.5 ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center mb-1 ${
                         active
                           ? "bg-white/15 text-current"
                           : "bg-card border border-border text-foreground"
                       }`}
                     >
-                      <Icon size={16} />
+                      <Icon size={13.5} />
                     </div>
-                    <span className="text-[10px] font-extrabold tracking-tight text-center leading-tight">
+                    <span className="text-[9.5px] font-bold tracking-tight text-center leading-tight">
                       {t(m.label)}
                     </span>
                   </Link>
@@ -146,21 +146,21 @@ const MobileBottomBar = () => {
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 80, opacity: 0, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 380, damping: 28 }}
-            className="lg:hidden fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-[420px]"
+            className="lg:hidden fixed bottom-2.5 left-3 right-3 z-50 mx-auto max-w-[390px]"
             style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
-            {/* Floating Studio Capsule Dock */}
-            <div className="relative studio-floating-pill px-2 py-1.5 flex items-center justify-between">
+            {/* Compact Floating Studio Capsule Dock */}
+            <div className="relative studio-floating-pill px-1.5 py-1 flex items-center justify-between">
               {navItems.map((item) => {
                 if (item.type === "action") {
                   return (
                     <div key="chatbot-fab" className="relative flex-1 flex justify-center items-center min-w-0 select-none">
                       <motion.button
-                        whileHover={{ scale: 1.06 }}
+                        whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.9 }}
                         onClick={handleChatbotClick}
                         aria-label="Open AI Assistant"
-                        className="relative -top-3.5 w-12 h-12 rounded-full p-[2.5px] border-2 border-card flex items-center justify-center shadow-lg cursor-pointer"
+                        className="relative -top-1.5 w-10 h-10 rounded-full p-[2px] border-2 border-card flex items-center justify-center shadow-md cursor-pointer"
                         style={{ background: "var(--p-accent-gradient)" }}
                       >
                         <div className="w-full h-full rounded-full bg-[#18181b] flex items-center justify-center overflow-hidden relative">
@@ -172,7 +172,7 @@ const MobileBottomBar = () => {
                             playsInline
                             className="w-full h-full object-cover rounded-full"
                           />
-                          <Sparkles size={10} className="absolute top-1 right-1 text-white animate-pulse" />
+                          <Sparkles size={9} className="absolute top-0.5 right-0.5 text-white animate-pulse" />
                         </div>
                       </motion.button>
                     </div>
@@ -188,7 +188,7 @@ const MobileBottomBar = () => {
                     <button
                       key="menu-trigger"
                       onClick={() => setMenuOpen(!menuOpen)}
-                      className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition-colors duration-200 flex-1 min-w-0 select-none cursor-pointer ${
+                      className={`relative flex flex-col items-center justify-center py-1 px-1 rounded-full transition-colors duration-200 flex-1 min-w-0 select-none cursor-pointer ${
                         active
                           ? "text-[var(--p-obsidian-on)]"
                           : "text-muted-foreground hover:text-foreground"
@@ -205,13 +205,13 @@ const MobileBottomBar = () => {
 
                       <motion.div
                         whileTap={{ scale: 0.85 }}
-                        animate={active ? { y: -1 } : { y: 0 }}
+                        animate={active ? { y: -0.5 } : { y: 0 }}
                         className="relative z-10"
                       >
-                        <Icon size={17} strokeWidth={active ? 2.4 : 1.9} />
+                        <Icon size={15} strokeWidth={active ? 2.4 : 1.9} />
                       </motion.div>
 
-                      <span className="relative z-10 text-[9px] font-bold tracking-tight mt-0.5 leading-none truncate max-w-full px-0.5">
+                      <span className="relative z-10 text-[8.5px] font-bold tracking-tight mt-0.5 leading-none truncate max-w-full px-0.5">
                         {menuOpen ? t("Nav Close") : t("Nav Menu")}
                       </span>
                     </button>
@@ -225,7 +225,7 @@ const MobileBottomBar = () => {
                   <Link
                     key={item.to}
                     to={item.to!}
-                    className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition-colors duration-200 flex-1 min-w-0 select-none ${
+                    className={`relative flex flex-col items-center justify-center py-1 px-1 rounded-full transition-colors duration-200 flex-1 min-w-0 select-none ${
                       active
                         ? "text-[var(--p-obsidian-on)]"
                         : "text-muted-foreground hover:text-foreground"
@@ -242,13 +242,13 @@ const MobileBottomBar = () => {
 
                     <motion.div
                       whileTap={{ scale: 0.85 }}
-                      animate={active ? { y: -1 } : { y: 0 }}
+                      animate={active ? { y: -0.5 } : { y: 0 }}
                       className="relative z-10"
                     >
-                      <Icon size={17} strokeWidth={active ? 2.4 : 1.9} />
+                      <Icon size={15} strokeWidth={active ? 2.4 : 1.9} />
                     </motion.div>
 
-                    <span className="relative z-10 text-[9px] font-bold tracking-tight mt-0.5 leading-none truncate max-w-full px-0.5">
+                    <span className="relative z-10 text-[8.5px] font-bold tracking-tight mt-0.5 leading-none truncate max-w-full px-0.5">
                       {t(item.label)}
                     </span>
                   </Link>

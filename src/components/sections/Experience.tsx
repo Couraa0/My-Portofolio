@@ -115,16 +115,16 @@ const ExperienceComponent = () => {
   return (
     <section
       id="experience"
-      className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 overflow-x-hidden text-left"
+      className="studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 overflow-x-hidden text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Briefcase size={18} />}
           title={t("Experience")}
           subtitle={t("Experience Subtitle")}
           mascotSrc="/Coura - Peace.webp"
           mascotAlt="Coura mascot celebrating"
-          className="mb-5 sm:mb-7"
+          className="mb-4 sm:mb-7"
         />
 
         {loading && <SplitDeckSkeleton rows={4} heightClass="lg:h-[540px]" />}
@@ -152,28 +152,28 @@ const ExperienceComponent = () => {
         )}
 
         {!loading && !error && (
-          <div className="space-y-10 sm:space-y-14">
+          <div className="space-y-7 sm:space-y-14">
             {/* === SECTION 1: PROFESSIONAL EXPERIENCE (SYMMETRICAL 2-COLUMN BENTO) === */}
             {careerExperiences.length > 0 && (
               <AnimatedSection>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
                   {/* Left Column: Enclosed Bento Card with Internal Scroll */}
-                  <div className="lg:col-span-5 studio-bento-card p-4 sm:p-5 flex flex-col lg:h-[540px]">
-                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border shrink-0">
+                  <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[540px]">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-7 h-7 rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
-                          <Sparkles size={13} style={{ color: "var(--p-accent)" }} />
+                        <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-[9px] sm:rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
+                          <Sparkles size={12} style={{ color: "var(--p-accent)" }} />
                         </span>
                         <span className="font-heading text-xs sm:text-[13.5px] font-extrabold text-foreground truncate">
                           {isID ? "Karier Profesional" : "Career Roles"}
                         </span>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold studio-badge-accent shrink-0">
+                      <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-semibold studio-badge-accent shrink-0">
                         {careerExperiences.length} {isID ? "Peran" : "Roles"}
                       </span>
                     </div>
 
-                    <div className="flex-1 min-h-0 lg:overflow-y-auto studio-bento-scroll lg:pr-1 space-y-2.5">
+                    <div className="flex-1 min-h-0 lg:overflow-y-auto studio-bento-scroll lg:pr-1 space-y-2 sm:space-y-2.5">
                       {careerExperiences.map((exp, idx) => {
                         const isActive = activeCareerIndex === idx;
 
@@ -181,14 +181,14 @@ const ExperienceComponent = () => {
                           <div key={exp.id} className="w-full">
                             <div
                               onClick={() => handleSelectCareer(idx)}
-                              className={`group relative p-3.5 rounded-[18px] border transition-all duration-200 cursor-pointer flex flex-col ${
+                              className={`group relative p-2.5 sm:p-3.5 rounded-[14px] sm:rounded-[18px] border transition-all duration-200 cursor-pointer flex flex-col ${
                                 isActive
                                   ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-sm"
                                   : "studio-subcard hover:border-foreground/20"
                               }`}
                             >
-                              <div className="flex items-center gap-3">
-                                <div className="flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-[13px] bg-white flex items-center justify-center p-1.5 border border-[#ebecef] overflow-hidden">
+                              <div className="flex items-center gap-2.5 sm:gap-3">
+                                <div className="flex-shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-[10px] sm:rounded-[13px] bg-white flex items-center justify-center p-1 sm:p-1.5 border border-[#ebecef] overflow-hidden">
                                   {exp.logo ? (
                                     <img
                                       src={exp.logo}
@@ -203,29 +203,29 @@ const ExperienceComponent = () => {
 
                                 <div className="min-w-0 flex-1 text-left space-y-0.5">
                                   <div
-                                    className={`inline-flex items-center gap-1 text-[10.5px] font-semibold ${
+                                    className={`inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-semibold ${
                                       isActive ? "opacity-80" : "text-muted-foreground"
                                     }`}
                                   >
-                                    <Calendar size={10} className="shrink-0" />
+                                    <Calendar size={9.5} className="shrink-0" />
                                     <span className="truncate">{exp.period}</span>
                                   </div>
                                   <h4 className="font-heading font-bold text-xs sm:text-[13.5px] leading-snug break-words m-0">
                                     {exp.role}
                                   </h4>
                                   <div
-                                    className={`text-[11.5px] font-medium flex flex-wrap items-center gap-x-1.5 gap-y-0.5 ${
+                                    className={`text-[11px] sm:text-[11.5px] font-medium flex flex-wrap items-center gap-x-1.5 gap-y-0.5 ${
                                       isActive ? "opacity-85" : "text-muted-foreground"
                                     }`}
                                   >
                                     <span className="font-semibold flex items-center gap-1 truncate">
-                                      <Building2 size={11} className="shrink-0" />
+                                      <Building2 size={10.5} className="shrink-0" />
                                       <span className="truncate">{exp.company}</span>
                                     </span>
                                     {exp.location && (
                                       <>
-                                        <span className="opacity-50">•</span>
-                                        <span className="flex items-center gap-0.5 truncate">
+                                        <span className="opacity-50 hidden sm:inline">•</span>
+                                        <span className="hidden sm:flex items-center gap-0.5 truncate">
                                           <MapPin size={10} className="shrink-0" />
                                           <span className="truncate">{exp.location}</span>
                                         </span>
@@ -235,7 +235,7 @@ const ExperienceComponent = () => {
                                 </div>
 
                                 <ChevronRight
-                                  size={15}
+                                  size={14}
                                   className={`shrink-0 transition-transform duration-200 ${
                                     isActive
                                       ? "rotate-90 lg:rotate-0 opacity-100"
@@ -256,7 +256,7 @@ const ExperienceComponent = () => {
                                   transition={{ duration: 0.24 }}
                                   className="lg:hidden overflow-hidden"
                                 >
-                                  <div className="mt-2 p-3.5 rounded-[18px] bg-card border border-border">
+                                  <div className="mt-1.5 p-3 rounded-[14px] bg-card border border-border">
                                     <RoleDetailCard exp={exp} isMobile />
                                   </div>
                                 </motion.div>
@@ -313,49 +313,49 @@ const ExperienceComponent = () => {
 
             {/* === SECTION 2: COMPETITIVE EXPERIENCE (SYMMETRICAL 2-COLUMN BENTO) === */}
             {flattenedCompetitions.length > 0 && (
-              <div className="space-y-4 sm:space-y-5">
+              <div className="space-y-3.5 sm:space-y-5">
                 <AnimatedSection>
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-9 h-9 rounded-[13px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
-                        <Trophy size={16} />
+                  <div className="flex items-center justify-between gap-2 flex-nowrap">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-[11px] sm:rounded-[13px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
+                        <Trophy size={14} />
                       </span>
-                      <div>
-                        <h3 className="font-heading text-lg sm:text-xl font-extrabold text-foreground leading-tight m-0">
+                      <div className="min-w-0">
+                        <h3 className="font-heading text-[15px] sm:text-xl font-extrabold text-foreground leading-tight truncate m-0">
                           {t("Competitive Experience") || "Competitive Experience"}
                         </h3>
-                        <p className="text-xs text-muted-foreground m-0">
+                        <p className="text-[11px] sm:text-xs text-muted-foreground line-clamp-1 m-0">
                           {isID
                             ? "Rekam jejak kompetisi teknologi, inovasi produk, dan penghargaan nasional"
                             : "National hackathons, product innovation challenges, and competitive awards"}
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full studio-badge-accent">
-                      {flattenedCompetitions.length} Milestones
+                    <span className="text-[10.5px] sm:text-xs font-semibold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full studio-badge-accent shrink-0">
+                      {flattenedCompetitions.length} <span className="hidden sm:inline">Milestones</span>
                     </span>
                   </div>
                 </AnimatedSection>
 
                 <AnimatedSection delay={0.04}>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
                     {/* Left Column: Enclosed Bento Card with Internal Scroll (Never Chopped Mid-Air) */}
-                    <div className="lg:col-span-5 studio-bento-card p-4 sm:p-5 flex flex-col lg:h-[540px]">
-                      <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border shrink-0">
+                    <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[540px]">
+                      <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-7 h-7 rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
-                            <Trophy size={13} style={{ color: "var(--p-accent)" }} />
+                          <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-[9px] sm:rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
+                            <Trophy size={12} style={{ color: "var(--p-accent)" }} />
                           </span>
                           <span className="font-heading text-xs sm:text-[13.5px] font-extrabold text-foreground truncate">
                             {isID ? "Daftar Kompetisi" : "Competition Milestones"}
                           </span>
                         </div>
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary border border-border text-muted-foreground shrink-0">
+                        <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-semibold bg-secondary border border-border text-muted-foreground shrink-0">
                           {flattenedCompetitions.length} {isID ? "Rekor" : "Records"}
                         </span>
                       </div>
 
-                      <div className="flex-1 min-h-0 lg:overflow-y-auto studio-bento-scroll lg:pr-1 space-y-2.5">
+                      <div className="flex-1 min-h-0 lg:overflow-y-auto studio-bento-scroll lg:pr-1 space-y-2 sm:space-y-2.5">
                         {flattenedCompetitions.map((comp, idx) => {
                           const isActive = activeCompIndex === idx;
 
@@ -363,19 +363,19 @@ const ExperienceComponent = () => {
                             <div key={comp.id} className="w-full">
                               <div
                                 onClick={() => handleSelectComp(idx)}
-                                className={`group relative p-3.5 rounded-[18px] border transition-all duration-200 cursor-pointer flex flex-col w-full min-w-0 ${
+                                className={`group relative p-2.5 sm:p-3.5 rounded-[14px] sm:rounded-[18px] border transition-all duration-200 cursor-pointer flex flex-col w-full min-w-0 ${
                                   isActive
                                     ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-sm"
                                     : "studio-subcard hover:border-foreground/20"
                                 }`}
                               >
-                                <div className="flex items-center gap-3">
-                                  <div className="flex-shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-[13px] bg-white flex items-center justify-center border border-[#ebecef] overflow-hidden p-1">
+                                <div className="flex items-center gap-2.5 sm:gap-3">
+                                  <div className="flex-shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-[10px] sm:rounded-[13px] bg-white flex items-center justify-center border border-[#ebecef] overflow-hidden p-1">
                                     {comp.logo ? (
                                       <img
                                         src={comp.logo}
                                         alt={comp.title}
-                                        className="object-contain w-full h-full rounded-[9px]"
+                                        className="object-contain w-full h-full rounded-[7px]"
                                         loading="lazy"
                                       />
                                     ) : (
@@ -385,7 +385,7 @@ const ExperienceComponent = () => {
 
                                   <div className="min-w-0 flex-1 text-left">
                                     <span
-                                      className={`text-[10.5px] font-semibold block mb-0.5 ${
+                                      className={`text-[10px] sm:text-[10.5px] font-semibold block mb-0.5 ${
                                         isActive ? "opacity-80" : "text-muted-foreground"
                                       }`}
                                     >
@@ -395,7 +395,7 @@ const ExperienceComponent = () => {
                                       {comp.role}
                                     </h4>
                                     <p
-                                      className={`text-[11.5px] mt-0.5 font-medium leading-snug line-clamp-1 m-0 ${
+                                      className={`text-[11px] sm:text-[11.5px] mt-0.5 font-medium leading-snug line-clamp-1 m-0 ${
                                         isActive ? "opacity-85" : "text-muted-foreground"
                                       }`}
                                     >
@@ -404,7 +404,7 @@ const ExperienceComponent = () => {
                                   </div>
 
                                   <ChevronRight
-                                    size={15}
+                                    size={14}
                                     className={`shrink-0 transition-transform duration-200 ${
                                       isActive
                                         ? "rotate-90 lg:rotate-0 opacity-100"
@@ -413,9 +413,9 @@ const ExperienceComponent = () => {
                                   />
                                 </div>
 
-                                <div className="flex flex-wrap gap-1.5 mt-2.5">
+                                <div className="flex flex-wrap gap-1.5 mt-2">
                                   <span
-                                    className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold inline-flex items-center gap-1 ${
+                                    className={`px-2 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-semibold inline-flex items-center gap-1 ${
                                       isActive
                                         ? "bg-white/15 text-current"
                                         : "studio-badge-accent"
@@ -438,7 +438,7 @@ const ExperienceComponent = () => {
                                     transition={{ duration: 0.24 }}
                                     className="lg:hidden overflow-hidden w-full"
                                   >
-                                    <div className="mt-2 p-3.5 rounded-[18px] bg-card border border-border">
+                                    <div className="mt-1.5 p-3 rounded-[14px] bg-card border border-border">
                                       <CompetitionDetailCard comp={comp} isMobile />
                                     </div>
                                   </motion.div>

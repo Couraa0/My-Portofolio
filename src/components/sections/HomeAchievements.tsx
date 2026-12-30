@@ -124,22 +124,22 @@ export const HomeAchievements = () => {
   return (
     <section
       id="home-achievements"
-      className="py-8 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
+      className="py-5 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Trophy size={18} />}
           title={t("Achievements")}
           subtitle={t("Achievements Subtitle")}
           mascotSrc="/Coura.webp"
           mascotAlt="Coura mascot standing proud"
-          className="mb-5 sm:mb-6"
+          className="mb-4 sm:mb-6"
         />
 
-        {/* Finexy KPI Summary Bento Pills */}
+        {/* Finexy KPI Summary Bento Pills (Compact Horizontal Strip on Mobile) */}
         {!loading && !error && achievements.length > 0 && (
           <AnimatedSection delay={0.04}>
-            <div className="flex flex-wrap items-center gap-2.5 mb-6">
+            <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 sm:gap-2.5 mb-4 sm:mb-6 flex-nowrap sm:flex-wrap">
               {Array.from(
                 achievements.reduce((map, item) => {
                   const key = item.type || "Certification";
@@ -159,17 +159,17 @@ export const HomeAchievements = () => {
                 return (
                   <div
                     key={type}
-                    className={`flex items-center gap-2.5 px-3.5 py-2 rounded-[16px] transition-transform hover:-translate-y-0.5 ${
+                    className={`flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[13px] sm:rounded-[16px] shrink-0 whitespace-nowrap transition-transform hover:-translate-y-0.5 ${
                       isHighlight ? "studio-accent-card" : "studio-bento-card"
                     }`}
                   >
-                    <span className="text-base">{emoji}</span>
-                    <div className="text-left flex items-baseline gap-1.5">
-                      <span className="text-base font-extrabold leading-none">
+                    <span className="text-xs sm:text-base">{emoji}</span>
+                    <div className="text-left flex items-baseline gap-1 sm:gap-1.5">
+                      <span className="text-xs sm:text-base font-extrabold leading-none">
                         {count}
                       </span>
                       <span
-                        className={`text-[11px] font-semibold ${
+                        className={`text-[10px] sm:text-[11px] font-semibold ${
                           isHighlight ? "opacity-90" : "text-muted-foreground"
                         }`}
                       >
@@ -232,14 +232,14 @@ export const HomeAchievements = () => {
 
         {!loading && !error && achievements.length > 0 && (
           <AnimatedSection delay={0.08}>
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div
                 className="relative group/achv"
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
                 <div ref={emblaRef} className="overflow-hidden py-1">
-                  <div className="flex gap-4 sm:gap-5 items-stretch">
+                  <div className="flex gap-3 sm:gap-5 items-stretch">
                     {achievements.map((item, i) => {
                       const isAward = item.type?.toLowerCase() === "award";
                       const isLoaded =
@@ -251,11 +251,11 @@ export const HomeAchievements = () => {
                         <div
                           key={item.id}
                           onClick={() => emblaApi?.scrollTo(i)}
-                          className="flex-[0_0_86%] sm:flex-[0_0_47%] lg:flex-[0_0_31.8%] min-w-0 cursor-pointer flex"
+                          className="flex-[0_0_84%] sm:flex-[0_0_47%] lg:flex-[0_0_31.8%] min-w-0 cursor-pointer flex"
                         >
-                          <div className="w-full group studio-bento-card studio-bento-card-hover p-3.5 flex flex-col h-full">
+                          <div className="w-full group studio-bento-card studio-bento-card-hover p-3 sm:p-3.5 flex flex-col h-full">
                             {/* Image Frame */}
-                            <div className="relative h-40 sm:h-44 rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
+                            <div className="relative h-36 sm:h-44 rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
                               {item.images && item.images.length > 0 && isLoaded ? (
                                 <img
                                   src={item.images[0]}
@@ -264,12 +264,12 @@ export const HomeAchievements = () => {
                                   loading="lazy"
                                 />
                               ) : (
-                                <Award size={42} className="text-muted-foreground/40" />
+                                <Award size={36} className="text-muted-foreground/40" />
                               )}
 
-                              <div className="absolute top-2.5 right-2.5 z-20">
+                              <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20">
                                 <span
-                                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] uppercase tracking-wider font-extrabold shadow-xs ${
+                                  className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[9.5px] uppercase tracking-wider font-extrabold shadow-xs ${
                                     isAward
                                       ? "studio-btn-accent"
                                       : "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)]"
@@ -280,26 +280,26 @@ export const HomeAchievements = () => {
                                 </span>
                               </div>
 
-                              <div className="absolute bottom-2.5 left-2.5 z-20">
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-card/90 text-foreground backdrop-blur-md border border-border">
+                              <div className="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 z-20">
+                                <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-card/90 text-foreground backdrop-blur-md border border-border">
                                   {item.category}
                                 </span>
                               </div>
                             </div>
 
                             {/* Content */}
-                            <div className="pt-4 px-1.5 pb-1 flex flex-col flex-grow text-left">
-                              <h3 className="font-heading font-extrabold text-sm sm:text-[15px] text-foreground line-clamp-2 leading-snug m-0">
+                            <div className="pt-3 sm:pt-4 px-1 pb-0.5 sm:pb-1 flex flex-col flex-grow text-left">
+                              <h3 className="font-heading font-extrabold text-[13.5px] sm:text-[15px] text-foreground line-clamp-2 leading-snug m-0">
                                 {item.title}
                               </h3>
-                              <p className="text-xs text-muted-foreground mt-1.5 font-medium m-0">
+                              <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 font-medium m-0">
                                 {item.issuer}
                               </p>
 
                               <div className="flex-1" />
 
-                              <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
-                                <span className="text-[11px] font-mono text-muted-foreground font-semibold">
+                              <div className="flex items-center justify-between mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-border">
+                                <span className="text-[10.5px] sm:text-[11px] font-mono text-muted-foreground font-semibold">
                                   {item.issueDate}
                                 </span>
                                 {item.credentialUrl && item.credentialUrl !== "#" && (
@@ -307,11 +307,11 @@ export const HomeAchievements = () => {
                                     href={item.credentialUrl}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold studio-badge-accent transition-transform hover:-translate-y-0.5"
+                                    className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[10.5px] font-bold studio-badge-accent transition-transform hover:-translate-y-0.5"
                                     onClick={(e) => e.stopPropagation()}
                                   >
                                     <span>Verify</span>
-                                    <ExternalLink size={10} />
+                                    <ExternalLink size={9.5} />
                                   </a>
                                 )}
                               </div>
@@ -323,11 +323,11 @@ export const HomeAchievements = () => {
                   </div>
                 </div>
 
-                {/* Prev / Next */}
+                {/* Desktop / Tablet Prev / Next */}
                 <button
                   type="button"
                   onClick={() => emblaApi?.scrollPrev()}
-                  className="absolute left-1 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card border border-border shadow-md text-foreground flex items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
+                  className="hidden sm:flex absolute sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                   aria-label="Previous achievement"
                 >
                   <ChevronLeft size={18} />
@@ -335,32 +335,50 @@ export const HomeAchievements = () => {
                 <button
                   type="button"
                   onClick={() => emblaApi?.scrollNext()}
-                  className="absolute right-1 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card border border-border shadow-md text-foreground flex items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
+                  className="hidden sm:flex absolute sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                   aria-label="Next achievement"
                 >
                   <ChevronRight size={18} />
                 </button>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center justify-center gap-1.5">
-                  {achievements.map((_, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => scrollTo(i)}
-                      className={`carousel-dot ${activeIndex === i ? "active" : ""}`}
-                      aria-label={`Go to achievement ${i + 1}`}
-                    />
-                  ))}
+              <div className="flex flex-row items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => emblaApi?.scrollPrev()}
+                    className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                    aria-label="Previous achievement"
+                  >
+                    <ChevronLeft size={13} />
+                  </button>
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[140px] sm:max-w-none">
+                    {achievements.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => scrollTo(i)}
+                        className={`carousel-dot shrink-0 ${activeIndex === i ? "active" : ""}`}
+                        aria-label={`Go to achievement ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => emblaApi?.scrollNext()}
+                    className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                    aria-label="Next achievement"
+                  >
+                    <ChevronRight size={13} />
+                  </button>
                 </div>
 
                 <Link
                   to="/achievements"
-                  className="studio-btn-obsidian px-6 py-2.5 text-xs"
+                  className="studio-btn-obsidian px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs shrink-0"
                 >
-                  <span>{t("View All Achievements") || "View All Achievements"}</span>
-                  <ArrowRight size={14} />
+                  <span>{t("View All Achievements") || "View All"}</span>
+                  <ArrowRight size={13} />
                 </Link>
               </div>
             </div>

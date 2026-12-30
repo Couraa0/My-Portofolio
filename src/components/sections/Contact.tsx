@@ -252,38 +252,38 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="studio-page-ambient pt-20 sm:pt-24 lg:pt-[104px] pb-10 sm:pb-16 bg-background relative z-10 text-left"
+      className="studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 text-left"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Mail size={18} />}
           title={t("Contact")}
           subtitle={t("Contact Subtitle")}
           mascotSrc="/Coura- Love.webp"
           mascotAlt="Coura mascot showing love"
-          className="mb-5 sm:mb-7"
+          className="mb-4 sm:mb-7"
         />
 
         {/* Top 12-Col Bento Workspace: Symmetrical Direct Channels + Public Guestbook */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl mx-auto items-stretch">
-          {/* LEFT SIDE: Unified Enclosed Direct Channels Bento Card (Matches Guestbook Height 100%) */}
-          <div className="lg:col-span-5 studio-bento-card p-4 sm:p-5 flex flex-col justify-between lg:h-[540px]">
-            <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-border shrink-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 max-w-6xl mx-auto items-stretch">
+          {/* LEFT SIDE: Unified Enclosed Direct Channels Bento Card (2x2 Compact Grid on Mobile, 4 Rows on Desktop) */}
+          <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col justify-between lg:h-[540px]">
+            <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-7 h-7 rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
-                  <Sparkles size={13} style={{ color: "var(--p-accent)" }} />
+                <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-[9px] sm:rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
+                  <Sparkles size={12} style={{ color: "var(--p-accent)" }} />
                 </span>
                 <span className="font-heading text-xs sm:text-[13.5px] font-extrabold text-foreground truncate">
                   {isID ? "Kanal Kontak Langsung" : "Direct Channels"}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0">
+              <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>Online</span>
               </span>
             </div>
 
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 content-between">
+            <div className="flex-1 grid grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-2.5 content-between">
               {socialLinks.map((link) => {
                 const Icon = link.icon;
                 return (
@@ -293,40 +293,41 @@ const Contact = () => {
                     target={link.url.startsWith("mailto:") ? undefined : "_blank"}
                     rel={link.url.startsWith("mailto:") ? undefined : "noreferrer"}
                     aria-label={`Visit my ${link.title}`}
-                    className="studio-subcard hover:border-foreground/20 p-3.5 flex flex-col justify-between gap-2.5 group transition-all"
+                    className="studio-subcard hover:border-foreground/20 p-2.5 sm:p-3.5 flex flex-col justify-between gap-2 group transition-all min-w-0"
                   >
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center sm:items-start justify-between gap-1.5 sm:gap-2.5">
+                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                         <span
-                          className="w-9 h-9 rounded-[13px] text-white flex items-center justify-center shrink-0 shadow-2xs"
+                          className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] sm:rounded-[13px] text-white flex items-center justify-center shrink-0 shadow-2xs"
                           style={{ backgroundColor: link.iconBg }}
                         >
-                          <Icon size={16} aria-hidden="true" />
+                          <Icon size={14} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <h4 className="font-heading font-bold text-xs sm:text-[13.5px] text-foreground leading-tight truncate m-0">
                               {link.title}
                             </h4>
-                            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-card border border-border text-muted-foreground shrink-0">
+                            <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-card border border-border text-muted-foreground shrink-0">
                               {link.badge}
                             </span>
                           </div>
-                          <p className="text-muted-foreground text-[11.5px] line-clamp-1 leading-snug mt-0.5 m-0">
-                            {link.desc}
+                          <p className="text-muted-foreground text-[10.5px] sm:text-[11.5px] line-clamp-1 leading-snug mt-0.5 m-0">
+                            <span className="sm:hidden">{link.badge}</span>
+                            <span className="hidden sm:inline">{link.desc}</span>
                           </p>
                         </div>
                       </div>
 
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold inline-flex items-center gap-1 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                        className={`w-6 h-6 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1 rounded-full text-[10.5px] font-semibold inline-flex items-center justify-center gap-1 shrink-0 transition-transform group-hover:translate-x-0.5 ${
                           link.isHighlight
                             ? "studio-btn-accent"
                             : "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)]"
                         }`}
                       >
                         <span className="hidden xl:inline">{link.btnText}</span>
-                        <ExternalLink size={11} aria-hidden="true" />
+                        <ExternalLink size={10} aria-hidden="true" />
                       </span>
                     </div>
                   </a>
@@ -334,24 +335,24 @@ const Contact = () => {
               })}
             </div>
 
-            <div className="flex items-center justify-between pt-3 mt-3 border-t border-border text-[11px] text-muted-foreground shrink-0">
+            <div className="flex items-center justify-between pt-2.5 sm:pt-3 mt-2.5 sm:mt-3 border-t border-border text-[10.5px] sm:text-[11px] text-muted-foreground shrink-0">
               <span>{isID ? "Respon rata-rata < 24 jam" : "Avg. response < 24 hours"}</span>
               <span className="font-semibold text-foreground">Bekasi, ID (WIB)</span>
             </div>
           </div>
 
           {/* RIGHT SIDE: Identical Height Studio Guestbook Bento */}
-          <div className="lg:col-span-7 h-[480px] sm:h-[510px] lg:h-[540px]">
+          <div className="lg:col-span-7 h-[420px] sm:h-[510px] lg:h-[540px]">
             <GuestbookFeed />
           </div>
         </div>
 
         {/* Executive Private Email Form Bento Card */}
         <AnimatedSection delay={0.14}>
-          <div className="mt-6 sm:mt-8 max-w-6xl mx-auto">
+          <div className="mt-4 sm:mt-8 max-w-6xl mx-auto">
             <div className="studio-bento-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
               {/* LEFT INFO PANEL: Matte Obsidian VIP Card */}
-              <div className="lg:col-span-5 relative p-5 sm:p-7 bg-[#18181b] text-white flex flex-col justify-between gap-5 overflow-hidden">
+              <div className="lg:col-span-5 relative p-4 sm:p-7 bg-[#18181b] text-white flex flex-col justify-between gap-3.5 sm:gap-5 overflow-hidden">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -bottom-20 -right-16 w-64 h-64 rounded-full blur-3xl opacity-30"
@@ -438,19 +439,19 @@ const Contact = () => {
               </div>
 
               {/* RIGHT FORM PANEL */}
-              <div className="lg:col-span-7 p-5 sm:p-7 bg-card flex flex-col justify-between">
+              <div className="lg:col-span-7 p-4 sm:p-7 bg-card flex flex-col justify-between">
                 <form
                   onSubmit={handleSubmit}
-                  className="space-y-4 h-full flex flex-col justify-between"
+                  className="space-y-3.5 sm:space-y-4 h-full flex flex-col justify-between"
                 >
-                  <div className="space-y-3.5">
+                  <div className="space-y-3 sm:space-y-3.5">
                     {/* Quick Topic Chips */}
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5 m-0">
-                        <Tag size={12} style={{ color: "var(--p-accent)" }} />
+                      <p className="text-[10.5px] sm:text-[11px] font-bold text-muted-foreground flex items-center gap-1.5 m-0">
+                        <Tag size={11.5} style={{ color: "var(--p-accent)" }} />
                         <span>{isID ? "Pilih Topik Cepat" : "Quick Topic"}</span>
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 flex-nowrap">
                         {quickTopics.map((topic) => {
                           const active = form.subject === topic;
                           return (
@@ -458,7 +459,7 @@ const Contact = () => {
                               key={topic}
                               type="button"
                               onClick={() => setForm((prev) => ({ ...prev, subject: topic }))}
-                              className={`px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-all cursor-pointer ${
+                              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-[11.5px] font-semibold border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                                 active
                                   ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] border-transparent shadow-2xs"
                                   : "bg-secondary text-muted-foreground border-border hover:text-foreground"

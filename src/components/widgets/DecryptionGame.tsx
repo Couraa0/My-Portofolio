@@ -501,8 +501,8 @@ export default function DecryptionGame() {
   };
 
   return (
-    <section className="py-8 sm:py-12 bg-background relative z-10 text-left">
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+    <section className="py-5 sm:py-12 bg-background relative z-10 text-left">
+      <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl">
         <SectionHeader
           icon={<Terminal size={18} />}
           title={t("Terminal Uplink") || "Cyber Decryptor"}
@@ -512,27 +512,27 @@ export default function DecryptionGame() {
           }
           mascotSrc="/Coura - Hmm.webp"
           mascotAlt="Coura mascot thinking"
-          className="mb-5 sm:mb-6"
+          className="mb-4 sm:mb-6"
         />
 
         {/* Executive Studio Bento Frame Wrapping Obsidian Terminal */}
         <AnimatedSection delay={0.06}>
-          <div className="studio-bento-card p-4 sm:p-6 space-y-4 relative overflow-hidden">
+          <div className="studio-bento-card p-3 sm:p-6 space-y-3 sm:space-y-4 relative overflow-hidden">
             {/* Clean Studio Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary border border-border text-xs font-bold text-foreground">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Security Sandbox</span>
+            <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-border flex-nowrap">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-secondary border border-border text-[11px] sm:text-xs font-bold text-foreground truncate">
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span className="truncate">Sandbox</span>
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                   {isIndonesian ? "Sisa Kesempatan:" : "Attempts:"}
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <span
                       key={i}
-                      className={`h-2.5 w-5 rounded-full transition-colors ${
+                      className={`h-2 sm:h-2.5 w-3.5 sm:w-5 rounded-full transition-colors ${
                         i < tries ? "studio-accent-fill" : "bg-muted"
                       }`}
                     />
@@ -540,37 +540,37 @@ export default function DecryptionGame() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowHelp(!showHelp)}
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border text-xs font-bold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 h-7 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border text-[11px] sm:text-xs font-bold transition-colors cursor-pointer"
                   title="How to Play / Cara Bermain"
                 >
-                  <HelpCircle size={13} />
+                  <HelpCircle size={12} />
                   <span>{isIndonesian ? "Panduan" : "Guide"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setMuted(!muted)}
-                  className="w-8 h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
                   title={muted ? "Unmute sounds" : "Mute sounds"}
                 >
-                  {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                  {muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
                 </button>
                 <button
                   type="button"
                   onClick={initGame}
-                  className="w-8 h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors cursor-pointer"
                   title="Reset Puzzle"
                 >
-                  <RefreshCw size={14} />
+                  <RefreshCw size={13} />
                 </button>
               </div>
             </div>
 
             {/* Inner Matte Obsidian Console Viewport */}
-            <div className="terminal-theme relative rounded-[22px] bg-[#141417] border border-zinc-800 p-3.5 sm:p-5 text-emerald-400 font-mono overflow-hidden">
+            <div className="terminal-theme relative rounded-[16px] sm:rounded-[22px] bg-[#141417] border border-zinc-800 p-3 sm:p-5 text-emerald-400 font-mono overflow-hidden">
               {/* Help Overlay Manual */}
               <AnimatePresence>
                 {showHelp && (
@@ -646,11 +646,11 @@ export default function DecryptionGame() {
                 )}
               </AnimatePresence>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 relative z-10 items-stretch">
-                {/* Memory Grid */}
-                <div className="lg:col-span-7 flex flex-col justify-between gap-3 select-none min-w-0">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 relative z-10 items-stretch">
+                {/* Memory Grid (Capped Scroll Height on Mobile so 32 hex rows stay compact) */}
+                <div className="lg:col-span-7 flex flex-col justify-between gap-2.5 sm:gap-3 select-none min-w-0">
                   {gridChars.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 bg-zinc-950/90 border border-zinc-800/90 p-3 sm:p-4 rounded-[18px] overflow-x-auto no-scrollbar">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-5 bg-zinc-950/90 border border-zinc-800/90 p-2.5 sm:p-4 rounded-[14px] sm:rounded-[18px] max-h-[212px] sm:max-h-none overflow-y-auto overflow-x-auto terminal-log-container">
                       <div className="flex flex-col gap-0.5 min-w-[230px] sm:min-w-0">
                         {Array.from({ length: 16 }).map((_, idx) => (
                           <div key={idx}>{renderRow(0, idx)}</div>
@@ -664,20 +664,20 @@ export default function DecryptionGame() {
                     </div>
                   )}
 
-                  <div className="h-9 flex items-center text-[11.5px] text-emerald-300/80 bg-zinc-900/90 px-3.5 rounded-full border border-zinc-800 truncate">
+                  <div className="h-8 sm:h-9 flex items-center text-[10.5px] sm:text-[11.5px] text-emerald-300/80 bg-zinc-900/90 px-3 sm:px-3.5 rounded-full border border-zinc-800 truncate">
                     {hoveredValue ? (
                       <span className="truncate">&gt; SELECT TOKEN: &quot;{hoveredValue}&quot;</span>
                     ) : (
-                      <span className="text-zinc-400 truncate">&gt; HOVER OR TAP ANY WORD / BRACKET</span>
+                      <span className="text-zinc-400 truncate">&gt; TAP ANY WORD OR BRACKET</span>
                     )}
                   </div>
                 </div>
 
                 {/* Console Output — Stretches Symmetrically with Memory Grid on Desktop */}
-                <div className="lg:col-span-5 flex flex-col justify-between gap-3 h-full min-w-0">
+                <div className="lg:col-span-5 flex flex-col justify-between gap-2.5 sm:gap-3 h-full min-w-0">
                   <div
                     ref={logContainerRef}
-                    className="h-[205px] lg:h-auto lg:flex-1 lg:min-h-[240px] flex flex-col gap-1.5 overflow-y-auto terminal-log-container bg-zinc-950/90 p-3.5 sm:p-4 rounded-[18px] border border-zinc-800/90"
+                    className="h-[155px] sm:h-[205px] lg:h-auto lg:flex-1 lg:min-h-[240px] flex flex-col gap-1.5 overflow-y-auto terminal-log-container bg-zinc-950/90 p-3 sm:p-4 rounded-[14px] sm:rounded-[18px] border border-zinc-800/90"
                   >
                     {logs.map((log, i) => (
                       <div

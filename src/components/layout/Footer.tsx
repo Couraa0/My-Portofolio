@@ -56,59 +56,59 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative bg-background pt-4 pb-24 lg:pb-8 px-4 sm:px-6 overflow-hidden">
+    <footer className="relative bg-background pt-2 sm:pt-4 pb-20 lg:pb-8 px-3.5 sm:px-6 overflow-hidden">
       <div className="container mx-auto max-w-6xl px-0">
-        <div className="studio-bento-card p-5 sm:p-7">
+        <div className="studio-bento-card p-4 sm:p-7">
           {/* Compact Top CTA Strip */}
-          <div className="studio-subcard p-4 sm:p-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+          <div className="studio-subcard p-3.5 sm:p-5 mb-4 sm:mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="space-y-1 text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/25">
+              <div className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-[10px] sm:text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">
                   {t("Available for Work")}
                 </span>
               </div>
-              <h3 className="font-heading text-sm sm:text-base font-extrabold text-foreground leading-snug m-0">
+              <h3 className="font-heading text-[13px] sm:text-base font-extrabold text-foreground leading-snug m-0">
                 {isID
                   ? "Siap berkolaborasi membangun produk digital berikutnya?"
                   : "Ready to collaborate on your next digital product?"}
               </h3>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 to="/contact"
-                className="studio-btn-obsidian px-4 py-2 text-xs"
+                className="studio-btn-obsidian px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs whitespace-nowrap"
               >
-                <span>{t("Contact Me")}</span>
-                <ArrowUpRight size={13} />
+                <span className="truncate">{t("Contact Me")}</span>
+                <ArrowUpRight size={12} className="hidden sm:inline shrink-0" />
               </Link>
               <a
                 href={cvLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="studio-btn-accent px-4 py-2 text-xs"
+                className="studio-btn-accent px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs whitespace-nowrap"
               >
-                <ExternalLink size={13} />
-                <span>{t("View Resume")}</span>
+                <ExternalLink size={12} className="hidden sm:inline shrink-0" />
+                <span className="truncate">{t("Resume") || "Resume"}</span>
               </a>
               <Link
                 to="/bio"
-                className="studio-btn-secondary bg-card px-3.5 py-2 text-xs"
+                className="studio-btn-secondary bg-card px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs whitespace-nowrap"
               >
-                <Link2 size={13} />
-                <span>Bio Hub</span>
+                <Link2 size={12} className="shrink-0" />
+                <span className="truncate">Bio Hub</span>
               </Link>
             </div>
           </div>
 
           {/* 3-Column Balanced Directory */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-            <div className="md:col-span-5 flex flex-col items-start gap-2.5 text-left">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
+            <div className="md:col-span-5 flex flex-col items-start gap-2 text-left">
               <div className="flex items-center gap-2 group/footer-logo">
                 <span
                   onClick={handleBrandClick}
-                  className="font-heading font-extrabold text-lg text-foreground cursor-pointer select-none"
+                  className="font-heading font-extrabold text-base sm:text-lg text-foreground cursor-pointer select-none"
                   title="Click me!"
                 >
                   Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
@@ -116,22 +116,22 @@ const Footer = () => {
                 <img
                   src="/Coura - Yawn.webp"
                   alt="Coura mascot yawning"
-                  className="w-8 h-auto drop-shadow-2xs select-none pointer-events-none opacity-85 group-hover/footer-logo:opacity-100 transition-opacity"
+                  className="w-7 sm:w-8 h-auto drop-shadow-2xs select-none pointer-events-none opacity-85 group-hover/footer-logo:opacity-100 transition-opacity"
                   loading="lazy"
                   draggable={false}
                 />
               </div>
-              <p className="text-xs text-muted-foreground max-w-sm leading-relaxed m-0">
+              <p className="text-[11.5px] sm:text-xs text-muted-foreground max-w-sm leading-relaxed m-0">
                 {t("Footer Description")}
               </p>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                <MapPin size={12} style={{ color: "var(--p-accent)" }} />
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-semibold text-muted-foreground">
+                <MapPin size={11} style={{ color: "var(--p-accent)" }} />
                 <span>Bekasi, Indonesia</span>
               </span>
             </div>
 
-            <div className="md:col-span-4 flex flex-col items-start gap-2.5">
-              <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground m-0">
+            <div className="md:col-span-4 flex flex-col items-start gap-2">
+              <p className="text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground m-0">
                 {t("Quick Links")}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -139,7 +139,7 @@ const Footer = () => {
                   <Link
                     key={link.label}
                     to={link.to}
-                    className="rounded-full px-3 py-1 text-[11.5px] font-semibold bg-secondary text-muted-foreground hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] border border-border transition-colors duration-200"
+                    className="rounded-full px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold bg-secondary text-muted-foreground hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] border border-border transition-colors duration-200"
                   >
                     {t(link.label)}
                   </Link>
@@ -147,8 +147,8 @@ const Footer = () => {
               </div>
             </div>
 
-            <div className="md:col-span-3 flex flex-col items-start md:items-end gap-2.5">
-              <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground m-0">
+            <div className="md:col-span-3 flex flex-col items-start md:items-end gap-2">
+              <p className="text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground m-0">
                 {t("Connect")}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -160,7 +160,7 @@ const Footer = () => {
                     rel={s.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                     aria-label={s.label}
                     title={s.label}
-                    className="w-9 h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent transition-all duration-200"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-secondary border border-border flex items-center justify-center text-muted-foreground hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] hover:border-transparent transition-all duration-200 [&_svg]:w-3.5 [&_svg]:h-3.5 sm:[&_svg]:w-[15px] sm:[&_svg]:h-[15px]"
                   >
                     {s.icon}
                   </a>
@@ -169,11 +169,11 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <p className="font-medium m-0">
-              © {new Date().getFullYear()} Muhammad Rakha Syamputra. All rights reserved.
+          <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-border flex flex-row items-center justify-between gap-2 text-[10px] sm:text-[11px] text-muted-foreground">
+            <p className="font-medium m-0 truncate">
+              © {new Date().getFullYear()} M Rakha Syamputra.
             </p>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary border border-border text-[10.5px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-secondary border border-border text-[9.5px] sm:text-[10.5px] font-semibold shrink-0">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "var(--p-accent)" }} />
               <span>Portfolio Studio</span>
             </span>
