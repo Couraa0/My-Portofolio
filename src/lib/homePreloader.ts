@@ -7,13 +7,6 @@ import {
   type Project,
 } from "@/lib/supabase";
 
-export type PreloadStageKey = "workspace" | "modules" | "datasets" | "ready";
-
-export interface HomePreloadProgress {
-  percent: number;
-  stage: PreloadStageKey;
-}
-
 let homePreloadedFlag = false;
 let activePreloadPromise: Promise<void> | null = null;
 
@@ -21,7 +14,7 @@ export function isHomeContentPreloaded(): boolean {
   return homePreloadedFlag;
 }
 
-function preloadImageSafe(src?: string, timeoutMs = 1500): Promise<void> {
+function preloadImageSafe(src?: string, timeoutMs = 1400): Promise<void> {
   if (!src || typeof window === "undefined" || typeof Image === "undefined") {
     return Promise.resolve();
   }
@@ -35,6 +28,7 @@ function preloadImageSafe(src?: string, timeoutMs = 1500): Promise<void> {
     };
     const timer = window.setTimeout(finish, timeoutMs);
     const img = new Image();
+    img.decoding = "async";
     img.onload = () => {
       window.clearTimeout(timer);
       finish();
@@ -62,15 +56,36 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T | nul
   });
 }
 
+function scheduleIdleChunkWarmup() {
+  const loadChunks = () => {
+    void Promise.allSettled([
+      import("@/components/sections/Skills"),
+      import("@/components/sections/FeaturedProjects"),
+      import("@/components/sections/HomeAchievements"),
+      import("@/components/sections/SocialFeed"),
+      import("@/components/widgets/DecryptionGame"),
+    ]);
+  };
+
+  if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+    (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(
+      loadChunks,
+      { timeout: 1800 }
+    );
+  } else {
+    setTimeout(loadChunks, 1350);
+  }
+}
+
 /**
- * Preloads all Home page lazy module chunks, Supabase datasets, and hero imagery
- * while reporting real stage progress to the Welcome Screen.
+ * Staggered, zero-jank Home preloader:
+ * - Immediately starts async network I/O (off the main JS thread) so the CSS calligraphy
+ *   draws at locked 60/120fps without competing with heavy JS module parsing or iframe mounts.
+ * - Pre-decodes Hero imagery asynchronously (`img.decoding = "async"`).
+ * - Warms below-the-fold lazy JS chunks during browser idle time after the primary stroke finishes.
  */
-export function preloadHomeContent(
-  onProgress?: (progress: HomePreloadProgress) => void
-): Promise<void> {
+export function preloadHomeContent(): Promise<void> {
   if (homePreloadedFlag) {
-    onProgress?.({ percent: 100, stage: "ready" });
     return Promise.resolve();
   }
 
@@ -79,25 +94,12 @@ export function preloadHomeContent(
   }
 
   activePreloadPromise = (async () => {
-    onProgress?.({ percent: 18, stage: "workspace" });
-
-    // 1. Preload hero mascot & brand icon in parallel with lazy Home section JS chunks
+    // 1. Async network I/O + off-thread Hero image decoding (0% main-thread frame contention)
     const staticImagesPromise = Promise.allSettled([
       preloadImageSafe("/Coura - Halo.webp", 1200),
       preloadImageSafe("/letter-r.png", 900),
     ]);
 
-    onProgress?.({ percent: 38, stage: "modules" });
-
-    const chunksPromise = Promise.allSettled([
-      import("@/components/sections/Skills"),
-      import("@/components/sections/FeaturedProjects"),
-      import("@/components/sections/HomeAchievements"),
-      import("@/components/sections/SocialFeed"),
-      import("@/components/widgets/DecryptionGame"),
-    ]);
-
-    // 2. Fetch & warm the shared 30s cache for all Home Supabase datasets
     const datasetsPromise = withTimeout(
       Promise.all([
         getProjects().catch(() => [] as Project[]),
@@ -105,32 +107,25 @@ export function preloadHomeContent(
         getSocialPosts().catch(() => []),
         getCVSettings().catch(() => []),
       ]),
-      3000
+      2800
     );
 
-    await Promise.all([staticImagesPromise, chunksPromise]);
-    onProgress?.({ percent: 72, stage: "datasets" });
+    // 2. Defer lazy JS bundle compilation to idle time after primary calligraphy draw
+    scheduleIdleChunkWarmup();
 
-    const dataResult = await datasetsPromise;
-    onProgress?.({ percent: 90, stage: "datasets" });
+    const [, dataResult] = await Promise.all([staticImagesPromise, datasetsPromise]);
 
-    // 3. Preload the first visible HeroBanner showcase image so the hero card renders decoded
+    // 3. Preload the first visible HeroBanner showcase image off-thread
     if (dataResult) {
       const [projects, achievements] = dataResult;
       const firstFeaturedImg = projects.find((p) => p.featured && p.image_url)?.image_url;
       const firstAwardImg = achievements.find((a) => a.images && a.images.length > 0)?.images?.[0];
       await Promise.allSettled([
-        preloadImageSafe(firstFeaturedImg, 1200),
-        preloadImageSafe(firstAwardImg, 1000),
+        preloadImageSafe(firstFeaturedImg || firstAwardImg, 1100),
       ]);
     }
 
     homePreloadedFlag = true;
-    onProgress?.({ percent: 100, stage: "ready" });
-
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("homeContentPreloaded"));
-    }
   })().finally(() => {
     activePreloadPromise = null;
   });

@@ -140,9 +140,14 @@ const MaintenanceGate = ({ children }: { children: React.ReactNode }) => {
   const [showWelcome, setShowWelcome] = useState<boolean>(() =>
     shouldShowBootWelcome(location.pathname)
   );
+  // Defer mounting heavy <Routes> (videos, carousels, chatbot) until the 1.85s calligraphy stroke finishes
+  const [allowUnderlyingMount, setAllowUnderlyingMount] = useState<boolean>(
+    () => !shouldShowBootWelcome(location.pathname)
+  );
 
   const handleWelcomeComplete = () => {
     hasShownBootWelcome = true;
+    setAllowUnderlyingMount(true);
     setShowWelcome(false);
   };
 
@@ -163,25 +168,27 @@ const MaintenanceGate = ({ children }: { children: React.ReactNode }) => {
           <WelcomeScreen
             key="portfolio-welcome-screen"
             bootLoading={loading}
+            onStrokeComplete={() => setAllowUnderlyingMount(true)}
             onComplete={handleWelcomeComplete}
           />
         )}
       </AnimatePresence>
 
-      <Suspense fallback={<PageLoader />}>
-        {loading ? (
-          // While WelcomeScreen is visible on top, mount children underneath so the entry page hydrates & decodes seamlessly
-          showWelcome ? (
-            children
+      {(!showWelcome || allowUnderlyingMount || isMaintenanceBlocked) && (
+        <Suspense fallback={showWelcome ? null : <PageLoader />}>
+          {loading ? (
+            showWelcome ? (
+              children
+            ) : (
+              <PageLoader />
+            )
+          ) : isMaintenanceBlocked ? (
+            <MaintenancePage settings={settings} onRefresh={refresh} />
           ) : (
-            <PageLoader />
-          )
-        ) : isMaintenanceBlocked ? (
-          <MaintenancePage settings={settings} onRefresh={refresh} />
-        ) : (
-          children
-        )}
-      </Suspense>
+            children
+          )}
+        </Suspense>
+      )}
     </>
   );
 };

@@ -1,34 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
-import { isHomeContentPreloaded } from "@/lib/homePreloader";
 
 interface LazyViewportSectionProps {
   children: React.ReactNode;
   fallback: React.ReactNode;
   rootMargin?: string;
-  eager?: boolean;
 }
 
 export default function LazyViewportSection({
   children,
   fallback,
-  rootMargin = "200px",
-  eager = false,
+  rootMargin = "280px",
 }: LazyViewportSectionProps) {
-  const [hasEntered, setHasEntered] = useState<boolean>(
-    () => eager || isHomeContentPreloaded()
-  );
+  const [hasEntered, setHasEntered] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (eager || isHomeContentPreloaded()) {
-      setHasEntered(true);
-      return;
-    }
-
-    const onPreloaded = () => setHasEntered(true);
-    window.addEventListener("homeContentPreloaded", onPreloaded);
-    return () => window.removeEventListener("homeContentPreloaded", onPreloaded);
-  }, [eager]);
 
   useEffect(() => {
     if (hasEntered) return;

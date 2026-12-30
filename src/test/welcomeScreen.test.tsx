@@ -8,21 +8,19 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/lib/homePreloader", () => ({
-  preloadHomeContent: vi.fn((onProgress?: (p: { percent: number; stage: "ready" }) => void) => {
-    onProgress?.({ percent: 100, stage: "ready" });
-    return Promise.resolve();
-  }),
+  preloadHomeContent: vi.fn(() => Promise.resolve()),
 }));
 
 import WelcomeScreen from "@/components/common/WelcomeScreen";
 
-describe("MacBook × Threads Portfolio Welcome Screen", () => {
-  it("renders 'Welcome to Rakha Portofolio' branding, progress bar, and supports instant Skip", async () => {
+describe("MacBook × Threads Minimalist Portfolio Welcome Screen", () => {
+  it("renders clean Apple-style Welcome screen without extra portfolio badge labels and supports Skip", async () => {
     const onComplete = vi.fn();
     render(<WelcomeScreen bootLoading={false} onComplete={onComplete} />);
 
     expect(screen.getByTestId("welcome-screen")).toBeInTheDocument();
-    expect(screen.getByText("Rakha Portofolio")).toBeInTheDocument();
+    expect(screen.getByText(/Rakha's Portfolio/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Portfolio Studio/i)).not.toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: /Home content loading progress/i })
     ).toBeInTheDocument();
