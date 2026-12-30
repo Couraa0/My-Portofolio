@@ -11,13 +11,37 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
-import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getAchievements,
   type Achievement as DBAchievement,
 } from "@/lib/supabase";
+import { useOptimizedImageUrl } from "@/lib/imageThumbnailCache";
+
+function CarouselCoverImage({
+  src,
+  alt,
+  shouldLoad,
+}: {
+  src?: string;
+  alt: string;
+  shouldLoad: boolean;
+}) {
+  const optimizedSrc = useOptimizedImageUrl(shouldLoad ? src : undefined, 540);
+  if (!optimizedSrc || !shouldLoad) {
+    return <Award size={36} className="text-muted-foreground/40" />;
+  }
+  return (
+    <img
+      src={optimizedSrc}
+      alt={alt}
+      decoding="async"
+      loading="lazy"
+      className="w-full h-full object-cover md:group-hover:scale-105 md:transition-transform md:duration-500"
+    />
+  );
+}
 
 interface Achievement {
   id: string;
@@ -138,49 +162,47 @@ export const HomeAchievements = () => {
 
         {/* Finexy KPI Summary Bento Pills (Compact Horizontal Strip on Mobile) */}
         {!loading && !error && achievements.length > 0 && (
-          <AnimatedSection delay={0.04}>
-            <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 sm:gap-2.5 mb-4 sm:mb-6 flex-nowrap sm:flex-wrap">
-              {Array.from(
-                achievements.reduce((map, item) => {
-                  const key = item.type || "Certification";
-                  map.set(key, (map.get(key) || 0) + 1);
-                  return map;
-                }, new Map<string, number>())
-              ).map(([type, count], idx) => {
-                const lower = type.toLowerCase();
-                let emoji = "🏅";
-                if (lower.includes("award")) emoji = "🏆";
-                else if (lower.includes("certif")) emoji = "📜";
-                else if (lower.includes("course")) emoji = "🎓";
-                else if (lower.includes("pro")) emoji = "⭐";
+          <div className="flex overflow-x-auto no-scrollbar items-center gap-1.5 sm:gap-2.5 mb-4 sm:mb-6 flex-nowrap sm:flex-wrap">
+            {Array.from(
+              achievements.reduce((map, item) => {
+                const key = item.type || "Certification";
+                map.set(key, (map.get(key) || 0) + 1);
+                return map;
+              }, new Map<string, number>())
+            ).map(([type, count], idx) => {
+              const lower = type.toLowerCase();
+              let emoji = "🏅";
+              if (lower.includes("award")) emoji = "🏆";
+              else if (lower.includes("certif")) emoji = "📜";
+              else if (lower.includes("course")) emoji = "🎓";
+              else if (lower.includes("pro")) emoji = "⭐";
 
-                const isHighlight = idx === 0;
+              const isHighlight = idx === 0;
 
-                return (
-                  <div
-                    key={type}
-                    className={`flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[13px] sm:rounded-[16px] shrink-0 whitespace-nowrap transition-transform hover:-translate-y-0.5 ${
-                      isHighlight ? "studio-accent-card" : "studio-bento-card"
-                    }`}
-                  >
-                    <span className="text-xs sm:text-base">{emoji}</span>
-                    <div className="text-left flex items-baseline gap-1 sm:gap-1.5">
-                      <span className="text-xs sm:text-base font-extrabold leading-none">
-                        {count}
-                      </span>
-                      <span
-                        className={`text-[10px] sm:text-[11px] font-semibold ${
-                          isHighlight ? "opacity-90" : "text-muted-foreground"
-                        }`}
-                      >
-                        {type}
-                      </span>
-                    </div>
+              return (
+                <div
+                  key={type}
+                  className={`flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[13px] sm:rounded-[16px] shrink-0 whitespace-nowrap ${
+                    isHighlight ? "studio-accent-card" : "studio-bento-card"
+                  }`}
+                >
+                  <span className="text-xs sm:text-base">{emoji}</span>
+                  <div className="text-left flex items-baseline gap-1 sm:gap-1.5">
+                    <span className="text-xs sm:text-base font-extrabold leading-none">
+                      {count}
+                    </span>
+                    <span
+                      className={`text-[10px] sm:text-[11px] font-semibold ${
+                        isHighlight ? "opacity-90" : "text-muted-foreground"
+                      }`}
+                    >
+                      {type}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-          </AnimatedSection>
+                </div>
+              );
+            })}
+          </div>
         )}
 
         {loading && (
@@ -231,15 +253,14 @@ export const HomeAchievements = () => {
         )}
 
         {!loading && !error && achievements.length > 0 && (
-          <AnimatedSection delay={0.08}>
-            <div className="space-y-4 sm:space-y-6">
+          <div className="space-y-4 sm:space-y-6">
               <div
                 className="relative group/achv"
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
                 <div ref={emblaRef} className="overflow-hidden py-1">
-                  <div className="flex -ml-3 sm:-ml-5 items-stretch">
+                  <div className="flex -ml-3 sm:-ml-5 items-stretch" style={{ willChange: "transform" }}>
                     {achievements.map((item, i) => {
                       const isAward = item.type?.toLowerCase() === "award";
                       const isLoaded =
@@ -253,20 +274,14 @@ export const HomeAchievements = () => {
                           onClick={() => emblaApi?.scrollTo(i)}
                           className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.3333%] min-w-0 pl-3 sm:pl-5 cursor-pointer flex"
                         >
-                          <div className="w-full mx-auto group studio-bento-card studio-bento-card-hover p-3.5 sm:p-3.5 flex flex-col h-full">
+                          <div className="w-full mx-auto group studio-bento-card p-3.5 flex flex-col h-full">
                             {/* Image Frame */}
                             <div className="relative h-40 sm:h-44 rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
-                              {item.images && item.images.length > 0 && isLoaded ? (
-                                <img
-                                  src={item.images[0]}
-                                  alt={item.title}
-                                  decoding="async"
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <Award size={36} className="text-muted-foreground/40" />
-                              )}
+                              <CarouselCoverImage
+                                src={item.images && item.images.length > 0 ? item.images[0] : undefined}
+                                alt={item.title}
+                                shouldLoad={isLoaded}
+                              />
 
                               <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20">
                                 <span
@@ -282,7 +297,7 @@ export const HomeAchievements = () => {
                               </div>
 
                               <div className="absolute bottom-2 left-2 sm:bottom-2.5 sm:left-2.5 z-20">
-                                <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-card/90 text-foreground backdrop-blur-md border border-border">
+                                <span className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[9.5px] sm:text-[10px] font-bold bg-card/95 text-foreground border border-border shadow-2xs">
                                   {item.category}
                                 </span>
                               </div>
@@ -383,7 +398,6 @@ export const HomeAchievements = () => {
                 </Link>
               </div>
             </div>
-          </AnimatedSection>
         )}
       </div>
     </section>
