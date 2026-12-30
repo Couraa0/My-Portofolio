@@ -1,10 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Home, Search } from "lucide-react";
+import { ArrowLeft, Home, Search } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { logActivity } from "@/lib/logger";
 import { ErrorQuickLinks } from "@/components/common/ErrorQuickLinks";
+import { SystemStudioHeader } from "@/components/common/SystemStudioHeader";
 
 const NotFound = () => {
   const location = useLocation();
@@ -21,68 +22,116 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="relative studio-page-ambient min-h-screen flex items-center justify-center overflow-hidden bg-background px-4 py-10">
+    <div className="relative studio-page-ambient min-h-screen flex flex-col justify-between overflow-x-hidden bg-background text-foreground">
       <Helmet>
         <title>Rakha | 404</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-2xl studio-bento-card p-6 sm:p-9 text-center space-y-5"
-      >
-        <div className="flex flex-col items-center">
-          <motion.img
-            src="/Coura - Hmm.webp"
-            alt="Coura mascot confused"
-            className="w-28 sm:w-32 h-auto drop-shadow-md select-none mb-2"
-            animate={{ y: [0, -6, 0], rotate: [0, -2, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            draggable={false}
-          />
+      <SystemStudioHeader
+        statusLabel="HTTP 404 · Not Found"
+        statusTone="accent"
+        brandHref="/"
+      />
 
-          <span className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold studio-badge-accent mb-3">
-            <Search size={12} />
-            <span>404 · Halaman Tidak Ditemukan</span>
-          </span>
+      <main className="relative z-10 flex-1 flex items-center justify-center px-3.5 sm:px-6 pt-[78px] sm:pt-24 pb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch"
+        >
+          {/* LEFT BENTO CARD: 404 Mascot Identity, Requested Path Diagnostic & Actions */}
+          <section className="lg:col-span-5 studio-bento-card p-5 sm:p-7 flex flex-col justify-between gap-4 text-left relative overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at 14% 12%, var(--p-accent-tint) 0%, transparent 46%)",
+              }}
+            />
 
-          <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-foreground leading-snug m-0">
-            Oops! Halaman yang kamu cari <span className="text-gradient">tidak ada</span>
-          </h1>
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold studio-badge-accent">
+                <Search size={11.5} />
+                <span>404 · Tidak Ditemukan</span>
+              </span>
+              <span className="font-heading font-extrabold text-xl sm:text-2xl text-gradient leading-none">
+                404
+              </span>
+            </div>
 
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mt-2 max-w-md m-0">
-            Tautan yang kamu tuju sudah dipindahkan atau belum tersedia. Silakan pilih halaman tujuan yang sesuai di bawah ini.
-          </p>
-        </div>
+            <div className="relative z-10 my-auto space-y-3.5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[20px] bg-secondary/85 border border-border flex items-center justify-center shrink-0">
+                  <img
+                    src="/Coura - Hmm.webp"
+                    alt="Coura mascot confused"
+                    className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-sm select-none"
+                    draggable={false}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="font-heading text-lg sm:text-xl font-extrabold text-foreground leading-snug m-0">
+                    Halaman yang kamu cari{" "}
+                    <span className="text-gradient">tidak ada</span>
+                  </h1>
+                  <p className="text-[11.5px] sm:text-xs text-muted-foreground leading-relaxed mt-1 m-0">
+                    Tautan mungkin sudah dipindahkan atau salah ketik.
+                  </p>
+                </div>
+              </div>
 
-        <ErrorQuickLinks title="Pilih Halaman Tujuan" />
+              {/* Requested Route Subcard */}
+              <div className="studio-subcard px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
+                  Path
+                </span>
+                <code className="font-mono text-[11px] font-semibold text-foreground truncate">
+                  {location.pathname}
+                </code>
+              </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="studio-btn-obsidian px-6 py-3 text-xs sm:text-sm cursor-pointer"
-          >
-            <Home size={16} />
-            <span>Kembali ke Beranda</span>
-          </button>
-        </div>
+              {/* Symmetrical Capsule CTAs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="studio-btn-obsidian px-4 py-2.5 text-xs cursor-pointer"
+                >
+                  <Home size={14} />
+                  <span>Kembali ke Beranda</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  className="studio-btn-secondary px-4 py-2.5 text-xs cursor-pointer"
+                >
+                  <ArrowLeft size={14} />
+                  <span>Sebelumnya</span>
+                </button>
+              </div>
+            </div>
 
-        <div className="pt-4 border-t border-border text-xs text-muted-foreground">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="font-heading text-base font-extrabold text-foreground cursor-pointer"
-          >
-            Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
-          </button>
-          <p className="text-[11px] text-muted-foreground mt-0.5 m-0">
-            © {new Date().getFullYear()} Muhammad Rakha Syamputra
-          </p>
-        </div>
-      </motion.div>
+            <div className="relative z-10 pt-3 border-t border-border flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="font-heading text-sm font-extrabold text-foreground cursor-pointer"
+              >
+                Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
+              </button>
+              <span>© {new Date().getFullYear()} Muhammad Rakha Syamputra</span>
+            </div>
+          </section>
+
+          {/* RIGHT BENTO CARD: Symmetrical Route Directory */}
+          <section className="lg:col-span-7 studio-bento-card p-5 sm:p-7 flex flex-col">
+            <ErrorQuickLinks title="Pilih Halaman Tujuan" embedded />
+          </section>
+        </motion.div>
+      </main>
     </div>
   );
 };
