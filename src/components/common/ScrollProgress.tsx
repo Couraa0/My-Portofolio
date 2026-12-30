@@ -5,27 +5,6 @@ import { ArrowUp } from "lucide-react";
 const ScrollProgress = () => {
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
-  const [isBottomBarVisible, setIsBottomBarVisible] = useState(true);
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 768
-  );
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
-    const handleBottomBar = (e: Event) => {
-      const custom = e as CustomEvent<{ visible?: boolean }>;
-      setIsBottomBarVisible(custom.detail?.visible ?? true);
-    };
-    window.addEventListener("bottomBarVisibilityChange", handleBottomBar);
-    return () => window.removeEventListener("bottomBarVisibilityChange", handleBottomBar);
-  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -40,15 +19,13 @@ const ScrollProgress = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const showArrow = scrolled && (!isMobile || !isBottomBarVisible);
-
   const radius = 20;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - progress * circumference;
 
   return (
     <AnimatePresence>
-      {showArrow && (
+      {scrolled && (
         <motion.button
           type="button"
           initial={{ opacity: 0, scale: 0.6, y: 18 }}
@@ -58,7 +35,7 @@ const ScrollProgress = () => {
           whileTap={{ scale: 0.92 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="fixed bottom-4 sm:bottom-6 left-4 sm:left-6 z-50 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center group cursor-pointer"
+          className="fixed bottom-[88px] lg:bottom-6 left-3.5 sm:left-6 z-40 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center group cursor-pointer"
         >
           <div className="absolute inset-[2px] rounded-full bg-card border border-border shadow-md" />
 

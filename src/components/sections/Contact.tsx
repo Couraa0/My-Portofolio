@@ -252,7 +252,7 @@ const Contact = () => {
   return (
     <section
       id="contact"
-      className="studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 text-left"
+      className="studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 text-left"
     >
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader

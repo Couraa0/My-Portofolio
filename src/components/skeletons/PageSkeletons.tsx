@@ -149,16 +149,16 @@ export function GuestbookMessagesSkeleton({ count = 3 }: { count?: number }) {
  */
 function StudioTopbarSkeleton() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md py-2 sm:py-3">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/85 backdrop-blur-md py-2.5 lg:py-3">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl">
         {/* Desktop 3-Column Capsule Topbar */}
         <div className="hidden lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <div className="justify-self-start studio-floating-pill h-11 pl-1.5 pr-3.5 inline-flex items-center gap-2.5">
+          <div className="justify-self-start studio-floating-pill h-12 pl-2 pr-4 inline-flex items-center gap-2.5">
             <Skeleton className="w-8 h-8 rounded-full" />
             <Skeleton className="h-4 w-14 rounded-full" />
           </div>
 
-          <div className="justify-self-center studio-floating-pill h-11 p-1 flex items-center gap-1">
+          <div className="justify-self-center studio-floating-pill h-12 p-1.5 flex items-center gap-1">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton
                 key={i}
@@ -169,25 +169,24 @@ function StudioTopbarSkeleton() {
             ))}
           </div>
 
-          <div className="justify-self-end studio-floating-pill h-11 px-2 flex items-center gap-1.5">
-            <Skeleton className="h-6 w-14 rounded-full" />
-            <Skeleton className="h-7 w-9 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full" />
+          <div className="justify-self-end studio-floating-pill h-12 px-2 flex items-center gap-1.5">
+            <Skeleton className="h-9 w-14 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
+            <Skeleton className="h-9 w-24 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
           </div>
         </div>
 
-        {/* Mobile Single Floating Capsule */}
-        <div className="lg:hidden studio-floating-pill h-10 px-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 pl-0.5">
-            <Skeleton className="w-6 h-6 rounded-full" />
-            <Skeleton className="h-3.5 w-14 rounded-full" />
+        {/* Mobile Single Floating Capsule (h-[52px]) */}
+        <div className="lg:hidden studio-floating-pill h-[52px] px-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 pl-0.5">
+            <Skeleton className="w-9 h-9 rounded-full" />
+            <Skeleton className="h-4 w-16 rounded-full" />
           </div>
-          <div className="flex items-center gap-1">
-            <Skeleton className="w-7 h-7 rounded-full" />
-            <Skeleton className="w-7 h-7 rounded-full" />
-            <Skeleton className="w-7 h-7 rounded-full" />
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-9 w-24 rounded-full" />
+            <Skeleton className="w-9 h-9 rounded-full" />
+            <Skeleton className="w-9 h-9 rounded-full" />
           </div>
         </div>
       </div>
@@ -203,7 +202,7 @@ export function PortfolioPageSkeleton({ pathname = "/" }: { pathname?: string })
 
   return (
     <div
-      className="min-h-screen bg-background text-foreground studio-page-ambient px-3.5 sm:px-6 pt-[64px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16"
+      className="min-h-screen bg-background text-foreground studio-page-ambient px-3.5 sm:px-6 pt-[84px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16"
       aria-busy="true"
       aria-label="Loading portfolio page"
     >
@@ -510,24 +509,23 @@ export function BioPageSkeleton() {
       aria-label="Loading bio hub"
     >
       {/* Floating Studio Topbar Skeleton */}
-      <div className="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-4 pt-2.5 sm:pt-3.5">
-        <div className="max-w-[560px] lg:max-w-6xl mx-auto h-10 sm:h-12 studio-floating-pill px-2.5 sm:px-3.5 flex items-center justify-between">
+      <div className="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-background/88 backdrop-blur-xl border-b border-border/75">
+        <div className="max-w-[560px] lg:max-w-6xl mx-auto h-[50px] sm:h-12 studio-floating-pill px-3 sm:px-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Skeleton className="h-4 w-16 sm:w-20 rounded-full" />
+            <Skeleton className="h-4 w-20 rounded-full" />
             <Skeleton className="hidden sm:block h-5 w-28 rounded-full" />
           </div>
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            <Skeleton className="h-7 w-14 rounded-full" />
-            <Skeleton className="h-7 w-14 sm:w-16 rounded-full" />
-            <Skeleton className="hidden sm:block w-8 h-8 rounded-full" />
-            <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
-            <Skeleton className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
+          <div className="flex items-center gap-1.5">
+            <Skeleton className="h-9 w-12 sm:w-16 rounded-full" />
+            <Skeleton className="hidden sm:block w-9 h-9 rounded-full" />
+            <Skeleton className="w-9 h-9 rounded-full" />
+            <Skeleton className="h-9 w-24 rounded-full" />
           </div>
         </div>
       </div>
 
       {/* Symmetrical 2-Col Main Hub Skeleton */}
-      <div className="w-full max-w-[560px] lg:max-w-6xl mx-auto px-3.5 sm:px-4 pt-[60px] pb-6 sm:pt-24 sm:pb-12 relative z-10">
+      <div className="w-full max-w-[560px] lg:max-w-6xl mx-auto px-3.5 sm:px-4 pt-[80px] pb-8 sm:pt-24 sm:pb-12 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
           {/* Left: Digital ID Card Skeleton */}
           <div className="lg:col-span-5 studio-bento-card p-3.5 sm:p-5 flex flex-col justify-between gap-3 sm:gap-4 min-h-[364px] sm:min-h-[500px]">
@@ -608,31 +606,31 @@ export function BioPageSkeleton() {
               </div>
             </div>
 
-            {/* Compact 2x2 + 1 Bio Link Subcards (Mobile & Desktop) */}
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            {/* 1x1 Mobile / 2x2 Desktop Bio Link Subcards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="studio-subcard p-2.5 sm:p-3.5 space-y-2"
+                  className="studio-subcard p-3.5 space-y-2.5"
                 >
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <Skeleton className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl shrink-0" />
-                    <div className="flex-1 space-y-1">
-                      <Skeleton className="h-3 sm:h-3.5 w-16 sm:w-24 rounded-md" />
-                      <Skeleton className="h-2.5 sm:h-3 w-14 sm:w-20 rounded-md" />
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-10 h-10 rounded-2xl shrink-0" />
+                    <div className="flex-1 space-y-1.5">
+                      <Skeleton className="h-3.5 w-24 rounded-md" />
+                      <Skeleton className="h-3 w-28 rounded-md" />
                     </div>
-                    <Skeleton className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl shrink-0" />
+                    <Skeleton className="w-8 h-8 rounded-xl shrink-0" />
                   </div>
-                  <Skeleton className="h-2.5 sm:h-3 w-4/5 rounded-md" />
+                  <Skeleton className="h-3 w-4/5 rounded-md" />
                 </div>
               ))}
-              <div className="col-span-2 studio-subcard p-2.5 sm:p-3.5 flex items-center gap-2.5 sm:gap-3">
-                <Skeleton className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl shrink-0" />
+              <div className="sm:col-span-2 studio-subcard p-3.5 flex items-center gap-3">
+                <Skeleton className="w-10 h-10 rounded-2xl shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <Skeleton className="h-3.5 w-24 sm:w-28 rounded-md" />
-                  <Skeleton className="h-3 w-44 sm:w-48 max-w-full rounded-md" />
+                  <Skeleton className="h-3.5 w-28 rounded-md" />
+                  <Skeleton className="h-3 w-48 max-w-full rounded-md" />
                 </div>
-                <Skeleton className="h-7 sm:h-8 w-14 sm:w-16 rounded-lg sm:rounded-xl shrink-0" />
+                <Skeleton className="h-8 w-16 rounded-xl shrink-0" />
               </div>
             </div>
           </div>

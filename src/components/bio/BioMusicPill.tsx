@@ -39,13 +39,13 @@ export function BioMusicPill() {
       onClick={toggleAudio}
       aria-label={isPlaying ? "Pause music" : "Play background music"}
       title="Amazing — Rex Orange County"
-      className={`group flex items-center gap-1.5 sm:gap-2 rounded-full pl-1 pr-2 sm:pl-1.5 sm:pr-3 h-7 sm:h-8 border text-xs font-bold transition-all duration-200 cursor-pointer shrink-0 ${
+      className={`group flex items-center gap-1.5 sm:gap-2 rounded-full pl-1.5 pr-2.5 sm:pr-3 h-9 border text-xs font-bold transition-all duration-200 cursor-pointer shrink-0 ${
         isPlaying
           ? "studio-badge-accent"
           : "border-border bg-secondary text-foreground hover:bg-muted"
       }`}
     >
-      <div className="relative w-5 h-5 sm:w-6 sm:h-6 rounded-full overflow-hidden shrink-0 border border-border">
+      <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-border">
         <motion.img
           src="/Amazing.webp"
           alt="Amazing track art"
@@ -58,14 +58,14 @@ export function BioMusicPill() {
           className="w-full h-full object-cover"
         />
         <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
-          {isPlaying ? <Pause size={9} /> : <Play size={9} className="ml-0.5" />}
+          {isPlaying ? <Pause size={10} /> : <Play size={10} className="ml-0.5" />}
         </span>
       </div>
 
       <span className="hidden sm:inline text-[11px] font-bold tracking-tight max-w-[90px] truncate">
         {isPlaying ? "Amazing" : "Vibe"}
       </span>
-      {!isPlaying && <Music2 size={11} className="sm:hidden" />}
+      {!isPlaying && <Music2 size={13} className="sm:hidden" />}
 
       {isPlaying && (
         <span className="flex items-end gap-[2px] h-3">

@@ -1,4 +1,11 @@
-import { useState, useMemo, useEffect, type Dispatch, type SetStateAction } from "react";
+import {
+  useState,
+  useMemo,
+  useEffect,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "@/components/common/AnimatedSection";
@@ -49,6 +56,60 @@ function adaptAchievement(a: DBAchievement): Achievement {
   };
 }
 
+/**
+ * Hardware-friendly pure CSS grid-rows mobile collapse without per-frame JS height reflow.
+ * Eliminates open/close jank on image-heavy Award cards while unmounting closed items cleanly.
+ */
+function MobileSmoothCollapse({
+  open,
+  children,
+}: {
+  open: boolean;
+  children: ReactNode;
+}) {
+  const [mounted, setMounted] = useState(open);
+  const [expanded, setExpanded] = useState(open);
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          setExpanded(true);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        if (raf2) cancelAnimationFrame(raf2);
+      };
+    }
+
+    setExpanded(false);
+    const timer = window.setTimeout(() => {
+      setMounted(false);
+    }, 210);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  if (!mounted) return null;
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className={`lg:hidden grid w-full transition-[grid-template-rows,opacity] duration-200 ease-out ${
+        expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+      }`}
+    >
+      <div className="overflow-hidden min-w-0">
+        <div className="mt-2 p-3 rounded-[14px] bg-card border border-border shadow-2xs">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Achievements() {
   const { t, i18n } = useTranslation();
   const isID = i18n.language?.startsWith("id");
@@ -60,13 +121,25 @@ export default function Achievements() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<string>("All");
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setIsDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     getAchievements()
       .then((data) => {
         const mapped = data.map(adaptAchievement);
         setAchievementsData(mapped);
-        if (mapped.length > 0) {
+        if (mapped.length > 0 && (typeof window === "undefined" || window.innerWidth >= 1024)) {
           setActiveItem(mapped[0]);
         }
       })
@@ -139,18 +212,20 @@ export default function Achievements() {
   useEffect(() => {
     if (filteredData.length > 0) {
       setActiveItem((prev) => {
-        const matches = prev ? filteredData.find((item) => item.id === prev.id) : undefined;
+        if (!prev) {
+          return isDesktop ? filteredData[0] : null;
+        }
+        const matches = filteredData.find((item) => item.id === prev.id);
         if (matches) return prev;
         setCurrentImageIndex(0);
-        return filteredData[0];
+        return isDesktop ? filteredData[0] : null;
       });
     } else {
       setActiveItem(null);
     }
-  }, [filteredData]);
+  }, [filteredData, isDesktop]);
 
   const handleSelectItem = (item: Achievement) => {
-    const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
     if (!isDesktop && activeItem?.id === item.id) {
       setActiveItem(null);
     } else {
@@ -164,7 +239,7 @@ export default function Achievements() {
     : 0;
 
   return (
-    <section className="studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 min-h-screen text-left">
+    <section className="studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 min-h-screen text-left overflow-x-clip">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Award size={18} />}
@@ -306,9 +381,9 @@ export default function Achievements() {
         {/* Executive Studio Symmetrical 2-Column Split-View */}
         {!loading && !error && filteredData.length > 0 && (
           <AnimatedSection delay={0.06}>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl mx-auto items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl w-full mx-auto items-stretch">
               {/* LEFT COLUMN: ENCLOSED CREDENTIALS DIRECTORY BENTO CARD */}
-              <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[580px]">
+              <div className="lg:col-span-5 min-w-0 w-full mx-auto studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[580px]">
                 <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-[9px] sm:rounded-[10px] bg-secondary border border-border flex items-center justify-center shrink-0">
@@ -398,30 +473,19 @@ export default function Achievements() {
                           />
                         </div>
 
-                        {/* Mobile Inline Credential Inspector */}
-                        <AnimatePresence initial={false}>
-                          {isActive && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.24, ease: "easeInOut" }}
-                              className="lg:hidden w-full overflow-hidden"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <div className="mt-1.5 p-3 rounded-[14px] bg-card border border-border">
-                                <CredentialInspector
-                                  item={item}
-                                  t={t}
-                                  currentIdx={currentImageIndex}
-                                  setCurrentIdx={setCurrentImageIndex}
-                                  setFullScreenImage={setFullScreenImage}
-                                  isMobile
-                                />
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        {/* Mobile Inline Credential Inspector (GPU CSS Grid Collapse — Zero JS Height Reflow Lag) */}
+                        {!isDesktop && (
+                          <MobileSmoothCollapse open={isActive}>
+                            <CredentialInspector
+                              item={item}
+                              t={t}
+                              currentIdx={isActive ? currentImageIndex : 0}
+                              setCurrentIdx={setCurrentImageIndex}
+                              setFullScreenImage={setFullScreenImage}
+                              isMobile
+                            />
+                          </MobileSmoothCollapse>
+                        )}
                       </div>
                     );
                   })}
@@ -438,36 +502,38 @@ export default function Achievements() {
                 </div>
               </div>
 
-              {/* RIGHT COLUMN: IDENTICAL HEIGHT CREDENTIAL INSPECTOR BENTO CARD */}
-              <div className="hidden lg:flex lg:col-span-7 studio-bento-card p-5 sm:p-6 flex-col lg:h-[580px]">
-                <AnimatePresence mode="wait">
-                  {activeItem ? (
-                    <motion.div
-                      key={activeItem.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex flex-col h-full min-h-0"
-                    >
-                      <CredentialInspector
-                        item={activeItem}
-                        t={t}
-                        currentIdx={currentImageIndex}
-                        setCurrentIdx={setCurrentImageIndex}
-                        setFullScreenImage={setFullScreenImage}
-                      />
-                    </motion.div>
-                  ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
-                      <Award size={32} className="mb-2.5 opacity-40" />
-                      <span className="font-heading font-bold text-sm text-foreground">
-                        Select a Credential
-                      </span>
-                    </div>
-                  )}
-                </AnimatePresence>
-              </div>
+              {/* RIGHT COLUMN: IDENTICAL HEIGHT CREDENTIAL INSPECTOR BENTO CARD (Mounted only on Desktop) */}
+              {isDesktop && (
+                <div className="hidden lg:flex lg:col-span-7 min-w-0 studio-bento-card p-5 sm:p-6 flex-col lg:h-[580px]">
+                  <AnimatePresence mode="wait">
+                    {activeItem ? (
+                      <motion.div
+                        key={activeItem.id}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="flex flex-col h-full min-h-0"
+                      >
+                        <CredentialInspector
+                          item={activeItem}
+                          t={t}
+                          currentIdx={currentImageIndex}
+                          setCurrentIdx={setCurrentImageIndex}
+                          setFullScreenImage={setFullScreenImage}
+                        />
+                      </motion.div>
+                    ) : (
+                      <div className="h-full flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
+                        <Award size={32} className="mb-2.5 opacity-40" />
+                        <span className="font-heading font-bold text-sm text-foreground">
+                          Select a Credential
+                        </span>
+                      </div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
             </div>
           </AnimatedSection>
         )}
@@ -565,14 +631,14 @@ const CredentialInspector = ({
             : "flex-1 min-h-0 overflow-y-auto studio-bento-scroll pr-1 py-3.5 flex flex-col gap-3.5"
         }
       >
-        <div className="w-full studio-subcard p-2.5 sm:p-3 relative group min-h-[175px] flex items-center justify-center shrink-0">
+        <div className="w-full studio-subcard p-2.5 sm:p-3 relative group h-[184px] sm:h-[218px] flex items-center justify-center shrink-0 overflow-hidden">
           {item.images && item.images.length > 0 ? (
             <div className="relative w-full h-full flex flex-col items-center justify-center">
               <img
                 src={item.images[currentIdx]}
                 alt={item.title}
-                className="max-w-full max-h-[215px] object-contain rounded-[12px] shadow-2xs border border-border bg-white cursor-zoom-in hover:scale-[1.01] transition-transform"
-                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-contain rounded-[10px] sm:rounded-[12px] shadow-2xs border border-border bg-white cursor-zoom-in"
                 onClick={(e) => {
                   e.stopPropagation();
                   setFullScreenImage(item.images[currentIdx]);

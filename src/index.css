@@ -28,7 +28,7 @@
     --muted: 220 14% 93.5%;
     --muted-foreground: 225 6% 41%;
 
-    --accent: 14 100% 57%;
+    --accent: 199 89% 48%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
@@ -43,16 +43,16 @@
     --hero-tint: 220 14% 95%;
     --grid-color: 225 12% 89%;
 
-    /* Studio Accent Palette — Default: Finexy Tangelo Coral */
-    --p-accent: #ff5724;
-    --p-accent-light: #ff774c;
-    --p-accent-deep: #e64615;
-    --p-accent-soft: #fff2ed;
-    --p-accent-tint: rgba(255, 87, 36, 0.11);
-    --p-accent-border: rgba(255, 87, 36, 0.28);
-    --p-accent-glow: rgba(255, 87, 36, 0.24);
+    /* Studio Accent Palette — Default: Coura Ocean Blue */
+    --p-accent: #0ea5e9;
+    --p-accent-light: #38bdf8;
+    --p-accent-deep: #0284c7;
+    --p-accent-soft: #f0f9ff;
+    --p-accent-tint: rgba(14, 165, 233, 0.12);
+    --p-accent-border: rgba(14, 165, 233, 0.28);
+    --p-accent-glow: rgba(14, 165, 233, 0.26);
     --p-accent-on: #ffffff;
-    --p-accent-gradient: linear-gradient(140deg, #ff7448 0%, #ff5724 52%, #e84312 100%);
+    --p-accent-gradient: linear-gradient(140deg, #38bdf8 0%, #0ea5e9 52%, #0284c7 100%);
 
     /* Studio Surfaces */
     --p-obsidian: #18181b;
@@ -134,6 +134,23 @@
     --rose: 346 80% 58%;
     --cyan: 199 89% 54%;
     --violet: 14 100% 60%;
+  }
+
+  /* Studio Accent Theme: Finexy Sunset Coral */
+  :root[data-studio-accent="coral"] {
+    --accent: 14 100% 57%;
+    --p-accent: #ff5724;
+    --p-accent-light: #ff774c;
+    --p-accent-deep: #e64615;
+    --p-accent-soft: #fff2ed;
+    --p-accent-tint: rgba(255, 87, 36, 0.11);
+    --p-accent-border: rgba(255, 87, 36, 0.28);
+    --p-accent-glow: rgba(255, 87, 36, 0.24);
+    --p-accent-on: #ffffff;
+    --p-accent-gradient: linear-gradient(140deg, #ff7448 0%, #ff5724 52%, #e84312 100%);
+  }
+  .dark[data-studio-accent="coral"] {
+    --p-accent-soft: rgba(255, 87, 36, 0.14);
   }
 
   /* Studio Accent Theme: Monetra Volt Lime */

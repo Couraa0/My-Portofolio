@@ -3,8 +3,6 @@ import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  Sun,
-  Moon,
   QrCode,
   Briefcase,
   MapPin,
@@ -28,8 +26,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { useTheme } from "@/components/layout/theme-provider";
-import { STUDIO_ACCENTS, useStudioAccent } from "@/lib/studioAccent";
+import { StudioColorToggle } from "@/components/common/StudioColorToggle";
 import { useCVLink } from "@/hooks/useCVLink";
 import { trackEvent } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
@@ -152,8 +149,6 @@ interface BioPageProps {
 }
 
 export default function BioPage({ isSubdomain = false }: BioPageProps) {
-  const { theme, setTheme } = useTheme();
-  const { accent, setAccent } = useStudioAccent();
   const { cvLink } = useCVLink();
   const [hoveredLink, setHoveredLink] = useState<BioLinkItem | null>(null);
   const [quoteIdx, setQuoteIdx] = useState<number>(-1);
@@ -167,15 +162,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
   const [copiedQr, setCopiedQr] = useState(false);
   const [visitedIds, setVisitedIds] = useState<Set<BioLinkId>>(() => new Set());
 
-  const isDark =
-    theme === "dark" ||
-    (theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
-
-  const toggleTheme = () => {
-    setTheme(isDark ? "light" : "dark");
-  };
+  const isDark = false;
 
   const handleCopyBioUrl = async (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -341,26 +328,26 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
         {/* Vibrant Sky-Blue Halftone Dot-Matrix Background Elements */}
         <BioHalftoneBackground isDark={isDark} />
 
-        {/* Fixed Floating Studio Navbar */}
+        {/* Fixed Floating Studio Navbar with Frosted Shelf */}
         <motion.header
           initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-4 pt-2.5 sm:pt-3.5 pointer-events-none"
+          className="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-background/88 backdrop-blur-xl border-b border-border/75"
         >
           <div
-            className="max-w-[560px] lg:max-w-6xl mx-auto pointer-events-auto flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full"
+            className="max-w-[560px] lg:max-w-6xl mx-auto flex items-center justify-between gap-2 h-[50px] sm:h-12 px-3 sm:px-3.5 rounded-full"
             style={navGlassStyle}
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 pl-1">
+            <div className="flex items-center gap-2 pl-1">
               {!isSubdomain ? (
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1 sm:gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
                   title="Back to Portfolio"
                 >
-                  <ArrowLeft size={13} />
-                  <span className="font-heading font-extrabold text-sm sm:text-[15px] text-foreground">
+                  <ArrowLeft size={15} />
+                  <span className="font-heading font-extrabold text-[15.5px] sm:text-base text-foreground">
                     Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
                   </span>
                 </Link>
@@ -369,7 +356,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   href={BIO_PROFILE.portfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-heading font-extrabold text-sm sm:text-[15px] text-foreground"
+                  className="font-heading font-extrabold text-[15.5px] sm:text-base text-foreground"
                 >
                   Rakha<span style={{ color: "var(--p-accent)" }}>.</span>
                 </a>
@@ -379,34 +366,7 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
               </span>
             </div>
 
-            <div className="flex items-center gap-1 sm:gap-1.5">
-              {/* Compact 3-Dot Studio Accent Switcher */}
-              <div
-                className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 h-7 sm:h-8 rounded-full bg-secondary border border-border shrink-0"
-                role="group"
-                aria-label="Studio accent color"
-              >
-                {STUDIO_ACCENTS.map((item) => {
-                  const active = accent === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setAccent(item.id)}
-                      title={item.label}
-                      aria-label={`Accent ${item.label}`}
-                      aria-pressed={active}
-                      className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full transition-transform cursor-pointer ${
-                        active
-                          ? "scale-110 ring-2 ring-foreground/80 ring-offset-1 ring-offset-card"
-                          : "opacity-65 hover:opacity-100 hover:scale-105"
-                      }`}
-                      style={{ backgroundColor: item.swatch }}
-                    />
-                  );
-                })}
-              </div>
-
+            <div className="flex items-center gap-1.5 shrink-0">
               <BioMusicPill />
 
               <button
@@ -414,12 +374,12 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 onClick={() => handleCopyBioUrl()}
                 aria-label="Copy Bio Link"
                 title="Copy bio.mrakha.my.id"
-                className="hidden sm:flex w-8 h-8 rounded-full border border-border bg-secondary hover:bg-muted items-center justify-center text-foreground transition-colors cursor-pointer"
+                className="hidden sm:flex w-9 h-9 rounded-full border border-border bg-secondary hover:bg-muted items-center justify-center text-foreground transition-colors cursor-pointer"
               >
                 {copiedUrl ? (
-                  <Check size={13.5} className="text-emerald-500" />
+                  <Check size={14} className="text-emerald-500" />
                 ) : (
-                  <Copy size={13.5} />
+                  <Copy size={14} />
                 )}
               </button>
 
@@ -428,26 +388,19 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                 onClick={() => setQrOpen(true)}
                 aria-label="Show QR Code"
                 title="QR Code & Share"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-secondary hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full border border-border bg-secondary hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
               >
-                <QrCode size={13} />
+                <QrCode size={15} />
               </button>
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle Light or Dark theme"
-                title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-secondary hover:bg-muted flex items-center justify-center text-foreground transition-colors cursor-pointer"
-              >
-                {isDark ? <Sun size={13} /> : <Moon size={13} />}
-              </button>
+              {/* Ergonomic 3-Color Studio Accent Switcher (Replaces Dark Mode Toggle) */}
+              <StudioColorToggle size="sm" />
             </div>
           </div>
         </motion.header>
 
-        {/* Main Responsive Hub (Compact Mobile, Symmetrical 2-Column Desktop) */}
-        <main className="relative z-10 w-full max-w-[560px] lg:max-w-6xl mx-auto px-3.5 sm:px-4 pt-[60px] pb-6 sm:pt-24 sm:pb-12">
+        {/* Main Responsive Hub (1-Column Mobile, Symmetrical 2-Column Desktop) */}
+        <main className="relative z-10 w-full max-w-[560px] lg:max-w-6xl mx-auto px-3.5 sm:px-4 pt-[80px] pb-8 sm:pt-24 sm:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
             {/* Left Column: Profile Flip Card (Stretches to Match Right Bento Card Height on Desktop) */}
             <div className="lg:col-span-5 relative flex" style={{ perspective: 1400 }}>
@@ -913,8 +866,8 @@ export default function BioPage({ isSubdomain = false }: BioPageProps) {
                   onVisit={markVisited}
                 />
 
-                {/* 2. Compact 2x2 Bento Grid (Mobile & Desktop): LinkedIn, GitHub, Instagram, WhatsApp & Gmail */}
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                {/* 2. 1x1 Full-Width Mobile / 2-Col Desktop Bento Grid: LinkedIn, GitHub, Instagram, WhatsApp & Gmail */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                   {bentoItems.map((item, idx) => (
                     <BioLinkCard
                       key={item.id}

@@ -239,7 +239,7 @@ export const HomeAchievements = () => {
                 onMouseLeave={() => setIsHovered(false)}
               >
                 <div ref={emblaRef} className="overflow-hidden py-1">
-                  <div className="flex gap-3 sm:gap-5 items-stretch">
+                  <div className="flex -ml-3 sm:-ml-5 items-stretch">
                     {achievements.map((item, i) => {
                       const isAward = item.type?.toLowerCase() === "award";
                       const isLoaded =
@@ -251,15 +251,16 @@ export const HomeAchievements = () => {
                         <div
                           key={item.id}
                           onClick={() => emblaApi?.scrollTo(i)}
-                          className="flex-[0_0_84%] sm:flex-[0_0_47%] lg:flex-[0_0_31.8%] min-w-0 cursor-pointer flex"
+                          className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.3333%] min-w-0 pl-3 sm:pl-5 cursor-pointer flex"
                         >
-                          <div className="w-full group studio-bento-card studio-bento-card-hover p-3 sm:p-3.5 flex flex-col h-full">
+                          <div className="w-full mx-auto group studio-bento-card studio-bento-card-hover p-3.5 sm:p-3.5 flex flex-col h-full">
                             {/* Image Frame */}
-                            <div className="relative h-36 sm:h-44 rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
+                            <div className="relative h-40 sm:h-44 rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border flex items-center justify-center shrink-0">
                               {item.images && item.images.length > 0 && isLoaded ? (
                                 <img
                                   src={item.images[0]}
                                   alt={item.title}
+                                  decoding="async"
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                   loading="lazy"
                                 />

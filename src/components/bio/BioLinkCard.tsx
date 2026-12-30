@@ -62,11 +62,11 @@ function Icon3DBadge({
 }) {
   const dim =
     size === "lg"
-      ? "w-10 h-10 sm:w-14 sm:h-14 [&_svg]:w-[18px] [&_svg]:h-[18px] sm:[&_svg]:w-[22px] sm:[&_svg]:h-[22px]"
-      : "w-8 h-8 sm:w-11 sm:h-11 [&_svg]:w-4 [&_svg]:h-4 sm:[&_svg]:w-5 sm:[&_svg]:h-5";
+      ? "w-11 h-11 sm:w-14 sm:h-14 [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-[22px] sm:[&_svg]:h-[22px]"
+      : "w-10 h-10 sm:w-11 sm:h-11 [&_svg]:w-[18px] [&_svg]:h-[18px] sm:[&_svg]:w-5 sm:[&_svg]:h-5";
   return (
     <div
-      className={`relative ${dim} rounded-xl sm:rounded-2xl text-white flex items-center justify-center shrink-0 transition-all duration-300 ${
+      className={`relative ${dim} rounded-2xl text-white flex items-center justify-center shrink-0 transition-all duration-300 ${
         active ? "scale-110 -rotate-3" : "group-hover:scale-110 group-hover:-rotate-3"
       }`}
       style={{
@@ -410,7 +410,7 @@ export function FeaturedPortfolioCard({
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2 leading-relaxed font-medium m-0">
+                    <p className="text-[11.5px] sm:text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed font-medium m-0">
                       {item.subtitle}
                     </p>
                   </div>
@@ -495,26 +495,26 @@ export function BioLinkCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.12 + index * 0.06 }}
-      className={fullWidth ? "col-span-2" : "col-span-1"}
+      className={fullWidth ? "col-span-1 sm:col-span-2" : "col-span-1"}
     >
       <TiltGlassCard
         maxTilt={fullWidth ? 3.5 : 6}
         glowColor="rgba(255, 255, 255, 0.36)"
-        className="rounded-[15px] sm:rounded-2xl h-full"
+        className="rounded-[18px] sm:rounded-2xl h-full"
       >
         <SwipeLaunchCard
           item={item}
-          roundedClass="rounded-[15px] sm:rounded-2xl"
+          roundedClass="rounded-[18px] sm:rounded-2xl"
           cardStyle={isDark ? liquidGlassDark : liquidGlassLight}
           onHover={onHover}
           onVisit={onVisit}
         >
           {(active) => (
-            <div className="relative h-full p-2.5 sm:p-4 flex flex-col justify-between">
+            <div className="relative h-full p-3.5 sm:p-4 flex flex-col justify-between">
               {/* Platform-specific subtle background texture */}
               {item.id === "github" && (
                 <div
-                  className={`pointer-events-none absolute right-2.5 bottom-2.5 sm:right-3 sm:bottom-3 hidden sm:grid grid-cols-4 gap-1 transition-opacity ${
+                  className={`pointer-events-none absolute right-3 bottom-3 grid grid-cols-4 gap-1 transition-opacity ${
                     active ? "opacity-45" : "opacity-25 group-hover:opacity-45"
                   }`}
                   aria-hidden="true"
@@ -546,11 +546,11 @@ export function BioLinkCard({
 
               {/* Top Row: 3D Icon + Title + Actions */}
               <div
-                className={`relative z-10 flex justify-between gap-1.5 sm:gap-2.5 ${
+                className={`relative z-10 flex justify-between gap-2.5 ${
                   fullWidth ? "items-center sm:items-start" : "items-start"
                 }`}
               >
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <Icon3DBadge
                     id={item.id}
                     iconBg={item.iconBg}
@@ -559,13 +559,13 @@ export function BioLinkCard({
                   />
 
                   <div className="min-w-0 text-left">
-                    <div className="flex items-center gap-1 sm:gap-1.5">
-                      <h3 className="font-heading font-extrabold text-xs sm:text-[14.5px] text-foreground truncate m-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h3 className="font-heading font-extrabold text-sm sm:text-[14.5px] text-foreground m-0">
                         {item.title}
                       </h3>
                       {item.id === "whatsapp" ? (
                         <span
-                          className="inline-flex items-center gap-1 px-1 sm:px-1.5 py-0.5 rounded-full text-[8.5px] sm:text-[9px] font-bold shrink-0"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0"
                           style={{
                             backgroundColor: isDark
                               ? "rgba(16, 185, 129, 0.2)"
@@ -576,15 +576,15 @@ export function BioLinkCard({
                         >
                           <span
                             className="relative inline-flex items-center justify-center shrink-0"
-                            style={{ width: 7, height: 7 }}
+                            style={{ width: 8, height: 8 }}
                           >
                             <span
                               className="absolute inset-0 rounded-full animate-ping"
                               style={{ backgroundColor: "rgba(16, 185, 129, 0.6)" }}
                             />
                             <svg
-                              width="5"
-                              height="5"
+                              width="6"
+                              height="6"
                               viewBox="0 0 6 6"
                               className="relative block"
                               aria-hidden="true"
@@ -592,14 +592,12 @@ export function BioLinkCard({
                               <circle cx="3" cy="3" r="3" fill="#10b981" />
                             </svg>
                           </span>
-                          <span className="hidden sm:inline">Online</span>
+                          <span>Online</span>
                         </span>
                       ) : (
                         item.badge && (
                           <span
-                            className={`${
-                              fullWidth ? "inline-flex" : "hidden sm:inline-flex"
-                            } text-[8px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md whitespace-nowrap`}
+                            className="inline-flex text-[8.5px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md whitespace-nowrap"
                             style={{
                               backgroundColor: isDark
                                 ? `${item.accentHex}30`
@@ -614,15 +612,15 @@ export function BioLinkCard({
                     </div>
                     <p
                       className={`${
-                        fullWidth ? "hidden sm:block break-all" : "truncate"
-                      } text-[10px] sm:text-[11px] font-mono text-muted-foreground mt-0.5 font-medium m-0`}
+                        fullWidth ? "hidden sm:block break-all" : "break-all sm:truncate"
+                      } text-[11px] font-mono text-muted-foreground mt-0.5 font-medium m-0`}
                     >
                       {item.handle}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {copyValue && (
                     <button
                       type="button"
@@ -630,16 +628,16 @@ export function BioLinkCard({
                       onClick={handleCopy}
                       title={`Copy ${copyValue}`}
                       aria-label={`Copy ${copyValue}`}
-                      className="h-7 sm:h-8 px-2 sm:px-2.5 rounded-lg sm:rounded-xl border border-border bg-card hover:bg-muted text-[10.5px] sm:text-[11px] font-semibold text-foreground inline-flex items-center gap-1 transition-all active:scale-95 shadow-2xs cursor-pointer"
+                      className="h-8 px-2.5 rounded-xl border border-border bg-card hover:bg-muted text-[11px] font-semibold text-foreground inline-flex items-center gap-1 transition-all active:scale-95 shadow-2xs cursor-pointer"
                     >
                       {copied ? (
                         <>
-                          <Check size={11.5} className="text-emerald-600 dark:text-emerald-400" />
-                          <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
+                          <Check size={12} className="text-emerald-600" />
+                          <span className="text-emerald-700">Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy size={11.5} />
+                          <Copy size={12} />
                           <span>Copy</span>
                         </>
                       )}
@@ -647,18 +645,18 @@ export function BioLinkCard({
                   )}
 
                   <div
-                    className={`relative w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl border border-border bg-card flex items-center justify-center transition-all duration-300 shadow-2xs ${
+                    className={`relative w-8 h-8 rounded-xl border border-border bg-card flex items-center justify-center transition-all duration-300 shadow-2xs ${
                       active ? "text-white border-transparent" : "text-foreground group-hover:text-white group-hover:border-transparent"
                     }`}
                   >
                     <div
-                      className={`absolute inset-0 rounded-lg sm:rounded-xl transition-opacity duration-300 ${
+                      className={`absolute inset-0 rounded-xl transition-opacity duration-300 ${
                         active ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                       }`}
                       style={{ background: item.iconBg }}
                     />
                     <ArrowUpRight
-                      size={13.5}
+                      size={15}
                       className={`relative z-10 transition-transform ${
                         active
                           ? "translate-x-0.5 -translate-y-0.5"
@@ -671,24 +669,24 @@ export function BioLinkCard({
 
               {/* Mobile Full Email Chip (prevents truncation on narrow screens) */}
               {fullWidth && (
-                <div className="sm:hidden relative z-10 mt-2 px-2 py-1 rounded-lg bg-card border border-border flex items-center gap-1.5 text-left">
-                  <Mail size={11} style={{ color: "var(--p-accent)" }} className="shrink-0" />
-                  <span className="text-[10.5px] font-mono font-semibold text-foreground break-all leading-snug">
+                <div className="sm:hidden relative z-10 mt-2.5 px-2.5 py-1.5 rounded-xl bg-card border border-border flex items-center gap-1.5 text-left">
+                  <Mail size={12} style={{ color: "var(--p-accent)" }} className="shrink-0" />
+                  <span className="text-[11px] font-mono font-semibold text-foreground break-all leading-snug">
                     {item.handle}
                   </span>
                 </div>
               )}
 
-              {/* Bottom Row: Subtitle + Mini Mascot Sticker on Hover / Swipe */}
-              <div className="relative z-10 mt-1.5 sm:mt-2.5 flex items-end justify-between gap-2">
-                <p className="min-w-0 flex-1 flex items-center gap-1 sm:gap-1.5 text-[10.5px] sm:text-xs text-muted-foreground text-left leading-snug sm:leading-relaxed font-medium m-0">
-                  <span className="truncate">{item.subtitle}</span>
+              {/* Bottom Row: Full Readable Subtitle + Mini Mascot Sticker on Hover / Swipe */}
+              <div className="relative z-10 mt-2.5 flex items-end justify-between gap-2">
+                <p className="min-w-0 flex-1 text-[11.5px] sm:text-xs text-muted-foreground text-left leading-relaxed font-medium m-0">
+                  <span>{item.subtitle}</span>
                   {visited && (
                     <span
-                      className="shrink-0 text-[9.5px] sm:text-[10px] font-bold whitespace-nowrap"
+                      className="ml-1.5 text-[10px] font-bold whitespace-nowrap"
                       style={{ color: "var(--p-accent)" }}
                     >
-                      · ✓
+                      · Visited ✓
                     </span>
                   )}
                 </p>
@@ -696,7 +694,7 @@ export function BioLinkCard({
                 <img
                   src={item.mascot.image}
                   alt={item.mascot.alt}
-                  className={`hidden sm:block w-8 h-8 object-contain transition-all duration-300 shrink-0 pointer-events-none select-none drop-shadow-md ${
+                  className={`w-8 h-8 object-contain transition-all duration-300 shrink-0 pointer-events-none select-none drop-shadow-md ${
                     active
                       ? "opacity-100 scale-100 translate-y-0"
                       : "opacity-0 scale-75 translate-y-2 group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0"

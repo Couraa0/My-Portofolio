@@ -1,29 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type StudioAccent = "coral" | "lime" | "sky";
+export type StudioAccent = "sky" | "coral" | "lime";
 
-export const STUDIO_ACCENT_KEY = "admin_accent_theme";
+export const STUDIO_ACCENT_KEY = "rakha_studio_accent_v2";
 export const STUDIO_ACCENT_EVENT = "studioAccentChange";
 
 export const STUDIO_ACCENTS: {
   id: StudioAccent;
   label: string;
   swatch: string;
+  ringColor: string;
 }[] = [
-  { id: "coral", label: "Finexy Coral", swatch: "#ff5724" },
-  { id: "lime", label: "Monetra Lime", swatch: "#84cc16" },
-  { id: "sky", label: "Coura Sky", swatch: "#0ea5e9" },
+  { id: "sky", label: "Ocean Blue", swatch: "#0ea5e9", ringColor: "rgba(14, 165, 233, 0.35)" },
+  { id: "coral", label: "Sunset Coral", swatch: "#ff5724", ringColor: "rgba(255, 87, 36, 0.35)" },
+  { id: "lime", label: "Volt Lime", swatch: "#84cc16", ringColor: "rgba(132, 204, 22, 0.38)" },
 ];
 
 export function readStoredStudioAccent(): StudioAccent {
-  if (typeof window === "undefined") return "coral";
+  if (typeof window === "undefined") return "sky";
   try {
     const saved = localStorage.getItem(STUDIO_ACCENT_KEY);
-    if (saved === "coral" || saved === "lime" || saved === "sky") return saved;
+    if (saved === "sky" || saved === "coral" || saved === "lime") return saved;
   } catch {
     // ignore storage errors
   }
-  return "coral";
+  return "sky";
 }
 
 export function applyStudioAccentToDom(accent: StudioAccent) {
@@ -42,12 +43,15 @@ export function useStudioAccent() {
   useEffect(() => {
     const onAccentEvent = (e: Event) => {
       const detail = (e as CustomEvent<StudioAccent>).detail;
-      if (detail === "coral" || detail === "lime" || detail === "sky") {
+      if (detail === "sky" || detail === "coral" || detail === "lime") {
         setAccentState(detail);
       }
     };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STUDIO_ACCENT_KEY && (e.newValue === "coral" || e.newValue === "lime" || e.newValue === "sky")) {
+      if (
+        e.key === STUDIO_ACCENT_KEY &&
+        (e.newValue === "sky" || e.newValue === "coral" || e.newValue === "lime")
+      ) {
         setAccentState(e.newValue);
         applyStudioAccentToDom(e.newValue);
       }

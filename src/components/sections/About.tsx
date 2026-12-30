@@ -252,7 +252,7 @@ const About = () => {
   ];
 
   return (
-    <section id="about" className="studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-6 sm:pb-12 bg-background relative overflow-hidden text-left">
+    <section id="about" className="studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-6 sm:pb-12 bg-background relative overflow-hidden text-left">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<User size={18} />}

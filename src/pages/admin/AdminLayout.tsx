@@ -43,16 +43,16 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export type AdminAccentTheme = 'coral' | 'lime' | 'sky';
+export type AdminAccentTheme = 'sky' | 'coral' | 'lime';
 
 const ACCENT_THEMES: {
   id: AdminAccentTheme;
   label: string;
   swatch: string;
 }[] = [
-  { id: 'coral', label: 'Finexy Coral', swatch: '#ff5724' },
-  { id: 'lime', label: 'Monetra Lime', swatch: '#84cc16' },
-  { id: 'sky', label: 'Coura Sky', swatch: '#0ea5e9' },
+  { id: 'sky', label: 'Ocean Blue', swatch: '#0ea5e9' },
+  { id: 'coral', label: 'Sunset Coral', swatch: '#ff5724' },
+  { id: 'lime', label: 'Volt Lime', swatch: '#84cc16' },
 ];
 
 interface NavItemConfig {
@@ -257,12 +257,12 @@ export default function AdminLayout() {
 
   const [accentTheme, setAccentTheme] = useState<AdminAccentTheme>(() => {
     try {
-      const saved = localStorage.getItem('admin_accent_theme') as AdminAccentTheme | null;
-      if (saved === 'coral' || saved === 'lime' || saved === 'sky') return saved;
+      const saved = localStorage.getItem('rakha_studio_accent_v2') as AdminAccentTheme | null;
+      if (saved === 'sky' || saved === 'coral' || saved === 'lime') return saved;
     } catch {
       // Ignore storage errors
     }
-    return 'coral';
+    return 'sky';
   });
 
   const [hoveredTooltip, setHoveredTooltip] = useState<{
@@ -338,7 +338,7 @@ export default function AdminLayout() {
   const selectAccent = (next: AdminAccentTheme) => {
     setAccentTheme(next);
     try {
-      localStorage.setItem('admin_accent_theme', next);
+      localStorage.setItem('rakha_studio_accent_v2', next);
     } catch {
       // Ignore storage errors
     }

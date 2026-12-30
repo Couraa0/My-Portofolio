@@ -360,7 +360,7 @@ export default function Chatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: "spring", damping: 24, stiffness: 320 }}
-            className="fixed bottom-[72px] md:bottom-24 right-2.5 sm:right-6 w-[calc(100vw-1.25rem)] sm:w-[388px] studio-bento-card z-50 overflow-hidden flex flex-col h-[456px] sm:h-[512px] max-h-[70vh] md:max-h-[75vh]"
+            className="fixed bottom-[88px] md:bottom-24 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[388px] studio-bento-card z-50 overflow-hidden flex flex-col h-[440px] sm:h-[512px] max-h-[66vh] md:max-h-[75vh]"
           >
             {/* Header */}
             <div className="px-3.5 sm:px-4 py-2.5 sm:py-3.5 bg-[#18181b] text-white flex items-center justify-between shrink-0">

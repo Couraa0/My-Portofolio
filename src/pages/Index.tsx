@@ -129,7 +129,7 @@ const Index = () => {
       </Helmet>
 
       {/* ═══════════════ EXECUTIVE STUDIO BENTO HERO ═══════════════ */}
-      <section className="relative studio-page-ambient pt-[64px] sm:pt-24 lg:pt-[104px] pb-5 sm:pb-12 bg-background overflow-hidden">
+      <section className="relative studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-5 sm:pb-12 bg-background overflow-hidden">
         <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10 w-full">
           {/* Editorial Studio Top Status Strip (Single Horizontal Row on Mobile) */}
           <div className="flex items-center justify-between gap-1.5 sm:gap-2.5 mb-3 sm:mb-4 flex-nowrap">

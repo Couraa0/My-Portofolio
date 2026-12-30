@@ -1,18 +1,18 @@
-import { Sun, Moon, VolumeX } from "lucide-react";
+import { VolumeX } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/components/layout/theme-provider";
-import { STUDIO_ACCENTS, useStudioAccent } from "@/lib/studioAccent";
+import { StudioColorToggle } from "@/components/common/StudioColorToggle";
 
 interface ToolbarProps {
   className?: string;
   isPlaying: boolean;
   toggleAudio: () => void;
   idPrefix?: string;
+  hideColorToggle?: boolean;
 }
 
 const USFlag = () => (
-  <svg viewBox="0 0 512 512" className="w-3.5 h-3.5 rounded-full object-cover shrink-0">
+  <svg viewBox="0 0 512 512" className="w-4 h-4 rounded-full object-cover shrink-0">
     <path fill="#bd3d44" d="M0 0h512v512H0z" />
     <path stroke="#fff" strokeWidth="40" d="M0 59h512M0 138h512M0 217h512M0 296h512M0 375h512M0 454h512" />
     <path fill="#192f5d" d="M0 0h256v256H0z" />
@@ -28,14 +28,14 @@ const USFlag = () => (
 );
 
 const IDFlag = () => (
-  <svg viewBox="0 0 512 512" className="w-3.5 h-3.5 rounded-full border border-black/10 object-cover shrink-0">
+  <svg viewBox="0 0 512 512" className="w-4 h-4 rounded-full border border-black/10 object-cover shrink-0">
     <path fill="#fff" d="M0 0h512v512H0z" />
     <path fill="#e70011" d="M0 0h512v256H0z" />
   </svg>
 );
 
 const AudioEqualizer = () => (
-  <span className="flex items-end gap-[2px] h-3 w-3 justify-center" aria-hidden="true">
+  <span className="flex items-end gap-[2px] h-3.5 w-3.5 justify-center" aria-hidden="true">
     <motion.span
       className="w-[2px] rounded-full"
       style={{ backgroundColor: "var(--p-accent)" }}
@@ -60,52 +60,18 @@ export const Toolbar = ({
   className = "",
   isPlaying,
   toggleAudio,
+  hideColorToggle = false,
 }: ToolbarProps) => {
   const { i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const { accent, setAccent } = useStudioAccent();
-
   const isIndonesian = i18n.language?.toLowerCase().startsWith("id");
-  const isDark =
-    theme === "dark" ||
-    (theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   return (
-    <div className={`flex flex-wrap items-center gap-1 ${className}`}>
-      {/* Compact 3-Dot Studio Accent Switcher */}
-      <div
-        className="flex items-center gap-1.5 px-2 h-8 rounded-full bg-secondary border border-border shrink-0"
-        role="group"
-        aria-label="Studio accent color"
-      >
-        {STUDIO_ACCENTS.map((item) => {
-          const active = accent === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setAccent(item.id)}
-              title={item.label}
-              aria-label={`Accent ${item.label}`}
-              aria-pressed={active}
-              className={`w-3 h-3 rounded-full transition-transform cursor-pointer ${
-                active
-                  ? "scale-110 ring-2 ring-foreground/80 ring-offset-1 ring-offset-card"
-                  : "opacity-65 hover:opacity-100 hover:scale-105"
-              }`}
-              style={{ backgroundColor: item.swatch }}
-            />
-          );
-        })}
-      </div>
-
-      {/* Compact Single-Click Language Toggle Pill */}
+    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
+      {/* Single-Click Language Toggle Pill */}
       <button
         type="button"
         onClick={() => i18n.changeLanguage(isIndonesian ? "en" : "id")}
-        className="h-8 px-2.5 rounded-full bg-secondary hover:bg-muted border border-border flex items-center gap-1.5 text-[11px] font-bold text-foreground transition-colors cursor-pointer shrink-0"
+        className="h-9 px-3 rounded-full bg-secondary hover:bg-muted border border-border flex items-center gap-1.5 text-xs font-bold text-foreground transition-colors cursor-pointer shrink-0"
         title={isIndonesian ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
         aria-label="Toggle language"
       >
@@ -119,25 +85,17 @@ export const Toolbar = ({
         onClick={toggleAudio}
         aria-label={isPlaying ? "Mute background music" : "Play background music"}
         title={isPlaying ? "Music Playing (Click to Mute)" : "Play Ambient Music"}
-        className={`h-8 w-8 shrink-0 flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
+        className={`h-9 w-9 shrink-0 flex items-center justify-center rounded-full border transition-colors cursor-pointer ${
           isPlaying
             ? "studio-badge-accent"
             : "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-muted"
         }`}
       >
-        {isPlaying ? <AudioEqualizer /> : <VolumeX size={13} />}
+        {isPlaying ? <AudioEqualizer /> : <VolumeX size={15} />}
       </button>
 
-      {/* Compact Single-Click Theme Toggle Button */}
-      <button
-        type="button"
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        aria-label="Toggle theme"
-        title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-        className="h-8 w-8 shrink-0 flex items-center justify-center rounded-full border border-border bg-secondary hover:bg-muted text-foreground transition-colors cursor-pointer"
-      >
-        {isDark ? <Sun size={13.5} /> : <Moon size={13.5} />}
-      </button>
+      {/* Ergonomic 3-Color Studio Accent Switcher (Replaces Dark Mode Toggle) */}
+      {!hideColorToggle && <StudioColorToggle size="md" />}
     </div>
   );
 };
