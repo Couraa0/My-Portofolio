@@ -798,7 +798,7 @@ export default function AdminLayout() {
             >
               <span className="topbar-profile-avatar">
                 <img
-                  src="/Coura.webp"
+                  src="/assets/avatars/rakha.jpg?v=2"
                   alt="M Rakha Syamputra"
                   className="w-full h-full object-cover"
                   loading="lazy"
@@ -823,7 +823,7 @@ export default function AdminLayout() {
               <div className="fixed left-3 right-3 top-[66px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2.5 sm:w-[276px] bg-white rounded-[24px] border border-[#ebecef] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] p-3.5 z-[140]">
                 <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
                   <img
-                    src="/Coura.webp"
+                    src="/assets/avatars/rakha.jpg?v=2"
                     alt="Avatar"
                     className="w-10 h-10 rounded-full object-cover border border-zinc-200 shrink-0"
                   />

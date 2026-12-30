@@ -20,7 +20,7 @@ describe("Guestbook Finance 3D Mascot Avatars & Crowned Rakha Avatar", () => {
     ]);
     expect(AVATAR_LIST.some((a) => a.id === "rakha")).toBe(false);
     expect(RAKHA_AVATAR_PRESET.id).toBe("rakha");
-    expect(RAKHA_AVATAR_PRESET.src).toBe("/assets/avatars/rakha.jpg");
+    expect(RAKHA_AVATAR_PRESET.src).toBe("/assets/avatars/rakha.jpg?v=2");
     expect(resolveGuestbookAvatar("avatar-rakha").id).toBe("rakha");
     expect(resolveGuestbookAvatar("rakha").id).toBe("rakha");
   });

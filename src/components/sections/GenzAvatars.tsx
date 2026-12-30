@@ -63,14 +63,14 @@ export const AVATAR_LIST: GuestbookAvatarPreset[] = [
 ];
 
 /**
- * Exclusive Crowned 3D Mascot Avatar reserved for Rakha (Admin / Owner Replies).
+ * Exclusive Crowned 3D Royal Coura Mascot Avatar reserved for Rakha (Admin / Owner Replies).
  */
 export const RAKHA_AVATAR_PRESET: GuestbookAvatarPreset = {
   id: "rakha",
   name: "King Rakha",
-  tagline: "Royal Crown",
-  src: "/assets/avatars/rakha.jpg",
-  color: "#f59e0b",
+  tagline: "Royal Coura",
+  src: "/assets/avatars/rakha.jpg?v=2",
+  color: "#0ea5e9",
   exclusiveOwner: true,
 };
 
