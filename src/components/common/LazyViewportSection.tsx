@@ -1,24 +1,40 @@
 import React, { useState, useEffect, useRef } from "react";
+import { isHomeContentPreloaded } from "@/lib/homePreloader";
 
 interface LazyViewportSectionProps {
   children: React.ReactNode;
   fallback: React.ReactNode;
   rootMargin?: string;
+  eager?: boolean;
 }
 
 export default function LazyViewportSection({
   children,
   fallback,
-  rootMargin = "200px", // triggers loading 200px before the element is in the viewport
+  rootMargin = "200px",
+  eager = false,
 }: LazyViewportSectionProps) {
-  const [hasEntered, setHasEntered] = useState(false);
+  const [hasEntered, setHasEntered] = useState<boolean>(
+    () => eager || isHomeContentPreloaded()
+  );
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (eager || isHomeContentPreloaded()) {
+      setHasEntered(true);
+      return;
+    }
+
+    const onPreloaded = () => setHasEntered(true);
+    window.addEventListener("homeContentPreloaded", onPreloaded);
+    return () => window.removeEventListener("homeContentPreloaded", onPreloaded);
+  }, [eager]);
+
+  useEffect(() => {
+    if (hasEntered) return;
     const el = ref.current;
     if (!el) return;
 
-    // Fallback if IntersectionObserver is not supported
     if (!("IntersectionObserver" in window)) {
       setHasEntered(true);
       return;
@@ -36,7 +52,7 @@ export default function LazyViewportSection({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [rootMargin]);
+  }, [hasEntered, rootMargin]);
 
   return <div ref={ref}>{hasEntered ? children : fallback}</div>;
 }

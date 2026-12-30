@@ -12,7 +12,31 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || 'admin';
 
+const PUBLIC_READ_CACHE_TTL_MS = 30_000;
+const publicReadCache = new Map<string, { expiresAt: number; promise: Promise<unknown> }>();
+
+function cachedPublicRead<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  if (import.meta.env.MODE === 'test') {
+    return fetcher();
+  }
+  const now = Date.now();
+  const hit = publicReadCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return hit.promise as Promise<T>;
+  }
+  const promise = fetcher().catch((err) => {
+    publicReadCache.delete(key);
+    throw err;
+  });
+  publicReadCache.set(key, {
+    expiresAt: now + PUBLIC_READ_CACHE_TTL_MS,
+    promise,
+  });
+  return promise;
+}
+
 const notifyPortfolioDataUpdated = () => {
+  publicReadCache.clear();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('portfolioDataUpdated'));
   }
@@ -107,17 +131,18 @@ export interface Education {
 
 // ===================== PROJECTS =====================
 
-export const getProjects = async (): Promise<Project[]> => {
-  const { data, error } = await supabase
-    .from('projects')
-    .select('*')
-    .order('created_at', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('projects', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getProjects = async (): Promise<Project[]> =>
+  cachedPublicRead('projects', async () => {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('projects', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createProject = async (project: Omit<Project, 'id' | 'created_at'>): Promise<Project> => {
   const { data, error } = await supabase
@@ -225,17 +250,18 @@ export const deleteProjectCategory = async (id: string): Promise<void> => {
 
 // ===================== ACHIEVEMENTS =====================
 
-export const getAchievements = async (): Promise<Achievement[]> => {
-  const { data, error } = await supabase
-    .from('achievements')
-    .select('*')
-    .order('created_at', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('achievements', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getAchievements = async (): Promise<Achievement[]> =>
+  cachedPublicRead('achievements', async () => {
+    const { data, error } = await supabase
+      .from('achievements')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('achievements', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createAchievement = async (achievement: Omit<Achievement, 'id' | 'created_at'>): Promise<Achievement> => {
   const { data, error } = await supabase
@@ -590,16 +616,17 @@ export interface CVSettings {
   updated_at?: string;
 }
 
-export const getCVSettings = async (): Promise<CVSettings[]> => {
-  const { data, error } = await supabase
-    .from('cv_settings')
-    .select('*');
-  if (error) {
-    notifySupabaseReadError('cv_settings', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getCVSettings = async (): Promise<CVSettings[]> =>
+  cachedPublicRead('cv_settings', async () => {
+    const { data, error } = await supabase
+      .from('cv_settings')
+      .select('*');
+    if (error) {
+      notifySupabaseReadError('cv_settings', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const updateCVSettings = async (id: string, url: string): Promise<CVSettings> => {
   const { data, error } = await supabase
@@ -766,18 +793,19 @@ export interface SocialPost {
   created_at?: string;
 }
 
-export const getSocialPosts = async (): Promise<SocialPost[]> => {
-  const { data, error } = await supabase
-    .from('social_posts')
-    .select('*')
-    .eq('active', true)
-    .order('sort_order', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('social_posts', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getSocialPosts = async (): Promise<SocialPost[]> =>
+  cachedPublicRead('social_posts', async () => {
+    const { data, error } = await supabase
+      .from('social_posts')
+      .select('*')
+      .eq('active', true)
+      .order('sort_order', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('social_posts', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const getAllSocialPosts = async (): Promise<SocialPost[]> => {
   const { data, error } = await supabase

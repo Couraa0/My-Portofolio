@@ -10,14 +10,16 @@ import Index from "./pages/Index";
 import NotFound from "@/pages/system/NotFound";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import { initGA, trackPageView } from "@/lib/ga";
 import { logActivity } from "@/lib/logger";
 import { schedulePublicWebVitalsCapture } from "@/lib/performanceMonitor";
 import { ADMIN_PATH } from "./lib/supabase";
 import { initGlobalErrorMonitoring } from "@/lib/alerts";
 import { useMaintenance } from "@/hooks/useMaintenance";
+import WelcomeScreen from "@/components/common/WelcomeScreen";
 import {
   PortfolioPageSkeleton,
   BioPageSkeleton,
@@ -112,27 +114,76 @@ const PageTracker = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
-// Gatekeeper enforcing maintenance mode on public routes while keeping Admin accessible
+// Tracks once per SPA boot lifecycle so initial open/hard-refresh shows the Welcome Screen,
+// while internal route navigations (Home <-> Projects <-> About) stay instant.
+let hasShownBootWelcome = false;
+
+const PUBLIC_PORTFOLIO_PATHS = new Set([
+  "/",
+  "/about",
+  "/experience",
+  "/projects",
+  "/achievements",
+  "/contact",
+]);
+
+function shouldShowBootWelcome(pathname: string): boolean {
+  if (hasShownBootWelcome || isBioSubdomain) return false;
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  return PUBLIC_PORTFOLIO_PATHS.has(clean);
+}
+
+// Gatekeeper enforcing initial Welcome Screen + maintenance mode on public routes while keeping Admin accessible
 const MaintenanceGate = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const { settings, loading, refresh } = useMaintenance();
+  const [showWelcome, setShowWelcome] = useState<boolean>(() =>
+    shouldShowBootWelcome(location.pathname)
+  );
+
+  const handleWelcomeComplete = () => {
+    hasShownBootWelcome = true;
+    setShowWelcome(false);
+  };
 
   const isAdminRoute = !isBioSubdomain && location.pathname.startsWith(`/${ADMIN_PATH}`);
   const isBioRoute = isBioSubdomain || location.pathname.startsWith("/bio");
 
   if (isAdminRoute) {
-    return <>{children}</>;
+    return <Suspense fallback={<PageLoader />}>{children}</Suspense>;
   }
 
-  if (loading) {
-    return <PageLoader />;
-  }
+  const isMaintenanceBlocked =
+    !loading && settings.is_enabled && (!isBioRoute || settings.apply_to_bio);
 
-  if (settings.is_enabled && (!isBioRoute || settings.apply_to_bio)) {
-    return <MaintenancePage settings={settings} onRefresh={refresh} />;
-  }
+  return (
+    <>
+      <AnimatePresence>
+        {showWelcome && !isMaintenanceBlocked && (
+          <WelcomeScreen
+            key="portfolio-welcome-screen"
+            bootLoading={loading}
+            onComplete={handleWelcomeComplete}
+          />
+        )}
+      </AnimatePresence>
 
-  return <>{children}</>;
+      <Suspense fallback={<PageLoader />}>
+        {loading ? (
+          // While WelcomeScreen is visible on top, mount children underneath so the entry page hydrates & decodes seamlessly
+          showWelcome ? (
+            children
+          ) : (
+            <PageLoader />
+          )
+        ) : isMaintenanceBlocked ? (
+          <MaintenancePage settings={settings} onRefresh={refresh} />
+        ) : (
+          children
+        )}
+      </Suspense>
+    </>
+  );
 };
 
 const App = () => (
@@ -145,9 +196,8 @@ const App = () => (
             <Sonner />
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <PageTracker>
-                <Suspense fallback={<PageLoader />}>
-                  <MaintenanceGate>
-                    <Routes>
+                <MaintenanceGate>
+                  <Routes>
                       {isBioSubdomain ? (
                         <>
                           <Route path="/" element={<BioPage isSubdomain />} />
@@ -201,8 +251,7 @@ const App = () => (
                         </>
                       )}
                     </Routes>
-                  </MaintenanceGate>
-                </Suspense>
+                </MaintenanceGate>
               </PageTracker>
             </BrowserRouter>
           </TooltipProvider>
