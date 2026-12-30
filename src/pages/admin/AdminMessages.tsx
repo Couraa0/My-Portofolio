@@ -379,7 +379,7 @@ export default function AdminMessages() {
             </div>
           </div>
 
-          <div className="relative rounded-xl border border-slate-200 bg-slate-900 p-4 text-slate-200">
+          <div className="relative rounded-xl border border-slate-200 bg-slate-900 p-4 pt-12 sm:pt-4 text-slate-200">
             <button
               type="button"
               onClick={copySQL}
@@ -387,7 +387,7 @@ export default function AdminMessages() {
             >
               <Copy size={14} /> Salin SQL
             </button>
-            <pre className="text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap leading-relaxed pr-24">
+            <pre className="text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap leading-relaxed sm:pr-24">
               {CONTACT_MESSAGES_SQL}
             </pre>
           </div>

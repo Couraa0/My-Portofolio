@@ -160,18 +160,22 @@ export default function AdminLinksQrModal({ open, onClose }: AdminLinksQrModalPr
     toast.success(`QR ${selected.label} berhasil diunduh!`);
   };
 
+  const handleSelectLink = (id: string) => {
+    setSelectedId(id);
+  };
+
   const SelectedIcon = selected.icon;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-5 bg-slate-900/45 backdrop-blur-sm animate-[fadeIn_0.18s_ease-out]"
+      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-900/45 backdrop-blur-sm animate-[fadeIn_0.18s_ease-out]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="QR Code & Semua Link"
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] bg-white rounded-[28px] border border-[#ebecef] shadow-[0_28px_70px_-16px_rgba(15,23,42,0.28)] overflow-hidden flex flex-col"
+        className="w-full max-w-3xl max-h-[92dvh] sm:max-h-[90vh] bg-white rounded-t-[28px] sm:rounded-[28px] border border-[#ebecef] shadow-[0_28px_70px_-16px_rgba(15,23,42,0.28)] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -200,9 +204,9 @@ export default function AdminLinksQrModal({ open, onClose }: AdminLinksQrModalPr
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr] gap-4 sm:gap-5 items-stretch">
+        <div className="p-4 sm:p-6 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-y-auto grid grid-cols-1 md:grid-cols-[1.08fr_0.92fr] gap-4 sm:gap-5 items-stretch">
           {/* Links List */}
-          <div className="flex flex-col gap-2 min-w-0">
+          <div className="order-2 md:order-1 flex flex-col gap-2 min-w-0">
             <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-zinc-400 m-0 mb-0.5">
               Pilih Link ({ADMIN_QR_LINKS.length})
             </p>
@@ -213,7 +217,7 @@ export default function AdminLinksQrModal({ open, onClose }: AdminLinksQrModalPr
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedId(item.id)}
+                  onClick={() => handleSelectLink(item.id)}
                   className={`w-full text-left flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#18181b] text-white border-[#18181b] shadow-md'
@@ -268,7 +272,7 @@ export default function AdminLinksQrModal({ open, onClose }: AdminLinksQrModalPr
           </div>
 
           {/* QR Preview Card */}
-          <div className="bg-[#f7f8fa] rounded-[24px] border border-[#ebecef] p-4 sm:p-5 flex flex-col items-center justify-between text-center gap-3.5">
+          <div className="order-1 md:order-2 bg-[#f7f8fa] rounded-[24px] border border-[#ebecef] p-4 sm:p-5 flex flex-col items-center justify-between text-center gap-3 sm:gap-3.5">
             <div className="flex flex-col items-center gap-1.5 w-full">
               <span
                 className="w-10 h-10 rounded-2xl text-white flex items-center justify-center shadow-sm"
@@ -286,15 +290,16 @@ export default function AdminLinksQrModal({ open, onClose }: AdminLinksQrModalPr
 
             <div
               ref={qrWrapRef}
-              className="bg-white p-4 rounded-2xl border border-[#ebecef] shadow-xs flex items-center justify-center"
+              className="bg-white p-3 sm:p-4 rounded-2xl border border-[#ebecef] shadow-xs flex items-center justify-center"
             >
               <QRCodeCanvas
                 value={selected.url}
-                size={190}
+                size={176}
                 level="H"
                 includeMargin={true}
                 fgColor="#141417"
                 bgColor="#ffffff"
+                className="w-[156px] h-[156px] sm:w-[186px] sm:h-[186px]"
               />
             </div>
 

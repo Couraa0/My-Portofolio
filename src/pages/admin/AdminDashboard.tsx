@@ -504,23 +504,23 @@ export default function AdminDashboard() {
       {/* =======================================================
           EDITORIAL GREETING BAR (Finexy × Monetra Signature)
          ======================================================= */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1 pb-1">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 pt-0.5 pb-0.5">
         <div>
-          <h1 className="font-extrabold text-[26px] sm:text-[32px] tracking-[-0.035em] text-[#141417] leading-tight m-0">
+          <h1 className="font-extrabold text-[22px] sm:text-[32px] tracking-[-0.035em] text-[#141417] leading-tight m-0">
             {getGreeting()}, Rakha
           </h1>
-          <p className="text-sm text-[#63666f] m-0 mt-1">
+          <p className="text-xs sm:text-sm text-[#63666f] m-0 mt-1 leading-relaxed">
             Pantau progres konten portofolio, telemetri pengunjung, dan status sistem secara real-time.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto">
           <Link
             to={`/${ADMIN_PATH}/maintenance`}
-            className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full bg-white border border-[#ebecef] text-xs font-bold text-[#141417] no-underline shadow-sm hover:border-zinc-300 transition-colors"
+            className="inline-flex items-center justify-center gap-2 h-[38px] sm:h-10 px-3.5 rounded-full bg-white border border-[#ebecef] text-xs font-bold text-[#141417] no-underline shadow-2xs hover:border-zinc-300 transition-colors flex-1 sm:flex-initial"
           >
             <span
-              className={`w-2 h-2 rounded-full ${
+              className={`w-2 h-2 rounded-full shrink-0 ${
                 maintenanceLoading
                   ? 'bg-zinc-300'
                   : maintenanceSettings.is_enabled
@@ -528,11 +528,11 @@ export default function AdminDashboard() {
                     : 'bg-emerald-500'
               }`}
             />
-            <span>
+            <span className="truncate">
               {maintenanceLoading
                 ? 'Cek Status...'
                 : maintenanceSettings.is_enabled
-                  ? 'Mode Maintenance'
+                  ? 'Maintenance'
                   : logSource === 'database'
                     ? 'Supabase Live'
                     : 'Local Cache'}
@@ -569,9 +569,9 @@ export default function AdminDashboard() {
       {/* =======================================================
           ROW 1: 3-COLUMN FINEXY HERO BENTO GRID
          ======================================================= */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         {/* 1. LEFT HERO CARD: Total Portfolio Assets + Dual Pill CTAs + Nested Sub-Wallets */}
-        <div className="xl:col-span-4 adm-bento-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div className="xl:col-span-4 adm-bento-card p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold text-[#63666f]">
@@ -632,7 +632,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Nested Mini-Cards Strip (Finexy "Wallets | Total 6 wallets" pattern) */}
-          <div className="adm-bento-inner p-3.5 space-y-3">
+          <div className="adm-bento-inner p-2.5 sm:p-3.5 space-y-2.5 sm:space-y-3">
             <div className="flex items-center justify-between text-xs px-0.5">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-[#141417]">Modul Utama</span>
@@ -647,10 +647,10 @@ export default function AdminDashboard() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <Link
                 to={`/${ADMIN_PATH}/projects`}
-                className="bg-white rounded-2xl p-3 border border-[#ebecef] hover:border-zinc-300 transition-all no-underline flex flex-col justify-between gap-2 group"
+                className="bg-white rounded-2xl p-2.5 sm:p-3 border border-[#ebecef] hover:border-zinc-300 transition-all no-underline flex flex-col justify-between gap-1.5 sm:gap-2 group min-w-0"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-700">
@@ -672,7 +672,7 @@ export default function AdminDashboard() {
 
               <Link
                 to={`/${ADMIN_PATH}/achievements`}
-                className="bg-white rounded-2xl p-3 border border-[#ebecef] hover:border-zinc-300 transition-all no-underline flex flex-col justify-between gap-2 group"
+                className="bg-white rounded-2xl p-2.5 sm:p-3 border border-[#ebecef] hover:border-zinc-300 transition-all no-underline flex flex-col justify-between gap-1.5 sm:gap-2 group min-w-0"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-700">
@@ -694,7 +694,7 @@ export default function AdminDashboard() {
 
               <Link
                 to={`/${ADMIN_PATH}/experience`}
-                className="bg-white rounded-2xl p-3 border border-[#ebecef] hover:border-zinc-300 transition-all no-underline flex flex-col justify-between gap-2 group"
+                className="bg-white rounded-2xl p-2.5 sm:p-3 border border-[#ebecef] hover:border-zinc-300 transition-all no-underline flex flex-col justify-between gap-1.5 sm:gap-2 group min-w-0"
               >
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-700">
@@ -718,96 +718,96 @@ export default function AdminDashboard() {
         </div>
 
         {/* 2. CENTER CARD: Signature 2×2 Metric Bento Grid (1 Vibrant Accent Hero + 3 Soft Tiles) */}
-        <div className="xl:col-span-4 adm-bento-card p-3.5 grid grid-cols-2 gap-3">
+        <div className="xl:col-span-4 adm-bento-card p-2.5 sm:p-3.5 grid grid-cols-2 gap-2.5 sm:gap-3">
           {/* Tile 1: Vibrant Accent Hero Tile (Finexy Coral / Volt Lime) */}
           <Link
             to={`/${ADMIN_PATH}/analytics`}
-            className="adm-accent-hero-tile rounded-[22px] p-4 sm:p-5 flex flex-col justify-between min-h-[154px] no-underline transition-transform hover:-translate-y-0.5"
+            className="adm-accent-hero-tile rounded-[20px] sm:rounded-[22px] p-3.5 sm:p-5 flex flex-col justify-between min-h-[132px] sm:min-h-[154px] no-underline transition-transform hover:-translate-y-0.5 min-w-0"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-[13px] font-semibold opacity-90">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11.5px] sm:text-[13px] font-semibold opacity-90 truncate">
                 Total Pageviews
               </span>
-              <span className="w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
-                <BarChart3 size={15} />
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                <BarChart3 size={14} />
               </span>
             </div>
 
-            <div className="my-2">
-              <p className="font-extrabold text-[28px] sm:text-[32px] tracking-[-0.04em] leading-none m-0 tabular-nums">
+            <div className="my-1.5 sm:my-2">
+              <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] leading-none m-0 tabular-nums">
                 {loading
                   ? '—'
                   : analyticsMetrics.totalPageviews.toLocaleString('id-ID')}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] font-bold">
-              <span className="px-2 py-0.5 rounded-full bg-white/20">
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-white/20 shrink-0">
                 ↑ {analyticsMetrics.activeUsersNow} Aktif
               </span>
-              <span className="opacity-85 truncate">7 hari ini</span>
+              <span className="opacity-85 truncate">7 hari</span>
             </div>
           </Link>
 
           {/* Tile 2: Pengunjung Unik */}
           <Link
             to={`/${ADMIN_PATH}/analytics`}
-            className="bg-[#f7f8fa] hover:bg-[#f1f3f6] border border-[#efeff2] rounded-[22px] p-4 sm:p-5 flex flex-col justify-between min-h-[154px] no-underline transition-all hover:-translate-y-0.5"
+            className="bg-[#f7f8fa] hover:bg-[#f1f3f6] border border-[#efeff2] rounded-[20px] sm:rounded-[22px] p-3.5 sm:p-5 flex flex-col justify-between min-h-[132px] sm:min-h-[154px] no-underline transition-all hover:-translate-y-0.5 min-w-0"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-[13px] font-semibold text-[#141417]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11.5px] sm:text-[13px] font-semibold text-[#141417] truncate">
                 Unique Visitors
               </span>
-              <span className="w-8 h-8 rounded-full bg-white border border-[#ebecef] text-[#141417] flex items-center justify-center shrink-0 shadow-2xs">
-                <Globe size={15} />
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-[#ebecef] text-[#141417] flex items-center justify-center shrink-0 shadow-2xs">
+                <Globe size={14} />
               </span>
             </div>
 
-            <div className="my-2">
-              <p className="font-extrabold text-[28px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
+            <div className="my-1.5 sm:my-2">
+              <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
                 {loading
                   ? '—'
                   : analyticsMetrics.totalVisitors.toLocaleString('id-ID')}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px]">
-              <span className="font-bold text-emerald-600">
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px]">
+              <span className="font-bold text-emerald-600 shrink-0">
                 {analyticsMetrics.avgSessionDuration}
               </span>
-              <span className="text-zinc-400 truncate">durasi rata-rata</span>
+              <span className="text-zinc-400 truncate">rata-rata</span>
             </div>
           </Link>
 
           {/* Tile 3: Inbox & Guestbook */}
           <Link
             to={`/${ADMIN_PATH}/messages`}
-            className="bg-[#f7f8fa] hover:bg-[#f1f3f6] border border-[#efeff2] rounded-[22px] p-4 sm:p-5 flex flex-col justify-between min-h-[154px] no-underline transition-all hover:-translate-y-0.5"
+            className="bg-[#f7f8fa] hover:bg-[#f1f3f6] border border-[#efeff2] rounded-[20px] sm:rounded-[22px] p-3.5 sm:p-5 flex flex-col justify-between min-h-[132px] sm:min-h-[154px] no-underline transition-all hover:-translate-y-0.5 min-w-0"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-[13px] font-semibold text-[#141417]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11.5px] sm:text-[13px] font-semibold text-[#141417] truncate">
                 Interaksi Masuk
               </span>
-              <span className="w-8 h-8 rounded-full bg-white border border-[#ebecef] text-[#141417] flex items-center justify-center shrink-0 shadow-2xs">
-                <MessageSquare size={15} />
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-[#ebecef] text-[#141417] flex items-center justify-center shrink-0 shadow-2xs">
+                <MessageSquare size={14} />
               </span>
             </div>
 
-            <div className="my-2">
-              <p className="font-extrabold text-[28px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
+            <div className="my-1.5 sm:my-2">
+              <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
                 {loading
                   ? '—'
                   : (stats.contactTotal + stats.guestbookTotal).toLocaleString('id-ID')}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px]">
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px]">
               {pendingInbox > 0 ? (
-                <span className="font-bold text-amber-600">
-                  ● {pendingInbox} belum dibalas
+                <span className="font-bold text-amber-600 truncate">
+                  ● {pendingInbox} menunggu
                 </span>
               ) : (
-                <span className="font-bold text-emerald-600">
+                <span className="font-bold text-emerald-600 truncate">
                   ↑ 100% terbalas
                 </span>
               )}
@@ -817,26 +817,26 @@ export default function AdminDashboard() {
           {/* Tile 4: Social Feed & CV */}
           <Link
             to={`/${ADMIN_PATH}/social-feed`}
-            className="bg-[#f7f8fa] hover:bg-[#f1f3f6] border border-[#efeff2] rounded-[22px] p-4 sm:p-5 flex flex-col justify-between min-h-[154px] no-underline transition-all hover:-translate-y-0.5"
+            className="bg-[#f7f8fa] hover:bg-[#f1f3f6] border border-[#efeff2] rounded-[20px] sm:rounded-[22px] p-3.5 sm:p-5 flex flex-col justify-between min-h-[132px] sm:min-h-[154px] no-underline transition-all hover:-translate-y-0.5 min-w-0"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-[13px] font-semibold text-[#141417]">
+            <div className="flex items-center justify-between gap-1.5">
+              <span className="text-[11.5px] sm:text-[13px] font-semibold text-[#141417] truncate">
                 Social &amp; CV
               </span>
-              <span className="w-8 h-8 rounded-full bg-white border border-[#ebecef] text-[#141417] flex items-center justify-center shrink-0 shadow-2xs">
-                <Share2 size={15} />
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-[#ebecef] text-[#141417] flex items-center justify-center shrink-0 shadow-2xs">
+                <Share2 size={14} />
               </span>
             </div>
 
-            <div className="my-2">
-              <p className="font-extrabold text-[28px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
+            <div className="my-1.5 sm:my-2">
+              <p className="font-extrabold text-[23px] sm:text-[32px] tracking-[-0.04em] text-[#141417] leading-none m-0 tabular-nums">
                 {loading ? '—' : stats.socialPosts}
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px]">
+            <div className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px]">
               <span
-                className={`font-bold ${
+                className={`font-bold shrink-0 ${
                   cvComplete ? 'text-emerald-600' : 'text-amber-600'
                 }`}
               >
@@ -848,7 +848,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* 3. RIGHT CARD: Finexy Striped Dual-Tone Bar Chart + Monetra Floating Tooltip */}
-        <div className="xl:col-span-4 adm-bento-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="xl:col-span-4 adm-bento-card p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold text-[#141417] tracking-[-0.02em] m-0">
@@ -1175,11 +1175,11 @@ export default function AdminDashboard() {
         </div>
 
         {/* RIGHT WIDE BENTO CARD (8 cols): Finexy "Recent Activities" Table + All Modules & Storage */}
-        <div className="xl:col-span-8 adm-bento-card p-5 sm:p-6">
+        <div className="xl:col-span-8 adm-bento-card p-4 sm:p-6">
           {/* Header & Controls */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-lg font-extrabold text-[#141417] tracking-[-0.025em] m-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#141417] tracking-[-0.025em] m-0">
                 {activityTab === 'logs'
                   ? 'Aktivitas Terbaru'
                   : activityTab === 'modules'
@@ -1187,11 +1187,11 @@ export default function AdminDashboard() {
                     : 'Tabel Postgres & Bucket'}
               </h2>
 
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#f4f5f7] border border-[#ebecef]">
+              <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-full bg-[#f4f5f7] border border-[#ebecef] w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setActivityTab('logs')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer transition-all ${
+                  className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer transition-all text-center truncate ${
                     activityTab === 'logs'
                       ? 'bg-[#18181b] text-white shadow-2xs'
                       : 'bg-transparent text-zinc-500 hover:text-zinc-900'
@@ -1202,7 +1202,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={() => setActivityTab('modules')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer transition-all ${
+                  className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer transition-all text-center truncate ${
                     activityTab === 'modules'
                       ? 'bg-[#18181b] text-white shadow-2xs'
                       : 'bg-transparent text-zinc-500 hover:text-zinc-900'
@@ -1213,7 +1213,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={() => setActivityTab('storage')}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer transition-all ${
+                  className={`px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full text-[11px] font-bold border-0 cursor-pointer transition-all text-center truncate ${
                     activityTab === 'storage'
                       ? 'bg-[#18181b] text-white shadow-2xs'
                       : 'bg-transparent text-zinc-500 hover:text-zinc-900'
@@ -1225,7 +1225,7 @@ export default function AdminDashboard() {
             </div>
 
             {activityTab !== 'storage' && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full md:w-auto">
                 <div className="relative flex-1 sm:w-[210px]">
                   <Search
                     size={14}
@@ -1253,10 +1253,94 @@ export default function AdminDashboard() {
             )}
           </div>
 
-          {/* TAB 1: FINEXY-STYLE RECENT ACTIVITIES TABLE */}
+          {/* TAB 1: FINEXY-STYLE RECENT ACTIVITIES (Mobile Cards + Desktop Table) */}
           {activityTab === 'logs' && (
-            <div className="overflow-x-auto -mx-1 px-1">
-              <table className="w-full min-w-[640px] border-collapse">
+            <>
+              {/* Mobile Activity Cards (< md) */}
+              <div className="md:hidden space-y-2.5">
+                {loading ? (
+                  Array.from({ length: 4 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-16 rounded-2xl bg-zinc-100 animate-pulse"
+                    />
+                  ))
+                ) : filteredLogs.length === 0 ? (
+                  <p className="py-10 text-center text-xs text-zinc-400 m-0">
+                    Belum ada catatan aktivitas yang sesuai.
+                  </p>
+                ) : (
+                  filteredLogs.map((log, idx) => {
+                    const dotColor =
+                      log.level === 'SUCCESS'
+                        ? 'bg-emerald-500'
+                        : log.level === 'WARNING'
+                          ? 'bg-amber-500'
+                          : log.level === 'ERROR'
+                            ? 'bg-rose-500'
+                            : 'bg-sky-500';
+                    const statusText =
+                      log.level === 'SUCCESS'
+                        ? 'Completed'
+                        : log.level === 'WARNING'
+                          ? 'Warning'
+                          : log.level === 'ERROR'
+                            ? 'Alert'
+                            : 'Recorded';
+                    const statusTextColor =
+                      log.level === 'SUCCESS'
+                        ? 'text-emerald-600'
+                        : log.level === 'WARNING'
+                          ? 'text-amber-600'
+                          : log.level === 'ERROR'
+                            ? 'text-rose-600'
+                            : 'text-zinc-600';
+
+                    return (
+                      <Link
+                        key={log.id || idx}
+                        to={`/${ADMIN_PATH}/logs`}
+                        className="block rounded-2xl bg-[#f7f8fa] hover:bg-zinc-100/80 border border-[#efeff2] p-3 no-underline transition-colors space-y-1.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-7 h-7 rounded-full bg-white border border-[#ebecef] flex items-center justify-center text-[#141417] shrink-0">
+                              <Activity size={13} />
+                            </span>
+                            <span className="text-xs font-bold text-[#141417] line-clamp-1">
+                              {log.action}
+                            </span>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 text-[11px] font-bold shrink-0 ${statusTextColor}`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+                            {statusText}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-400 pl-9">
+                          <span className="font-mono truncate">
+                            {log.page_url || '/'}
+                          </span>
+                          <span className="shrink-0">
+                            {new Date(log.created_at).toLocaleString('id-ID', {
+                              day: '2-digit',
+                              month: 'short',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Desktop Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto -mx-1 px-1">
+                <table className="w-full min-w-[640px] border-collapse">
                 <thead>
                   <tr className="bg-[#f7f8fa] text-[#71717a] text-xs font-semibold">
                     <th className="py-3 pl-3.5 pr-2 text-left rounded-l-xl w-9">
@@ -1381,13 +1465,66 @@ export default function AdminDashboard() {
                   )}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
 
-          {/* TAB 2: ALL 14 CMS MODULES DIRECTORY */}
+          {/* TAB 2: ALL 15 CMS MODULES DIRECTORY (Mobile Cards + Desktop Table) */}
           {activityTab === 'modules' && (
-            <div className="overflow-x-auto -mx-1 px-1">
-              <table className="w-full min-w-[620px] border-collapse">
+            <>
+              {/* Mobile Module Cards (< md) */}
+              <div className="md:hidden space-y-2.5">
+                {filteredModules.map((mod) => {
+                  const dotClass =
+                    mod.tone === 'emerald'
+                      ? 'bg-emerald-500'
+                      : mod.tone === 'amber'
+                        ? 'bg-amber-500'
+                        : 'bg-rose-500';
+                  const textClass =
+                    mod.tone === 'emerald'
+                      ? 'text-emerald-600'
+                      : mod.tone === 'amber'
+                        ? 'text-amber-600'
+                        : 'text-rose-600';
+
+                  return (
+                    <Link
+                      key={mod.code}
+                      to={mod.to}
+                      className="flex items-center justify-between gap-3 rounded-2xl bg-[#f7f8fa] hover:bg-zinc-100/80 border border-[#efeff2] p-3 no-underline transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-9 h-9 rounded-full bg-white border border-[#ebecef] flex items-center justify-center text-[#141417] shrink-0">
+                          <mod.icon size={15} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#141417] m-0 truncate">
+                            {mod.label}
+                          </p>
+                          <p className="text-[11px] text-zinc-500 m-0 truncate">
+                            {mod.metric}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`inline-flex items-center gap-1 text-[11px] font-bold ${textClass}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                          {mod.status}
+                        </span>
+                        <ArrowUpRight size={14} className="text-zinc-400" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= md) */}
+              <div className="hidden md:block overflow-x-auto -mx-1 px-1">
+                <table className="w-full min-w-[620px] border-collapse">
                 <thead>
                   <tr className="bg-[#f7f8fa] text-[#71717a] text-xs font-semibold">
                     <th className="py-3 pl-4 pr-3 text-left rounded-l-xl">ID</th>
@@ -1459,7 +1596,8 @@ export default function AdminDashboard() {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
 
           {/* TAB 3: POSTGRES TABLES & CLOUD STORAGE BUCKETS */}

@@ -249,12 +249,24 @@ export function AdminPageSkeleton() {
           </div>
         </aside>
 
-        <main className="flex-1 px-4 sm:px-6 pb-8 space-y-5 max-w-[1540px] mx-auto w-full">
+        <main className="flex-1 px-3.5 sm:px-6 pb-8 space-y-4 sm:space-y-5 max-w-[1540px] mx-auto w-full min-w-0">
+          {/* Mobile / Tablet Hub Pill Bar Skeleton */}
+          <div className="lg:hidden flex items-center gap-1.5 bg-white border border-[#ebecef] rounded-full p-1.5 shadow-2xs overflow-hidden">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton
+                key={i}
+                className={`h-8 w-20 shrink-0 rounded-full ${
+                  i === 0 ? "bg-zinc-900/80" : "bg-zinc-100"
+                }`}
+              />
+            ))}
+          </div>
+
           {/* Editorial Greeting Row */}
           <div className="flex items-end justify-between gap-4 pt-1">
-            <div className="space-y-2">
-              <Skeleton className="h-8 w-56 sm:w-72 rounded-xl bg-zinc-200" />
-              <Skeleton className="h-4 w-72 sm:w-96 rounded-lg bg-zinc-200/70" />
+            <div className="space-y-2 min-w-0">
+              <Skeleton className="h-7 sm:h-8 w-48 sm:w-72 rounded-xl bg-zinc-200" />
+              <Skeleton className="h-4 w-64 sm:w-96 max-w-full rounded-lg bg-zinc-200/70" />
             </div>
             <div className="hidden sm:flex items-center gap-2">
               <Skeleton className="h-10 w-28 rounded-full bg-white border border-[#ebecef]" />

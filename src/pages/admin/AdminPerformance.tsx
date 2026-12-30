@@ -527,12 +527,12 @@ export default function AdminPerformance() {
               ]}
             />
 
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
               <a
                 href="https://dash.cloudflare.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f7f8fa] hover:bg-zinc-200/70 border border-[#ebecef] text-xs font-bold text-[#141417] no-underline transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f7f8fa] hover:bg-zinc-200/70 border border-[#ebecef] text-xs font-bold text-[#141417] no-underline transition-colors"
               >
                 <Cloud size={13} style={{ color: 'var(--a-accent)' }} />
                 <span>Cloudflare</span>
@@ -542,7 +542,7 @@ export default function AdminPerformance() {
                 href="https://supabase.com/dashboard"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f7f8fa] hover:bg-zinc-200/70 border border-[#ebecef] text-xs font-bold text-[#141417] no-underline transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f7f8fa] hover:bg-zinc-200/70 border border-[#ebecef] text-xs font-bold text-[#141417] no-underline transition-colors"
               >
                 <Database size={13} className="text-emerald-600" />
                 <span>Supabase</span>
@@ -599,7 +599,7 @@ export default function AdminPerformance() {
                     </div>
                   </div>
 
-                  <div className="h-[230px] w-full bg-[#f7f8fa] rounded-[22px] p-3.5 border border-[#efeff2]">
+                  <div className="h-[195px] sm:h-[230px] w-full bg-[#f7f8fa] rounded-[20px] sm:rounded-[22px] p-2.5 sm:p-3.5 border border-[#efeff2]">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart
                         data={history}
@@ -1171,8 +1171,96 @@ export default function AdminPerformance() {
                 </div>
               </div>
 
-              {/* 12-Table Query Latency Benchmark Table */}
-              <div className="table-wrap">
+              {/* 12-Table Query Latency Profiler (Mobile Cards + Desktop Table) */}
+              <div className="md:hidden space-y-2.5">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <h3 className="text-sm font-extrabold text-[#141417] m-0">
+                    Profiler Query Postgres ({dbReport?.tables.length ?? 0} Tabel)
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#ebecef] text-[11px] font-bold text-[#141417] font-mono">
+                    Avg {dbReport?.avgTableQueryMs ?? 0}ms
+                  </span>
+                </div>
+
+                {(dbReport?.tables ?? []).map((tbl) => {
+                  const barPct = Math.max(
+                    6,
+                    Math.round((tbl.latencyMs / maxTableLatency) * 100)
+                  );
+                  const dotClass =
+                    tbl.status === 'fast'
+                      ? 'bg-emerald-500'
+                      : tbl.status === 'moderate'
+                        ? 'bg-amber-500'
+                        : tbl.status === 'slow'
+                          ? 'bg-rose-500'
+                          : 'bg-zinc-400';
+                  const textClass =
+                    tbl.status === 'fast'
+                      ? 'text-emerald-600'
+                      : tbl.status === 'moderate'
+                        ? 'text-amber-600'
+                        : tbl.status === 'slow'
+                          ? 'text-rose-600'
+                          : 'text-zinc-500';
+                  const statusLabel =
+                    tbl.status === 'fast'
+                      ? 'Fast'
+                      : tbl.status === 'moderate'
+                        ? 'Moderate'
+                        : tbl.status === 'slow'
+                          ? 'Slow'
+                          : 'Missing';
+
+                  return (
+                    <div
+                      key={tbl.table}
+                      className="admin-mobile-card space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-7 h-7 rounded-full bg-[#f7f8fa] border border-[#ebecef] flex items-center justify-center text-[#141417] shrink-0">
+                            <Server size={13} />
+                          </span>
+                          <span className="font-mono text-xs font-bold text-[#141417] truncate">
+                            {tbl.table}
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs font-extrabold text-[#141417] shrink-0">
+                          {tbl.latencyMs} ms
+                        </span>
+                      </div>
+
+                      <div className="w-full h-1.5 rounded-full adm-hatched-track overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            tbl.status === 'slow'
+                              ? 'bg-rose-500'
+                              : tbl.status === 'moderate'
+                                ? 'adm-accent-fill'
+                                : 'bg-[#18181b]'
+                          }`}
+                          style={{ width: `${barPct}%` }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                        <span>
+                          {tbl.rows.toLocaleString('id-ID')} baris • {formatBytes(tbl.bytes)}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 font-bold ${textClass}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                          {statusLabel}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="table-wrap hidden md:block">
                 <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-3 flex-wrap">
                   <div>
                     <h3 className="text-base font-extrabold text-[#141417] m-0">
@@ -1305,17 +1393,19 @@ export default function AdminPerformance() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  <AdminFilterSelect
-                    value={rumRange}
-                    onChange={(v) => setRumRange(v as '24h' | '7d' | '30d')}
-                    ariaLabel="Rentang waktu sampel Web Vitals"
-                    options={[
-                      { value: '24h', label: '24 Jam Terakhir' },
-                      { value: '7d', label: '7 Hari Terakhir' },
-                      { value: '30d', label: '30 Hari Terakhir' },
-                    ]}
-                  />
+                <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                  <div className="flex-1 sm:flex-initial min-w-[140px]">
+                    <AdminFilterSelect
+                      value={rumRange}
+                      onChange={(v) => setRumRange(v as '24h' | '7d' | '30d')}
+                      ariaLabel="Rentang waktu sampel Web Vitals"
+                      options={[
+                        { value: '24h', label: '24 Jam Terakhir' },
+                        { value: '7d', label: '7 Hari Terakhir' },
+                        { value: '30d', label: '30 Hari Terakhir' },
+                      ]}
+                    />
+                  </div>
 
                   <button
                     type="button"
@@ -1478,7 +1568,7 @@ export default function AdminPerformance() {
                         {rumSummary.routeBreakdown.slice(0, 6).map((rt) => (
                           <div
                             key={rt.path}
-                            className="bg-white rounded-xl border border-[#ebecef] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                            className="bg-white rounded-xl border border-[#ebecef] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
                           >
                             <div className="min-w-0">
                               <span className="font-mono font-bold text-[#141417] truncate block">
@@ -1488,7 +1578,7 @@ export default function AdminPerformance() {
                                 {rt.count} sampel
                               </span>
                             </div>
-                            <div className="flex items-center gap-3 shrink-0 font-mono">
+                            <div className="flex items-center gap-2 sm:gap-3 shrink-0 font-mono text-[11px] sm:text-xs">
                               <span className="text-zinc-500">TTFB {rt.avgTtfbMs}ms</span>
                               <span className="font-bold text-[#141417]">
                                 LCP {rt.avgLcpMs}ms

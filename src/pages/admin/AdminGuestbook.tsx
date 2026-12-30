@@ -375,7 +375,7 @@ export default function AdminGuestbook() {
             return (
               <div
                 key={msg.id}
-                className={`bg-white rounded-[24px] border p-5 transition-all shadow-xs hover:shadow-md relative flex flex-col justify-between ${
+                className={`bg-white rounded-[22px] sm:rounded-[24px] border p-4 sm:p-5 transition-all shadow-xs hover:shadow-md relative flex flex-col justify-between min-w-0 ${
                   isReplied
                     ? 'border-[#ebecef]'
                     : 'border-amber-300/80 bg-gradient-to-b from-amber-50/20 to-white'
@@ -383,17 +383,17 @@ export default function AdminGuestbook() {
               >
                 <div>
                   {/* Card Header */}
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
+                  <div className="flex items-start justify-between gap-2.5 mb-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                       <GenzAvatar
                         avatarId={avatarId}
-                        size={42}
+                        size={40}
                         className="rounded-full border border-zinc-200 shadow-2xs shrink-0"
                       />
-                      <div>
+                      <div className="min-w-0">
                         <h4 className="font-bold text-[#141417] text-sm flex items-center gap-1.5 flex-wrap">
-                          <span>{cleanName}</span>
-                          <span className="text-[11px] font-mono text-zinc-600 bg-[#f7f8fa] px-2 py-0.5 rounded-full border border-[#ebecef] font-normal">
+                          <span className="truncate max-w-full">{cleanName}</span>
+                          <span className="text-[11px] font-mono text-zinc-600 bg-[#f7f8fa] px-2 py-0.5 rounded-full border border-[#ebecef] font-normal truncate max-w-[160px]">
                             @{cleanName.toLowerCase().replace(/\s+/g, '')}
                           </span>
                         </h4>
@@ -406,7 +406,7 @@ export default function AdminGuestbook() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-600 px-2.5 py-1 rounded-full text-xs font-semibold border border-rose-200/60">
                         <Heart size={13} className="fill-rose-500 text-rose-500" />
                         {msg.reactions || 0}
@@ -456,8 +456,8 @@ export default function AdminGuestbook() {
                 </div>
 
                 {/* Card Action Footer */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 font-mono truncate max-w-[150px]" title={msg.id}>
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[11px] text-slate-400 font-mono truncate max-w-[130px] sm:max-w-[160px]" title={msg.id}>
                     ID: {msg.id}
                   </span>
 

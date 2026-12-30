@@ -278,11 +278,60 @@ export default function AdminLayout() {
   }>({ messages: 0, guestbook: 0 });
 
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [sidebarScroll, setSidebarScroll] = useState<{
+    hasOverflow: boolean;
+    canScrollUp: boolean;
+    canScrollDown: boolean;
+    thumbHeightPct: number;
+    thumbTopPct: number;
+    isScrolling: boolean;
+  }>({
+    hasOverflow: false,
+    canScrollUp: false,
+    canScrollDown: false,
+    thumbHeightPct: 30,
+    thumbTopPct: 0,
+    isScrolling: false,
+  });
 
   const notifWrapRef = useRef<HTMLDivElement>(null);
   const profileWrapRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const sidebarNavRef = useRef<HTMLElement>(null);
+  const scrollActiveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const syncSidebarScroll = useCallback((markScrolling = false) => {
+    const el = sidebarNavRef.current;
+    if (!el) return;
+    const { scrollTop, scrollHeight, clientHeight } = el;
+    const overflowPx = scrollHeight - clientHeight;
+    const hasOverflow = overflowPx > 4;
+    const canScrollUp = hasOverflow && scrollTop > 4;
+    const canScrollDown = hasOverflow && scrollTop + clientHeight < scrollHeight - 4;
+    const thumbHeightPct = hasOverflow
+      ? Math.max(18, Math.min(100, (clientHeight / Math.max(1, scrollHeight)) * 100))
+      : 100;
+    const thumbTopPct = hasOverflow
+      ? (scrollTop / Math.max(1, overflowPx)) * (100 - thumbHeightPct)
+      : 0;
+
+    setSidebarScroll((prev) => ({
+      hasOverflow,
+      canScrollUp,
+      canScrollDown,
+      thumbHeightPct,
+      thumbTopPct,
+      isScrolling: markScrolling ? true : prev.isScrolling,
+    }));
+
+    if (markScrolling) {
+      if (scrollActiveTimerRef.current) clearTimeout(scrollActiveTimerRef.current);
+      scrollActiveTimerRef.current = setTimeout(() => {
+        setSidebarScroll((prev) => ({ ...prev, isScrolling: false }));
+      }, 900);
+    }
+  }, []);
 
   const adminEmail = localStorage.getItem('admin_email') || 'admin@mrakha.my.id';
 
@@ -347,6 +396,18 @@ export default function AdminLayout() {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => syncSidebarScroll(false));
+    const afterTransition = setTimeout(() => syncSidebarScroll(false), 310);
+    const onResize = () => syncSidebarScroll(false);
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(afterTransition);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [syncSidebarScroll, dockExpanded, sidebarOpen, location.pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -587,7 +648,7 @@ export default function AdminLayout() {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2.5 w-[310px] sm:w-[340px] bg-white rounded-[24px] border border-[#ebecef] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.16)] p-4 z-[140]">
+                <div className="fixed left-3 right-3 top-[66px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2.5 sm:w-[340px] bg-white rounded-[24px] border border-[#ebecef] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] p-4 z-[140]">
                   <div className="flex items-center justify-between pb-3 border-b border-zinc-100">
                     <div>
                       <p className="text-sm font-extrabold text-zinc-900 m-0">
@@ -759,7 +820,7 @@ export default function AdminLayout() {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2.5 w-[272px] bg-white rounded-[24px] border border-[#ebecef] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.16)] p-3.5 z-[140]">
+              <div className="fixed left-3 right-3 top-[66px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2.5 sm:w-[276px] bg-white rounded-[24px] border border-[#ebecef] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] p-3.5 z-[140]">
                 <div className="flex items-center gap-3 pb-3 border-b border-zinc-100">
                   <img
                     src="/Coura.webp"
@@ -945,54 +1006,84 @@ export default function AdminLayout() {
           )}
         </div>
 
-        {/* 2. Center Main Navigation Capsule */}
-        <nav
-          className="sidebar-nav-capsule"
-          onScroll={() => setHoveredTooltip(null)}
+        {/* 2. Center Main Navigation Capsule (Clipped Rounded Shell + Conforming Inset Pill Indicator) */}
+        <div
+          className={`sidebar-nav-shell ${
+            sidebarScroll.isScrolling ? 'is-scrolling' : ''
+          }`}
         >
-          {navGroups.map((group) => (
-            <div key={group.group} className="sidebar-group">
-              <p className="sidebar-section-title">{group.group}</p>
-              <div className="sidebar-group-items">
-                {group.items.map((item) => {
-                  const badge = getItemBadge(item.to);
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      className={({ isActive }) =>
-                        `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
-                      }
-                      onClick={() => {
-                        setSidebarOpen(false);
-                        setHoveredTooltip(null);
-                      }}
-                      onMouseEnter={(e) => {
-                        if (dockExpanded || window.innerWidth <= 1024) return;
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setHoveredTooltip({
-                          label: item.label,
-                          badge,
-                          top: rect.top + rect.height / 2,
-                          left: rect.right + 12,
-                        });
-                      }}
-                      onMouseLeave={() => setHoveredTooltip(null)}
-                    >
-                      <item.icon size={18} className="shrink-0" />
-                      <span className="sidebar-link-label">{item.label}</span>
-                      {badge > 0 && (
-                        <span className="sidebar-link-badge">
-                          {badge > 99 ? '99+' : badge}
-                        </span>
-                      )}
-                    </NavLink>
-                  );
-                })}
+          {sidebarScroll.canScrollUp && (
+            <div className="sidebar-scroll-fade is-top" aria-hidden="true" />
+          )}
+
+          <nav
+            ref={sidebarNavRef}
+            className="sidebar-nav-capsule"
+            onScroll={() => {
+              setHoveredTooltip(null);
+              syncSidebarScroll(true);
+            }}
+          >
+            {navGroups.map((group) => (
+              <div key={group.group} className="sidebar-group">
+                <p className="sidebar-section-title">{group.group}</p>
+                <div className="sidebar-group-items">
+                  {group.items.map((item) => {
+                    const badge = getItemBadge(item.to);
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        className={({ isActive }) =>
+                          `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
+                        }
+                        onClick={() => {
+                          setSidebarOpen(false);
+                          setHoveredTooltip(null);
+                        }}
+                        onMouseEnter={(e) => {
+                          if (dockExpanded || window.innerWidth <= 1024) return;
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setHoveredTooltip({
+                            label: item.label,
+                            badge,
+                            top: rect.top + rect.height / 2,
+                            left: rect.right + 12,
+                          });
+                        }}
+                        onMouseLeave={() => setHoveredTooltip(null)}
+                      >
+                        <item.icon size={18} className="shrink-0" />
+                        <span className="sidebar-link-label">{item.label}</span>
+                        {badge > 0 && (
+                          <span className="sidebar-link-badge">
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
               </div>
+            ))}
+          </nav>
+
+          {sidebarScroll.canScrollDown && (
+            <div className="sidebar-scroll-fade is-bottom" aria-hidden="true" />
+          )}
+
+          {sidebarScroll.hasOverflow && (
+            <div className="sidebar-capsule-track" aria-hidden="true">
+              <div
+                className="sidebar-capsule-thumb"
+                style={{
+                  height: `${sidebarScroll.thumbHeightPct}%`,
+                  top: `${sidebarScroll.thumbTopPct}%`,
+                }}
+              />
             </div>
-          ))}
-        </nav>
+          )}
+        </div>
 
         {/* 3. Bottom Utility Capsule (Bio Hub + Logout) */}
         <div className="sidebar-mini-capsule">
@@ -1052,6 +1143,31 @@ export default function AdminLayout() {
          ======================================================= */}
       <div className="admin-main">
         <main className="admin-content">
+          {/* Mobile & Tablet Horizontal Floating Hub Bar (< 1024px) */}
+          <nav className="mobile-hub-bar" aria-label="Kategori Utama Mobile">
+            {TOP_HUB_TABS.map((tab) => {
+              const isActive = activeHub === tab.id;
+              const hubBadge =
+                tab.id === 'inbox'
+                  ? unreadCounts.messages + unreadCounts.guestbook
+                  : 0;
+              return (
+                <Link
+                  key={tab.id}
+                  to={tab.defaultTo}
+                  className={`mobile-hub-pill ${isActive ? 'is-active' : ''}`}
+                >
+                  <span>{tab.label}</span>
+                  {hubBadge > 0 && (
+                    <span className="topbar-nav-badge">
+                      {hubBadge > 99 ? '99+' : hubBadge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
           {!isOverviewPage && (
             <div className="adm-editorial-header">
               <div>
@@ -1106,11 +1222,11 @@ export default function AdminLayout() {
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="modal-overlay !items-start !pt-[10vh]"
+            className="modal-overlay is-command-palette !items-start sm:!pt-[10vh]"
             onClick={() => setSearchOpen(false)}
           >
             <div
-              className="w-full max-w-lg bg-white rounded-[26px] border border-[#ebecef] shadow-[0_32px_70px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
+              className="w-full max-w-lg bg-white rounded-[24px] sm:rounded-[26px] border border-[#ebecef] shadow-[0_32px_70px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-100">

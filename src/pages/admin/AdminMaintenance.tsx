@@ -315,7 +315,7 @@ export default function AdminMaintenance() {
             </div>
           </div>
 
-          <div className="relative rounded-xl border border-slate-200 bg-slate-900 p-4 text-slate-200">
+          <div className="relative rounded-xl border border-slate-200 bg-slate-900 p-4 pt-12 sm:pt-4 text-slate-200">
             <button
               type="button"
               onClick={copySQL}
@@ -323,7 +323,7 @@ export default function AdminMaintenance() {
             >
               <Copy size={14} /> Salin SQL
             </button>
-            <pre className="text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap leading-relaxed pr-24">
+            <pre className="text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap leading-relaxed sm:pr-24">
               {MAINTENANCE_SQL}
             </pre>
           </div>
@@ -395,7 +395,7 @@ export default function AdminMaintenance() {
                 type="button"
                 onClick={handleQuickToggle}
                 disabled={toggling}
-                className="inline-flex items-center justify-center gap-2 px-5 h-11 rounded-full font-bold text-xs sm:text-sm text-white shadow-sm transition-all hover:opacity-95 active:scale-95 shrink-0 disabled:opacity-60 cursor-pointer border-0"
+                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 h-11 rounded-full font-bold text-xs sm:text-sm text-white shadow-sm transition-all hover:opacity-95 active:scale-95 shrink-0 disabled:opacity-60 cursor-pointer border-0"
                 style={{
                   background: form.is_enabled
                     ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
