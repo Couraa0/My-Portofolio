@@ -1,17 +1,10 @@
 import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ExternalLink,
   Github,
   FolderKanban,
   Star,
-  ChevronLeft,
-  Cpu,
-  Layers,
-  Sparkles,
-  X,
-  CheckCircle2,
   ArrowUpRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -21,6 +14,7 @@ import SectionHeader from "@/components/common/SectionHeader";
 import { ProjectGridSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
+import { ProjectDetailModal } from "@/components/sections/ProjectDetailModal";
 
 export interface Project {
   id: string;
@@ -321,185 +315,13 @@ const Projects = () => {
         )}
       </div>
 
-      {/* Executive Studio Case Study Modal (Native Bottom-Sheet on Mobile) */}
-      {createPortal(
-        <AnimatePresence>
-          {selectedProject && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedProject(null)}
-              className="fixed inset-0 z-[140] bg-black/55 backdrop-blur-sm overflow-y-auto p-0 sm:p-6 flex items-end sm:items-start justify-center"
-            >
-              <motion.div
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 20, scale: 0.98 }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-4xl my-0 sm:my-10 studio-bento-card rounded-b-none sm:rounded-[26px] max-h-[90dvh] sm:max-h-none overflow-y-auto studio-bento-scroll p-4 sm:p-8 text-left space-y-4 sm:space-y-6"
-              >
-                <div className="flex items-start justify-between gap-4 pb-4 border-b border-border">
-                  <div className="space-y-2 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-3 py-1 rounded-full text-[10.5px] font-bold studio-badge-accent">
-                        {selectedProject.role || "Developer"}
-                      </span>
-                      {selectedProject.category.map((cat) => (
-                        <span
-                          key={cat}
-                          className="px-3 py-1 rounded-full text-[10.5px] font-bold bg-secondary border border-border text-muted-foreground"
-                        >
-                          {t(cat)}
-                        </span>
-                      ))}
-                    </div>
-                    <h2 className="text-lg sm:text-xl lg:text-2xl font-heading font-extrabold text-foreground leading-tight m-0">
-                      {selectedProject.title}
-                    </h2>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(null)}
-                    className="w-9 h-9 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                    aria-label="Close modal"
-                  >
-                    <X size={17} />
-                  </button>
-                </div>
-
-                <div className="w-full relative rounded-[22px] overflow-hidden bg-secondary aspect-video border border-border">
-                  {selectedProject.image ? (
-                    <img
-                      src={selectedProject.image}
-                      alt={selectedProject.title}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/45">
-                      <FolderKanban size={56} className="mb-3" />
-                      <span className="text-xs">{t("No preview image")}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid md:grid-cols-12 gap-5">
-                  <div className="md:col-span-8 space-y-4">
-                    <div className="studio-subcard p-5 space-y-2">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-2 m-0">
-                        <Layers size={14} style={{ color: "var(--p-accent)" }} />
-                        <span>Project Overview</span>
-                      </h3>
-                      <p className="text-muted-foreground leading-relaxed text-sm whitespace-pre-wrap m-0">
-                        {selectedProject.description}
-                      </p>
-                    </div>
-
-                    {selectedProject.additionalDesc && (
-                      <div className="studio-subcard p-5 space-y-2">
-                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-2 m-0">
-                          <Cpu size={14} style={{ color: "var(--p-accent)" }} />
-                          <span>Approach &amp; Solution</span>
-                        </h3>
-                        <p className="text-muted-foreground leading-relaxed text-sm whitespace-pre-wrap m-0">
-                          {selectedProject.additionalDesc}
-                        </p>
-                      </div>
-                    )}
-
-                    {selectedProject.projectOutput && selectedProject.projectOutput.length > 0 && (
-                      <div className="studio-subcard p-5 space-y-3">
-                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground flex items-center gap-2 m-0">
-                          <Sparkles size={14} style={{ color: "var(--p-accent)" }} />
-                          <span>{t("Key Features")}</span>
-                        </h3>
-                        <ul className="grid gap-2 text-xs sm:text-sm text-muted-foreground">
-                          {selectedProject.projectOutput.map((output, idx) => (
-                            <li key={idx} className="flex items-start gap-2.5">
-                              <CheckCircle2
-                                size={15}
-                                className="shrink-0 mt-0.5 text-emerald-500"
-                              />
-                              <span className="leading-relaxed">{output}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="md:col-span-4 space-y-4">
-                    <div className="studio-subcard p-5 space-y-3">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground m-0">
-                        Tech Stack
-                      </h3>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedProject.tech.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1 text-[11px] font-semibold bg-card text-foreground border border-border rounded-full"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="studio-subcard p-5 space-y-3">
-                      <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground m-0">
-                        Project Links
-                      </h3>
-                      <div className="flex flex-col gap-2.5">
-                        {selectedProject.liveUrl && (
-                          <a
-                            href={selectedProject.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="studio-btn-accent px-4 py-2.5 text-xs justify-between"
-                          >
-                            <span>{selectedProject.liveUrlLabel || t("Live Demo")}</span>
-                            <ExternalLink size={14} />
-                          </a>
-                        )}
-                        {selectedProject.githubUrl && (
-                          <a
-                            href={selectedProject.githubUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="studio-btn-obsidian px-4 py-2.5 text-xs justify-between"
-                          >
-                            <span>{t("Source Code")}</span>
-                            <Github size={14} />
-                          </a>
-                        )}
-                        {!selectedProject.liveUrl && !selectedProject.githubUrl && (
-                          <p className="text-xs text-muted-foreground italic m-0">
-                            {t("Private / Internal")}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-border flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(null)}
-                    className="studio-btn-obsidian px-6 py-2.5 text-xs cursor-pointer"
-                  >
-                    <ChevronLeft size={15} />
-                    <span>{t("Back to Projects")}</span>
-                  </button>
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+      {/* Shared Executive Studio Case-Study Modal (Desktop 2-Column + Mobile Bottom-Sheet) */}
+      <ProjectDetailModal
+        project={selectedProject}
+        projects={filtered}
+        onSelectProject={setSelectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 };

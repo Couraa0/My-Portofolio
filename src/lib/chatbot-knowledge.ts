@@ -74,7 +74,7 @@ const FALLBACK_EXPERIENCES_SECTION = `
 Rakha has 7 listed professional and organizational experiences:
 
 1. Web Developer at PT Metropolitan Land Tbk
-   * Period: Desember 2026 - Sekarang | Location: Bekasi
+   * Period: Desember 2026 - Sekarang | Location: Bekasi, Indonesia
    * Highlights: Mengembangkan dan memelihara aplikasi web berbasis Laravel (MVC & OOP), merancang dan mengoptimalkan RDBMS Microsoft SQL Server & PostgreSQL, serta integrasi backend, alur data operasional modul BTP, dan debugging di trial & production.
    * Tools & Skills: Laravel, PHP, RDBMS, RESTful API, SQL Server, PostgreSQL.
 
@@ -84,7 +84,7 @@ Rakha has 7 listed professional and organizational experiences:
    * Tools & Skills: Project Management, SDLC, Product Management, Agile Scrum, Sprint Planning.
 
 3. Builder Fellow – AI Track at Blockdev
-   * Period: Juni 2026 - Juli 2026 | Location: Bekasi, Jawa Barat
+   * Period: Juni 2026 - Juli 2026 | Location: Bekasi, Indonesia
    * Highlights: Mengembangkan solusi praktis berbasis Artificial Intelligence (AI), Large Language Models (LLM), Retrieval-Augmented Generation (RAG), dan prompt engineering.
 
 4. Co-Founder at Tixchain.id
