@@ -197,7 +197,9 @@ const Contact = () => {
       const [saved, mailed] = await Promise.all([saveResult, emailResult]);
 
       if (!saved.ok && !mailed.ok) {
-        throw mailed.error || saved.error || new Error("Gagal menyimpan & mengirim pesan.");
+        const mailFailure = "error" in mailed ? mailed.error : null;
+        const saveFailure = "error" in saved ? saved.error : null;
+        throw mailFailure || saveFailure || new Error("Gagal menyimpan & mengirim pesan.");
       }
 
       markSent();

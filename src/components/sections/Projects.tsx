@@ -5,6 +5,7 @@ import {
   Github,
   FolderKanban,
   Star,
+  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -13,49 +14,15 @@ import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
 import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
 import { ProjectGridSkeleton } from "@/components/skeletons/PageSkeletons";
-import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
+import { getProjects, getProjectCategories } from "@/lib/supabase";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
-import { ProjectDetailModal } from "@/components/sections/ProjectDetailModal";
+import {
+  ProjectDetailModal,
+  adaptProject,
+  type Project,
+} from "@/components/sections/ProjectDetailModal";
 
-export interface Project {
-  id: string;
-  title: string;
-  category: string[];
-  description: string;
-  role?: string;
-  tech: string[];
-  liveUrl?: string;
-  githubUrl?: string;
-  featured?: boolean;
-  color?: string;
-  image?: string;
-  liveUrlLabel?: string;
-  additionalDesc?: string;
-  projectOutput?: string[];
-}
-
-export function adaptProject(p: DBProject): Project {
-  return {
-    id: p.id!,
-    title: p.title,
-    category: Array.isArray(p.category)
-      ? p.category
-      : typeof p.category === "string"
-        ? [p.category]
-        : [],
-    description: p.description,
-    role: p.role,
-    tech: p.tech || [],
-    liveUrl: p.live_url,
-    githubUrl: p.github_url,
-    featured: p.featured,
-    color: p.color,
-    image: p.image_url,
-    liveUrlLabel: p.live_url_label,
-    additionalDesc: p.additional_desc,
-    projectOutput: p.project_output,
-  };
-}
+export { adaptProject, type Project };
 
 export const colorMap: Record<
   string,
@@ -163,17 +130,6 @@ const Projects = () => {
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
-
-  useEffect(() => {
-    if (selectedProject) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [selectedProject]);
 
   const filtered =
     filter === "All"

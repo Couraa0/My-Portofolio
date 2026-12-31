@@ -817,7 +817,7 @@ export async function runSupabasePerformanceBenchmark(): Promise<SupabasePerform
     ),
   ]);
 
-  const usageMap = new Map(
+  const usageMap = new Map<string, { rows: number; bytes: number }>(
     (usageRes?.tables ?? []).map((t) => [t.table, { rows: t.rows, bytes: t.bytes }])
   );
 

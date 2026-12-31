@@ -20,7 +20,47 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Project } from "@/components/sections/Projects";
+import type { Project as DBProject } from "@/lib/supabase";
+
+export interface Project {
+  id: string;
+  title: string;
+  category: string[];
+  description: string;
+  role?: string;
+  tech: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  featured?: boolean;
+  color?: string;
+  image?: string;
+  liveUrlLabel?: string;
+  additionalDesc?: string;
+  projectOutput?: string[];
+}
+
+export function adaptProject(p: DBProject): Project {
+  return {
+    id: p.id!,
+    title: p.title,
+    category: Array.isArray(p.category)
+      ? p.category
+      : typeof p.category === "string"
+        ? [p.category]
+        : [],
+    description: p.description,
+    role: p.role,
+    tech: p.tech || [],
+    liveUrl: p.live_url,
+    githubUrl: p.github_url,
+    featured: p.featured,
+    color: p.color,
+    image: p.image_url,
+    liveUrlLabel: p.live_url_label,
+    additionalDesc: p.additional_desc,
+    projectOutput: p.project_output,
+  };
+}
 
 interface ProjectDetailModalProps {
   project: Project | null;

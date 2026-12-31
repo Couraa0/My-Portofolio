@@ -1,7 +1,30 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { ProjectDetailModal } from "@/components/sections/ProjectDetailModal";
-import type { Project } from "@/components/sections/Projects";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import {
+  ProjectDetailModal,
+  type Project,
+} from "@/components/sections/ProjectDetailModal";
+import Projects from "@/components/sections/Projects";
+
+vi.mock("@/lib/supabase", () => ({
+  getProjects: vi.fn(() =>
+    Promise.resolve([
+      {
+        id: "p1",
+        title: "Smart Village Ecosystem",
+        category: ["Website"],
+        description: "End-to-end digital village ecosystem.",
+        role: "IT Project Manager",
+        tech: ["React", "Supabase"],
+        featured: true,
+      },
+    ])
+  ),
+  getProjectCategories: vi.fn(() =>
+    Promise.resolve([{ id: "c1", name: "Website" }])
+  ),
+}));
 
 const SAMPLE_PROJECTS: Project[] = [
   {
@@ -57,5 +80,27 @@ describe("ProjectDetailModal (Desktop 2-Column & Mobile Bottom-Sheet)", () => {
     // Close button
     fireEvent.click(screen.getByLabelText("Close modal"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders full Projects directory page cleanly without missing icon errors", async () => {
+    class MockObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("IntersectionObserver", MockObserver);
+    vi.stubGlobal("ResizeObserver", MockObserver);
+
+    render(
+      <MemoryRouter>
+        <Projects />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Smart Village Ecosystem").length).toBeGreaterThan(0);
+    });
+
+    vi.unstubAllGlobals();
   });
 });

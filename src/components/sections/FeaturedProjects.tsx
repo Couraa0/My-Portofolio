@@ -16,8 +16,11 @@ import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
 import { FeaturedSpotlightSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getProjects } from "@/lib/supabase";
-import { adaptProject, type Project } from "@/components/sections/Projects";
-import { ProjectDetailModal } from "@/components/sections/ProjectDetailModal";
+import {
+  ProjectDetailModal,
+  adaptProject,
+  type Project,
+} from "@/components/sections/ProjectDetailModal";
 
 interface FeaturedProjectsProps {
   hideHeader?: boolean;
