@@ -21,6 +21,9 @@ const getIconUrl = (slug: string, hex: string) => {
   if (slug === "java") return "/java.webp";
   if (slug === "visualstudiocode") return "/vs-code.webp";
   if (slug === "microsoftazure") return "/azure.svg";
+  if (slug === "groq") return "/groq.svg";
+  if (slug === "microsoftsqlserver")
+    return "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-plain.svg";
   return `https://cdn.simpleicons.org/${slug}/${hex.toLowerCase()}`;
 };
 
@@ -39,36 +42,53 @@ const programmingIcons: TechItem[] = [
   { name: "Next.js", slug: "nextdotjs", hex: "000000", level: "85%", desc: "Full-stack React frameworks", tag: "Frontend" },
   { name: "Laravel", slug: "laravel", hex: "ff2d20", level: "85%", desc: "MVC backend systems", tag: "Backend" },
   { name: "PHP", slug: "php", hex: "777bb4", level: "85%", desc: "Server scripting & REST APIs", tag: "Backend" },
+  { name: "Node.js", slug: "nodedotjs", hex: "5fa04e", level: "85%", desc: "JavaScript runtime & scalable APIs", tag: "Backend" },
   { name: "Express.js", slug: "express", hex: "000000", level: "85%", desc: "Node.js minimalist web framework", tag: "Backend" },
   { name: "NestJS", slug: "nestjs", hex: "ea2845", level: "80%", desc: "Progressive Node.js framework", tag: "Backend" },
+  { name: "SQL Server", slug: "microsoftsqlserver", hex: "cc2927", level: "85%", desc: "Enterprise RDBMS & T-SQL workflows", tag: "Database" },
   { name: "MySQL", slug: "mysql", hex: "00618a", level: "85%", desc: "Relational database design", tag: "Database" },
   { name: "PostgreSQL", slug: "postgresql", hex: "4169e1", level: "85%", desc: "Relational database management", tag: "Database" },
   { name: "Supabase", slug: "supabase", hex: "3ecf8e", level: "85%", desc: "Backend-as-a-service & Auth", tag: "Database" },
   { name: "MongoDB", slug: "mongodb", hex: "47a248", level: "80%", desc: "Document database storage", tag: "Database" },
+  { name: "Vue.js", slug: "vuedotjs", hex: "4fc08d", level: "80%", desc: "Progressive reactive web UI framework", tag: "Frontend" },
+  { name: "Flutter", slug: "flutter", hex: "02569b", level: "80%", desc: "Cross-platform mobile app development", tag: "Mobile & IoT" },
+  { name: "PWA", slug: "pwa", hex: "5a0fc8", level: "85%", desc: "Offline-ready installable web apps", tag: "Mobile & IoT" },
   { name: "JavaScript", slug: "javascript", hex: "f7df1e", level: "90%", desc: "DOM logic & ES6 features", tag: "Frontend" },
   { name: "CSS3", slug: "css3", hex: "1572b6", level: "90%", desc: "Flexbox, Grid & Animations", tag: "Frontend" },
   { name: "HTML5", slug: "html5", hex: "e34f26", level: "95%", desc: "Semantic markup & SEO", tag: "Frontend" },
   { name: "Tailwind CSS", slug: "tailwindcss", hex: "06b6d4", level: "90%", desc: "Utility-first rapid design", tag: "Frontend" },
   { name: "Bootstrap", slug: "bootstrap", hex: "7952b3", level: "85%", desc: "Responsive utility framework", tag: "Frontend" },
+  { name: "Framer Motion", slug: "framer", hex: "0055ff", level: "85%", desc: "Fluid UI animations & transitions", tag: "Frontend" },
+  { name: "React Query", slug: "reactquery", hex: "ff4154", level: "85%", desc: "Async state caching & data sync", tag: "Frontend" },
+  { name: "Vite", slug: "vite", hex: "646cff", level: "90%", desc: "HMR development workflow", tag: "Frontend" },
+  { name: "Vitest", slug: "vitest", hex: "6e9f18", level: "80%", desc: "Fast unit testing for TS & React", tag: "Frontend" },
+  { name: "Go", slug: "go", hex: "00add8", level: "75%", desc: "Fast concurrent backend services", tag: "Languages" },
+  { name: "Dart", slug: "dart", hex: "0175c2", level: "75%", desc: "Strongly typed language for Flutter", tag: "Languages" },
   { name: "Python", slug: "python", hex: "3776ab", level: "75%", desc: "Data processing & scripting", tag: "Languages" },
   { name: "Java", slug: "java", hex: "f8981d", level: "70%", desc: "Object-oriented programming", tag: "Languages" },
   { name: "C++", slug: "cplusplus", hex: "0052cc", level: "70%", desc: "System code & structures", tag: "Languages" },
-  { name: "Vite", slug: "vite", hex: "646cff", level: "90%", desc: "HMR development workflow", tag: "Frontend" },
+  { name: "Arduino", slug: "arduino", hex: "00878f", level: "80%", desc: "Embedded sensors, robotics & IoT", tag: "Mobile & IoT" },
 ];
 
 const toolIcons: TechItem[] = [
   { name: "Jira", slug: "jira", hex: "0052cc", level: "90%", desc: "Agile project ticket management", tag: "Management" },
   { name: "Trello", slug: "trello", hex: "0052cc", level: "90%", desc: "Visual task board tracking", tag: "Management" },
   { name: "Notion", slug: "notion", hex: "000000", level: "95%", desc: "Documentation & wikis", tag: "Management" },
+  { name: "Google Analytics", slug: "googleanalytics", hex: "e37400", level: "80%", desc: "GA4 traffic & visitor telemetry", tag: "Management" },
+  { name: "Figma", slug: "figma", hex: "f24e1e", level: "85%", desc: "UI/UX wireframing & prototyping", tag: "Design & AI" },
+  { name: "n8n", slug: "n8n", hex: "ea4b71", level: "80%", desc: "Workflow automation & AI pipelines", tag: "Design & AI" },
+  { name: "Groq AI", slug: "groq", hex: "f55036", level: "85%", desc: "Ultra-fast LLM & Vision OCR APIs", tag: "Design & AI" },
+  { name: "Ollama", slug: "ollama", hex: "000000", level: "80%", desc: "On-premise LLM executions", tag: "Design & AI" },
   { name: "GitHub", slug: "github", hex: "181717", level: "90%", desc: "Version control & workflows", tag: "DevOps & Cloud" },
+  { name: "Git", slug: "git", hex: "f05032", level: "90%", desc: "Branching, merging & VCS", tag: "DevOps & Cloud" },
+  { name: "Cloudflare", slug: "cloudflare", hex: "f38020", level: "85%", desc: "Pages hosting, DNS & edge delivery", tag: "DevOps & Cloud" },
+  { name: "Vercel", slug: "vercel", hex: "000000", level: "90%", desc: "Zero-config web app deployments", tag: "DevOps & Cloud" },
   { name: "Docker", slug: "docker", hex: "2496ed", level: "70%", desc: "Containerized app runtime", tag: "DevOps & Cloud" },
   { name: "Microsoft Azure", slug: "microsoftazure", hex: "0089d6", level: "80%", desc: "App Services & Azure SQL Database hosting", tag: "DevOps & Cloud" },
   { name: "VS Code", slug: "visualstudiocode", hex: "007acc", level: "95%", desc: "Primary IDE & dev setup", tag: "Tools & IDE" },
-  { name: "Git", slug: "git", hex: "f05032", level: "90%", desc: "Branching, merging & VCS", tag: "DevOps & Cloud" },
   { name: "XAMPP", slug: "xampp", hex: "fb7a24", level: "85%", desc: "Local database & web server management", tag: "Tools & IDE" },
   { name: "Laragon", slug: "laragon", hex: "066666", level: "85%", desc: "Local database & web hosting", tag: "Tools & IDE" },
   { name: "Google Colab", slug: "googlecolab", hex: "f9ab00", level: "75%", desc: "Cloud Jupyter notebooks", tag: "Tools & IDE" },
-  { name: "Ollama", slug: "ollama", hex: "000000", level: "80%", desc: "On-premise LLM executions", tag: "Tools & IDE" },
 ];
 
 const softSkillsData = [
@@ -275,8 +295,8 @@ const Skills = () => {
   const GRID_ROW_LIMIT = 12;
 
   // Tags filtering
-  const progTags = ["All", "Frontend", "Backend", "Database", "Languages"];
-  const toolTags = ["All", "Management", "DevOps & Cloud", "Tools & IDE"];
+  const progTags = ["All", "Frontend", "Backend", "Database", "Mobile & IoT", "Languages"];
+  const toolTags = ["All", "Management", "DevOps & Cloud", "Design & AI", "Tools & IDE"];
 
   const filteredProgramming =
     selectedTag === "All"
