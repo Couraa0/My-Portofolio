@@ -10,8 +10,78 @@ type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_PRIMARY_MODEL = "openai/gpt-oss-20b";
-const GROQ_FALLBACK_MODEL = "llama-3.1-8b-instant";
-const MAX_CHAT_HISTORY = 6;
+const GROQ_FALLBACK_MODEL = "llama-3.3-70b-versatile";
+const GROQ_LIGHT_FALLBACK_MODEL = "llama-3.1-8b-instant";
+const MAX_CHAT_HISTORY = 8;
+
+/**
+ * Sanitizes and polishes LLM Markdown replies so chat bubbles always render
+ * with clean paragraphs, proper bullet lists, clickable short links, and zero
+ * leaked reasoning tags or broken pipe tables.
+ */
+export function formatChatbotReply(raw: string): string {
+  if (!raw) return "";
+
+  let text = raw
+    // 1. Strip any leaked <think>...</think> chain-of-thought blocks
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/<\/?think>/gi, "")
+    .replace(/\r\n/g, "\n")
+    .trim();
+
+  // 2. Convert accidental Markdown pipe tables into neat bullet items
+  const lines = text.split("\n");
+  const cleanedLines: string[] = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    // Skip markdown table divider rows like |---|---|
+    if (/^\|?[\s:-]+\|[\s|:-]+$/.test(trimmed)) {
+      continue;
+    }
+    if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.split("|").length >= 4) {
+      const cells = trimmed
+        .slice(1, -1)
+        .split("|")
+        .map((c) => c.trim())
+        .filter(Boolean);
+      if (cells.length >= 2) {
+        const [first, ...rest] = cells;
+        cleanedLines.push(`* **${first.replace(/\*\*/g, "")}** — ${rest.join(" · ")}`);
+        continue;
+      }
+    }
+    cleanedLines.push(line);
+  }
+  text = cleanedLines.join("\n");
+
+  // 3. Auto-format bare https:// URLs (not already inside Markdown [label](url)) into tidy links
+  text = text.replace(
+    /(^|[\s(])(https?:\/\/[^\s)]+)(?=$|[\s).,!?])/gm,
+    (match, prefix: string, rawUrl: string) => {
+      // Leave alone if preceded by ']('
+      if (prefix.endsWith("](")) return match;
+      const cleanUrl = rawUrl.replace(/[.,;!?]+$/, "");
+      const trailing = rawUrl.slice(cleanUrl.length);
+      try {
+        const parsed = new URL(cleanUrl);
+        const host = parsed.hostname.replace(/^www\./, "");
+        const pathPart =
+          parsed.pathname && parsed.pathname !== "/"
+            ? parsed.pathname.replace(/\/+$/, "")
+            : "";
+        const shortLabel = `${host}${pathPart}`.slice(0, 38);
+        return `${prefix}[${shortLabel}](${cleanUrl})${trailing}`;
+      } catch {
+        return match;
+      }
+    }
+  );
+
+  // 4. Collapse excessive 3+ blank lines to clean double newlines
+  text = text.replace(/\n{3,}/g, "\n\n").trim();
+
+  return text;
+}
 
 const QUICK_QUESTIONS = [
   { icon: Code2, label: "Projects", question: "Apa saja project yang pernah dibuat Rakha?" },
@@ -136,6 +206,7 @@ export default function Chatbot() {
     systemPrompt: string,
     history: ChatMessage[]
   ): Promise<Response> => {
+    const isReasoningModel = model.startsWith("openai/gpt-oss");
     return fetch(GROQ_API_URL, {
       method: "POST",
       headers: {
@@ -148,14 +219,24 @@ export default function Chatbot() {
           { role: "system", content: systemPrompt },
           ...history.map((m) => ({
             role: m.role,
-            content: m.content.slice(0, 1200),
+            content: m.content.slice(0, 1500),
           })),
         ],
-        temperature: 0.7,
-        max_tokens: 700,
+        temperature: 0.65,
+        max_tokens: isReasoningModel ? 1500 : 900,
         top_p: 0.9,
+        ...(isReasoningModel ? { reasoning_effort: "low" } : {}),
       }),
     });
+  };
+
+  const extractCleanReply = async (res: Response): Promise<string | null> => {
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const content = data?.choices?.[0]?.message?.content;
+    if (typeof content !== "string") return null;
+    const formatted = formatChatbotReply(content);
+    return formatted.length > 0 ? formatted : null;
   };
 
   const sendToGroq = async (chatHistory: ChatMessage[]): Promise<string> => {
@@ -165,26 +246,50 @@ export default function Chatbot() {
     const activeSystemPrompt = await getLatestSystemPrompt().catch(() => SYSTEM_PROMPT);
     const recentHistory = chatHistory.slice(-MAX_CHAT_HISTORY);
 
-    let res: Response;
+    // 1. Primary model (gpt-oss-20b with low reasoning effort & generous token headroom)
     try {
-      res = await callGroqApi(apiKey, GROQ_PRIMARY_MODEL, activeSystemPrompt, recentHistory);
+      const primaryRes = await callGroqApi(
+        apiKey,
+        GROQ_PRIMARY_MODEL,
+        activeSystemPrompt,
+        recentHistory
+      );
+      // Never leak raw `msg.reasoning` if content is empty; fall through to non-reasoning model instead
+      const reply = await extractCleanReply(primaryRes);
+      if (reply) return reply;
     } catch {
-      res = await callGroqApi(apiKey, GROQ_FALLBACK_MODEL, SYSTEM_PROMPT, recentHistory.slice(-2));
+      // Proceed to fallback model
     }
 
-    if (res.status === 413 || res.status === 429) {
-      res = await callGroqApi(apiKey, GROQ_FALLBACK_MODEL, SYSTEM_PROMPT, recentHistory.slice(-2));
+    // 2. High-quality non-reasoning fallback (Llama 3.3 70B)
+    try {
+      const secondaryRes = await callGroqApi(
+        apiKey,
+        GROQ_FALLBACK_MODEL,
+        activeSystemPrompt,
+        recentHistory.slice(-6)
+      );
+      const reply = await extractCleanReply(secondaryRes);
+      if (reply) return reply;
+    } catch {
+      // Proceed to lightweight fallback
     }
 
-    if (!res.ok) {
-      const errorBody = await res.text().catch(() => "");
-      console.error(`Groq API error ${res.status}: ${errorBody}`);
-      throw new Error(`Groq API returned ${res.status}`);
+    // 3. Fast lightweight fallback (Llama 3.1 8B)
+    const lightRes = await callGroqApi(
+      apiKey,
+      GROQ_LIGHT_FALLBACK_MODEL,
+      SYSTEM_PROMPT,
+      recentHistory.slice(-4)
+    );
+    if (!lightRes.ok) {
+      const errorBody = await lightRes.text().catch(() => "");
+      console.error(`Groq API error ${lightRes.status}: ${errorBody}`);
+      throw new Error(`Groq API returned ${lightRes.status}`);
     }
 
-    const data = await res.json();
-    const msg = data.choices?.[0]?.message;
-    return msg?.content || msg?.reasoning || "Maaf, saya tidak bisa menjawab saat ini.";
+    const finalReply = await extractCleanReply(lightRes);
+    return finalReply || "Maaf, saya tidak bisa menjawab saat ini. Silakan coba lagi ya! ✨";
   };
 
   const sendMessage = async (text: string) => {
@@ -501,7 +606,7 @@ export default function Chatbot() {
                                 return (
                                   <Link
                                     to={props.href!}
-                                    className="font-bold underline underline-offset-2"
+                                    className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
                                     style={{ color: "var(--p-accent)" }}
                                   >
                                     {props.children}
@@ -513,21 +618,46 @@ export default function Chatbot() {
                                   {...props}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="font-bold underline underline-offset-2"
+                                  className="font-semibold underline underline-offset-2 break-all transition-opacity hover:opacity-80"
                                   style={{ color: "var(--p-accent)" }}
                                 />
                               );
                             },
                             p: ({ node: _node, ...props }) => (
-                              <p className="mb-2 last:mb-0" {...props} />
+                              <p className="mb-2.5 last:mb-0 leading-[1.62]" {...props} />
                             ),
                             strong: ({ node: _node, ...props }) => (
-                              <strong className="font-extrabold text-foreground" {...props} />
+                              <strong
+                                className="font-bold"
+                                style={{ color: "var(--p-accent-deep)" }}
+                                {...props}
+                              />
+                            ),
+                            em: ({ node: _node, ...props }) => (
+                              <em className="italic text-foreground/90" {...props} />
                             ),
                             ul: ({ node: _node, ...props }) => (
-                              <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />
+                              <ul className="list-disc pl-4 my-2 space-y-1.5" {...props} />
                             ),
-                            li: ({ node: _node, ...props }) => <li className="mb-1" {...props} />,
+                            ol: ({ node: _node, ...props }) => (
+                              <ol className="list-decimal pl-4 my-2 space-y-1.5" {...props} />
+                            ),
+                            li: ({ node: _node, ...props }) => (
+                              <li className="leading-[1.58] pl-0.5" {...props} />
+                            ),
+                            h1: ({ node: _node, ...props }) => (
+                              <p className="font-heading font-extrabold text-[13.5px] text-foreground mt-2.5 mb-1 first:mt-0" {...props} />
+                            ),
+                            h2: ({ node: _node, ...props }) => (
+                              <p className="font-heading font-extrabold text-[13.5px] text-foreground mt-2.5 mb-1 first:mt-0" {...props} />
+                            ),
+                            h3: ({ node: _node, ...props }) => (
+                              <p className="font-heading font-bold text-[13px] text-foreground mt-2 mb-1 first:mt-0" {...props} />
+                            ),
+                            code: ({ node: _node, ...props }) => (
+                              <code className="px-1.5 py-0.5 rounded-md bg-secondary border border-border font-mono text-[11.5px]" {...props} />
+                            ),
+                            hr: () => <hr className="my-2.5 border-border" />,
                           }}
                         >
                           {m.content}
