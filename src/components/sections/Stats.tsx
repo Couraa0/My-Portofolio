@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Code2, FolderKanban, GraduationCap, Timer, TrendingUp } from "lucide-react";
-import { CardGridCircuit } from "@/components/common/ScrollSectionConnector";
 import { getProjects } from "@/lib/supabase";
 
 const stats = [
@@ -127,10 +126,8 @@ const Stats = () => {
   return (
     <section className="py-4 sm:py-10 relative overflow-hidden">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
-        <div className="relative max-w-6xl mx-auto">
-          <CardGridCircuit compact />
-          <div className="relative z-[2] grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
-            {dynamicStats.map((s, i) => {
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 max-w-6xl mx-auto items-stretch">
+          {dynamicStats.map((s, i) => {
             const Icon = s.icon;
             const strokeColor = s.isHighlight ? "currentColor" : "var(--p-accent)";
 
@@ -205,7 +202,6 @@ const Stats = () => {
               </motion.div>
             );
           })}
-          </div>
         </div>
       </div>
     </section>

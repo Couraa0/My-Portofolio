@@ -54,11 +54,11 @@ const AboutPage = () => {
       />
       <div className="page-enter pb-2">
         <About />
-        <ScrollSectionConnector variant="converge" />
+        <ScrollSectionConnector direction="ltr" variant="s-curve" />
         <SocialFeed />
-        <ScrollSectionConnector direction="rtl" variant="s-curve" />
+        <ScrollSectionConnector direction="rtl" variant="loop" />
         <GithubStats />
-        <ScrollSectionConnector direction="ltr" variant="loop" />
+        <ScrollSectionConnector direction="ltr" variant="s-curve" />
         <Stats />
       </div>
     </>

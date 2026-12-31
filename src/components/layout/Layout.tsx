@@ -3,9 +3,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollProgress from "@/components/common/ScrollProgress";
-import ScrollSectionConnector, {
-  ScrollRibbonNetwork,
-} from "@/components/common/ScrollSectionConnector";
+import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
 import CursorSpotlight from "@/components/common/CursorSpotlight";
 import MusicPopup from "@/components/widgets/MusicPopup";
 import MobileBottomBar from "@/components/layout/MobileBottomBar";
@@ -84,12 +82,9 @@ const Layout = () => {
       <Navbar isPlaying={isPlaying} toggleAudio={toggleAudio} />
       <MusicPopup isPlaying={isPlaying} toggleAudio={toggleAudio} />
 
-      {/* Main Studio Bento Workspace + Continuous Interconnected Abstract Ribbon Network */}
+      {/* Main Studio Bento Workspace */}
       <main className="relative z-10 flex-1 flex flex-col min-w-0 transition-all duration-300 pb-1">
-        <ScrollRibbonNetwork />
-        <div className="relative z-[2] flex-1 flex flex-col min-w-0">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
 
       {/* Clean Architectural Terminal Connector Plugging Final Section into Footer (100% Full at Bottom) */}

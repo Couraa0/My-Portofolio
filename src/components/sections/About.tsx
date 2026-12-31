@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
 import ScrollSectionConnector, {
-  CardGridCircuit,
   CardPairConnector,
 } from "@/components/common/ScrollSectionConnector";
 import {
@@ -768,10 +767,8 @@ const About = () => {
               className="mb-4 sm:mb-6"
             />
 
-            <div className="relative max-w-6xl mx-auto">
-              <CardGridCircuit compact />
-              <div className="relative z-[2] grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 items-stretch">
-                {education.map((edu, index) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 max-w-6xl mx-auto items-stretch">
+              {education.map((edu, index) => (
                 <AnimatedSection key={edu.id} delay={index * 0.06} className="h-full">
                   <div className="studio-bento-card studio-bento-card-hover p-3.5 sm:p-5 flex items-start gap-3 sm:gap-3.5 h-full">
                     <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[15px] bg-white flex items-center justify-center p-1.5 border border-[#ebecef]">
@@ -827,8 +824,7 @@ const About = () => {
                     </div>
                   </div>
                 </AnimatedSection>
-                ))}
-              </div>
+              ))}
             </div>
             </div>
           </>
