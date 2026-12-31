@@ -1,17 +1,154 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Send, Bot, Sparkles, GraduationCap, Briefcase, Code2, Trophy } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { X, Send, GraduationCap, Briefcase, Code2, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
 import { SYSTEM_PROMPT, getLatestSystemPrompt } from "@/lib/chatbot-knowledge";
+
+const LazyReactMarkdown = lazy(() => import("react-markdown"));
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_PRIMARY_MODEL = "openai/gpt-oss-20b";
-const GROQ_FALLBACK_MODEL = "llama-3.1-8b-instant";
-const MAX_CHAT_HISTORY = 6;
+const GROQ_FALLBACK_MODEL = "llama-3.3-70b-versatile";
+const GROQ_LIGHT_FALLBACK_MODEL = "llama-3.1-8b-instant";
+const MAX_CHAT_HISTORY = 8;
+
+/**
+ * Sanitizes and polishes LLM Markdown replies so chat bubbles always render
+ * with clean paragraphs, proper multi-level points & sub-points, clickable
+ * short links, and zero leaked reasoning tags or broken pipe tables.
+ */
+export function formatChatbotReply(raw: string): string {
+  if (!raw) return "";
+
+  let text = raw
+    // 1. Strip any leaked <think>...</think> chain-of-thought blocks
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/<\/?think>/gi, "")
+    .replace(/\r\n/g, "\n")
+    .trim();
+
+  // 2. Convert accidental Markdown pipe tables AND normalize points & nested sub-points
+  const lines = text.split("\n");
+  const cleanedLines: string[] = [];
+  let inTopLevelList = false;
+
+  for (const rawLine of lines) {
+    // Expand leading tabs to 4 spaces so CommonMark indentation math stays predictable
+    const line = rawLine.replace(/^\t+/, (tabs) => "    ".repeat(tabs.length));
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      cleanedLines.push("");
+      continue;
+    }
+
+    // Skip markdown table divider rows like |---|---|
+    if (/^\|?[\s:-]+\|[\s|:-]+$/.test(trimmed)) {
+      continue;
+    }
+
+    // Convert Markdown pipe table rows into neat main bullet + sub-detail
+    if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.split("|").length >= 4) {
+      const cells = trimmed
+        .slice(1, -1)
+        .split("|")
+        .map((c) => c.trim())
+        .filter(Boolean);
+      if (cells.length >= 2) {
+        const [first, ...rest] = cells;
+        cleanedLines.push(`* **${first.replace(/\*\*/g, "")}** — ${rest.join(" · ")}`);
+        inTopLevelList = true;
+        continue;
+      }
+    }
+
+    // Normalize Unicode bullet symbols (•, ◦, ▪, ▸, ‣) into CommonMark list markers
+    const unicodeSubBulletMatch = line.match(/^(\s*)[◦▹‣⁃]\s+(.*)$/);
+    if (unicodeSubBulletMatch) {
+      const indent = inTopLevelList || unicodeSubBulletMatch[1].length > 0 ? "    " : "";
+      cleanedLines.push(`${indent}- ${unicodeSubBulletMatch[2]}`);
+      if (!indent) inTopLevelList = true;
+      continue;
+    }
+
+    const unicodeMainBulletMatch = line.match(/^(\s*)[•●▪▸]\s+(.*)$/);
+    if (unicodeMainBulletMatch) {
+      const spaceCount = unicodeMainBulletMatch[1].length;
+      const indent = spaceCount >= 5 ? "        " : spaceCount >= 1 ? "    " : "";
+      cleanedLines.push(`${indent}- ${unicodeMainBulletMatch[2]}`);
+      inTopLevelList = true;
+      continue;
+    }
+
+    // Detect standard Markdown list lines (main points & indented sub-points, including a. / a) sub-items)
+    const listMatch = line.match(/^([ ]*)([-*+]|\d+[.)]|[a-zA-Z][.)])\s+(.*)$/);
+    if (listMatch) {
+      const leadingSpaces = listMatch[1].length;
+      const marker = listMatch[2];
+      const itemBody = listMatch[3];
+      const isAlphaMarker = /^[a-zA-Z][.)]$/.test(marker);
+
+      if (leadingSpaces === 0 && !isAlphaMarker) {
+        // Top-level main point (e.g., "1. Title" or "* Title" or "- Title")
+        const normalizedMarker = /^\d+\)$/.test(marker) ? `${marker.slice(0, -1)}.` : marker;
+        cleanedLines.push(`${normalizedMarker} ${itemBody}`);
+        inTopLevelList = true;
+        continue;
+      }
+
+      if (inTopLevelList || leadingSpaces > 0) {
+        // Sub-point (1-4 spaces -> 4 spaces so CommonMark always nests inside "1. " / "10. "!)
+        // Sub-sub-point (5+ spaces -> 8 spaces)
+        const targetIndent = leadingSpaces >= 5 ? "        " : "    ";
+        if (isAlphaMarker) {
+          cleanedLines.push(`${targetIndent}- **${marker}** ${itemBody}`);
+        } else {
+          const normalizedSubMarker = /^\d+[.)]$/.test(marker)
+            ? `${marker.slice(0, -1)}.`
+            : "-";
+          cleanedLines.push(`${targetIndent}${normalizedSubMarker} ${itemBody}`);
+        }
+        inTopLevelList = true;
+        continue;
+      }
+    }
+
+    // Non-list paragraph resets top-level list tracking
+    inTopLevelList = false;
+    cleanedLines.push(line);
+  }
+  text = cleanedLines.join("\n");
+
+  // 3. Auto-format bare https:// URLs (not already inside Markdown [label](url)) into tidy links
+  text = text.replace(
+    /(^|[\s(])(https?:\/\/[^\s)]+)(?=$|[\s).,!?])/gm,
+    (match, prefix: string, rawUrl: string) => {
+      // Leave alone if preceded by ']('
+      if (prefix.endsWith("](")) return match;
+      const cleanUrl = rawUrl.replace(/[.,;!?]+$/, "");
+      const trailing = rawUrl.slice(cleanUrl.length);
+      try {
+        const parsed = new URL(cleanUrl);
+        const host = parsed.hostname.replace(/^www\./, "");
+        const pathPart =
+          parsed.pathname && parsed.pathname !== "/"
+            ? parsed.pathname.replace(/\/+$/, "")
+            : "";
+        const shortLabel = `${host}${pathPart}`.slice(0, 38);
+        return `${prefix}[${shortLabel}](${cleanUrl})${trailing}`;
+      } catch {
+        return match;
+      }
+    }
+  );
+
+  // 4. Collapse excessive 3+ blank lines to clean double newlines
+  text = text.replace(/\n{3,}/g, "\n\n").trim();
+
+  return text;
+}
 
 const QUICK_QUESTIONS = [
   { icon: Code2, label: "Projects", question: "Apa saja project yang pernah dibuat Rakha?" },
@@ -21,32 +158,37 @@ const QUICK_QUESTIONS = [
 ];
 
 export default function Chatbot() {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  // "popup" = popup besar, "mini" = pill kecil, "hidden" = tidak ada
   const [notifMode, setNotifMode] = useState<"popup" | "mini" | "hidden">("hidden");
+  const [enableDesktopVideo, setEnableDesktopVideo] = useState(false);
   const loopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isMobile = () => typeof window !== "undefined" && window.innerWidth < 1024;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncDesktopVideo = () => {
+      setEnableDesktopVideo(window.innerWidth >= 768);
+    };
+    syncDesktopVideo();
+    window.addEventListener("resize", syncDesktopVideo, { passive: true });
+    return () => window.removeEventListener("resize", syncDesktopVideo);
+  }, []);
 
   const clearLoop = () => {
     if (loopTimerRef.current) clearTimeout(loopTimerRef.current);
   };
 
-  // Pertama buka halaman → 1.5 detik → cek mobile
-  // Mobile: popup besar hanya sekali (pakai localStorage), lalu langsung mini
-  // Desktop: popup besar → dismiss → mini → 30 detik → popup lagi (loop)
   useEffect(() => {
     loopTimerRef.current = setTimeout(() => {
       if (isMobile()) {
         const hasSeenPopup = localStorage.getItem("chatbot_popup_seen_mobile");
         if (hasSeenPopup) {
-          // Sudah pernah lihat popup besar → langsung mini
           setNotifMode("mini");
         } else {
           setNotifMode("popup");
@@ -86,7 +228,6 @@ export default function Chatbot() {
     }
   }, [open, handleCloseChat, handleOpenChat]);
 
-  // Ketika popup ditutup (X)
   useEffect(() => {
     const handleCustomToggle = () => handleToggleOpen();
     const handleCustomOpen = () => handleOpenChat();
@@ -102,10 +243,8 @@ export default function Chatbot() {
     setNotifMode("mini");
     clearLoop();
     if (isMobile()) {
-      // Mobile: simpan ke localStorage, tidak loop popup lagi
       localStorage.setItem("chatbot_popup_seen_mobile", "true");
     } else {
-      // Desktop: loop popup setelah 30 detik
       loopTimerRef.current = setTimeout(() => setNotifMode("popup"), 60000);
     }
   };
@@ -134,6 +273,7 @@ export default function Chatbot() {
     systemPrompt: string,
     history: ChatMessage[]
   ): Promise<Response> => {
+    const isReasoningModel = model.startsWith("openai/gpt-oss");
     return fetch(GROQ_API_URL, {
       method: "POST",
       headers: {
@@ -146,14 +286,24 @@ export default function Chatbot() {
           { role: "system", content: systemPrompt },
           ...history.map((m) => ({
             role: m.role,
-            content: m.content.slice(0, 1200),
+            content: m.content.slice(0, 1500),
           })),
         ],
-        temperature: 0.7,
-        max_tokens: 700,
+        temperature: 0.65,
+        max_tokens: isReasoningModel ? 1800 : 1100,
         top_p: 0.9,
+        ...(isReasoningModel ? { reasoning_effort: "low" } : {}),
       }),
     });
+  };
+
+  const extractCleanReply = async (res: Response): Promise<string | null> => {
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const content = data?.choices?.[0]?.message?.content;
+    if (typeof content !== "string") return null;
+    const formatted = formatChatbotReply(content);
+    return formatted.length > 0 ? formatted : null;
   };
 
   const sendToGroq = async (chatHistory: ChatMessage[]): Promise<string> => {
@@ -163,29 +313,50 @@ export default function Chatbot() {
     const activeSystemPrompt = await getLatestSystemPrompt().catch(() => SYSTEM_PROMPT);
     const recentHistory = chatHistory.slice(-MAX_CHAT_HISTORY);
 
-    let res: Response;
+    // 1. Primary model (gpt-oss-20b with low reasoning effort & generous token headroom)
     try {
-      res = await callGroqApi(apiKey, GROQ_PRIMARY_MODEL, activeSystemPrompt, recentHistory);
+      const primaryRes = await callGroqApi(
+        apiKey,
+        GROQ_PRIMARY_MODEL,
+        activeSystemPrompt,
+        recentHistory
+      );
+      // Never leak raw `msg.reasoning` if content is empty; fall through to non-reasoning model instead
+      const reply = await extractCleanReply(primaryRes);
+      if (reply) return reply;
     } catch {
-      // Transient connection reset: retry once with lightweight fallback model & latest 2 turns
-      res = await callGroqApi(apiKey, GROQ_FALLBACK_MODEL, SYSTEM_PROMPT, recentHistory.slice(-2));
+      // Proceed to fallback model
     }
 
-    if (res.status === 413 || res.status === 429) {
-      res = await callGroqApi(apiKey, GROQ_FALLBACK_MODEL, SYSTEM_PROMPT, recentHistory.slice(-2));
+    // 2. High-quality non-reasoning fallback (Llama 3.3 70B)
+    try {
+      const secondaryRes = await callGroqApi(
+        apiKey,
+        GROQ_FALLBACK_MODEL,
+        activeSystemPrompt,
+        recentHistory.slice(-6)
+      );
+      const reply = await extractCleanReply(secondaryRes);
+      if (reply) return reply;
+    } catch {
+      // Proceed to lightweight fallback
     }
 
-    if (!res.ok) {
-      const errorBody = await res.text().catch(() => "");
-      console.error(`Groq API error ${res.status}: ${errorBody}`);
-      throw new Error(`Groq API returned ${res.status}`);
+    // 3. Fast lightweight fallback (Llama 3.1 8B)
+    const lightRes = await callGroqApi(
+      apiKey,
+      GROQ_LIGHT_FALLBACK_MODEL,
+      SYSTEM_PROMPT,
+      recentHistory.slice(-4)
+    );
+    if (!lightRes.ok) {
+      const errorBody = await lightRes.text().catch(() => "");
+      console.error(`Groq API error ${lightRes.status}: ${errorBody}`);
+      throw new Error(`Groq API returned ${lightRes.status}`);
     }
 
-    const data = await res.json();
-    const msg = data.choices?.[0]?.message;
-    // Reasoning models (gpt-oss) may return content alongside internal reasoning;
-    // fall back to the reasoning field if content is somehow empty.
-    return msg?.content || msg?.reasoning || "Maaf, saya tidak bisa menjawab saat ini.";
+    const finalReply = await extractCleanReply(lightRes);
+    return finalReply || "Maaf, saya tidak bisa menjawab saat ini. Silakan coba lagi ya! ✨";
   };
 
   const sendMessage = async (text: string) => {
@@ -199,12 +370,15 @@ export default function Chatbot() {
 
     try {
       const botReply = await sendToGroq(updatedMessages);
-      setMessages(prev => [...prev, { role: "assistant", content: botReply }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: botReply }]);
     } catch (err) {
       console.error("Chatbot error:", err);
-      setMessages(prev => [
+      setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "Maaf, terjadi gangguan koneksi. Silakan coba lagi nanti! 🙏" }
+        {
+          role: "assistant",
+          content: "Maaf, terjadi gangguan koneksi. Silakan coba lagi nanti! 🙏",
+        },
       ]);
     } finally {
       setLoading(false);
@@ -224,199 +398,171 @@ export default function Chatbot() {
 
   return (
     <>
-      {/* ── Welcome speech bubble ── */}
+      {/* Welcome Speech Bubble */}
       <AnimatePresence>
         {showHighlight && !open && (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.85 }}
+            initial={{ opacity: 0, y: 16, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.88 }}
-            transition={{ type: "spring", damping: 18, stiffness: 220 }}
+            exit={{ opacity: 0, y: 12, scale: 0.92 }}
+            transition={{ type: "spring", damping: 20, stiffness: 240 }}
             onClick={handleOpenChat}
-            className="hidden md:block fixed bottom-[88px] right-4 sm:right-6 z-50 w-[272px] sm:w-[300px] cursor-pointer"
+            className="hidden md:block fixed bottom-[88px] right-4 sm:right-6 z-50 w-[276px] sm:w-[296px] cursor-pointer"
           >
             <motion.div
-              animate={{ y: [0, -5, 0] }}
-              transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
-              className="relative rounded-2xl border border-blue-500/25 shadow-2xl shadow-blue-500/15 bg-background/95 backdrop-blur-md overflow-hidden select-none hover:border-blue-500/50 hover:shadow-blue-500/25 transition-all duration-300"
+              animate={{ y: [0, -4, 0] }}
+              transition={{ repeat: Infinity, duration: 3.6, ease: "easeInOut" }}
+              className="relative studio-bento-card p-3.5 select-none"
             >
-              {/* Top gradient accent bar */}
-              <div className="h-0.5 w-full" style={{ background: "linear-gradient(90deg, hsl(215 100% 55%), hsl(196 100% 47%), hsl(215 100% 55%))" }} />
-
-              <div className="p-3.5 flex items-start gap-3">
-                {/* Avatar video */}
+              <div className="flex items-start gap-3">
                 <div className="relative shrink-0">
-                  <div
-                    className="w-10 h-10 rounded-full overflow-hidden shadow-md"
-                    style={{ boxShadow: "0 0 0 2px hsl(215 100% 55% / 0.3), 0 4px 12px hsl(215 100% 55% / 0.2)" }}
-                  >
-                    <video
-                      src="/Coura-Gif.mp4"
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-border shadow-xs bg-[#18181b]">
+                    {enableDesktopVideo ? (
+                      <video
+                        src="/Coura-Gif.mp4"
+                        poster="/Coura.webp"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src="/Coura.webp"
+                        alt="Coura AI"
+                        className="w-full h-full object-contain p-1"
+                        loading="lazy"
+                      />
+                    )}
                   </div>
-                  {/* Online dot */}
-                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-500 border-2 border-background shadow-sm" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-card" />
                 </div>
 
-                {/* Content */}
-                <div className="flex-1 min-w-0 pr-5">
+                <div className="flex-1 min-w-0 pr-5 text-left">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="font-heading font-bold text-[11px] text-foreground tracking-wide">Coura</span>
-                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full text-white"
-                      style={{ background: "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%))" }}>
+                    <span className="font-heading font-extrabold text-xs text-foreground">
+                      Coura
+                    </span>
+                    <span
+                      className="text-[9px] font-extrabold px-2 py-0.5 rounded-full"
+                      style={{
+                        background: "var(--p-accent-gradient)",
+                        color: "var(--p-accent-on)",
+                      }}
+                    >
                       AI
                     </span>
                   </div>
 
-                  {/* Message lines with typing feel */}
-                  <p className="text-[11px] font-semibold text-foreground leading-snug mb-0.5">
-                    👋 Hello! Welcome to
+                  <p className="text-[11.5px] font-bold text-foreground leading-snug m-0">
+                    👋 Welcome to <span className="text-gradient">Rakha&apos;s Studio</span>
                   </p>
-                  <p className="text-[11px] font-bold leading-snug mb-1.5"
-                    style={{ background: "linear-gradient(90deg, hsl(215 100% 55%), hsl(196 100% 47%))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                    Rakha's Portfolio ✨
-                  </p>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">
+                  <p className="text-[10.5px] text-muted-foreground leading-relaxed mt-0.5 m-0">
                     Click me to ask anything about Rakha!
                   </p>
                 </div>
 
-                {/* Close Button */}
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDismissPopup();
                   }}
-                  className="absolute top-2.5 right-2.5 p-1 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-secondary hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                   aria-label="Dismiss"
                 >
                   <X size={11} />
                 </button>
               </div>
-
-              {/* Triangle tail pointing down-right toward button */}
-              <div
-                className="absolute -bottom-[7px] right-7 w-3.5 h-3.5 border-r border-b border-blue-500/25 bg-background"
-                style={{ transform: "rotate(45deg)" }}
-              />
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Mini "Ask me" label — tampil setelah popup ditutup ── */}
+      {/* Mini "Ask me" Pill */}
       <AnimatePresence>
         {showMini && !open && !showHighlight && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 6 }}
+            initial={{ opacity: 0, scale: 0.85, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 6 }}
-            transition={{ type: "spring", damping: 18, stiffness: 260 }}
+            exit={{ opacity: 0, scale: 0.85, y: 6 }}
+            transition={{ type: "spring", damping: 20, stiffness: 260 }}
             onClick={handleOpenChat}
             className="hidden md:block fixed bottom-[88px] right-6 z-50 cursor-pointer"
           >
-            <div
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold text-white shadow-lg select-none whitespace-nowrap"
-              style={{
-                background: "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%))",
-                borderColor: "hsl(215 100% 55% / 0.4)",
-                boxShadow: "0 4px 14px hsl(215 100% 55% / 0.35)",
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-white/80 animate-pulse" />
-              Ask me anything ✨
+            <div className="studio-btn-obsidian px-3.5 py-1.5 text-[11px] select-none whitespace-nowrap">
+              <span
+                className="w-2 h-2 rounded-full animate-pulse"
+                style={{ backgroundColor: "var(--p-accent)" }}
+              />
+              <span>Ask Coura AI ✨</span>
             </div>
-            {/* Ekor kecil menunjuk ke tombol */}
-            <div
-              className="absolute -bottom-[5px] right-5 w-2.5 h-2.5 border-r border-b"
-              style={{
-                background: "hsl(196 100% 47%)",
-                borderColor: "hsl(215 100% 55% / 0.4)",
-                transform: "rotate(45deg)",
-              }}
-            />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Floating Action Button & Glow Aura (Desktop Only) ── */}
+      {/* Desktop Floating Action Button */}
       <div className="hidden md:flex fixed bottom-6 right-6 z-50 items-center justify-center">
-
-        {/* Smooth persistent pulse rings — always visible when chat is closed */}
         {!open && (
-          <>
-            {[0, 1.125].map((delay) => (
-              <motion.div
-                key={delay}
-                animate={{ scale: [1, 2.6], opacity: [0.4, 0] }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 2.25,
-                  delay,
-                  ease: [0.15, 0.5, 0.4, 1],
-                  repeatDelay: 0,
-                }}
-                className="absolute w-14 h-14 rounded-full pointer-events-none"
-                style={{
-                  background: "radial-gradient(circle, hsl(215 100% 55% / 0.7), hsl(196 100% 47% / 0.3) 60%, transparent 100%)",
-                }}
-              />
-            ))}
-          </>
+          <motion.div
+            animate={{ scale: [1, 1.85], opacity: [0.28, 0] }}
+            transition={{
+              repeat: Infinity,
+              duration: 2.4,
+              ease: [0.15, 0.5, 0.4, 1],
+            }}
+            className="absolute w-14 h-14 rounded-full pointer-events-none"
+            style={{ backgroundColor: "var(--p-accent)" }}
+          />
         )}
 
         <motion.button
+          type="button"
           onClick={handleToggleOpen}
-          whileHover={{ scale: 1.08 }}
+          whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.92 }}
-          className="relative rounded-full text-white shadow-xl shadow-blue-500/25 transition-shadow hover:shadow-blue-500/40 overflow-hidden"
-          style={{ background: "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%))" }}
+          className="relative w-14 h-14 rounded-full p-[2.5px] shadow-xl overflow-hidden cursor-pointer"
+          style={{ background: "var(--p-accent-gradient)" }}
           aria-label="Open AI Chatbot"
         >
-          {open ? (
+          {open || !enableDesktopVideo ? (
             <img
               src="/Coura.webp"
               alt="Coura AI"
-              className="w-14 h-14 object-contain p-1.5 rounded-full bg-white dark:bg-slate-900 select-none"
+              className="w-full h-full object-contain p-1.5 rounded-full bg-card select-none"
               draggable={false}
             />
           ) : (
             <video
               src="/Coura-Gif.mp4"
+              poster="/Coura.webp"
               autoPlay
               loop
               muted
               playsInline
-              className="w-14 h-14 object-cover rounded-full"
+              preload="metadata"
+              className="w-full h-full object-cover rounded-full bg-[#18181b]"
             />
           )}
         </motion.button>
       </div>
 
-      {/* ── Chat Panel ── */}
+      {/* Executive Studio Chat Panel */}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.92 }}
+            initial={{ opacity: 0, y: 28, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.92 }}
-            transition={{ type: "spring", damping: 22, stiffness: 300 }}
-            className="fixed bottom-36 md:bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[400px] bg-background border border-blue-500/15 rounded-2xl shadow-2xl shadow-blue-500/10 z-50 overflow-hidden flex flex-col h-[540px] max-h-[60vh] md:max-h-[75vh]"
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ type: "spring", damping: 24, stiffness: 320 }}
+            className="fixed bottom-[88px] md:bottom-24 right-3 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[388px] studio-bento-card z-50 overflow-hidden flex flex-col h-[440px] sm:h-[512px] max-h-[66vh] md:max-h-[75vh]"
           >
-            {/* ── Header ── */}
-            <div
-              className="px-4 py-3.5 border-b border-blue-500/10 flex items-center justify-between shrink-0"
-              style={{ background: "linear-gradient(135deg, hsl(215 100% 55% / 0.06), hsl(196 100% 47% / 0.06))" }}
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-9 h-9 rounded-full overflow-hidden shadow-md shadow-blue-500/20 shrink-0 bg-card border border-border/80 flex items-center justify-center"
-                >
+            {/* Header */}
+            <div className="px-3.5 sm:px-4 py-2.5 sm:py-3.5 bg-[#18181b] text-white flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shrink-0 bg-white/15 border border-white/20 flex items-center justify-center">
                   <img
                     src="/Coura.webp"
                     alt="Coura AI"
@@ -424,36 +570,35 @@ export default function Chatbot() {
                     draggable={false}
                   />
                 </div>
-                <div>
-                  <h3 className="font-heading font-bold text-sm text-foreground">Coura ✨</h3>
-                  <span className="text-[10px] text-emerald-500 font-semibold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    Online • Rakha's AI
+                <div className="text-left">
+                  <h3 className="font-heading font-extrabold text-xs sm:text-sm text-white m-0">
+                    Coura AI
+                  </h3>
+                  <span className="text-[10px] sm:text-[10.5px] text-emerald-400 font-semibold flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Online · Portfolio Assistant</span>
                   </span>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={handleCloseChat}
-                className="p-1.5 rounded-full hover:bg-blue-500/10 text-muted-foreground hover:text-foreground transition-colors"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Close chatbot"
               >
-                <X size={16} />
+                <X size={14} />
               </button>
             </div>
 
-            {/* ── Messages Area ── */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-muted/10">
-
-              {/* Welcome Screen */}
+            {/* Messages Area */}
+            <div className="flex-1 overflow-y-auto studio-bento-scroll p-3 sm:p-4 space-y-2.5 sm:space-y-3 bg-secondary/55">
               {showWelcome && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col items-center text-center pt-4 pb-2"
+                  className="flex flex-col items-center text-center pt-2 pb-1"
                 >
-                  <div
-                    className="w-14 h-14 rounded-full overflow-hidden shadow-lg shadow-blue-500/20 mb-4 bg-card border border-border/80 flex items-center justify-center"
-                  >
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full overflow-hidden shadow-sm mb-2.5 sm:mb-3.5 bg-card border border-border flex items-center justify-center">
                     <img
                       src="/Coura - Halo.webp"
                       alt="Coura mascot waving"
@@ -461,49 +606,46 @@ export default function Chatbot() {
                       draggable={false}
                     />
                   </div>
-                  <h4 className="font-heading font-bold text-base text-foreground mb-1">
+                  <h4 className="font-heading font-extrabold text-sm sm:text-base text-foreground mb-1">
                     Halo! Saya Coura 👋
                   </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed max-w-[280px] mb-5">
+                  <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed max-w-[260px] mb-3 sm:mb-4">
                     AI assistant Rakha yang siap menjawab pertanyaan seputar skill, project, pengalaman, dan lainnya!
                   </p>
 
-                  {/* Quick Question Chips */}
-                  <div className="w-full grid grid-cols-2 gap-2">
+                  <div className="w-full grid grid-cols-2 gap-1.5 sm:gap-2">
                     {QUICK_QUESTIONS.map((q, idx) => {
                       const Icon = q.icon;
                       return (
-                        <motion.button
+                        <button
                           key={idx}
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.97 }}
+                          type="button"
                           onClick={() => handleQuickQuestion(q.question)}
-                          className="flex items-center gap-2 p-2.5 rounded-xl border border-blue-500/15 bg-card hover:bg-blue-500/5 hover:border-blue-500/30 text-left transition-all group"
+                          className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 rounded-[13px] sm:rounded-[16px] border border-border bg-card hover:border-foreground/30 text-left transition-all cursor-pointer"
                         >
-                          <div className="w-7 h-7 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0 group-hover:bg-blue-500/20 transition-colors">
-                            <Icon size={14} className="text-blue-500" />
+                          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-secondary border border-border flex items-center justify-center shrink-0">
+                            <Icon size={12} style={{ color: "var(--p-accent)" }} />
                           </div>
-                          <span className="text-[11px] font-semibold text-foreground/80 leading-tight">{q.label}</span>
-                        </motion.button>
+                          <span className="text-[10.5px] sm:text-[11px] font-bold text-foreground leading-tight truncate">
+                            {q.label}
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
                 </motion.div>
               )}
 
-              {/* Chat Bubbles */}
               {messages.map((m, idx) => (
                 <motion.div
                   key={idx}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.18 }}
                   className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {m.role === "assistant" && (
-                    <div
-                      className="w-6 h-6 rounded-full overflow-hidden shrink-0 mr-2 mt-1 shadow-sm bg-card border border-border/80 flex items-center justify-center"
-                    >
+                    <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 mr-2 mt-1 bg-card border border-border flex items-center justify-center">
                       <img
                         src="/Coura.webp"
                         alt="Coura"
@@ -513,60 +655,102 @@ export default function Chatbot() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[13px] leading-relaxed break-words ${m.role === "user"
-                      ? "bg-blue-600 text-white rounded-br-sm shadow-md shadow-blue-600/15"
-                      : "bg-card border border-border text-foreground rounded-bl-sm shadow-sm"
-                      }`}
+                    className={`max-w-[85%] rounded-[20px] px-4 py-2.5 text-[13px] leading-relaxed break-words text-left ${
+                      m.role === "user"
+                        ? "bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] rounded-br-sm shadow-xs"
+                        : "bg-card border border-border text-foreground rounded-bl-sm shadow-2xs"
+                    }`}
                   >
                     {m.role === "user" ? (
                       m.content
                     ) : (
-                      <ReactMarkdown
-                        components={{
-                          a: ({ node, ...props }) => {
-                            const isInternal = props.href?.startsWith("/");
-                            if (isInternal) {
+                      <Suspense fallback={<span className="whitespace-pre-line">{m.content}</span>}>
+                        <LazyReactMarkdown
+                          components={{
+                            a: ({ node: _node, ...props }) => {
+                              const isInternal = props.href?.startsWith("/");
+                              if (isInternal) {
+                                return (
+                                  <Link
+                                    to={props.href!}
+                                    className="font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
+                                    style={{ color: "var(--p-accent)" }}
+                                  >
+                                    {props.children}
+                                  </Link>
+                                );
+                              }
                               return (
-                                <Link
-                                  to={props.href!}
-                                  className="text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-semibold underline underline-offset-2 transition-colors"
-                                >
-                                  {props.children}
-                                </Link>
+                                <a
+                                  {...props}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold underline underline-offset-2 break-all transition-opacity hover:opacity-80"
+                                  style={{ color: "var(--p-accent)" }}
+                                />
                               );
-                            }
-                            return (
-                              <a
+                            },
+                            p: ({ node: _node, ...props }) => (
+                              <p className="mb-2.5 last:mb-0 leading-[1.62]" {...props} />
+                            ),
+                            strong: ({ node: _node, ...props }) => (
+                              <strong
+                                className="font-bold"
+                                style={{ color: "var(--p-accent-deep)" }}
                                 {...props}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-semibold underline underline-offset-2 transition-colors"
                               />
-                            );
-                          },
-                          p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
-                          strong: ({ node, ...props }) => <strong className="font-bold text-blue-600 dark:text-blue-400" {...props} />,
-                          ul: ({ node, ...props }) => <ul className="list-disc pl-4 mb-2 space-y-1" {...props} />,
-                          li: ({ node, ...props }) => <li className="mb-1" {...props} />,
-                        }}
-                      >
-                        {m.content}
-                      </ReactMarkdown>
+                            ),
+                            em: ({ node: _node, ...props }) => (
+                              <em className="italic text-foreground/90" {...props} />
+                            ),
+                            ul: ({ node: _node, ...props }) => (
+                              <ul
+                                className="list-disc pl-4 my-2 space-y-1.5 marker:text-[var(--p-accent)] [&_ul]:list-[circle] [&_ul]:mt-1 [&_ul]:mb-0.5 [&_ul]:pl-5 [&_ul]:ml-0.5 [&_ul]:space-y-1 [&_ul]:border-l [&_ul]:border-border/80 [&_ul_ul]:list-[square]"
+                                {...props}
+                              />
+                            ),
+                            ol: ({ node: _node, ...props }) => (
+                              <ol
+                                className="list-decimal pl-4 my-2 space-y-2 marker:font-bold marker:text-[var(--p-accent-deep)] [&_ul]:list-[circle] [&_ul]:mt-1 [&_ul]:mb-0.5 [&_ul]:pl-5 [&_ul]:ml-0.5 [&_ul]:space-y-1 [&_ul]:border-l [&_ul]:border-border/80 [&_ol]:list-[lower-alpha] [&_ol]:mt-1 [&_ol]:mb-0.5 [&_ol]:pl-5 [&_ol]:ml-0.5 [&_ol]:space-y-1 [&_ol]:border-l [&_ol]:border-border/80"
+                                {...props}
+                              />
+                            ),
+                            li: ({ node: _node, ...props }) => (
+                              <li
+                                className="leading-[1.58] pl-0.5 [&>p]:mb-1 [&>p:last-child]:mb-0 [&_li]:text-[12.25px] [&_li]:text-foreground/90"
+                                {...props}
+                              />
+                            ),
+                            h1: ({ node: _node, ...props }) => (
+                              <p className="font-heading font-extrabold text-[13.5px] text-foreground mt-2.5 mb-1 first:mt-0" {...props} />
+                            ),
+                            h2: ({ node: _node, ...props }) => (
+                              <p className="font-heading font-extrabold text-[13.5px] text-foreground mt-2.5 mb-1 first:mt-0" {...props} />
+                            ),
+                            h3: ({ node: _node, ...props }) => (
+                              <p className="font-heading font-bold text-[13px] text-foreground mt-2 mb-1 first:mt-0" {...props} />
+                            ),
+                            code: ({ node: _node, ...props }) => (
+                              <code className="px-1.5 py-0.5 rounded-md bg-secondary border border-border font-mono text-[11.5px]" {...props} />
+                            ),
+                            hr: () => <hr className="my-2.5 border-border" />,
+                          }}
+                        >
+                          {m.content}
+                        </LazyReactMarkdown>
+                      </Suspense>
                     )}
                   </div>
                 </motion.div>
               ))}
 
-              {/* Typing Indicator */}
               {loading && (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="flex justify-start"
                 >
-                  <div
-                    className="w-6 h-6 rounded-full overflow-hidden shrink-0 mr-2 mt-1 bg-card border border-border/80 flex items-center justify-center shadow-sm"
-                  >
+                  <div className="w-6 h-6 rounded-full overflow-hidden shrink-0 mr-2 mt-1 bg-card border border-border flex items-center justify-center">
                     <img
                       src="/Coura.webp"
                       alt="Coura typing"
@@ -574,36 +758,35 @@ export default function Chatbot() {
                       draggable={false}
                     />
                   </div>
-                  <div className="rounded-2xl px-4 py-3 bg-card border border-border rounded-bl-sm flex items-center gap-1.5 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500/50 animate-bounce [animation-delay:0ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500/50 animate-bounce [animation-delay:150ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500/50 animate-bounce [animation-delay:300ms]" />
+                  <div className="rounded-[20px] px-4 py-3 bg-card border border-border rounded-bl-sm flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-foreground/50 animate-bounce [animation-delay:0ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-foreground/50 animate-bounce [animation-delay:150ms]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-foreground/50 animate-bounce [animation-delay:300ms]" />
                   </div>
                 </motion.div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
-            {/* ── Input Bar ── */}
-            <div className="p-3 border-t border-blue-500/10 bg-background shrink-0">
+            {/* Input Bar */}
+            <div className="p-2.5 sm:p-3 border-t border-border bg-card shrink-0">
               <form onSubmit={handleSubmit} className="flex items-center gap-2">
                 <input
                   ref={inputRef}
                   type="text"
                   value={input}
-                  onChange={e => setInput(e.target.value)}
+                  onChange={(e) => setInput(e.target.value)}
                   placeholder="Tanya seputar Rakha..."
-                  className="flex-1 bg-muted/50 border border-border rounded-full py-2.5 px-4 text-sm focus:outline-none focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/10 transition-all placeholder:text-muted-foreground/50"
+                  className="flex-1 bg-secondary border border-border rounded-full py-2 sm:py-2.5 px-3.5 sm:px-4 text-xs sm:text-sm focus:outline-none focus:border-foreground transition-colors placeholder:text-muted-foreground"
                   disabled={loading}
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
-                  className="p-2.5 rounded-full text-white disabled:opacity-40 transition-all shadow-md shadow-blue-500/15 hover:shadow-blue-500/30 active:scale-95"
-                  style={{ background: "linear-gradient(135deg, hsl(215 100% 55%), hsl(196 100% 47%))" }}
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full studio-btn-accent disabled:opacity-40 cursor-pointer shrink-0"
                   aria-label="Send message"
                 >
-                  <Send size={16} className="-ml-0.5" />
+                  <Send size={14} className="-ml-0.5" />
                 </button>
               </form>
             </div>

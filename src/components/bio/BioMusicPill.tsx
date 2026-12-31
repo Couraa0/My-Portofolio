@@ -35,30 +35,26 @@ export function BioMusicPill() {
 
   return (
     <button
+      type="button"
       onClick={toggleAudio}
       aria-label={isPlaying ? "Pause music" : "Play background music"}
       title="Amazing — Rex Orange County"
-      className={`group flex items-center gap-2 rounded-full pl-1.5 pr-3 py-1 border text-xs font-medium transition-all duration-300 ${
+      className={`group flex items-center gap-1.5 sm:gap-2 rounded-full pl-1.5 pr-2.5 sm:pr-3 h-9 border text-xs font-bold transition-all duration-200 cursor-pointer shrink-0 ${
         isPlaying
-          ? "shadow-sm"
-          : "border-slate-200 dark:border-sky-400/25 bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-blue-400/40"
+          ? "studio-badge-accent"
+          : "border-border bg-secondary text-foreground hover:bg-muted"
       }`}
-      style={
-        isPlaying
-          ? {
-              borderColor: "rgba(16, 185, 129, 0.4)",
-              backgroundColor: "rgba(16, 185, 129, 0.1)",
-              color: "#10b981",
-            }
-          : undefined
-      }
     >
-      <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-border/60">
+      <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0 border border-border">
         <motion.img
           src="/Amazing.webp"
           alt="Amazing track art"
           animate={isPlaying ? { rotate: 360 } : { rotate: 0 }}
-          transition={isPlaying ? { duration: 4, repeat: Infinity, ease: "linear" } : { duration: 0.3 }}
+          transition={
+            isPlaying
+              ? { duration: 4, repeat: Infinity, ease: "linear" }
+              : { duration: 0.3 }
+          }
           className="w-full h-full object-cover"
         />
         <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
@@ -66,10 +62,10 @@ export function BioMusicPill() {
         </span>
       </div>
 
-      <span className="hidden sm:inline text-[11px] font-semibold tracking-tight max-w-[90px] truncate">
+      <span className="hidden sm:inline text-[11px] font-bold tracking-tight max-w-[90px] truncate">
         {isPlaying ? "Amazing" : "Vibe"}
       </span>
-      {!isPlaying && <Music2 size={12} className="sm:hidden" />}
+      {!isPlaying && <Music2 size={13} className="sm:hidden" />}
 
       {isPlaying && (
         <span className="flex items-end gap-[2px] h-3">
@@ -77,9 +73,13 @@ export function BioMusicPill() {
             <motion.span
               key={idx}
               className="w-[2px] rounded-full"
-              style={{ backgroundColor: "#10b981" }}
+              style={{ backgroundColor: "var(--p-accent)" }}
               animate={{ height: ["30%", `${h * 100}%`, "35%"] }}
-              transition={{ duration: 0.65 + idx * 0.12, repeat: Infinity, ease: "easeInOut" }}
+              transition={{
+                duration: 0.65 + idx * 0.12,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
             />
           ))}
         </span>

@@ -1,38 +1,85 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, User, MessageSquare, Heart, BadgeCheck, Terminal, Command, Cpu, Plus, X } from "lucide-react";
+import { Send, MessageSquare, Heart, BadgeCheck, Loader2, Plus, Check, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 
-import { supabase } from "@/lib/supabase";
+import {
+  supabase,
+  getGuestbookMessages,
+  invalidatePublicCacheKey,
+} from "@/lib/supabase";
+import { Skeleton } from "@/components/ui/skeleton";
+import { GuestbookMessagesSkeleton } from "@/components/skeletons/PageSkeletons";
 import emailjs from "@emailjs/browser";
 import { EMAILJS_CONFIG } from "@/lib/emailjs";
-import { GenzAvatar, KingRakha, parseNameAndAvatar, AVATAR_LIST } from "@/components/sections/GenzAvatars";
+import {
+  GenzAvatar,
+  KingRakha,
+  parseNameAndAvatar,
+  resolveGuestbookAvatar,
+  needsGuestbookAvatarMigration,
+  migrateRawGuestbookName,
+  AVATAR_LIST,
+} from "@/components/sections/GenzAvatars";
 import { logActivity } from "@/lib/logger";
 
-type Message = { id: string; name: string; text: string; created_at: string; reactions: number; reply?: string };
+type Message = {
+  id: string;
+  name: string;
+  text: string;
+  created_at: string;
+  reactions: number;
+  reply?: string;
+};
 
 export default function GuestbookPopup() {
   const { t } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [likedMsgs, setLikedMsgs] = useState<Set<string>>(new Set());
-  const [selectedAvatar, setSelectedAvatar] = useState("avatar-1");
+  const [selectedAvatar, setSelectedAvatar] = useState(AVATAR_LIST[0].id);
   const [showSelector, setShowSelector] = useState(false);
 
-  const fetchMessages = async () => {
+  const fetchMessages = async (bypassCache = false) => {
     try {
-      const { data, error } = await supabase
-        .from('guestbook')
-        .select('*')
-        .order('created_at', { ascending: false });
+      if (bypassCache) {
+        invalidatePublicCacheKey("guestbook");
+      }
+      const rows = (await getGuestbookMessages(100)) as Message[];
+      setMessages(rows);
 
-      if (error) throw error;
-      setMessages(data || []);
+      // Silently revise any legacy avatar tags in DB if permitted by RLS
+      const legacyRows = rows.filter((row) => needsGuestbookAvatarMigration(row.name));
+      if (legacyRows.length > 0) {
+        const updatedMap = new Map<string, string>();
+        await Promise.all(
+          legacyRows.map(async (row) => {
+            const migratedName = migrateRawGuestbookName(row.name, row.id);
+            const { data: updated, error: updErr } = await supabase
+              .from("guestbook")
+              .update({ name: migratedName })
+              .eq("id", row.id)
+              .select("id, name");
+            if (!updErr && updated && updated.length > 0) {
+              updatedMap.set(row.id, migratedName);
+            }
+          })
+        );
+        if (updatedMap.size > 0) {
+          invalidatePublicCacheKey("guestbook");
+          setMessages((prev) =>
+            prev.map((r) => (updatedMap.has(r.id) ? { ...r, name: updatedMap.get(r.id)! } : r))
+          );
+        }
+      }
     } catch (err) {
       console.error("Supabase fetch failed", err);
+    } finally {
+      setInitialLoading(false);
     }
   };
 
@@ -44,7 +91,6 @@ export default function GuestbookPopup() {
     e.preventDefault();
     if (!name.trim() || !text.trim()) return;
 
-    // Check cooldown (45 seconds)
     const lastSentStr = localStorage.getItem("gb_last_sent");
     if (lastSentStr) {
       const timeSinceLast = Date.now() - parseInt(lastSentStr, 10);
@@ -53,7 +99,7 @@ export default function GuestbookPopup() {
         const minutes = Math.floor(totalSeconds / 60);
         const seconds = totalSeconds % 60;
         const timeString = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-        
+
         toast.warning(t("Wait") || "Wait", {
           description: t("Wait cooldown", { time: timeString }),
         });
@@ -65,25 +111,21 @@ export default function GuestbookPopup() {
     const newMsg = {
       name: name.trim() + "::avatar:" + selectedAvatar,
       text: text.trim(),
-      reactions: 0
+      reactions: 0,
     };
 
     try {
-      const { error } = await supabase
-        .from('guestbook')
-        .insert([newMsg]);
-
+      const { error } = await supabase.from("guestbook").insert([newMsg]);
       if (error) throw error;
 
       logActivity({
-        category: 'FORM',
-        level: 'SUCCESS',
-        action: 'Pengiriman Pesan Guestbook',
+        category: "FORM",
+        level: "SUCCESS",
+        action: "Pengiriman Pesan Guestbook",
         details: `Pengirim: ${name.trim()} | Pesan: ${text.trim().slice(0, 60)}...`,
         page_url: window.location.pathname,
       });
 
-      // Send email notification to user via EmailJS
       try {
         await emailjs.send(
           EMAILJS_CONFIG.serviceId,
@@ -99,7 +141,7 @@ export default function GuestbookPopup() {
             reply_to: "guestbook@portfolio.com",
             subject: `New guestbook message from ${name.trim()}`,
             message: text.trim(),
-            selected_avatar: selectedAvatar,
+            selected_avatar: `${resolveGuestbookAvatar(selectedAvatar).name} (${selectedAvatar})`,
             submission_date: new Date().toLocaleString("en-US", {
               dateStyle: "full",
               timeStyle: "short",
@@ -114,19 +156,13 @@ export default function GuestbookPopup() {
         console.error("EmailJS notification failed:", mailErr);
       }
 
-      await fetchMessages();
+      await fetchMessages(true);
       setName("");
       setText("");
       localStorage.setItem("gb_last_sent", Date.now().toString());
 
       toast.success(t("Hooray!"), {
         description: t("Message sent!"),
-        style: {
-          background: "linear-gradient(135deg, hsl(250 84% 60%), hsl(196 100% 47%))",
-          color: "#ffffff",
-          border: "none"
-        },
-        descriptionClassName: "text-white opacity-100 font-medium"
       });
     } catch (err) {
       console.error("Supabase insert failed", err);
@@ -141,19 +177,22 @@ export default function GuestbookPopup() {
 
     const newLiked = new Set(likedMsgs).add(id);
     setLikedMsgs(newLiked);
-
-    setMessages(prev => prev.map(m => m.id === id ? { ...m, reactions: m.reactions + 1 } : m));
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, reactions: m.reactions + 1 } : m))
+    );
 
     try {
       const { error } = await supabase
-        .from('guestbook')
+        .from("guestbook")
         .update({ reactions: currentReactions + 1 })
-        .eq('id', id);
+        .eq("id", id);
 
       if (error) throw error;
     } catch (err) {
       console.error("Supabase update reaction failed", err);
-      setMessages(prev => prev.map(m => m.id === id ? { ...m, reactions: m.reactions - 1 } : m));
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, reactions: m.reactions - 1 } : m))
+      );
       const revertedLikes = new Set(likedMsgs);
       revertedLikes.delete(id);
       setLikedMsgs(revertedLikes);
@@ -161,243 +200,244 @@ export default function GuestbookPopup() {
   };
 
   return (
-    <div className="w-full h-full bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border border-border rounded-2xl shadow-xl overflow-hidden flex flex-col relative group/gb">
-
-
-
-      {/* Background Matrix/Grid Effect */}
-      <div className="absolute inset-0 bg-grid opacity-[0.03] dark:opacity-[0.03] pointer-events-none" />
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500/50 to-transparent opacity-50" />
-
-      {/* Header */}
-      <div className="p-4 border-b border-border bg-slate-50/50 dark:bg-slate-900/50 relative z-10">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <Terminal className="text-blue-500 dark:text-blue-400" size={16} />
-            <h3 className="font-mono text-sm font-bold text-slate-800 dark:text-slate-200 tracking-wider uppercase">
+    <div className="w-full h-full studio-bento-card overflow-hidden flex flex-col relative">
+      {/* Studio Header */}
+      <div className="px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-border bg-card flex items-center justify-between gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] sm:rounded-[11px] bg-[var(--p-obsidian)] text-[var(--p-obsidian-on)] flex items-center justify-center shrink-0">
+            <MessageSquare size={13} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-heading text-xs sm:text-[14px] font-extrabold text-foreground leading-tight m-0 truncate">
               {t("Public Guestbook")}
             </h3>
-          </div>
-          <div className="flex gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-500/80 animate-pulse"></span>
+            <p className="text-[10.5px] sm:text-[11px] text-muted-foreground truncate m-0">
+              {t("Guestbook Subtitle")}
+            </p>
           </div>
         </div>
-        <p className="text-[11px] font-mono text-blue-600/60 dark:text-blue-300/60 ml-6 border-l-2 border-blue-500/30 pl-2">
-          // {t("Guestbook Subtitle")}
-        </p>
+
+        {initialLoading ? (
+          <Skeleton className="h-5 w-16 rounded-full shrink-0" />
+        ) : (
+          <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-semibold studio-badge-accent shrink-0">
+            {messages.length} Notes
+          </span>
+        )}
       </div>
 
       {/* Messages Feed */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 dark:bg-slate-950 relative z-10 scrollbar-thin scrollbar-thumb-blue-500/20 scrollbar-track-transparent">
-        {messages.length === 0 ? (
-          <div className="text-center py-10 font-mono text-xs text-slate-500 flex flex-col items-center gap-2">
-            <Cpu className="text-slate-400 dark:text-slate-700 mb-2" size={32} />
-            <span>[ SYSTEM_IDLE: {t("No messages yet")} ]</span>
+      <div className="flex-1 min-h-0 overflow-y-auto studio-bento-scroll p-2.5 sm:p-4 space-y-2 sm:space-y-2.5 bg-secondary/55">
+        {initialLoading ? (
+          <GuestbookMessagesSkeleton count={3} />
+        ) : messages.length === 0 ? (
+          <div className="text-center py-12 text-xs text-muted-foreground flex flex-col items-center gap-2">
+            <MessageSquare className="opacity-30 mb-1" size={30} />
+            <span className="font-semibold">{t("No messages yet")}</span>
           </div>
         ) : (
           messages.map((m) => {
             const { name: cleanName, avatarId } = parseNameAndAvatar(m.name, m.id);
+            const liked = likedMsgs.has(m.id);
+
             return (
               <motion.div
                 key={m.id}
                 layout
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-3.5 rounded-lg bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 hover:border-blue-500/30 transition-colors group/msg shadow-sm dark:shadow-none"
+                className="p-3 sm:p-3.5 rounded-[16px] bg-card border border-border shadow-2xs group/msg space-y-2"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2.5">
-                    <GenzAvatar avatarId={avatarId} size={36} className="rounded-full shadow-md shadow-blue-500/10 border border-blue-500/10" />
-                    <div className="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">
-                      <span className="text-blue-500/50 mr-1">@</span>{cleanName}
-                    </div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <GenzAvatar
+                      avatarId={avatarId}
+                      size={30}
+                      className="rounded-full border border-border shrink-0"
+                    />
+                    <span className="font-heading text-xs sm:text-[13.5px] font-bold text-foreground truncate">
+                      {cleanName}
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500 flex items-center gap-1">
-                    [{new Date(m.created_at).toLocaleDateString()}]
+                  <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                    {new Date(m.created_at).toLocaleDateString()}
                   </span>
                 </div>
-              <p className="text-sm text-slate-700 dark:text-slate-300 ml-3.5 pl-2 border-l border-slate-300 dark:border-slate-700/50 mb-2 whitespace-pre-wrap font-sans">
-                {m.text}
-              </p>
 
-              {/* Admin Reply */}
-              {m.reply && (
-                <div className="ml-3.5 mt-2 p-3 rounded bg-amber-50 dark:bg-amber-950/20 border border-amber-500/20 text-xs">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    {/* Avatar dengan border emas menyala — tight glow */}
-                    <div className="relative shrink-0">
+                <p className="text-xs sm:text-[13px] text-foreground/90 leading-relaxed whitespace-pre-wrap m-0">
+                  {m.text}
+                </p>
+
+                {/* Admin Reply */}
+                {m.reply && (
+                  <div className="p-3 rounded-[16px] bg-secondary border border-border text-xs space-y-1.5">
+                    <div className="flex items-center gap-2">
                       <div
-                        className="rounded-full p-[2px]"
+                        className="rounded-full p-[1.5px] shrink-0 shadow-2xs"
                         style={{
-                          background: "linear-gradient(135deg, #FFD700, #FFA500, #FFFACD, #FFD700)",
-                          boxShadow: "0 0 4px 1px rgba(255,215,0,0.55), 0 0 8px 2px rgba(255,180,0,0.25)",
+                          background: "linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #2875fb 100%)",
                         }}
                       >
-                        <KingRakha size={32} className="rounded-full block" />
+                        <KingRakha size={26} className="rounded-full block" />
                       </div>
-                    </div>
-                    {/* Nama + centang berdekatan */}
-                    <div className="flex items-center gap-0.5">
-                      <span className="text-xs font-bold uppercase tracking-wider font-mono text-slate-900 dark:text-slate-100">
-                        Rakha
+                      <span className="text-xs font-extrabold text-foreground flex items-center gap-1">
+                        <span>Rakha</span>
+                        <BadgeCheck
+                          size={14}
+                          className="shrink-0"
+                          style={{ color: "#ffffff", fill: "#0095F6" }}
+                        />
                       </span>
-                      <BadgeCheck
-                        size={14}
-                        className="shrink-0"
-                        style={{ color: "#ffffff", fill: "#0095F6" }}
-                      />
                     </div>
+                    <p className="text-muted-foreground leading-relaxed m-0 pl-1">
+                      {m.reply}
+                    </p>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed pl-4 border-l border-amber-500/30 font-sans">
-                    {m.reply}
-                  </p>
-                </div>
-              )}
+                )}
 
-              {/* Reaction Button */}
-              <div className="flex justify-end mt-2 opacity-60 group-hover/msg:opacity-100 transition-opacity">
-                <button
-                  onClick={() => handleReaction(m.id, m.reactions || 0)}
-                  className={`flex items-center gap-1.5 text-[10px] font-mono px-2 py-1 rounded bg-slate-100 dark:bg-slate-900 border transition-colors ${likedMsgs.has(m.id)
-                    ? "border-rose-500/50 text-rose-500 dark:text-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.2)]"
-                    : "border-slate-200 dark:border-slate-800 text-slate-500 hover:border-rose-500/30 hover:text-rose-500 dark:hover:text-rose-400"
+                {/* Reaction Pill */}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleReaction(m.id, m.reactions || 0)}
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                      liked
+                        ? "bg-rose-500/10 border-rose-500/35 text-rose-600 dark:text-rose-400"
+                        : "bg-secondary border-border text-muted-foreground hover:text-rose-500"
                     }`}
-                >
-                  <Heart size={10} fill={likedMsgs.has(m.id) ? "currentColor" : "none"} className={likedMsgs.has(m.id) ? "animate-pulse" : ""} />
-                  {m.reactions || 0}
-                </button>
-              </div>
-            </motion.div>
+                  >
+                    <Heart
+                      size={11}
+                      fill={liked ? "currentColor" : "none"}
+                    />
+                    <span>{m.reactions || 0}</span>
+                  </button>
+                </div>
+              </motion.div>
             );
           })
         )}
       </div>
 
-      {/* Input Form */}
-      <div className="p-4 border-t border-border bg-white dark:bg-slate-900/80 shrink-0 relative z-10">
-        <form onSubmit={handleSubmit} className="space-y-3">
-
-          <div className="flex gap-3 items-center">
-            {/* Avatar Trigger Button */}
-            <div 
-              className="relative shrink-0"
-            >
+      {/* Composer Footer */}
+      <div className="p-2.5 sm:p-3.5 border-t border-border bg-card shrink-0 relative z-10">
+        <form onSubmit={handleSubmit} className="space-y-1.5 sm:space-y-2">
+          <div className="flex gap-2 items-center">
+            {/* Avatar Trigger */}
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setShowSelector(!showSelector)}
-                className="relative p-0.5 rounded-full border border-blue-500/30 hover:border-blue-500/80 bg-slate-100 dark:bg-slate-950 transition-all duration-300 hover:scale-105 group/av-btn shadow-md shadow-blue-500/5"
+                className="relative p-0.5 rounded-full border border-border bg-secondary transition-transform hover:scale-105 cursor-pointer"
                 title="Pilih Avatar"
               >
-                <GenzAvatar avatarId={selectedAvatar} size={36} className="rounded-full" />
-                <span className="absolute -bottom-1 -right-1 bg-blue-500 text-white p-0.5 rounded-full border border-white dark:border-slate-950 group-hover/av-btn:bg-blue-600 transition-colors shadow">
-                  <Plus size={10} className="stroke-[3]" />
+                <GenzAvatar avatarId={selectedAvatar} size={32} className="rounded-full" />
+                <span
+                  className="absolute -bottom-0.5 -right-0.5 text-white p-0.5 rounded-full border border-card"
+                  style={{ backgroundColor: "var(--p-accent)" }}
+                >
+                  <Plus size={9} className="stroke-[3]" />
                 </span>
               </button>
 
-              {/* Localized Compact Radial Selector Popup */}
               <AnimatePresence>
                 {showSelector && (
                   <>
-                    {/* Invisible full-screen overlay for clicking outside to close */}
-                    <div 
-                      className="fixed inset-0 z-40 bg-transparent cursor-default" 
-                      onClick={() => setShowSelector(false)} 
+                    <div
+                      className="fixed inset-0 z-40 bg-transparent cursor-default"
+                      onClick={() => setShowSelector(false)}
                     />
                     <motion.div
-                      initial={{ scale: 0, opacity: 0, y: 15 }}
+                      initial={{ scale: 0.92, opacity: 0, y: 10 }}
                       animate={{ scale: 1, opacity: 1, y: 0 }}
-                      exit={{ scale: 0, opacity: 0, y: 15 }}
-                      transition={{ type: "spring", damping: 15, stiffness: 180 }}
+                      exit={{ scale: 0.92, opacity: 0, y: 10 }}
+                      transition={{ type: "spring", damping: 20, stiffness: 280 }}
                       onClick={(e) => e.stopPropagation()}
-                      className="absolute bottom-12 -left-2 z-50 w-40 h-40 bg-white/95 dark:bg-black/95 backdrop-blur-xl border border-slate-200 dark:border-blue-500/30 rounded-full flex items-center justify-center shadow-2xl shadow-slate-200/50 dark:shadow-blue-500/10"
+                      className="absolute bottom-11 left-0 z-50 w-[224px] sm:w-[242px] p-2.5 bg-card border border-border rounded-[20px] shadow-xl space-y-2"
                     >
-                      {/* Invisible gap bridge to keep mouseenter active */}
-                      <div className="absolute -bottom-4 left-0 right-0 h-4 bg-transparent cursor-default pointer-events-auto" />
-                    {/* Outer rotating dotted circles */}
-                    <div className="absolute inset-2 rounded-full border border-dashed border-blue-500/20 animate-[spin_40s_linear_infinite]" />
-                    <div className="absolute inset-4 rounded-full border border-dashed border-purple-500/10 animate-[spin_20s_linear_infinite_reverse]" />
-                    
-                    {/* Central preview */}
-                    <div className="relative z-10 flex items-center justify-center bg-slate-50 dark:bg-zinc-900/80 rounded-full w-12 h-12 border border-slate-200 dark:border-zinc-800 shadow-inner">
-                      <GenzAvatar avatarId={selectedAvatar} size={28} className="rounded-full" />
-                    </div>
+                      <div className="flex items-center justify-between px-1">
+                        <span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-foreground">
+                          <Sparkles size={11} style={{ color: "var(--p-accent)" }} />
+                          <span>Pilih Maskot 3D</span>
+                        </span>
+                        <span className="text-[9.5px] font-semibold text-muted-foreground">
+                          {AVATAR_LIST.length} Buddy
+                        </span>
+                      </div>
 
-                    {/* Radial choices */}
-                    {AVATAR_LIST.map((av, index) => {
-                      const angle = (index * 2 * Math.PI) / 8;
-                      const radius = 56; // localized radius
-                      const x = Math.cos(angle) * radius;
-                      const y = Math.sin(angle) * radius;
-                      const isSelected = selectedAvatar === av.id;
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {AVATAR_LIST.map((av) => {
+                          const isSelected = selectedAvatar === av.id;
 
-                      return (
-                        <button
-                          key={av.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedAvatar(av.id);
-                            setShowSelector(false);
-                          }}
-                          style={{
-                            position: "absolute",
-                            left: `calc(50% - 13px)`,
-                            top: `calc(50% - 13px)`,
-                            transform: `translate(${x}px, ${y}px)`,
-                          }}
-                          className={`rounded-full p-0.5 bg-white dark:bg-zinc-900 border transition-colors duration-200 hover:scale-125 active:scale-110 ${
-                            isSelected
-                              ? "border-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)] scale-110"
-                              : "border-slate-200 dark:border-zinc-700 hover:border-blue-500/50"
-                          }`}
-                          title={av.name}
-                        >
-                          <GenzAvatar avatarId={av.id} size={24} className="rounded-full" />
-                        </button>
-                      );
-                    })}
-                  </motion.div>
+                          return (
+                            <button
+                              key={av.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedAvatar(av.id);
+                                setShowSelector(false);
+                              }}
+                              className={`relative flex flex-col items-center gap-1 p-1.5 rounded-[14px] border transition-all cursor-pointer ${
+                                isSelected
+                                  ? "bg-secondary border-foreground/70 shadow-2xs"
+                                  : "bg-secondary/45 border-border hover:border-foreground/30 hover:bg-secondary"
+                              }`}
+                              title={`${av.name} • ${av.tagline}`}
+                            >
+                              {isSelected && (
+                                <span
+                                  className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full text-white flex items-center justify-center shadow-2xs z-10"
+                                  style={{ backgroundColor: "var(--p-accent)" }}
+                                >
+                                  <Check size={8.5} strokeWidth={3} />
+                                </span>
+                              )}
+                              <GenzAvatar
+                                avatarId={av.id}
+                                size={36}
+                                className="rounded-full border border-card shadow-2xs"
+                              />
+                              <span className="text-[10px] font-bold text-foreground leading-none truncate max-w-full">
+                                {av.name}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
                   </>
                 )}
               </AnimatePresence>
             </div>
 
-            <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-blue-500/50">ID:</span>
-              <input
-                type="text"
-                value={name} onChange={e => setName(e.target.value)}
-                placeholder={t("Your Name")}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded py-2 pl-8 pr-3 text-xs font-mono text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all"
-                required maxLength={30}
-              />
-            </div>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t("Your Name")}
+              className="flex-1 min-w-0 h-9 sm:h-10 bg-secondary border border-border rounded-full px-3.5 sm:px-4 text-xs font-semibold text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground transition-colors"
+              required
+              maxLength={30}
+            />
 
             <button
               type="submit"
               disabled={loading || !name.trim() || !text.trim()}
-              className="flex items-center justify-center gap-2 px-5 py-2 bg-blue-500 hover:bg-blue-600 text-white border border-blue-400 rounded font-mono text-sm font-bold transition-all disabled:opacity-50 shadow-md shadow-blue-500/30"
+              className="studio-btn-obsidian h-9 sm:h-10 px-3 sm:px-4 text-xs disabled:opacity-50 cursor-pointer shrink-0"
             >
-              {loading ? (
-                <Cpu size={16} className="animate-spin" />
-              ) : (
-                <Command size={16} />
-              )}
-              <span className="hidden sm:inline">EXEC</span>
+              {loading ? <Loader2 size={13} className="animate-spin" /> : <Send size={12.5} />}
+              <span className="hidden sm:inline">Send</span>
             </button>
           </div>
 
-          <div className="relative">
-            <span className="absolute left-3 top-2.5 font-mono text-xs text-blue-500/50">{">"}</span>
-            <textarea
-              value={text} onChange={e => setText(e.target.value)}
-              placeholder={t("Leave a message placeholder")}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded py-2 pl-7 pr-3 text-xs font-sans text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 resize-none h-16 transition-all"
-              required maxLength={200}
-            />
-          </div>
-
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={t("Leave a message placeholder")}
+            className="w-full bg-secondary border border-border rounded-xl py-2 px-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-foreground resize-none h-12 sm:h-14 transition-colors"
+            required
+            maxLength={200}
+          />
         </form>
       </div>
     </div>

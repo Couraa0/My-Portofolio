@@ -152,13 +152,13 @@ export function AdminPaginationBar({
 
   return (
     <>
-      <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-sky-200/80 shadow-sm text-xs text-slate-600">
+      <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 rounded-[18px] sm:rounded-[22px] bg-white border border-[#ebecef] shadow-2xs text-[11px] sm:text-xs text-zinc-600">
         <span className="text-center sm:text-left">
           Menampilkan{' '}
-          <strong>
+          <strong className="text-[#141417]">
             {(startIndex + 1).toLocaleString('id-ID')}–{endIndex.toLocaleString('id-ID')}
           </strong>{' '}
-          dari <strong>{totalItems.toLocaleString('id-ID')}</strong> {itemLabel}
+          dari <strong className="text-[#141417]">{totalItems.toLocaleString('id-ID')}</strong> {itemLabel}
         </span>
 
         <div className="flex items-center gap-1 flex-wrap justify-center">
@@ -166,26 +166,26 @@ export function AdminPaginationBar({
             type="button"
             onClick={() => onPageChange(1)}
             disabled={currentPage <= 1}
-            className="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-slate-600 transition-colors cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#ebecef] bg-[#f7f8fa] hover:bg-[#18181b] hover:text-white hover:border-[#18181b] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-zinc-600 transition-colors cursor-pointer"
             title="Halaman Pertama"
             aria-label="Halaman Pertama"
           >
-            <ChevronsLeft size={14} />
+            <ChevronsLeft size={13} />
           </button>
           <button
             type="button"
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             disabled={currentPage <= 1}
-            className="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-slate-600 transition-colors cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#ebecef] bg-[#f7f8fa] hover:bg-[#18181b] hover:text-white hover:border-[#18181b] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-zinc-600 transition-colors cursor-pointer"
             title="Halaman Sebelumnya"
             aria-label="Halaman Sebelumnya"
           >
-            <ChevronLeft size={14} />
+            <ChevronLeft size={13} />
           </button>
 
           {paginationRange.map((item, idx) =>
             item === 'ellipsis' ? (
-              <span key={`e-${idx}`} className="px-1.5 text-slate-400 select-none">
+              <span key={`e-${idx}`} className="px-1 text-zinc-400 select-none">
                 …
               </span>
             ) : (
@@ -193,10 +193,10 @@ export function AdminPaginationBar({
                 key={item}
                 type="button"
                 onClick={() => onPageChange(item)}
-                className={`min-w-8 h-8 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                className={`min-w-7 sm:min-w-8 h-7 sm:h-8 px-2 sm:px-2.5 rounded-full text-[11px] sm:text-xs font-bold border transition-all cursor-pointer ${
                   item === currentPage
-                    ? 'bg-sky-500 border-sky-500 text-white shadow-sm'
-                    : 'bg-white border-slate-200 text-slate-700 hover:bg-sky-50 hover:border-sky-300'
+                    ? 'bg-[#18181b] border-[#18181b] text-white shadow-2xs'
+                    : 'bg-white border-[#ebecef] text-zinc-700 hover:bg-[#f7f8fa] hover:border-zinc-300'
                 }`}
               >
                 {item}
@@ -208,21 +208,21 @@ export function AdminPaginationBar({
             type="button"
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage >= totalPages}
-            className="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-slate-600 transition-colors cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#ebecef] bg-[#f7f8fa] hover:bg-[#18181b] hover:text-white hover:border-[#18181b] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-zinc-600 transition-colors cursor-pointer"
             title="Halaman Berikutnya"
             aria-label="Halaman Berikutnya"
           >
-            <ChevronRight size={14} />
+            <ChevronRight size={13} />
           </button>
           <button
             type="button"
             onClick={() => onPageChange(totalPages)}
             disabled={currentPage >= totalPages}
-            className="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-slate-600 transition-colors cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-[#ebecef] bg-[#f7f8fa] hover:bg-[#18181b] hover:text-white hover:border-[#18181b] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center text-zinc-600 transition-colors cursor-pointer"
             title="Halaman Terakhir"
             aria-label="Halaman Terakhir"
           >
-            <ChevronsRight size={14} />
+            <ChevronsRight size={13} />
           </button>
         </div>
       </div>

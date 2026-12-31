@@ -1,5 +1,4 @@
 import { GitHubCalendar } from "react-github-calendar";
-import { motion } from "framer-motion";
 import { useTheme } from "@/components/layout/theme-provider";
 import { useTranslation } from "react-i18next";
 import { GitBranch, GitCommit, Code2, ShieldCheck, AlertTriangle } from "lucide-react";
@@ -40,11 +39,10 @@ class LocalErrorBoundary extends Component<LocalErrorBoundaryProps, LocalErrorBo
 
 export default function GithubStats() {
   const { theme } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const isIndonesian = i18n.language?.startsWith("id");
   const username = "Couraa0";
 
-  // State to track actual theme class on document element (resolving 'system' theme)
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const [streakError, setStreakError] = useState(false);
   const [langsError, setLangsError] = useState(false);
@@ -63,93 +61,82 @@ export default function GithubStats() {
     return () => observer.disconnect();
   }, [theme]);
 
-  // Blue theme configuration for the calendar cells to match the website's primary color
   const calendarTheme = {
-    light: ["#ebedf0", "#dbeafe", "#60a5fa", "#2563eb", "#1d4ed8"],
-    dark: ["#161b22", "#1e3a8a", "#3b82f6", "#60a5fa", "#93c5fd"],
+    light: ["#eceef2", "#ffd8cb", "#ff9b7a", "#ff5724", "#18181b"],
+    dark: ["#1e2028", "#4d261b", "#a63b1c", "#ff5724", "#ff8c66"],
   };
 
-  // Custom colors for GitHub Readme Stats cards to blend natively with the app theme
-  const cardParams = resolvedTheme === "dark"
-    ? `bg_color=090d16&title_color=3b82f6&text_color=94a3b8&icon_color=3b82f6&hide_border=true`
-    : `bg_color=ffffff&title_color=2563eb&text_color=475569&icon_color=2563eb&hide_border=true`;
+  const streakParams =
+    resolvedTheme === "dark"
+      ? `theme=dark&background=16171d&title=ff5724&ring=ff5724&fire=ff5724&currStreakNum=f4f4f5&sideNums=f4f4f5&sideLabels=a1a1aa&hide_border=true`
+      : `theme=default&background=ffffff&title=18181b&ring=ff5724&fire=ff5724&currStreakNum=18181b&sideNums=18181b&sideLabels=63666f&hide_border=true`;
 
-  const streakParams = resolvedTheme === "dark"
-    ? `theme=dark&background=090d16&title=3b82f6&ring=3b82f6&fire=3b82f6&currStreakNum=94a3b8&sideNums=94a3b8&sideLabels=94a3b8&hide_border=true`
-    : `theme=default&background=ffffff&title=2563eb&ring=2563eb&fire=2563eb&currStreakNum=475569&sideNums=475569&sideLabels=475569&hide_border=true`;
-
-  const langParams = resolvedTheme === "dark"
-    ? `bg_color=090d16&title_color=3b82f6&text_color=94a3b8&hide_border=true`
-    : `bg_color=ffffff&title_color=2563eb&text_color=475569&hide_border=true`;
+  const langParams =
+    resolvedTheme === "dark"
+      ? `bg_color=16171d&title_color=f4f4f5&text_color=a1a1aa&hide_border=true`
+      : `bg_color=ffffff&title_color=18181b&text_color=63666f&hide_border=true`;
 
   return (
-    <div className="w-full mt-16 pt-14 border-t border-border/60 max-w-6xl mx-auto px-4 sm:px-6">
-      
-      {/* Header */}
+    <div className="w-full py-5 sm:py-10 max-w-6xl mx-auto px-3.5 sm:px-6">
       <SectionHeader
-        icon={<GitBranch size={22} />}
+        icon={<GitBranch size={18} />}
         title={
           <>
             {isIndonesian ? "Aktivitas & Kontribusi" : "Activity & Contribution"}{" "}
-            <span className="bg-gradient-to-r from-sky-500 to-indigo-600 bg-clip-text text-transparent">
-              GitHub
-            </span>
+            <span className="text-gradient">GitHub</span>
           </>
         }
         mascotSrc="/Coura - Hmm.webp"
         mascotAlt="Coura mascot thinking"
-        accentGradient="from-sky-500 to-indigo-600"
-        className="mb-8 sm:mb-10"
+        className="mb-4 sm:mb-6"
       />
 
-      {/* Main Container */}
-      <div className="space-y-8">
-        
-        {/* Calendar Card */}
+      <div className="space-y-3.5 sm:space-y-5">
+        {/* Calendar Bento Card */}
         <AnimatedSection delay={0.05}>
-          <div className="p-6 rounded-2xl bg-card border border-border shadow-sm relative overflow-hidden group">
-            
-            {/* HUD Corner Tech Brackets */}
-            <div className="absolute top-2 left-2 w-3.5 h-3.5 border-t border-l border-blue-500/30 rounded-tl" />
-            <div className="absolute top-2 right-2 w-3.5 h-3.5 border-t border-r border-blue-500/30 rounded-tr" />
-            <div className="absolute bottom-2 left-2 w-3.5 h-3.5 border-b border-l border-blue-500/30 rounded-bl" />
-            <div className="absolute bottom-2 right-2 w-3.5 h-3.5 border-b border-r border-blue-500/30 rounded-br" />
-
-            <div className="flex items-center justify-between pb-4 mb-6 border-b border-border/60">
-              <span className="font-mono text-[9px] font-bold text-slate-500 flex items-center gap-1.5">
-                <GitCommit size={12} className="text-blue-500" />
-                REPOSITORY_CONTRIBUTIONS_GRID
+          <div className="studio-bento-card p-3.5 sm:p-5 relative overflow-hidden">
+            <div className="flex items-center justify-between pb-2.5 sm:pb-3 mb-3 sm:mb-4 border-b border-border flex-wrap gap-2">
+              <span className="text-[11.5px] sm:text-xs font-bold text-foreground flex items-center gap-1.5 sm:gap-2">
+                <GitCommit size={13} style={{ color: "var(--p-accent)" }} />
+                <span>Repository Heatmap</span>
               </span>
-              <div className="flex items-center gap-1 bg-emerald-500/10 border border-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded text-[8px] font-mono font-bold">
-                <ShieldCheck size={10} />
-                <span>LIVE_SYNC [ACTIVE]</span>
-              </div>
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-semibold">
+                <ShieldCheck size={11} />
+                <span>@{username}</span>
+              </span>
             </div>
 
-            {/* Calendar Embed */}
-            <div className="flex justify-center items-center overflow-x-auto w-full py-2 scrollbar-none">
-              <div className="min-w-[750px] md:min-w-0 md:w-full flex justify-center">
+            <div className="flex justify-center items-center overflow-x-auto w-full py-2 no-scrollbar">
+              <div className="min-w-[740px] md:min-w-0 md:w-full flex justify-center">
                 <LocalErrorBoundary
                   fallback={
-                    <div className="flex flex-col items-center justify-center p-6 text-center rounded-xl bg-slate-50/50 dark:bg-slate-900/10 border border-dashed border-border/60 w-full min-h-[120px]">
-                      <AlertTriangle size={20} className="text-amber-500 mb-2 animate-bounce" />
-                      <p className="text-[10px] font-bold text-foreground">GitHub contribution calendar could not be fetched.</p>
-                      <a href={`https://github.com/${username}`} target="_blank" rel="noopener noreferrer" className="text-[9px] text-blue-500 hover:underline mt-1 font-mono">
+                    <div className="studio-subcard flex flex-col items-center justify-center p-6 text-center w-full min-h-[120px]">
+                      <AlertTriangle size={20} className="text-amber-500 mb-2" />
+                      <p className="text-xs font-bold text-foreground m-0">
+                        GitHub contribution calendar could not be fetched.
+                      </p>
+                      <a
+                        href={`https://github.com/${username}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold mt-1.5 hover:underline"
+                        style={{ color: "var(--p-accent)" }}
+                      >
                         View profile directly at github.com/{username} ↗
                       </a>
                     </div>
                   }
                 >
-                  <GitHubCalendar 
+                  <GitHubCalendar
                     username={username}
                     labels={{
-                      totalCount: isIndonesian 
-                        ? '{{count}} kontribusi dalam setahun terakhir'
-                        : '{{count}} contributions in the last year',
+                      totalCount: isIndonesian
+                        ? "{{count}} kontribusi dalam setahun terakhir"
+                        : "{{count}} contributions in the last year",
                     }}
                     theme={{
                       light: calendarTheme.light,
-                      dark: calendarTheme.dark
+                      dark: calendarTheme.dark,
                     }}
                     colorScheme={resolvedTheme}
                     throwOnError={true}
@@ -157,71 +144,74 @@ export default function GithubStats() {
                 </LocalErrorBoundary>
               </div>
             </div>
-
           </div>
         </AnimatedSection>
 
-        {/* Stats Cards Grid */}
-        <AnimatedSection delay={0.1}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Card 1: Streak */}
-            <div className="p-4 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-center items-center relative overflow-hidden group min-h-[195px]">
-              <div className="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-blue-500/20" />
-              <div className="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-blue-500/20" />
+        {/* Stats Cards Grid — Symmetrical 2-Column Height */}
+        <AnimatedSection delay={0.08}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 items-stretch">
+            <div className="studio-bento-card p-3 sm:p-5 flex flex-col justify-center items-center h-[162px] sm:h-[205px]">
               {streakError ? (
-                <div className="w-full h-full flex flex-col justify-center items-center p-4 text-center font-mono bg-slate-50/50 dark:bg-slate-950/20 rounded-xl min-h-[160px]">
-                  <GitCommit size={20} className="text-blue-500 mb-2 animate-pulse" />
-                  <span className="text-[9px] font-bold text-foreground uppercase tracking-widest">CONTRIBUTION_STREAK</span>
-                  <span className="text-[8px] text-muted-foreground mt-1 max-w-[200px] leading-relaxed">
-                    Streak statistics currently unreachable due to rate limits or connection restrictions.
+                <div className="studio-subcard w-full h-full flex flex-col justify-center items-center p-3 sm:p-4 text-center">
+                  <GitCommit size={17} style={{ color: "var(--p-accent)" }} className="mb-1" />
+                  <span className="text-xs font-bold text-foreground">
+                    Contribution Streak
                   </span>
-                  <a href={`https://github.com/${username}`} target="_blank" rel="noopener noreferrer" className="mt-3.5 text-[9px] font-bold text-blue-500 hover:underline">
+                  <span className="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 sm:mt-1 max-w-[220px] leading-relaxed">
+                    Streak statistics currently unavailable due to rate limits.
+                  </span>
+                  <a
+                    href={`https://github.com/${username}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 sm:mt-2.5 studio-btn-obsidian px-3 sm:px-3.5 py-1 sm:py-1.5 text-[10.5px] sm:text-[11px]"
+                  >
                     View on GitHub ↗
                   </a>
                 </div>
               ) : (
-                <img 
-                  src={`https://github-readme-streak-stats.herokuapp.com/?user=${username}&${streakParams}`} 
-                  alt="GitHub Contribution Streak" 
-                  className="w-full h-auto object-contain max-h-[195px] select-none"
+                <img
+                  src={`https://github-readme-streak-stats.herokuapp.com/?user=${username}&${streakParams}`}
+                  alt="GitHub Contribution Streak"
+                  className="w-full h-full object-contain max-h-[144px] sm:max-h-[170px] select-none"
                   loading="lazy"
                   onError={() => setStreakError(true)}
                 />
               )}
             </div>
 
-            {/* Card 2: Top Languages */}
-            <div className="p-4 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-center items-center relative overflow-hidden group min-h-[195px]">
-              <div className="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-blue-500/20" />
-              <div className="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-blue-500/20" />
+            <div className="studio-bento-card p-3 sm:p-5 flex flex-col justify-center items-center h-[162px] sm:h-[205px]">
               {langsError ? (
-                <div className="w-full h-full flex flex-col justify-center items-center p-4 text-center font-mono bg-slate-50/50 dark:bg-slate-950/20 rounded-xl min-h-[160px]">
-                  <Code2 size={20} className="text-indigo-500 mb-2 animate-pulse" />
-                  <span className="text-[9px] font-bold text-foreground uppercase tracking-widest">LANGUAGE_METRICS</span>
-                  <span className="text-[8px] text-muted-foreground mt-1 max-w-[200px] leading-relaxed">
-                    Language metrics currently unreachable due to rate limits or connection restrictions.
+                <div className="studio-subcard w-full h-full flex flex-col justify-center items-center p-3 sm:p-4 text-center">
+                  <Code2 size={17} style={{ color: "var(--p-accent)" }} className="mb-1" />
+                  <span className="text-xs font-bold text-foreground">
+                    Top Languages
                   </span>
-                  <a href={`https://github.com/${username}`} target="_blank" rel="noopener noreferrer" className="mt-3.5 text-[9px] font-bold text-blue-500 hover:underline">
+                  <span className="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 sm:mt-1 max-w-[220px] leading-relaxed">
+                    Language metrics currently unavailable due to rate limits.
+                  </span>
+                  <a
+                    href={`https://github.com/${username}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 sm:mt-2.5 studio-btn-obsidian px-3 sm:px-3.5 py-1 sm:py-1.5 text-[10.5px] sm:text-[11px]"
+                  >
                     View on GitHub ↗
                   </a>
                 </div>
               ) : (
-                <img 
-                  src={`https://github-stats-extended.vercel.app/api/top-langs/?username=${username}&layout=compact&${langParams}`} 
-                  alt="GitHub Top Languages" 
-                  className="w-full h-auto object-contain max-h-[195px] select-none"
+                <img
+                  src={`https://github-stats-extended.vercel.app/api/top-langs/?username=${username}&layout=compact&${langParams}`}
+                  alt="GitHub Top Languages"
+                  className="w-full h-full object-contain max-h-[144px] sm:max-h-[170px] select-none"
                   loading="lazy"
                   onError={() => setLangsError(true)}
                 />
               )}
             </div>
-
           </div>
         </AnimatedSection>
-
       </div>
-
     </div>
   );
 }

@@ -10,11 +10,34 @@ declare global {
 const GA_STORAGE_KEY = 'portfolio_ga_measurement_id';
 const DEFAULT_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-9PR2BB1KYP';
 
+let gaScriptBlocked = false;
+let gaInitScheduled = false;
+
+/**
+ * Only load external Google Tag Manager script on canonical production hosts
+ * (prevents ERR_CONNECTION_RESET noise on localhost, preview branches, or offline sessions).
+ */
+function shouldLoadExternalGtag(): boolean {
+  if (import.meta.env.DEV || gaScriptBlocked) return false;
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  if (navigator.onLine === false) return false;
+  const host = window.location.hostname.toLowerCase();
+  return (
+    host === 'mrakha.my.id' ||
+    host === 'www.mrakha.my.id' ||
+    host === 'bio.mrakha.my.id'
+  );
+}
+
 /**
  * Get current Google Analytics Measurement ID
  */
 export const getGAMeasurementId = (): string => {
-  return localStorage.getItem(GA_STORAGE_KEY) || DEFAULT_MEASUREMENT_ID;
+  try {
+    return localStorage.getItem(GA_STORAGE_KEY) || DEFAULT_MEASUREMENT_ID;
+  } catch {
+    return DEFAULT_MEASUREMENT_ID;
+  }
 };
 
 /**
@@ -30,7 +53,8 @@ export const setGAMeasurementId = (id: string): void => {
 };
 
 /**
- * Initialize Google Analytics (gtag.js) script dynamically if not already present in HTML
+ * Initialize Google Analytics (gtag.js) script dynamically during idle time
+ * only on canonical production domains, failing silently if blocked by ISP/AdBlock.
  */
 export const initGA = (): void => {
   const measurementId = getGAMeasurementId();
@@ -43,18 +67,33 @@ export const initGA = (): void => {
     };
   }
 
-  // Check if script already exists in document
+  if (!shouldLoadExternalGtag() || gaInitScheduled) return;
+
   const existingScript = document.querySelector('script[src*="googletagmanager.com/gtag/js"]');
-  if (!existingScript) {
+  if (existingScript) return;
+
+  gaInitScheduled = true;
+  window.setTimeout(() => {
+    if (gaScriptBlocked || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      return;
+    }
+    if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+      return;
+    }
+
     const script = document.createElement('script');
     script.id = 'ga-gtag-script';
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    script.onerror = () => {
+      gaScriptBlocked = true;
+      script.remove();
+    };
     document.head.appendChild(script);
 
     window.gtag('js', new Date());
     window.gtag('config', measurementId);
-  }
+  }, 2200);
 };
 
 /**

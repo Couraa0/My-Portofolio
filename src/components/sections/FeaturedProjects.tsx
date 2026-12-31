@@ -1,6 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
 import {
   ExternalLink,
   Github,
@@ -8,8 +6,6 @@ import {
   Star,
   ChevronLeft,
   ChevronRight,
-  Cpu,
-  Terminal,
   Sparkles,
   ArrowRight,
 } from "lucide-react";
@@ -18,9 +14,13 @@ import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
-import { getProjects, type Project as DBProject } from "@/lib/supabase";
-import { adaptProject, type Project, colorMap } from "@/components/sections/Projects";
-
+import { FeaturedSpotlightSkeleton } from "@/components/skeletons/PageSkeletons";
+import { getProjects } from "@/lib/supabase";
+import {
+  ProjectDetailModal,
+  adaptProject,
+  type Project,
+} from "@/components/sections/ProjectDetailModal";
 
 interface FeaturedProjectsProps {
   hideHeader?: boolean;
@@ -34,7 +34,6 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
@@ -53,7 +52,6 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
       .finally(() => setLoading(false));
   }, []);
 
-  // Track active slide
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
     setActiveIndex(emblaApi.selectedScrollSnap());
@@ -63,26 +61,12 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
     if (!emblaApi) return;
     onSelect();
     emblaApi.on("select", onSelect);
-    return () => { emblaApi.off("select", onSelect); };
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
   }, [emblaApi, onSelect]);
 
-
-  // Modal body scroll lock
-  useEffect(() => {
-    if (selectedProject) {
-      document.body.style.overflow = "hidden";
-      window.dispatchEvent(new CustomEvent("modalState", { detail: false }));
-    } else {
-      document.body.style.overflow = "unset";
-      window.dispatchEvent(new CustomEvent("modalState", { detail: false }));
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-      window.dispatchEvent(new CustomEvent("modalState", { detail: false }));
-    };
-  }, [selectedProject]);
-
-  const scrollTo = useCallback(
+      const scrollTo = useCallback(
     (index: number) => emblaApi && emblaApi.scrollTo(index),
     [emblaApi]
   );
@@ -90,55 +74,37 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
   return (
     <section
       id="featured-projects"
-      className={hideHeader ? `relative z-10 text-left ${className}` : `py-24 bg-background relative z-10 overflow-hidden text-left border-t border-border/30 ${className}`}
+      className={
+        hideHeader
+          ? `relative z-10 text-left ${className}`
+          : `py-5 sm:py-12 relative z-10 overflow-hidden text-left ${className}`
+      }
     >
-      {/* Glow Orbs */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[600px] aspect-square bg-blue-500/5 blur-[120px] pointer-events-none rounded-full" />
-
-      <div className={hideHeader ? "w-full" : "container mx-auto px-4 sm:px-6 max-w-6xl"}>
-        {/* Section Header */}
+      <div className={hideHeader ? "w-full" : "container mx-auto px-3.5 sm:px-6 max-w-6xl"}>
         {!hideHeader && (
           <SectionHeader
-            icon={<Sparkles size={22} />}
+            icon={<Sparkles size={18} />}
             title={t("Featured Projects")}
             subtitle={t("Featured Projects Subtitle")}
             mascotSrc="/Coura - Peak.webp"
             mascotAlt="Coura mascot peeking"
-            accentGradient="from-sky-500 to-blue-600"
-            className="mb-10"
+            className="mb-4 sm:mb-6"
           />
         )}
 
-        {/* Loading */}
-        {loading && (
-          <div className="space-y-6">
-            <div className="rounded-2xl bg-card border border-border/60 overflow-hidden animate-pulse h-[420px]" />
-            <div className="flex justify-center gap-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="w-8 h-2 bg-muted rounded-full" />
-              ))}
-            </div>
-          </div>
-        )}
+        {loading && <FeaturedSpotlightSkeleton />}
 
-        {/* Fallback Link Notice */}
         {error && !loading && (
-          <div className="flex flex-col items-center justify-center gap-3 py-14 text-center rounded-2xl border border-border/60 bg-card/70 p-6">
+          <div className="studio-bento-card flex flex-col items-center justify-center gap-3 py-12 text-center p-6">
             <p className="text-sm text-muted-foreground">
               Koleksi proyek tersedia melalui halaman Projects atau Hub Tautan Resmi.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-              >
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Link to="/projects" className="studio-btn-obsidian px-5 py-2.5 text-xs">
                 <span>Buka Halaman Projects</span>
                 <ArrowRight size={13} />
               </Link>
-              <Link
-                to="/bio"
-                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border border-border bg-background hover:bg-muted transition-colors"
-              >
+              <Link to="/bio" className="studio-btn-secondary px-5 py-2.5 text-xs">
                 <span>Official Link Hub</span>
                 <ExternalLink size={13} />
               </Link>
@@ -146,437 +112,230 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
           </div>
         )}
 
-        {/* ═══ CAROUSEL ═══ */}
         {!loading && !error && projects.length > 0 && (
-          <AnimatedSection delay={0.1}>
-            <div className="space-y-8">
-              {/* Carousel Viewport */}
-              <div
-                className="relative group/carousel"
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-              >
-                {/* Embla container */}
+          <AnimatedSection delay={0.08}>
+            <div className="space-y-4 sm:space-y-6">
+              <div className="relative group/carousel">
                 <div ref={emblaRef} className="overflow-hidden">
-                  <div className="flex gap-5 md:gap-0">
+                  <div className="flex gap-3 sm:gap-4 md:gap-5 items-stretch">
                     {projects.map((project, i) => {
-                      const theme =
-                        colorMap[project.color || "default"] ||
-                        colorMap["default"];
                       const isActive = activeIndex === i;
-                      // Lazy-render carousel images to save massive bandwidth
-                      const isLoaded = 
-                        activeIndex === i || 
-                        Math.abs(activeIndex - i) <= 1 || 
-                        (activeIndex === 0 && i === projects.length - 1) || 
+                      const isLoaded =
+                        activeIndex === i ||
+                        Math.abs(activeIndex - i) <= 1 ||
+                        (activeIndex === 0 && i === projects.length - 1) ||
                         (activeIndex === projects.length - 1 && i === 0);
 
                       return (
                         <div
                           key={project.id}
-                          className="flex-[0_0_85%] sm:flex-[0_0_45%] md:flex-[0_0_100%] min-w-0 cursor-pointer"
+                          className="flex-[0_0_93%] sm:flex-[0_0_88%] md:flex-[0_0_100%] min-w-0 flex"
                         >
-                          {/* Slide Card */}
-                          <motion.div
-                            animate={{
-                              scale: isActive ? 1 : 0.97,
-                              opacity: isActive ? 1 : 0.75,
-                            }}
-                            transition={{ duration: 0.35, ease: "easeOut" }}
-                            className="relative rounded-2xl overflow-hidden bg-card border border-border/60 cursor-pointer perspective-container entry-shimmer flex flex-col md:block h-full"
-                            onClick={(e) => {
+                          <div
+                            onClick={() => {
                               if (!isActive) {
-                                e.stopPropagation();
                                 emblaApi?.scrollTo(i);
                               } else {
                                 setSelectedProject(project);
                               }
                             }}
+                            className="w-full studio-bento-card studio-bento-card-hover p-3 sm:p-5 cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-5 items-stretch h-full"
                           >
-                            {/* Image Side */}
-                            <div className="relative h-[200px] sm:h-[260px] md:h-[420px] overflow-hidden shrink-0">
+                            {/* Media Frame */}
+                            <div className="md:col-span-7 relative h-[168px] sm:h-[250px] md:h-full md:min-h-[290px] rounded-[14px] sm:rounded-[18px] overflow-hidden bg-secondary border border-border">
                               {project.image && isLoaded ? (
-                                <motion.img
+                                <img
                                   src={project.image}
                                   alt={project.title}
-                                  className="w-full h-full object-cover"
+                                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
                                   loading="lazy"
-                                  initial={false}
-                                  whileHover={{ scale: 1.03 }}
-                                  transition={{ duration: 0.6 }}
                                 />
                               ) : (
-                                <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/30 bg-muted">
-                                  <FolderKanban size={64} className="mb-4" />
-                                  <span>{t("No preview image")}</span>
+                                <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/40">
+                                  <FolderKanban size={42} className="mb-2" />
+                                  <span className="text-xs">{t("No preview image")}</span>
                                 </div>
                               )}
 
-                              {/* Gradient overlay on image bottom (Desktop only) */}
-                              <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
-
                               {/* Slide Counter */}
-                              <div className="absolute top-3 left-3 sm:top-5 sm:left-5 z-20">
-                                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[10px] font-bold font-mono text-white/90 bg-black/40 md:bg-white/10 backdrop-blur-md border border-white/20">
-                                  <Star
-                                    size={10}
-                                    fill="currentColor"
-                                    strokeWidth={0}
-                                    className="text-yellow-400"
-                                  />
-                                  {String(i + 1).padStart(2, "0")} /{" "}
-                                  {String(projects.length).padStart(2, "0")}
+                              <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-20">
+                                <span className="inline-flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-bold font-mono bg-card/92 text-foreground backdrop-blur-md border border-border shadow-xs">
+                                  {String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
                                 </span>
                               </div>
 
-                              {/* Featured badge */}
-                              <div className="absolute top-3 right-3 sm:top-5 sm:right-5 z-20">
-                                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 sm:px-3 sm:py-1 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-white bg-blue-600/90 backdrop-blur-sm shadow-lg">
-                                  <Star
-                                    size={10}
-                                    fill="currentColor"
-                                    strokeWidth={0}
-                                  />
-                                  FEATURED
+                              {/* Featured Studio Accent Pill */}
+                              <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-20">
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-0.5 text-[9.5px] sm:text-[10px] font-bold shadow-sm"
+                                  style={{
+                                    background: "var(--p-accent-gradient)",
+                                    color: "var(--p-accent-on)",
+                                  }}
+                                >
+                                  <Star size={9} fill="currentColor" strokeWidth={0} />
+                                  <span>Featured</span>
                                 </span>
                               </div>
                             </div>
 
-                            {/* Content Block — Below image on mobile, absolute overlay on desktop */}
-                            <div className="relative md:absolute md:bottom-0 md:left-0 md:right-0 p-4 sm:p-6 md:p-7 z-10 bg-card md:bg-transparent border-t md:border-0 border-border/40">
-                              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 sm:gap-4">
-                                {/* Info */}
-                                <div className="flex-1 min-w-0">
-                                  {/* Category tags */}
-                                  <div className="flex flex-wrap gap-1.5 mb-2 sm:mb-3">
-                                    {project.category.map((cat) => (
-                                      <span
-                                        key={cat}
-                                        className="px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 md:text-white/90 bg-blue-500/10 md:bg-white/10 backdrop-blur-sm rounded-full border border-blue-500/20 md:border-white/10"
-                                      >
-                                        {t(cat)}
-                                      </span>
-                                    ))}
-                                  </div>
-
-                                  <h3 className="font-heading text-lg sm:text-2xl md:text-3xl font-extrabold text-foreground md:text-white mb-1.5 leading-tight">
-                                    {project.title}
-                                  </h3>
-                                  <p className="text-muted-foreground md:text-white/70 text-xs sm:text-sm leading-relaxed line-clamp-2 max-w-2xl">
-                                    {project.description}
-                                  </p>
-
-                                  {/* Tech Stack */}
-                                  <div className="flex flex-wrap gap-1.5 mt-2.5 sm:mt-3">
-                                    {project.tech.slice(0, 5).map((tech) => (
-                                      <span
-                                        key={tech}
-                                        className="px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold font-mono text-blue-600 dark:text-blue-300 bg-blue-500/10 md:bg-blue-500/15 backdrop-blur-sm rounded-md border border-blue-500/20 md:border-blue-400/15"
-                                      >
-                                        {tech}
-                                      </span>
-                                    ))}
-                                    {project.tech.length > 5 && (
-                                      <span className="px-2 py-0.5 text-[9.5px] sm:text-[10px] font-bold font-mono text-muted-foreground md:text-white/60 bg-muted md:bg-white/5 rounded-md border border-border/40 md:border-white/10">
-                                        +{project.tech.length - 5}
-                                      </span>
-                                    )}
-                                  </div>
+                            {/* Editorial Case Study Details */}
+                            <div className="md:col-span-5 flex flex-col justify-between gap-2.5 sm:gap-3.5 h-full py-0.5 px-0.5">
+                              <div className="space-y-2 sm:space-y-2.5">
+                                <div className="flex flex-wrap gap-1">
+                                  {project.category.map((cat) => (
+                                    <span
+                                      key={cat}
+                                      className="px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-semibold rounded-full studio-badge-accent"
+                                    >
+                                      {t(cat)}
+                                    </span>
+                                  ))}
                                 </div>
 
-                                {/* Quick Actions */}
-                                <div className="flex items-center gap-2 flex-shrink-0 pt-1 md:pt-0">
-                                  {project.liveUrl && (
-                                    <a
-                                      href={project.liveUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-[9.5px] sm:text-[10px] font-bold font-mono text-white bg-blue-600 backdrop-blur-sm border border-blue-500/30 hover:bg-blue-700 transition-all duration-300 shadow-md"
+                                <h3 className="font-heading text-[15px] sm:text-lg lg:text-xl font-extrabold text-foreground leading-snug line-clamp-1 sm:line-clamp-none m-0">
+                                  {project.title}
+                                </h3>
+
+                                <p className="text-muted-foreground text-[11.5px] sm:text-[13px] leading-relaxed line-clamp-2 sm:line-clamp-3 m-0">
+                                  {project.description}
+                                </p>
+
+                                <div className="flex flex-wrap gap-1 sm:gap-1.5 pt-0.5">
+                                  {project.tech.slice(0, 5).map((tech) => (
+                                    <span
+                                      key={tech}
+                                      className="px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold text-foreground bg-secondary rounded-full border border-border"
                                     >
-                                      {project.liveUrlLabel || t("Live Demo")}
-                                      <ExternalLink size={11} />
-                                    </a>
+                                      {tech}
+                                    </span>
+                                  ))}
+                                  {project.tech.length > 5 && (
+                                    <span className="px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold text-muted-foreground bg-secondary rounded-full border border-border">
+                                      +{project.tech.length - 5}
+                                    </span>
                                   )}
-                                  {project.githubUrl && (
-                                    <a
-                                      href={project.githubUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-foreground md:text-white/80 bg-muted md:bg-white/10 backdrop-blur-sm border border-border/60 md:border-white/10 hover:bg-muted/80 transition-all duration-300"
-                                      title={t("Source Code")}
-                                    >
-                                      <Github size={14} />
-                                    </a>
-                                  )}
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedProject(project);
-                                    }}
-                                    className="flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-[9.5px] sm:text-[10px] font-bold font-mono text-foreground md:text-white/90 bg-muted md:bg-white/10 backdrop-blur-sm border border-border/60 md:border-white/15 hover:bg-muted/80 transition-all duration-300"
+                                </div>
+                              </div>
+
+                              <div className="pt-2.5 sm:pt-3 border-t border-border flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                {project.liveUrl && (
+                                  <a
+                                    href={project.liveUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="studio-btn-obsidian px-3 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs"
                                   >
-                                    {t("Details")}
-                                    <ArrowRight size={11} />
-                                  </button>
-                                </div>
+                                    <span>{project.liveUrlLabel || t("Live Demo")}</span>
+                                    <ExternalLink size={11} />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedProject(project);
+                                  }}
+                                  className="studio-btn-secondary px-3 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs cursor-pointer"
+                                >
+                                  <span>{t("Details")}</span>
+                                  <ArrowRight size={11} />
+                                </button>
+                                {project.githubUrl && (
+                                  <a
+                                    href={project.githubUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-secondary hover:bg-[var(--p-obsidian)] text-foreground hover:text-[var(--p-obsidian-on)] border border-border flex items-center justify-center transition-colors ml-auto"
+                                    title={t("Source Code")}
+                                  >
+                                    <Github size={13} />
+                                  </a>
+                                )}
                               </div>
                             </div>
-                          </motion.div>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Prev / Next Buttons */}
+                {/* Desktop / Tablet Prev / Next Studio Buttons (Hidden on < sm so they never cover card text) */}
                 <button
+                  type="button"
                   onClick={() => emblaApi?.scrollPrev()}
-                  className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white flex items-center justify-center hover:bg-black/60 transition-all duration-300 opacity-80 sm:opacity-0 sm:group-hover/carousel:opacity-100 hover:scale-110"
+                  className="hidden sm:flex absolute sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                   aria-label="Previous slide"
                 >
-                  <ChevronLeft size={18} />
+                  <ChevronLeft size={16} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => emblaApi?.scrollNext()}
-                  className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white flex items-center justify-center hover:bg-black/60 transition-all duration-300 opacity-80 sm:opacity-0 sm:group-hover/carousel:opacity-100 hover:scale-110"
+                  className="hidden sm:flex absolute sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-card border border-border shadow-md text-foreground items-center justify-center hover:bg-[var(--p-obsidian)] hover:text-[var(--p-obsidian-on)] transition-all cursor-pointer"
                   aria-label="Next slide"
                 >
-                  <ChevronRight size={18} />
+                  <ChevronRight size={16} />
                 </button>
               </div>
 
-              {/* Dot Indicators */}
-              <div className="flex items-center justify-center gap-2">
-                {projects.map((_, i) => (
+              {/* Single-Row Mobile Controls + Dots + View All CTA */}
+              <div className="flex flex-row items-center justify-between gap-2 pt-0.5">
+                <div className="flex items-center gap-1.5">
                   <button
-                    key={i}
-                    onClick={() => scrollTo(i)}
-                    className={`carousel-dot ${activeIndex === i ? "active" : ""}`}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-              </div>
+                    type="button"
+                    onClick={() => emblaApi?.scrollPrev()}
+                    className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                    aria-label="Previous slide"
+                  >
+                    <ChevronLeft size={13} />
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {projects.map((_, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => scrollTo(i)}
+                        className={`carousel-dot ${activeIndex === i ? "active" : ""}`}
+                        aria-label={`Go to slide ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => emblaApi?.scrollNext()}
+                    className="sm:hidden w-7 h-7 rounded-full bg-card border border-border flex items-center justify-center text-foreground cursor-pointer shrink-0"
+                    aria-label="Next slide"
+                  >
+                    <ChevronRight size={13} />
+                  </button>
+                </div>
 
-              {/* View All Projects CTA */}
-              <div className="flex justify-center">
-                <Link
-                  to="/projects"
-                  className="group relative flex items-center justify-center gap-2 py-3 px-8 rounded-full overflow-hidden transition-all duration-350 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 bg-card border border-border hover:border-blue-500/50"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-blue-500/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <span className="tracking-widest uppercase text-[10px] font-bold font-mono text-muted-foreground group-hover:text-blue-500 transition-colors duration-300">
-                    {t("View All Projects") || "View All Projects"}
-                  </span>
-                  <ArrowRight
-                    size={13}
-                    className="text-muted-foreground group-hover:text-blue-500 group-hover:translate-x-1 transition-all duration-300"
-                  />
-                </Link>
+                {!hideHeader && (
+                  <Link
+                    to="/projects"
+                    className="studio-btn-obsidian px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs shrink-0"
+                  >
+                    <span>{t("View All Projects") || "View All Projects"}</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                )}
               </div>
             </div>
           </AnimatedSection>
         )}
       </div>
 
-      {/* Project Detail Modal (preserved from original) */}
-      {createPortal(
-        <AnimatePresence>
-          {selectedProject && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              className="fixed inset-0 z-[120] bg-background overflow-y-auto"
-              onScroll={(e) => {
-                window.dispatchEvent(
-                  new CustomEvent("modalState", {
-                    detail: e.currentTarget.scrollTop > 20,
-                  })
-                );
-              }}
-            >
-              <div className="container mx-auto px-4 sm:px-6 pt-28 pb-12 max-w-4xl min-h-screen flex flex-col">
-                <div className="relative p-6 border border-border/80 rounded-2xl bg-card/30 shadow-inner overflow-hidden mb-12">
-                  <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-blue-500/50" />
-                  <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-blue-500/50" />
-                  <div className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-blue-500/50" />
-                  <div className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-blue-500/50" />
-
-                  {/* Title Header */}
-                  <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-left">
-                    <div>
-                      <span className="font-mono text-[9px] text-blue-500 font-bold uppercase tracking-wider block">
-                        DIAGNOSTIC_REPORT
-                      </span>
-                      <h1 className="text-2xl md:text-4xl font-heading font-bold text-foreground mt-0.5">
-                        {selectedProject.title}
-                      </h1>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] text-slate-400">
-                      <span className="p-1 px-2 bg-muted rounded border border-border/40">
-                        ROLE: {selectedProject.role || "Developer"}
-                      </span>
-                      <span className="p-1 px-2 bg-muted rounded border border-border/40">
-                        CAT:{" "}
-                        {selectedProject.category
-                          .map((cat) => t(cat))
-                          .join(", ")}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Image Scanner */}
-                  <div className="w-full relative rounded-xl overflow-hidden bg-muted/40 aspect-video mb-8 border border-border/60">
-                    {selectedProject.image ? (
-                      <img
-                        src={selectedProject.image}
-                        alt={selectedProject.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/45">
-                        <FolderKanban size={64} className="mb-4" />
-                        <span>{t("No preview image")}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Content Matrix Grid */}
-                  <div className="grid md:grid-cols-12 gap-8 text-left">
-                    <div className="md:col-span-8 space-y-6">
-                      <section className="space-y-2">
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-                          <Terminal size={14} className="text-blue-500" />
-                          SYSTEM_OVERVIEW
-                        </h3>
-                        <p className="text-muted-foreground leading-relaxed text-sm whitespace-pre-wrap font-sans">
-                          {selectedProject.description}
-                        </p>
-                      </section>
-
-                      {selectedProject.additionalDesc && (
-                        <section className="space-y-2">
-                          <h3 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-                            <Cpu size={14} className="text-sky-500" />
-                            APPROACH_AND_SOLUTION
-                          </h3>
-                          <p className="text-muted-foreground leading-relaxed text-sm whitespace-pre-wrap font-sans">
-                            {selectedProject.additionalDesc}
-                          </p>
-                        </section>
-                      )}
-
-                      {selectedProject.projectOutput &&
-                        selectedProject.projectOutput.length > 0 && (
-                          <section className="space-y-2">
-                            <h3 className="text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-                              <Sparkles
-                                size={14}
-                                className="text-purple-500"
-                              />
-                              {t("Key Features")}
-                            </h3>
-                            <ul className="grid gap-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">
-                              {selectedProject.projectOutput.map(
-                                (output, idx) => (
-                                  <li key={idx} className="flex items-start">
-                                    <span className="text-blue-500 font-bold mr-2.5">
-                                      &gt;
-                                    </span>
-                                    <span className="leading-relaxed">
-                                      {output}
-                                    </span>
-                                  </li>
-                                )
-                              )}
-                            </ul>
-                          </section>
-                        )}
-                    </div>
-
-                    <div className="md:col-span-4 space-y-6">
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                          COMPILED_TECH
-                        </h3>
-                        <ul className="flex flex-wrap gap-1.5">
-                          {selectedProject.tech.map((tech) => (
-                            <li
-                              key={tech}
-                              className="px-2.5 py-1 text-[10px] font-bold font-mono bg-blue-500/5 text-blue-600 dark:text-blue-400 border border-blue-500/10 rounded-md"
-                            >
-                              {tech}
-                            </li>
-                          ))}
-                        </ul>
-                      </section>
-
-                      <section className="space-y-3">
-                        <h3 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                          TRANSCEIVER_LINKS
-                        </h3>
-                        <div className="flex flex-col gap-2.5">
-                          {selectedProject.liveUrl && (
-                            <a
-                              href={selectedProject.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center justify-between p-3 rounded-xl bg-blue-500/10 text-blue-600 border border-blue-500/10 font-bold font-mono text-xs hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all shadow-sm"
-                            >
-                              {selectedProject.liveUrlLabel || t("Live Demo")}
-                              <ExternalLink size={14} />
-                            </a>
-                          )}
-                          {selectedProject.githubUrl && (
-                            <a
-                              href={selectedProject.githubUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center justify-between p-3 rounded-xl bg-muted text-foreground font-bold font-mono text-xs border border-border hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors"
-                            >
-                              {t("Source Code")}
-                              <Github size={14} />
-                            </a>
-                          )}
-                          {!selectedProject.liveUrl &&
-                            !selectedProject.githubUrl && (
-                              <p className="text-[10px] font-mono text-muted-foreground italic">
-                                {t("Private / Internal")}
-                              </p>
-                            )}
-                        </div>
-                      </section>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex justify-center relative group/back">
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-16 bg-blue-500/10 blur-[30px] rounded-full pointer-events-none opacity-0 group-hover/back:opacity-100 transition-opacity duration-500" />
-                  <button
-                    onClick={() => setSelectedProject(null)}
-                    className="group relative flex items-center justify-center gap-2 py-3 px-8 rounded-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 bg-card border border-border hover:border-blue-500/50"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-blue-500/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative z-10 flex items-center gap-2 text-muted-foreground group-hover:text-blue-500 transition-colors duration-300">
-                      <ChevronLeft
-                        size={16}
-                        className="group-hover:-translate-x-1 transition-transform duration-300"
-                      />
-                      <span className="tracking-widest uppercase text-[10px] font-bold font-mono">
-                        {t("Back to Projects")}
-                      </span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+      {/* Shared Executive Studio Case-Study Modal (Desktop 2-Column + Mobile Bottom-Sheet) */}
+      <ProjectDetailModal
+        project={selectedProject}
+        projects={projects}
+        onSelectProject={setSelectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 };

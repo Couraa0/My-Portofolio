@@ -9,16 +9,16 @@ interface LazyViewportSectionProps {
 export default function LazyViewportSection({
   children,
   fallback,
-  rootMargin = "200px", // triggers loading 200px before the element is in the viewport
+  rootMargin = "280px",
 }: LazyViewportSectionProps) {
   const [hasEntered, setHasEntered] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (hasEntered) return;
     const el = ref.current;
     if (!el) return;
 
-    // Fallback if IntersectionObserver is not supported
     if (!("IntersectionObserver" in window)) {
       setHasEntered(true);
       return;
@@ -36,7 +36,7 @@ export default function LazyViewportSection({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [rootMargin]);
+  }, [hasEntered, rootMargin]);
 
   return <div ref={ref}>{hasEntered ? children : fallback}</div>;
 }

@@ -33,7 +33,7 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
           url: BIO_PROFILE.bioUrl,
         });
       } catch {
-        // User cancelled native share
+        // cancelled
       }
     } else {
       handleCopy();
@@ -48,53 +48,53 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.92, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 12 }}
+            exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ type: "spring", stiffness: 320, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-sky-400/20 p-6 shadow-2xl overflow-visible"
+            className="relative w-full max-w-sm studio-bento-card p-4 sm:p-6 overflow-visible"
           >
-            {/* Coura peeking decoration */}
             <motion.img
               src="/Coura - Peak.webp"
               alt="Coura peeking"
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.15 }}
-              className="w-20 h-auto absolute -top-12 right-5 drop-shadow-xl pointer-events-none select-none"
+              transition={{ delay: 0.12 }}
+              className="w-16 sm:w-20 h-auto absolute -top-10 sm:-top-12 right-4 sm:right-5 drop-shadow-md pointer-events-none select-none"
               draggable={false}
             />
 
             <button
+              type="button"
               onClick={onClose}
               aria-label="Close QR modal"
-              className="absolute top-4 left-4 w-8 h-8 rounded-full border border-border bg-background/70 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-border bg-secondary hover:bg-[var(--p-obsidian)] text-muted-foreground hover:text-[var(--p-obsidian-on)] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <X size={16} />
+              <X size={14} />
             </button>
 
-            <div className="text-center pt-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold bg-blue-500/10 text-blue-600 dark:text-sky-400 border border-blue-500/20">
+            <div className="text-center pt-3 sm:pt-4">
+              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[9.5px] sm:text-[10px] font-mono font-bold studio-badge-accent">
                 {BIO_PROFILE.domain}
               </span>
-              <h3 className="font-heading font-bold text-lg text-foreground mt-2.5">
+              <h3 className="font-heading font-extrabold text-base sm:text-lg text-foreground mt-2 sm:mt-2.5 m-0">
                 Scan to Connect
               </h3>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 m-0">
                 Share this QR code at events, on your CV, or in slides
               </p>
 
-              {/* QR Code Wrapper */}
-              <div className="mt-5 mx-auto w-fit p-4 rounded-2xl bg-white shadow-inner border border-slate-200 relative">
+              <div className="mt-4 sm:mt-5 mx-auto w-fit p-3 sm:p-4 rounded-2xl bg-white border border-[#ebecef] shadow-xs relative">
                 <QRCodeSVG
                   value={BIO_PROFILE.bioUrl}
                   size={180}
+                  className="w-[148px] h-[148px] sm:w-[180px] sm:h-[180px]"
                   bgColor="#ffffff"
-                  fgColor="#0f172a"
+                  fgColor="#141417"
                   level="H"
                   imageSettings={{
                     src: "/letter-r.png",
@@ -105,22 +105,22 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                 />
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <div className="mt-4 sm:mt-5 grid grid-cols-2 gap-2 sm:gap-2.5">
                 <button
+                  type="button"
                   onClick={handleCopy}
-                  className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold border border-border bg-background/80 hover:bg-muted transition-all active:scale-95"
+                  className="studio-btn-secondary py-2 sm:py-2.5 px-3 text-[11.5px] sm:text-xs cursor-pointer"
                 >
-                  {copied ? <Check size={14} style={{ color: "#10b981" }} /> : <Copy size={14} />}
-                  {copied ? "Copied!" : "Copy URL"}
+                  {copied ? <Check size={13.5} className="text-emerald-500" /> : <Copy size={13.5} />}
+                  <span>{copied ? "Copied!" : "Copy URL"}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleNativeShare}
-                  className="flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-semibold text-white shadow-md shadow-blue-500/25 transition-all hover:opacity-95 active:scale-95"
-                  style={{ background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)" }}
+                  className="studio-btn-obsidian py-2 sm:py-2.5 px-3 text-[11.5px] sm:text-xs cursor-pointer"
                 >
-                  <Share2 size={14} />
-                  Share
+                  <Share2 size={13.5} />
+                  <span>Share</span>
                 </button>
               </div>
 
@@ -128,9 +128,10 @@ export function BioQrModal({ open, onClose }: BioQrModalProps) {
                 href={BIO_PROFILE.portfolioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-primary transition-colors"
+                className="mt-3 sm:mt-3.5 inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
               >
-                Visit mrakha.my.id <ExternalLink size={11} />
+                <span>Visit mrakha.my.id</span>
+                <ExternalLink size={11} />
               </a>
             </div>
           </motion.div>

@@ -104,7 +104,7 @@ export default function AdminCategories() {
           <div className="page-hero-left">
             <div className="page-hero-meta">
               <span className="count-badge">{categories.length} Kategori</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 Relasi: Projects
               </span>
             </div>

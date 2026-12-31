@@ -189,10 +189,10 @@ export default function AdminCompetitions() {
           <div className="page-hero-left">
             <div className="page-hero-meta">
               <span className="count-badge">{competitions.length} Kompetisi</span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 Urutan: Drag / Swipe
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#f7f8fa] text-zinc-500 border border-[#ebecef]">
                 bucket: /competitions
               </span>
             </div>
@@ -251,13 +251,13 @@ export default function AdminCompetitions() {
                     {comp.logo_url ? (
                       <img src={comp.logo_url} alt={comp.title} className="table-img table-img-round shrink-0" />
                     ) : (
-                      <div className="table-img-placeholder table-img-round bg-blue-50 text-blue-500 shrink-0">
+                      <div className="table-img-placeholder table-img-round shrink-0">
                         <Trophy size={18} />
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="table-primary leading-snug">{comp.title}</p>
-                      <p className="text-xs font-semibold text-blue-600 leading-snug mt-0.5">{comp.role}</p>
+                      <p className="text-xs font-semibold text-zinc-700 leading-snug mt-0.5">{comp.role}</p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                           🏆 {comp.award}
@@ -331,7 +331,7 @@ export default function AdminCompetitions() {
                         {comp.logo_url ? (
                           <img src={comp.logo_url} alt={comp.title} className="table-img table-img-round" />
                         ) : (
-                          <div className="table-img-placeholder table-img-round bg-blue-50 dark:bg-slate-800 text-blue-500">
+                          <div className="table-img-placeholder table-img-round">
                             <Trophy size={18} />
                           </div>
                         )}

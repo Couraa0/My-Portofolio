@@ -291,10 +291,10 @@ export default function AdminProjects() {
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                 {projects.filter((p) => p.featured).length} Featured
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 {categories.length} Kategori
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#f7f8fa] text-zinc-500 border border-[#ebecef]">
                 bucket: /projects
               </span>
             </div>
@@ -417,7 +417,7 @@ export default function AdminProjects() {
                           <span>{project.featured ? 'Featured' : 'Normal'}</span>
                         </button>
                       </div>
-                      <p className="text-xs font-semibold text-blue-600 truncate mt-0.5">{project.role}</p>
+                      <p className="text-xs font-semibold text-zinc-700 truncate mt-0.5">{project.role}</p>
                       <p className="text-xs text-slate-500 line-clamp-2 mt-1">{project.description}</p>
                     </div>
                   </div>
@@ -527,8 +527,8 @@ export default function AdminProjects() {
                           title={project.featured ? 'Klik untuk nonaktifkan Featured' : 'Klik untuk jadikan Featured'}
                           className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer disabled:opacity-60"
                           style={{
-                            backgroundColor: project.featured ? '#f59e0b' : '#cbd5e1',
-                            border: `1px solid ${project.featured ? '#d97706' : '#94a3b8'}`,
+                            backgroundColor: project.featured ? '#18181b' : '#d4d4d8',
+                            border: `1px solid ${project.featured ? '#18181b' : '#d4d4d8'}`,
                           }}
                         >
                           <span
@@ -651,7 +651,7 @@ export default function AdminProjects() {
                 <div className="form-group">
                   <label className="form-label">
                     <span>Category</span>
-                    <span className="text-[11px] font-semibold text-blue-600">
+                    <span className="text-[11px] font-semibold text-zinc-600">
                       {form.category.length} dipilih
                     </span>
                   </label>
@@ -673,19 +673,19 @@ export default function AdminProjects() {
                                 : [...f.category, catName]
                             }));
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-95"
                           style={
                             isSelected
                               ? {
-                                  backgroundColor: '#2563eb',
-                                  border: isNotInDB ? '1.5px dashed #fda4af' : '1.5px solid #1d4ed8',
+                                  backgroundColor: '#18181b',
+                                  border: isNotInDB ? '1.5px dashed #fda4af' : '1.5px solid #18181b',
                                   color: '#ffffff',
-                                  boxShadow: '0 4px 10px -2px rgba(37, 99, 235, 0.35)',
+                                  boxShadow: '0 4px 10px -2px rgba(24, 24, 27, 0.3)',
                                 }
                               : {
-                                  backgroundColor: '#f1f5f9',
-                                  border: isNotInDB ? '1.5px dashed #f43f5e' : '1.5px solid #cbd5e1',
-                                  color: '#475569',
+                                  backgroundColor: '#f7f8fa',
+                                  border: isNotInDB ? '1.5px dashed #f43f5e' : '1.5px solid #ebecef',
+                                  color: '#3f3f46',
                                 }
                           }
                           title={isNotInDB ? 'Kategori ini tidak ada di database. Klik untuk menghapusnya.' : undefined}
@@ -800,8 +800,8 @@ export default function AdminProjects() {
                   onClick={() => setForm((f) => ({ ...f, featured: !f.featured }))}
                   className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer"
                   style={{
-                    backgroundColor: form.featured ? '#f59e0b' : '#cbd5e1',
-                    border: `1.5px solid ${form.featured ? '#d97706' : '#94a3b8'}`,
+                    backgroundColor: form.featured ? '#18181b' : '#d4d4d8',
+                    border: `1.5px solid ${form.featured ? '#18181b' : '#d4d4d8'}`,
                   }}
                 >
                   <span

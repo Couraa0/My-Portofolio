@@ -1,4 +1,3 @@
-import emailjs from '@emailjs/browser';
 import { EMAILJS_CONFIG } from './emailjs';
 import { fetchClientIP, logActivity } from './logger';
 
@@ -182,6 +181,7 @@ export async function sendAlertEmail(params: {
   ].join('\n');
 
   try {
+    const { default: emailjs } = await import('@emailjs/browser');
     await emailjs.send(
       EMAILJS_CONFIG.serviceId,
       EMAILJS_CONFIG.alertTemplateId || EMAILJS_CONFIG.templateId,

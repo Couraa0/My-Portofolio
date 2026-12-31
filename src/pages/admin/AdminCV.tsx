@@ -38,17 +38,17 @@ const CV_CARDS: CVCardConfig[] = [
     subtitle: 'Digunakan saat pengunjung memilih Bahasa Inggris',
     badgeText: 'Default',
     badgeStyle: {
-      backgroundColor: '#eff6ff',
-      color: '#1d4ed8',
-      borderColor: '#bfdbfe',
+      backgroundColor: '#18181b',
+      color: '#ffffff',
+      borderColor: '#18181b',
     },
     iconBgStyle: {
-      backgroundColor: '#eff6ff',
-      color: '#2563eb',
-      borderColor: '#dbeafe',
+      backgroundColor: '#f7f8fa',
+      color: '#141417',
+      borderColor: '#ebecef',
     },
-    hoverBorderClass: 'hover:border-blue-300',
-    linkColorClass: 'text-blue-600 hover:text-blue-800',
+    hoverBorderClass: 'hover:border-zinc-300',
+    linkColorClass: 'text-[#141417] hover:underline',
     uploadTitle: 'Sedang mengunggah file PDF English...',
     icon: Globe,
   },
@@ -76,7 +76,7 @@ const CV_CARDS: CVCardConfig[] = [
 ];
 
 const inputBaseClass =
-  'w-full rounded-xl border-[1.5px] border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all hover:border-slate-300 hover:bg-white focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-600/10';
+  'w-full rounded-2xl border-[1.5px] border-[#ebecef] bg-[#f7f8fa] px-4 py-2.5 text-sm text-[#141417] placeholder:text-zinc-400 transition-all hover:border-zinc-300 hover:bg-white focus:border-[#18181b] focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-900/5';
 
 export default function AdminCV() {
   const [links, setLinks] = useState<{ cv_en: string; cv_id: string }>({
@@ -325,7 +325,7 @@ ON CONFLICT (id) DO NOTHING;`}
               return (
                 <div
                   key={card.id}
-                  className={`bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm ${card.hoverBorderClass} transition-all flex flex-col justify-between gap-4`}
+                  className={`bg-white rounded-[26px] border border-[#ebecef] p-5 sm:p-6 shadow-xs ${card.hoverBorderClass} transition-all flex flex-col justify-between gap-4`}
                 >
                   <div className="space-y-5">
                     {/* Card Header */}
@@ -406,10 +406,10 @@ ON CONFLICT (id) DO NOTHING;`}
                             document.getElementById(fileInputId)?.click();
                           }
                         }}
-                        className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
+                        className={`border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition-all ${
                           isUploading
-                            ? 'border-blue-400 bg-blue-50/50'
-                            : 'border-slate-200 hover:border-blue-400 hover:bg-slate-50 bg-slate-50/60'
+                            ? 'border-zinc-900 bg-[#f7f8fa]'
+                            : 'border-[#dfe1e6] hover:border-[#18181b] hover:bg-white bg-[#f7f8fa]'
                         }`}
                       >
                         {isUploading ? (

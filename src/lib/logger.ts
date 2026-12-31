@@ -70,11 +70,24 @@ export const getCutoffDate = (range: LogTimeRange): Date | null => {
   return now;
 };
 
+const SESSION_IP_CACHE_KEY = 'rakha_client_ip_v1';
+
 /**
- * Dynamically fetch real public IP address of the client
+ * Dynamically fetch real public IP address of the client (cached across session)
  */
 export const fetchClientIP = async (): Promise<string> => {
   if (cachedClientIP) return cachedClientIP;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const storedIp = sessionStorage.getItem(SESSION_IP_CACHE_KEY);
+      if (storedIp) {
+        cachedClientIP = storedIp;
+        return storedIp;
+      }
+    }
+  } catch {
+    // Ignore sessionStorage privacy restrictions
+  }
   if (clientIPFailedAt && Date.now() - clientIPFailedAt < IP_CACHE_RETRY_MS) {
     return '127.0.0.1';
   }
@@ -87,6 +100,13 @@ export const fetchClientIP = async (): Promise<string> => {
         const data = await res.json();
         if (data && data.ip) {
           cachedClientIP = data.ip;
+          try {
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.setItem(SESSION_IP_CACHE_KEY, data.ip as string);
+            }
+          } catch {
+            // Ignore storage errors
+          }
           return data.ip as string;
         }
       }
@@ -101,11 +121,6 @@ export const fetchClientIP = async (): Promise<string> => {
 
   return clientIPPromise;
 };
-
-// Start fetching IP immediately in production client environment only
-if (typeof window !== 'undefined' && !isLocalDevelopment()) {
-  fetchClientIP();
-}
 
 // Helper to get cached local logs
 const getLocalLogs = (): LogEntry[] => {
@@ -214,28 +229,21 @@ export const logActivity = async (entry: {
   const currentLocal = getLocalLogs();
   saveLocalLogs([newLog, ...currentLocal]);
 
-  // Write to Supabase website_logs table if accessible
+  // Write to Supabase website_logs table without .select().single()
+  // (avoids unnecessary PostgREST row serialization & public RLS 42501 SELECT errors)
   try {
-    const { data, error } = await supabase
-      .from('website_logs')
-      .insert([
-        {
-          category: newLog.category,
-          level: newLog.level,
-          action: newLog.action,
-          details: newLog.details,
-          page_url: newLog.page_url,
-          user_agent: newLog.user_agent,
-          ip_address: newLog.ip_address,
-          created_at: newLog.created_at,
-        },
-      ])
-      .select()
-      .single();
-
-    if (!error && data) {
-      return data;
-    }
+    await supabase.from('website_logs').insert([
+      {
+        category: newLog.category,
+        level: newLog.level,
+        action: newLog.action,
+        details: newLog.details,
+        page_url: newLog.page_url,
+        user_agent: newLog.user_agent,
+        ip_address: newLog.ip_address,
+        created_at: newLog.created_at,
+      },
+    ]);
   } catch {
     // Supabase table insertion notice; fallback to local storage
   }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useInRouterContext } from "react-router-dom";
 import {
   Wrench,
   RefreshCw,
@@ -13,8 +13,8 @@ import {
   Mail,
   MessageCircle,
   ExternalLink,
-  Sun,
-  Moon,
+  ShieldCheck,
+  Activity,
 } from "lucide-react";
 import {
   ADMIN_PATH,
@@ -22,7 +22,7 @@ import {
   type MaintenanceSettings,
 } from "@/lib/supabase";
 import { BIO_PROFILE } from "@/data/bioLinks";
-import { useTheme } from "@/components/layout/theme-provider";
+import { SystemStudioHeader } from "@/components/common/SystemStudioHeader";
 
 interface MaintenancePageProps {
   settings?: MaintenanceSettings;
@@ -59,14 +59,14 @@ const CONTACT_CHANNELS = [
     href: "/bio",
     internal: true,
     icon: Sparkles,
-    accent: "#2563eb",
+    accent: "var(--p-accent)",
   },
   {
     label: "WhatsApp",
     href: BIO_PROFILE.whatsappUrl,
     internal: false,
     icon: MessageCircle,
-    accent: "#16a34a",
+    accent: "#10b981",
   },
   {
     label: "LinkedIn",
@@ -80,7 +80,7 @@ const CONTACT_CHANNELS = [
     href: "https://github.com/Couraa0",
     internal: false,
     icon: Github,
-    accent: "#4f46e5",
+    accent: "#141417",
   },
   {
     label: "Instagram",
@@ -104,13 +104,7 @@ export default function MaintenancePage({
   isPreview = false,
   onClosePreview,
 }: MaintenancePageProps) {
-  const { theme, setTheme } = useTheme();
-  const isDark =
-    theme === "dark" ||
-    (theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
-
+  const inRouter = useInRouterContext();
   const [checking, setChecking] = useState(false);
   const [countdown, setCountdown] = useState<TimeRemaining | null>(() =>
     getTimeRemaining(settings.estimated_end)
@@ -153,6 +147,32 @@ export default function MaintenancePage({
     }
   };
 
+  const previewControl = isPreview ? (
+    onClosePreview ? (
+      <button
+        type="button"
+        onClick={onClosePreview}
+        className="studio-btn-obsidian px-3 sm:px-3.5 py-1.5 text-[11px] cursor-pointer"
+      >
+        <span>Close Preview</span>
+      </button>
+    ) : inRouter ? (
+      <Link
+        to={`/${ADMIN_PATH}/maintenance`}
+        className="studio-btn-obsidian px-3 sm:px-3.5 py-1.5 text-[11px]"
+      >
+        <span>Back to Admin</span>
+      </Link>
+    ) : (
+      <a
+        href={`/${ADMIN_PATH}/maintenance`}
+        className="studio-btn-obsidian px-3 sm:px-3.5 py-1.5 text-[11px]"
+      >
+        <span>Back to Admin</span>
+      </a>
+    )
+  ) : null;
+
   return (
     <>
       <Helmet>
@@ -160,275 +180,243 @@ export default function MaintenancePage({
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
-      <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col items-center justify-center overflow-x-hidden bg-background text-foreground px-4 py-6 lg:py-4">
-        {/* Background decorations matching portfolio aesthetic */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-[0.55] bg-graph-paper"
-            style={{
-              maskImage:
-                "radial-gradient(ellipse at center, black 35%, transparent 78%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse at center, black 35%, transparent 78%)",
-            }}
-          />
+      <div className="relative studio-page-ambient min-h-screen flex flex-col justify-between overflow-x-hidden bg-background text-foreground">
+        <SystemStudioHeader
+          statusLabel="Scheduled Maintenance"
+          statusTone="warning"
+          rightSlot={previewControl}
+        />
 
-          <div
-            className="absolute -top-40 -right-40 w-[460px] h-[460px] rounded-full opacity-[0.16] blur-[110px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(215 100% 55%), transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute -bottom-40 -left-40 w-[460px] h-[460px] rounded-full opacity-[0.14] blur-[110px]"
-            style={{
-              background:
-                "radial-gradient(circle, hsl(196 100% 47%), transparent 70%)",
-            }}
-          />
-
+        <main className="relative z-10 flex-1 flex items-center justify-center px-3.5 sm:px-6 pt-[78px] sm:pt-24 pb-8">
           <motion.div
-            animate={{ y: [0, -10, 0], rotate: [0, 12, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden sm:block absolute top-[18%] left-[12%] opacity-20 font-mono text-2xl text-blue-600 dark:text-sky-400"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch"
           >
-            {"</>"}
-          </motion.div>
-          <motion.div
-            animate={{ y: [0, 10, 0], rotate: [0, -15, 0] }}
-            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-            className="hidden sm:block absolute bottom-[22%] right-[14%] opacity-20 text-sky-500"
-          >
-            <Wrench size={26} />
-          </motion.div>
-        </div>
-
-        {/* Top Bar Controls */}
-        <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2">
-          {isPreview &&
-            (onClosePreview ? (
-              <button
-                type="button"
-                onClick={onClosePreview}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
+            {/* LEFT BENTO CARD: Mascot Pedestal & Live System Telemetry */}
+            <section className="lg:col-span-5 studio-bento-card p-4 sm:p-6 flex flex-col justify-between gap-4 text-center relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
+                    "radial-gradient(circle at 16% 14%, var(--p-accent-tint) 0%, transparent 48%)",
                 }}
-              >
-                <span>Preview Mode · Close</span>
-              </button>
-            ) : (
-              <Link
-                to={`/${ADMIN_PATH}/maintenance`}
-                className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                }}
-              >
-                <span>Preview Mode · Back to Admin</span>
-              </Link>
-            ))}
+              />
 
-          <button
-            type="button"
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label="Toggle theme"
-            className="w-10 h-10 rounded-full border border-border bg-card/80 backdrop-blur-md flex items-center justify-center text-foreground shadow-sm hover:scale-105 transition-transform"
-          >
-            {isDark ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
-        </div>
-
-        {/* Main Glass Maintenance Card (1-Column Mobile, Fixed No-Scroll 2-Column Desktop) */}
-        <motion.main
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 w-full max-w-[580px] lg:max-w-[940px] rounded-3xl border border-border/80 bg-card/85 dark:bg-slate-900/75 backdrop-blur-2xl p-6 sm:p-8 lg:px-9 lg:py-7 shadow-[0_24px_60px_-18px_rgba(37,99,235,0.2)]"
-        >
-          {/* Specular top edge line */}
-          <div
-            className="pointer-events-none absolute top-0 left-10 right-10 h-[2px] rounded-full"
-            style={{
-              background:
-                "linear-gradient(90deg, transparent, #2563eb, #0ea5e9, transparent)",
-            }}
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-            {/* Left Column: Status + Coura Mascot */}
-            <div className="lg:col-span-5 flex flex-col items-center text-center">
-              {/* Status Pill */}
-              <div className="mb-4">
-                <span
-                  className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold border"
-                  style={{
-                    backgroundColor: isDark
-                      ? "rgba(245, 158, 11, 0.14)"
-                      : "rgba(245, 158, 11, 0.1)",
-                    borderColor: "rgba(245, 158, 11, 0.35)",
-                    color: isDark ? "#fbbf24" : "#b45309",
-                  }}
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: "#f59e0b" }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: "#f59e0b" }}
-                    />
-                  </span>
-                  <Wrench size={12} />
-                  <span>Scheduled Maintenance</span>
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold studio-badge-accent">
+                  <Wrench size={11.5} />
+                  <span>Maintenance</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold bg-amber-500/10 border border-amber-500/25 text-amber-700">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>Upgrading</span>
                 </span>
               </div>
 
-              {/* Coura Mascot + Speech Bubble */}
-              <motion.img
-                src="/Coura - Hmm.webp"
-                alt="Coura mascot working on maintenance"
-                animate={{ y: [0, -7, 0], rotate: [-1.5, 1.5, -1.5] }}
-                transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-                className="w-24 h-24 sm:w-28 sm:h-28 lg:w-36 lg:h-36 object-contain drop-shadow-xl select-none"
-                draggable={false}
-              />
-              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium bg-muted/70 border border-border text-muted-foreground">
-                <Sparkles size={11} className="text-blue-600 dark:text-sky-400 shrink-0" />
-                <span>Coura says: &ldquo;Hold tight, polishing updates!&rdquo;</span>
+              <div className="relative z-10 my-auto py-2 flex flex-col items-center">
+                <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-[24px] bg-secondary/85 border border-border flex items-center justify-center shadow-2xs">
+                  <img
+                    src="/Coura - Hmm.webp"
+                    alt="Coura mascot working on maintenance"
+                    className="w-24 h-24 sm:w-32 sm:h-32 object-contain drop-shadow-sm select-none"
+                    draggable={false}
+                  />
+                </div>
+                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold bg-secondary border border-border text-muted-foreground">
+                  <Sparkles size={11} style={{ color: "var(--p-accent)" }} className="shrink-0" />
+                  <span>Coura: &ldquo;Sedang memoles pembaruan!&rdquo;</span>
+                </div>
               </div>
-            </div>
 
-            {/* Right Column: Title, Message, Countdown, CTAs & Contacts */}
-            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
-                {settings.title || DEFAULT_MAINTENANCE_SETTINGS.title}
-              </h1>
+              {/* Finexy-Style Dual Telemetry Tiles */}
+              <div className="relative z-10 grid grid-cols-2 gap-2 text-left">
+                <div className="studio-accent-card rounded-[16px] p-2.5 sm:p-3 space-y-0.5">
+                  <div className="flex items-center justify-between opacity-90">
+                    <span className="text-[10px] font-semibold">Deploy Pipeline</span>
+                    <Activity size={12} />
+                  </div>
+                  <p className="font-heading text-xs sm:text-sm font-extrabold leading-snug m-0">
+                    Active Sync
+                  </p>
+                </div>
 
-              <p className="mt-2.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed max-w-xl whitespace-pre-line">
-                {settings.message || DEFAULT_MAINTENANCE_SETTINGS.message}
-              </p>
+                <div className="studio-subcard rounded-[16px] p-2.5 sm:p-3 space-y-0.5">
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span className="text-[10px] font-semibold">Data Layer</span>
+                    <ShieldCheck size={12} className="text-emerald-600" />
+                  </div>
+                  <p className="font-heading text-xs sm:text-sm font-extrabold text-foreground leading-snug m-0">
+                    Aman &amp; Utuh
+                  </p>
+                </div>
+              </div>
+            </section>
 
-              {/* Optional Countdown Timer */}
-              {countdown && (
-                <div className="mt-4 w-full rounded-2xl border border-border/80 bg-muted/40 p-3.5">
-                  <div className="flex items-center justify-center lg:justify-start gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-                    <Clock size={12} className="text-blue-600 dark:text-sky-400" />
-                    <span>
-                      Estimated Back Online
-                      {formattedTargetDate ? ` · ${formattedTargetDate}` : ""}
+            {/* RIGHT BENTO CARD: Announcement, Countdown & Direct Channels */}
+            <section className="lg:col-span-7 studio-bento-card p-5 sm:p-7 flex flex-col justify-between gap-4 text-left relative overflow-hidden">
+              <div className="space-y-3.5">
+                <div className="space-y-2">
+                  <h1 className="font-heading text-lg sm:text-2xl font-extrabold tracking-tight text-foreground leading-snug m-0">
+                    {settings.title || DEFAULT_MAINTENANCE_SETTINGS.title}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line m-0">
+                    {settings.message || DEFAULT_MAINTENANCE_SETTINGS.message}
+                  </p>
+                </div>
+
+                {countdown ? (
+                  <div className="studio-subcard p-3 sm:p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap text-[10.5px] sm:text-[11px] font-bold text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock size={12} style={{ color: "var(--p-accent)" }} />
+                        <span>Estimasi Selesai</span>
+                      </span>
+                      {formattedTargetDate && (
+                        <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-card border border-border text-foreground">
+                          {formattedTargetDate}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                      {[
+                        { label: "Days", value: countdown.days, highlight: false },
+                        { label: "Hours", value: countdown.hours, highlight: false },
+                        { label: "Mins", value: countdown.minutes, highlight: false },
+                        { label: "Secs", value: countdown.seconds, highlight: true },
+                      ].map((unit) => (
+                        <div
+                          key={unit.label}
+                          className={`rounded-[14px] sm:rounded-[16px] py-2 sm:py-2.5 px-2 text-center ${
+                            unit.highlight
+                              ? "studio-accent-card"
+                              : "bg-card border border-border shadow-2xs"
+                          }`}
+                        >
+                          <p className="font-heading font-extrabold text-base sm:text-xl tabular-nums leading-none m-0">
+                            {String(unit.value).padStart(2, "0")}
+                          </p>
+                          <p
+                            className={`text-[9px] font-bold uppercase tracking-wider mt-1 m-0 ${
+                              unit.highlight ? "opacity-90" : "text-muted-foreground"
+                            }`}
+                          >
+                            {unit.label}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="studio-subcard px-3.5 py-3 flex items-center justify-between gap-3 text-xs">
+                    <span className="inline-flex items-center gap-2 font-bold text-foreground">
+                      <Clock size={13.5} style={{ color: "var(--p-accent)" }} />
+                      <span>Pemeliharaan terjadwal sedang berlangsung</span>
+                    </span>
+                    <span className="font-mono text-[10.5px] font-semibold text-muted-foreground shrink-0">
+                       Segera kembali
                     </span>
                   </div>
-
-                  <div className="grid grid-cols-4 gap-2 sm:gap-2.5 max-w-sm mx-auto lg:mx-0">
-                    {[
-                      { label: "Days", value: countdown.days },
-                      { label: "Hours", value: countdown.hours },
-                      { label: "Mins", value: countdown.minutes },
-                      { label: "Secs", value: countdown.seconds },
-                    ].map((unit) => (
-                      <div
-                        key={unit.label}
-                        className="rounded-xl bg-background/90 border border-border/80 py-2 px-2 text-center shadow-sm"
-                      >
-                        <p className="font-heading font-extrabold text-lg sm:text-xl text-foreground tabular-nums leading-none">
-                          {String(unit.value).padStart(2, "0")}
-                        </p>
-                        <p className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">
-                          {unit.label}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-                <button
-                  type="button"
-                  onClick={handleCheckStatus}
-                  disabled={checking}
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/20 hover:opacity-95 active:scale-95 transition-all disabled:opacity-70"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%)",
-                  }}
-                >
-                  <RefreshCw
-                    size={15}
-                    className={checking ? "animate-spin" : ""}
-                  />
-                  <span>{checking ? "Checking..." : "Refresh Status"}</span>
-                </button>
-
-                {settings.show_contact_links !== false && !settings.apply_to_bio && (
-                  <Link
-                    to="/bio"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-5 py-2.5 text-sm font-bold text-foreground hover:bg-muted transition-all active:scale-95"
-                  >
-                    <span>Open Bio Hub</span>
-                    <ExternalLink size={14} className="text-blue-600 dark:text-sky-400" />
-                  </Link>
                 )}
+
+                {/* Primary Capsule Actions */}
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={handleCheckStatus}
+                    disabled={checking}
+                    className="studio-btn-obsidian px-4 sm:px-5 py-2.5 text-xs disabled:opacity-70 cursor-pointer"
+                  >
+                    <RefreshCw size={14} className={checking ? "animate-spin" : ""} />
+                    <span>{checking ? "Checking..." : "Refresh Status"}</span>
+                  </button>
+
+                  {settings.show_contact_links !== false &&
+                    !settings.apply_to_bio &&
+                    (inRouter ? (
+                      <Link
+                        to="/bio"
+                        className="studio-btn-accent px-4 sm:px-5 py-2.5 text-xs"
+                      >
+                        <span>Open Bio Hub</span>
+                        <ExternalLink size={13} />
+                      </Link>
+                    ) : (
+                      <a
+                        href="/bio"
+                        className="studio-btn-accent px-4 sm:px-5 py-2.5 text-xs"
+                      >
+                        <span>Open Bio Hub</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    ))}
+                </div>
               </div>
 
-              {/* Optional Quick Contact Links */}
-              {settings.show_contact_links !== false && (
-                <div className="mt-5 pt-4 border-t border-border/70 w-full">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
-                    Need to reach Rakha urgently?
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
-                    {CONTACT_CHANNELS.filter(
-                      (c) => !(c.internal && settings.apply_to_bio)
-                    ).map((channel) => {
-                      const Icon = channel.icon;
-                      const className =
-                        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border/80 bg-background/70 hover:bg-muted text-xs font-semibold text-foreground transition-all hover:scale-105";
-                      if (channel.internal) {
+              <div className="space-y-3 pt-3.5 border-t border-border">
+                {settings.show_contact_links !== false && (
+                  <div>
+                    <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-muted-foreground mb-2 m-0">
+                      Hubungi Rakha Langsung
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {CONTACT_CHANNELS.filter(
+                        (c) => !(c.internal && settings.apply_to_bio)
+                      ).map((channel) => {
+                        const Icon = channel.icon;
+                        const pillClass =
+                          "inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-border bg-secondary hover:bg-card hover:border-foreground/20 text-[11px] sm:text-xs font-bold text-foreground transition-colors";
+                        if (channel.internal && inRouter) {
+                          return (
+                            <Link
+                              key={channel.label}
+                              to={channel.href}
+                              className={pillClass}
+                            >
+                              <Icon size={11.5} style={{ color: channel.accent }} />
+                              <span>{channel.label}</span>
+                            </Link>
+                          );
+                        }
                         return (
-                          <Link
+                          <a
                             key={channel.label}
-                            to={channel.href}
-                            className={className}
+                            href={channel.href}
+                            target={
+                              channel.internal || channel.href.startsWith("mailto:")
+                                ? undefined
+                                : "_blank"
+                            }
+                            rel={
+                              channel.internal || channel.href.startsWith("mailto:")
+                                ? undefined
+                                : "noopener noreferrer"
+                            }
+                            className={pillClass}
                           >
-                            <Icon size={12} style={{ color: channel.accent }} />
+                            <Icon size={11.5} style={{ color: channel.accent }} />
                             <span>{channel.label}</span>
-                          </Link>
+                          </a>
                         );
-                      }
-                      return (
-                        <a
-                          key={channel.label}
-                          href={channel.href}
-                          target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
-                          rel={channel.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                          className={className}
-                        >
-                          <Icon size={12} style={{ color: channel.accent }} />
-                          <span>{channel.label}</span>
-                        </a>
-                      );
-                    })}
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </div>
+                )}
 
-          {/* Brand Footer */}
-          <div className="mt-5 lg:mt-6 pt-3.5 border-t border-border/50 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span>
-              <strong className="text-foreground">Rakha.</strong> · ©{" "}
-              {new Date().getFullYear()} {BIO_PROFILE.name}
-            </span>
-          </div>
-        </motion.main>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground pt-1">
+                  <span>
+                    <strong className="text-foreground">Rakha.</strong> · ©{" "}
+                    {new Date().getFullYear()} {BIO_PROFILE.name}
+                  </span>
+                  <span className="font-mono text-[10px]">Portfolio Studio</span>
+                </div>
+              </div>
+            </section>
+          </motion.div>
+        </main>
       </div>
     </>
   );

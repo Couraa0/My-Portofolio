@@ -95,14 +95,14 @@ export default function AdminAnalytics() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
             </div>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(14, 165, 233, 0.1)', color: '#0ea5e9' }}>
-              <Activity size={19} className="spin" style={{ animationDuration: '3s' }} />
+            <div className="stat-icon-wrap">
+              <Activity size={18} className="spin" style={{ animationDuration: '3s' }} />
             </div>
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
               {loading ? (
-                <Skeleton className="h-7 w-16 bg-slate-200 inline-block align-middle" />
+                <Skeleton className="h-7 w-16 rounded-lg inline-block align-middle" />
               ) : (
                 metrics.activeUsersNow
               )}
@@ -118,13 +118,17 @@ export default function AdminAnalytics() {
         <div className="stat-card card-violet">
           <div className="stat-card-top">
             <p className="stat-label">Total Pageviews</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
-              <Eye size={19} />
+            <div className="stat-icon-wrap">
+              <Eye size={18} />
             </div>
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? <Skeleton className="h-7 w-20 bg-slate-200" /> : metrics.totalPageviews.toLocaleString('id-ID')}
+              {loading ? (
+                <Skeleton className="h-7 w-20 rounded-lg inline-block align-middle" />
+              ) : (
+                metrics.totalPageviews.toLocaleString('id-ID')
+              )}
             </p>
             <TrendingUp size={15} className="stat-trend" />
           </div>
@@ -137,13 +141,17 @@ export default function AdminAnalytics() {
         <div className="stat-card card-indigo">
           <div className="stat-card-top">
             <p className="stat-label">Pengunjung Unik</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
-              <Users size={19} />
+            <div className="stat-icon-wrap">
+              <Users size={18} />
             </div>
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? <Skeleton className="h-7 w-20 bg-slate-200" /> : metrics.totalVisitors.toLocaleString('id-ID')}
+              {loading ? (
+                <Skeleton className="h-7 w-20 rounded-lg inline-block align-middle" />
+              ) : (
+                metrics.totalVisitors.toLocaleString('id-ID')
+              )}
             </p>
             <TrendingUp size={15} className="stat-trend" />
           </div>
@@ -156,13 +164,17 @@ export default function AdminAnalytics() {
         <div className="stat-card card-amber">
           <div className="stat-card-top">
             <p className="stat-label">Durasi Sesi</p>
-            <div className="stat-icon-wrap" style={{ background: 'rgba(245, 158, 11, 0.1)', color: '#d97706' }}>
-              <Clock size={19} />
+            <div className="stat-icon-wrap">
+              <Clock size={18} />
             </div>
           </div>
           <div className="stat-value-row">
             <p className="stat-value">
-              {loading ? <Skeleton className="h-7 w-16 bg-slate-200" /> : metrics.avgSessionDuration}
+              {loading ? (
+                <Skeleton className="h-7 w-16 rounded-lg inline-block align-middle" />
+              ) : (
+                metrics.avgSessionDuration
+              )}
             </p>
             <TrendingUp size={15} className="stat-trend" />
           </div>
@@ -190,10 +202,10 @@ export default function AdminAnalytics() {
                 </span>
                 Auto-Sync (60s)
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f7f8fa] text-zinc-700 border border-[#ebecef]">
                 Bounce: {metrics.bounceRate}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-600 border border-slate-200">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#f7f8fa] text-zinc-500 border border-[#ebecef]">
                 Sync {lastSync.toLocaleTimeString('id-ID')}
               </span>
             </div>
@@ -236,17 +248,19 @@ export default function AdminAnalytics() {
       {/* Main Traffic Trend Chart */}
       <div className="analytics-card">
         <div className="analytics-card-title">
-          <div className="flex items-center gap-2 min-w-0">
-            <BarChart3 size={20} className="text-blue-600 shrink-0" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-full bg-[#f7f8fa] border border-[#ebecef] flex items-center justify-center text-[#141417] shrink-0">
+              <BarChart3 size={16} />
+            </span>
             <span className="truncate">Tren Lalu Lintas Pengunjung ({timeRange === '7d' ? '7 Hari' : timeRange === '30d' ? '30 Hari' : '90 Hari'})</span>
           </div>
           <div className="flex items-center gap-3 sm:gap-4 text-xs font-semibold flex-wrap">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full inline-block shadow-sm" style={{ backgroundColor: '#2563eb' }}></span>
+              <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: 'var(--a-accent)' }}></span>
               Pageviews Real
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full inline-block shadow-sm" style={{ backgroundColor: '#0ea5e9' }}></span>
+              <span className="w-2.5 h-2.5 rounded-full inline-block bg-[#18181b]"></span>
               Pengunjung Unik
             </span>
           </div>
@@ -261,52 +275,57 @@ export default function AdminAnalytics() {
             }}
           >
             {loading ? (
-              <Skeleton className="w-full h-full rounded-xl bg-slate-100" />
+              <Skeleton className="w-full h-full rounded-[18px]" />
             ) : (
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart data={metrics.trafficTrend} margin={{ top: 10, right: 16, left: -4, bottom: 6 }}>
                   <defs>
                     <linearGradient id="colorPageviews" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#2563eb" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--a-accent)" stopOpacity={0.32} />
+                      <stop offset="95%" stopColor="var(--a-accent)" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="colorVisitors" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#18181b" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#18181b" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#efeff2" vertical={false} />
                   <XAxis
                     dataKey="date"
-                    stroke="#94a3b8"
+                    stroke="#9ca0ab"
                     fontSize={11}
                     tickLine={false}
+                    axisLine={false}
                     interval="preserveStartEnd"
                     minTickGap={16}
                     tickMargin={6}
                   />
                   <YAxis
-                    stroke="#94a3b8"
+                    stroke="#9ca0ab"
                     fontSize={11}
                     tickLine={false}
+                    axisLine={false}
                     width={38}
                     allowDecimals={false}
                   />
                   <Tooltip
                     contentStyle={{
-                      background: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '12px',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
+                      background: '#18181b',
+                      color: '#ffffff',
+                      border: 'none',
+                      borderRadius: '16px',
+                      boxShadow: '0 12px 28px rgba(0,0,0,0.22)',
                       fontSize: '12px',
                       fontWeight: 600,
                     }}
+                    itemStyle={{ color: '#ffffff' }}
+                    labelStyle={{ color: '#a1a1aa', marginBottom: 4 }}
                   />
                   <Area
                     type="monotone"
                     dataKey="pageviews"
                     name="Pageviews"
-                    stroke="#2563eb"
+                    stroke="var(--a-accent)"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorPageviews)"
@@ -315,8 +334,8 @@ export default function AdminAnalytics() {
                     type="monotone"
                     dataKey="visitors"
                     name="Pengunjung Unik"
-                    stroke="#0ea5e9"
-                    strokeWidth={2.5}
+                    stroke="#18181b"
+                    strokeWidth={2.25}
                     fillOpacity={1}
                     fill="url(#colorVisitors)"
                   />
@@ -328,31 +347,35 @@ export default function AdminAnalytics() {
       </div>
 
       {/* Grid: Top Pages, Traffic Sources & Devices */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Top Pages */}
         <div className="analytics-card lg:col-span-1">
           <div className="analytics-card-title">
-            <div className="flex items-center gap-2">
-              <Layers size={18} className="text-blue-600" />
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-[#f7f8fa] border border-[#ebecef] flex items-center justify-center text-[#141417]">
+                <Layers size={15} />
+              </span>
               <span>Halaman Terpopuler</span>
             </div>
-            <span className="text-xs text-slate-400 font-normal">Kunjungan</span>
+            <span className="text-xs text-zinc-400 font-normal">Kunjungan</span>
           </div>
 
           <div className="flex flex-col gap-3.5">
             {metrics.topPages.map((page, index) => (
               <div key={page.path} className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center text-xs font-medium">
-                  <span className="truncate max-w-[200px] text-slate-800" title={page.title}>
-                    <span className="text-blue-600 font-bold mr-1.5">#{index + 1}</span>
-                    {page.path}
+                  <span className="truncate max-w-[200px] text-zinc-800 flex items-center gap-1.5" title={page.title}>
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#18181b] text-white text-[10px] font-extrabold shrink-0">
+                      {index + 1}
+                    </span>
+                    <span className="truncate font-semibold">{page.path}</span>
                   </span>
-                  <span className="text-slate-700 font-bold">{page.views.toLocaleString()} ({page.percentage}%)</span>
+                  <span className="text-zinc-800 font-bold tabular-nums">{page.views.toLocaleString()} ({page.percentage}%)</span>
                 </div>
-                <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div className="w-full adm-hatched-track rounded-full h-2.5 overflow-hidden p-[1.5px]">
                   <div
-                    className="bg-blue-600 h-2 rounded-full transition-all duration-500 shadow-sm"
-                    style={{ width: `${page.percentage}%` }}
+                    className="adm-accent-fill h-full rounded-full transition-all duration-500"
+                    style={{ width: `${Math.max(6, page.percentage)}%` }}
                   />
                 </div>
               </div>
@@ -363,9 +386,11 @@ export default function AdminAnalytics() {
         {/* Traffic Sources */}
         <div className="analytics-card lg:col-span-1">
           <div className="analytics-card-title">
-            <div className="flex items-center gap-2">
-              <Globe2 size={18} className="text-cyan-500" />
-              <span>Sumber Lalu Lintas (Referrer)</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-[#f7f8fa] border border-[#ebecef] flex items-center justify-center text-[#141417]">
+                <Globe2 size={15} />
+              </span>
+              <span>Sumber Lalu Lintas</span>
             </div>
           </div>
 
@@ -407,9 +432,11 @@ export default function AdminAnalytics() {
         {/* Device Breakdown */}
         <div className="analytics-card lg:col-span-1">
           <div className="analytics-card-title">
-            <div className="flex items-center gap-2">
-              <Smartphone size={18} className="text-emerald-500" />
-              <span>Tipe Perangkat (Devices)</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-full bg-[#f7f8fa] border border-[#ebecef] flex items-center justify-center text-[#141417]">
+                <Smartphone size={15} />
+              </span>
+              <span>Tipe Perangkat</span>
             </div>
           </div>
 
@@ -452,8 +479,10 @@ export default function AdminAnalytics() {
       {/* GA Configuration Box */}
       <div className="analytics-card">
         <div className="analytics-card-title">
-          <div className="flex items-center gap-2">
-            <Settings size={18} className="text-emerald-600" />
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-full bg-[#f7f8fa] border border-[#ebecef] flex items-center justify-center text-[#141417]">
+              <Settings size={15} />
+            </span>
             <span>Pengaturan Google Analytics (GA4 Tag ID)</span>
           </div>
         </div>

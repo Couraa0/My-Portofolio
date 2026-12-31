@@ -12,7 +12,132 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export const ADMIN_PATH = import.meta.env.VITE_ADMIN_PATH || 'admin';
 
+const PUBLIC_READ_CACHE_TTL_MS = 120_000; // 2 min fresh in-memory + session TTL
+const PUBLIC_READ_SWR_MAX_AGE_MS = 600_000; // 10 min stale-while-revalidate window
+const SWR_STORAGE_PREFIX = 'rakha_db_swr_v1:';
+const publicReadCache = new Map<string, { expiresAt: number; promise: Promise<unknown> }>();
+
+function readSwrStorage<T>(key: string): { savedAt: number; ttlMs: number; data: T } | null {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const raw = sessionStorage.getItem(SWR_STORAGE_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; ttlMs?: number; data?: T };
+    if (typeof parsed?.savedAt !== 'number' || !('data' in parsed)) return null;
+    return {
+      savedAt: parsed.savedAt,
+      ttlMs: typeof parsed.ttlMs === 'number' ? parsed.ttlMs : PUBLIC_READ_CACHE_TTL_MS,
+      data: parsed.data as T,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeSwrStorage<T>(key: string, data: T, ttlMs: number): void {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    sessionStorage.setItem(
+      SWR_STORAGE_PREFIX + key,
+      JSON.stringify({ savedAt: Date.now(), ttlMs, data })
+    );
+  } catch {
+    // Ignore storage quota / private mode limits
+  }
+}
+
+export function invalidatePublicCacheKey(key: string): void {
+  publicReadCache.delete(key);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(SWR_STORAGE_PREFIX + key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function clearPublicReadCache(): void {
+  publicReadCache.clear();
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const toRemove: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(SWR_STORAGE_PREFIX)) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach((k) => sessionStorage.removeItem(k));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function cachedPublicRead<T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  ttlMs = PUBLIC_READ_CACHE_TTL_MS
+): Promise<T> {
+  if (import.meta.env.MODE === 'test') {
+    return fetcher();
+  }
+  const now = Date.now();
+  const hit = publicReadCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return hit.promise as Promise<T>;
+  }
+
+  const refreshInBackground = (): Promise<T> => {
+    const netPromise = fetcher()
+      .then((res) => {
+        writeSwrStorage(key, res, ttlMs);
+        publicReadCache.set(key, {
+          expiresAt: Date.now() + ttlMs,
+          promise: Promise.resolve(res),
+        });
+        return res;
+      })
+      .catch((err) => {
+        publicReadCache.delete(key);
+        throw err;
+      });
+    return netPromise;
+  };
+
+  const stored = readSwrStorage<T>(key);
+  if (stored) {
+    const age = now - stored.savedAt;
+    if (age < stored.ttlMs) {
+      const resolved = Promise.resolve(stored.data);
+      publicReadCache.set(key, {
+        expiresAt: stored.savedAt + stored.ttlMs,
+        promise: resolved,
+      });
+      return resolved;
+    }
+    if (age < PUBLIC_READ_SWR_MAX_AGE_MS) {
+      const resolved = Promise.resolve(stored.data);
+      publicReadCache.set(key, {
+        expiresAt: now + 5_000,
+        promise: resolved,
+      });
+      void refreshInBackground().catch(() => {});
+      return resolved;
+    }
+  }
+
+  const promise = refreshInBackground();
+  publicReadCache.set(key, {
+    expiresAt: now + ttlMs,
+    promise,
+  });
+  return promise;
+}
+
 const notifyPortfolioDataUpdated = () => {
+  clearPublicReadCache();
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('portfolioDataUpdated'));
   }
@@ -107,17 +232,18 @@ export interface Education {
 
 // ===================== PROJECTS =====================
 
-export const getProjects = async (): Promise<Project[]> => {
-  const { data, error } = await supabase
-    .from('projects')
-    .select('*')
-    .order('created_at', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('projects', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getProjects = async (): Promise<Project[]> =>
+  cachedPublicRead('projects', async () => {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('projects', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createProject = async (project: Omit<Project, 'id' | 'created_at'>): Promise<Project> => {
   const { data, error } = await supabase
@@ -167,17 +293,18 @@ export const deleteProject = async (id: string): Promise<void> => {
 
 // ===================== PROJECT CATEGORIES =====================
 
-export const getProjectCategories = async (): Promise<ProjectCategory[]> => {
-  const { data, error } = await supabase
-    .from('project_categories')
-    .select('*')
-    .order('created_at', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('project_categories', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getProjectCategories = async (): Promise<ProjectCategory[]> =>
+  cachedPublicRead('project_categories', async () => {
+    const { data, error } = await supabase
+      .from('project_categories')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('project_categories', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createProjectCategory = async (category: Omit<ProjectCategory, 'id' | 'created_at'>): Promise<ProjectCategory> => {
   const { data, error } = await supabase
@@ -225,17 +352,18 @@ export const deleteProjectCategory = async (id: string): Promise<void> => {
 
 // ===================== ACHIEVEMENTS =====================
 
-export const getAchievements = async (): Promise<Achievement[]> => {
-  const { data, error } = await supabase
-    .from('achievements')
-    .select('*')
-    .order('created_at', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('achievements', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getAchievements = async (): Promise<Achievement[]> =>
+  cachedPublicRead('achievements', async () => {
+    const { data, error } = await supabase
+      .from('achievements')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('achievements', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createAchievement = async (achievement: Omit<Achievement, 'id' | 'created_at'>): Promise<Achievement> => {
   const { data, error } = await supabase
@@ -284,17 +412,18 @@ export const deleteAchievement = async (id: string): Promise<void> => {
 
 // ===================== EXPERIENCES =====================
 
-export const getExperiences = async (): Promise<Experience[]> => {
-  const { data, error } = await supabase
-    .from('experiences')
-    .select('*')
-    .order('sort_order', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('experiences', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getExperiences = async (): Promise<Experience[]> =>
+  cachedPublicRead('experiences', async () => {
+    const { data, error } = await supabase
+      .from('experiences')
+      .select('*')
+      .order('sort_order', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('experiences', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createExperience = async (exp: Omit<Experience, 'id' | 'created_at'>): Promise<Experience> => {
   const { data, error } = await supabase
@@ -342,17 +471,18 @@ export const deleteExperience = async (id: string): Promise<void> => {
 
 // ===================== COMPETITIONS =====================
 
-export const getCompetitions = async (): Promise<Competition[]> => {
-  const { data, error } = await supabase
-    .from('competitions')
-    .select('*')
-    .order('sort_order', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('competitions', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getCompetitions = async (): Promise<Competition[]> =>
+  cachedPublicRead('competitions', async () => {
+    const { data, error } = await supabase
+      .from('competitions')
+      .select('*')
+      .order('sort_order', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('competitions', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createCompetition = async (comp: Omit<Competition, 'id' | 'created_at'>): Promise<Competition> => {
   const { data, error } = await supabase
@@ -401,17 +531,18 @@ export const deleteCompetition = async (id: string): Promise<void> => {
 
 // ===================== EDUCATION =====================
 
-export const getEducation = async (): Promise<Education[]> => {
-  const { data, error } = await supabase
-    .from('education')
-    .select('*')
-    .order('sort_order', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('education', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getEducation = async (): Promise<Education[]> =>
+  cachedPublicRead('education', async () => {
+    const { data, error } = await supabase
+      .from('education')
+      .select('*')
+      .order('sort_order', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('education', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const createEducation = async (edu: Omit<Education, 'id' | 'created_at'>): Promise<Education> => {
   const { data, error } = await supabase
@@ -590,16 +721,17 @@ export interface CVSettings {
   updated_at?: string;
 }
 
-export const getCVSettings = async (): Promise<CVSettings[]> => {
-  const { data, error } = await supabase
-    .from('cv_settings')
-    .select('*');
-  if (error) {
-    notifySupabaseReadError('cv_settings', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getCVSettings = async (): Promise<CVSettings[]> =>
+  cachedPublicRead('cv_settings', async () => {
+    const { data, error } = await supabase
+      .from('cv_settings')
+      .select('*');
+    if (error) {
+      notifySupabaseReadError('cv_settings', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const updateCVSettings = async (id: string, url: string): Promise<CVSettings> => {
   const { data, error } = await supabase
@@ -766,18 +898,19 @@ export interface SocialPost {
   created_at?: string;
 }
 
-export const getSocialPosts = async (): Promise<SocialPost[]> => {
-  const { data, error } = await supabase
-    .from('social_posts')
-    .select('*')
-    .eq('active', true)
-    .order('sort_order', { ascending: true });
-  if (error) {
-    notifySupabaseReadError('social_posts', error);
-    throw error;
-  }
-  return data || [];
-};
+export const getSocialPosts = async (): Promise<SocialPost[]> =>
+  cachedPublicRead('social_posts', async () => {
+    const { data, error } = await supabase
+      .from('social_posts')
+      .select('*')
+      .eq('active', true)
+      .order('sort_order', { ascending: true });
+    if (error) {
+      notifySupabaseReadError('social_posts', error);
+      throw error;
+    }
+    return data || [];
+  });
 
 export const getAllSocialPosts = async (): Promise<SocialPost[]> => {
   const { data, error } = await supabase
@@ -871,20 +1004,44 @@ export const isMissingMaintenanceTableError = (err: unknown): boolean => {
   );
 };
 
-export const getMaintenanceSettings = async (): Promise<MaintenanceSettings> => {
-  const { data, error } = await supabase
-    .from('maintenance_settings')
-    .select('*')
-    .eq('id', 'global')
-    .maybeSingle();
-  if (error) {
-    if (!isMissingMaintenanceTableError(error)) {
-      notifySupabaseReadError('maintenance_settings', error);
+export interface GuestbookMessageRow {
+  id: string;
+  name: string;
+  text: string;
+  created_at: string;
+  reactions: number;
+  reply?: string;
+}
+
+export const getGuestbookMessages = async (limit = 100): Promise<GuestbookMessageRow[]> =>
+  cachedPublicRead('guestbook', async () => {
+    const { data, error } = await supabase
+      .from('guestbook')
+      .select('id, name, text, created_at, reactions, reply')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) {
+      notifySupabaseReadError('guestbook', error);
+      throw error;
     }
-    throw error;
-  }
-  return data ? { ...DEFAULT_MAINTENANCE_SETTINGS, ...data } : DEFAULT_MAINTENANCE_SETTINGS;
-};
+    return (data || []) as GuestbookMessageRow[];
+  }, 60_000);
+
+export const getMaintenanceSettings = async (): Promise<MaintenanceSettings> =>
+  cachedPublicRead('maintenance_settings', async () => {
+    const { data, error } = await supabase
+      .from('maintenance_settings')
+      .select('*')
+      .eq('id', 'global')
+      .maybeSingle();
+    if (error) {
+      if (!isMissingMaintenanceTableError(error)) {
+        notifySupabaseReadError('maintenance_settings', error);
+      }
+      throw error;
+    }
+    return data ? { ...DEFAULT_MAINTENANCE_SETTINGS, ...data } : DEFAULT_MAINTENANCE_SETTINGS;
+  }, 25_000);
 
 export const updateMaintenanceSettings = async (
   settings: Partial<Omit<MaintenanceSettings, 'id'>>
@@ -912,6 +1069,7 @@ export const updateMaintenanceSettings = async (
     details: `Bio ikut maintenance: ${payload.apply_to_bio ? 'Ya' : 'Tidak'} | Title: ${payload.title}`,
   });
 
+  invalidatePublicCacheKey('maintenance_settings');
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('maintenanceUpdated', { detail: data }));
   }
