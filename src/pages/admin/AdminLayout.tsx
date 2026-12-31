@@ -575,7 +575,7 @@ export default function AdminLayout() {
           <Link
             to={`/${ADMIN_PATH}/dashboard`}
             className="topbar-brand-link"
-            title="Coura Studio — Portfolio CMS"
+            title="Coura Studio — Portfolio CMS V3.0"
           >
             <span className="topbar-brand-badge">
               <img
@@ -588,7 +588,7 @@ export default function AdminLayout() {
               />
             </span>
             <span className="topbar-brand-name">Coura</span>
-            <span className="topbar-brand-tag">Studio</span>
+            <span className="topbar-brand-tag">Studio · V3</span>
           </Link>
         </div>
 
@@ -946,7 +946,7 @@ export default function AdminLayout() {
               <p className="text-sm font-extrabold text-zinc-900 m-0 leading-tight">
                 Coura Studio
               </p>
-              <p className="text-[11px] text-zinc-400 m-0">Portfolio CMS v2.0</p>
+              <p className="text-[11px] text-zinc-400 m-0">Portfolio CMS V3.0</p>
             </div>
           </div>
           <button

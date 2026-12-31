@@ -305,8 +305,10 @@ function drawHero(assets) {
       </linearGradient>
       <clipPath id="${portClipId}"><circle cx="${cx}" cy="${cy}" r="110"/></clipPath>
     </defs>`,
-    // Portfolio Graph-Paper grid + Blue/Cyan ambient glow orbs
+    // Portfolio Graph-Paper grid + V3 Abstract Connected Ribbons + Blue/Cyan ambient glow orbs
     graphGrid(w, h, PAL.skyGlow, 0.08, 32),
+    `<path d="M -20 356 C 140 310, 260 392, 410 342 C 510 308, 560 358, 630 330" fill="none" stroke="${PAL.skyGlow}" stroke-width="1.8" stroke-opacity="0.24" stroke-linecap="round"/>`,
+    `<path d="M 380 -10 C 440 72, 540 26, 610 88" fill="none" stroke="${PAL.cyan}" stroke-width="1.5" stroke-opacity="0.22" stroke-dasharray="4 5" stroke-linecap="round"/>`,
     `<circle cx="745" cy="140" r="210" fill="url(#${orbBlueId})" class="float"/>`,
     `<circle cx="620" cy="340" r="175" fill="url(#${orbCyanId})"/>`,
     // Sky-blue circular halo & concentric rings around Rakha's portrait
@@ -353,7 +355,7 @@ function drawHero(assets) {
     txt(avX + 27, P + 12, avText, { mono: true, size: 10.2, weight: 700, fill: '#6EE7B7' }) +
     `</g>`;
 
-  const tags = ['Portfolio Web v2.0', 'bio.mrakha.my.id', 'Coura AI & Admin CMS'];
+  const tags = ['Portfolio Web V3.0', 'bio.mrakha.my.id', 'Coura AI & Admin CMS V3'];
   let px = P;
   const tagPills = tags
     .map((label, idx) => {
@@ -374,7 +376,7 @@ function drawHero(assets) {
     .join('');
 
   const metaY = h - P + 4;
-  const metaItems = ['React 18 + Vite', 'TypeScript + Tailwind', 'Supabase + Cloudflare'];
+  const metaItems = ['React 18 + Vite 5', 'TypeScript + Tailwind', 'Supabase SWR + Cloudflare Edge'];
   let mx = P;
   const metaMarkup = metaItems
     .map((item, i) => {
@@ -407,13 +409,13 @@ function drawHero(assets) {
         <rect class="shine" style="--to:520px;animation-delay:0.85s" x="-140" y="${y2 - 62}" width="120" height="76" fill="url(#${shineGradId})" transform="skewX(-18)"/>
       </g>
     </g>`,
-    txt(P, 228, 'Digital Portfolio, Bio Hub & CMS Platform', { display: true, size: 21, weight: 700, fill: PAL.white, cls: 'rise', delay: 0.2 }),
-    txt(P, 254, 'Fullstack web showcase built with modern glassmorphism, AI chat & live admin control.', { size: 13.5, weight: 500, fill: '#CBD5E1', cls: 'rise', delay: 0.25 }),
+    txt(P, 228, 'Executive Studio Bento, Bio Hub & CMS V3', { display: true, size: 21, weight: 700, fill: PAL.white, cls: 'rise', delay: 0.2 }),
+    txt(P, 254, 'Finexy × Monetra Studio UI, abstract scroll ribbons, Coura AI & Edge/DB telemetry.', { size: 13.2, weight: 500, fill: '#CBD5E1', cls: 'rise', delay: 0.25 }),
     tagPills,
     metaMarkup,
   ].join('');
 
-  return svgCard(w, h, body, "Rakha's Web Portfolio — Digital Portfolio, Bio Hub & CMS Platform", {
+  return svgCard(w, h, body, "Rakha's Web Portfolio V3.0 — Executive Studio Bento, Bio Hub & CMS Platform", {
     bg: `url(#${bgGradId})`,
     stroke: '#1E406D',
     decor,
@@ -440,7 +442,7 @@ function drawOverviewCard() {
     sparkle(386, 44, 12, '#FFFFFF', 'spin', 0.35),
   ].join('');
 
-  const liveBadge = pill(w - P - 116, 24, 'WEB ECOSYSTEM', {
+  const liveBadge = pill(w - P - 116, 24, 'PORTFOLIO V3', {
     fill: '#1E40AF',
     color: '#FFFFFF',
     stroke: '#60A5FA',
@@ -451,11 +453,11 @@ function drawOverviewCard() {
 
   const tiles = [
     { val: '6', lbl: 'PUBLIC PAGES' },
-    { val: '13', lbl: 'ADMIN MODULES' },
+    { val: '16', lbl: 'ADMIN MODULES' },
     { val: '24+', lbl: 'PROJECTS DATA' },
-    { val: '31', lbl: 'HONORS DATA' },
+    { val: '31+', lbl: 'HONORS & HAKI' },
+    { val: '3', lbl: 'ACCENT THEMES' },
     { val: '2', lbl: 'LANGUAGES (ID/EN)' },
-    { val: '2', lbl: 'DOMAINS / SUBDOMAIN' },
   ];
 
   const tileGrid = tiles
@@ -477,10 +479,10 @@ function drawOverviewCard() {
     txt(P, 38, '01 // ABOUT THIS PROJECT', { mono: true, size: 11, weight: 700, fill: '#BAE6FD' }),
     liveBadge.markup,
     txt(P, 102, 'Portfolio', { display: true, size: 46, weight: 800, fill: '#FFFFFF', cls: 'rise', delay: 0.06 }),
-    txt(P, 132, 'Dynamic multi-page React web app managed', { size: 13, weight: 500, fill: '#E0F2FE' }),
-    txt(P, 150, 'via Supabase CMS, GA4 telemetry & i18n.', { size: 13, weight: 500, fill: '#E0F2FE' }),
+    txt(P, 132, 'Executive Bento React web app powered by', { size: 13, weight: 500, fill: '#E0F2FE' }),
+    txt(P, 150, 'Supabase 2-Tier SWR, Cloudflare Edge & i18n.', { size: 13, weight: 500, fill: '#E0F2FE' }),
     txt(P, 180, 'PLATFORM SCOPE', { mono: true, size: 9.5, weight: 700, fill: '#BAE6FD' }),
-    txt(w - P, 180, 'DARK & LIGHT THEME', { mono: true, size: 9.5, weight: 700, fill: '#FFFFFF', anchor: 'end' }),
+    txt(w - P, 180, 'OCEAN · CORAL · LIME', { mono: true, size: 9.5, weight: 700, fill: '#FFFFFF', anchor: 'end' }),
     tileGrid,
   ].join('');
 
@@ -523,10 +525,10 @@ function drawBioHubCard(assets) {
     : '';
 
   const features = [
-    { tag: 'HERO', title: '3D Flip & Swipe Hero Card', sub: 'Multi-QR Switcher (LinkedIn · IG · Portfolio)' },
-    { tag: 'LINKS', title: 'White Liquid-Glass Bento', sub: 'Swipe-to-Open track + synced 3D tilt & glare' },
-    { tag: 'STRIP', title: 'Featured Highlights Strip', sub: 'Swipeable Embla carousel from Supabase DB' },
-    { tag: 'MASCOT', title: 'Coura Companion & vCard', sub: 'Interactive mascot reactions + 1-tap .vcf save' },
+    { tag: 'HERO', title: '3D Flip & Swipe QR Pass', sub: 'Multi-QR Switcher (LinkedIn · GitHub · IG · Bio)' },
+    { tag: 'BENTO', title: '1×1 Executive Studio Cards', sub: 'Full-width readable link tiles + Elemental Theme' },
+    { tag: 'STRIP', title: 'Featured Highlights Strip', sub: 'Swipeable Embla carousel synced with Supabase' },
+    { tag: 'MASCOT', title: 'Royal Coura & vCard 3.0', sub: 'Interactive mascot reactions + 1-tap .vcf save' },
   ];
 
   const rows = features
@@ -590,19 +592,19 @@ function drawInteractiveCard(assets) {
     sq(P, 68, 404, 124, { r: 20, fill: '#10244A', stroke: '#1E40AF', cls: 'rise', delay: 0.1 }),
     couraChip,
     txt(100, 102, 'COURA AI CHATBOT', { mono: true, size: 10.5, weight: 800, fill: PAL.skyGlow }),
-    txt(100, 126, 'Groq LLM · Knowledge Sync', { display: true, size: 16.5, weight: 800, fill: '#FFFFFF' }),
-    txt(100, 148, 'Answers portfolio questions with ID/EN auto-', { size: 11.5, fill: '#CBD5E1' }),
-    txt(100, 165, 'detection, guardrails & lightweight Coura PNG.', { size: 11.5, fill: '#CBD5E1' }),
+    txt(100, 126, 'Multi-LLM · Points & Sub-Points', { display: true, size: 16.2, weight: 800, fill: '#FFFFFF' }),
+    txt(100, 148, 'Hierarchical point & sub-point answers, live DB', { size: 11.4, fill: '#CBD5E1' }),
+    txt(100, 165, 'knowledge sync, ID/EN auto-match & guardrails.', { size: 11.4, fill: '#CBD5E1' }),
   ].join('');
 
   const rightBox = [
     sq(450, 68, 404, 124, { r: 20, fill: '#10244A', stroke: '#1E40AF', cls: 'rise', delay: 0.16 }),
     sq(468, 96, 48, 48, { r: 14, fill: '#062825', stroke: PAL.emerald }),
     txt(492, 125, '>_', { mono: true, size: 18, weight: 800, fill: '#34D399', anchor: 'middle' }),
-    txt(530, 102, 'CYBER DECRYPTOR MINI-GAME', { mono: true, size: 10.5, weight: 800, fill: '#34D399' }),
-    txt(530, 126, 'RobCo Termlink + Web Audio', { display: true, size: 16.5, weight: 800, fill: '#FFFFFF' }),
-    txt(530, 148, 'Retro terminal password cracker with synthetic', { size: 11.5, fill: '#CBD5E1' }),
-    txt(530, 165, 'sound effects unlocking dual-language CV.', { size: 11.5, fill: '#CBD5E1' }),
+    txt(530, 102, 'WELCOME + RIBBONS + SANDBOX', { mono: true, size: 10.2, weight: 800, fill: '#34D399' }),
+    txt(530, 126, 'Cursive Intro & Scroll Network', { display: true, size: 16.2, weight: 800, fill: '#FFFFFF' }),
+    txt(530, 148, 'MacBook cursive welcome, scroll-drawn abstract', { size: 11.4, fill: '#CBD5E1' }),
+    txt(530, 165, 'card ribbons & retro Termlink CV decryptor.', { size: 11.4, fill: '#CBD5E1' }),
   ].join('');
 
   const body = [
@@ -707,60 +709,75 @@ function drawStack(theme, assets) {
     sparkle(816, 42, 12, PAL.sky, 'spin', 0.25),
   ].join('');
 
+  const customV3Icons = {
+    pwa: {
+      viewBox: '0 0 64 64',
+      inner: `<rect width="64" height="64" rx="14" fill="#5A0FC8"/><text x="32" y="39" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="19" fill="#FFFFFF">PWA</text>`,
+    },
+    markdown: {
+      viewBox: '0 0 64 64',
+      inner: `<rect width="64" height="64" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><path d="M13 42V22h6l7 9 7-9h6v20h-6V31l-7 8-7-8v11h-6Zm33 0-7-9h5V22h4v11h5l-7 9Z" fill="#38BDF8"/>`,
+    },
+    seo: {
+      viewBox: '0 0 64 64',
+      inner: `<rect width="64" height="64" rx="14" fill="#059669"/><circle cx="29" cy="28" r="11" stroke="#FFFFFF" stroke-width="4" fill="none"/><path d="M37 36l11 11" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>`,
+    },
+  };
+
   const groups = [
     {
-      label: 'FRONTEND & 3D MOTION',
-      sub: 'UI, Shaders & Motion',
+      label: 'FRONTEND & STUDIO UI',
+      sub: 'Bento, Ribbons & Motion',
       color: PAL.royal,
       items: [
         { key: 'ts', name: 'TS' },
         { key: 'js', name: 'JS' },
-        { key: 'react', name: 'React' },
-        { key: 'vite', name: 'Vite' },
+        { key: 'react', name: 'React 18' },
+        { key: 'vite', name: 'Vite 5' },
         { key: 'tailwind', name: 'Tailwind' },
         { key: 'framer', name: 'Motion' },
-        { key: 'threejs', name: 'Three.js' },
         { key: 'radixui', name: 'Radix' },
+        { key: 'pwa', name: 'PWA SW' },
       ],
     },
     {
-      label: 'DATA, FORMS & CHARTS',
-      sub: 'Database & Validation',
+      label: 'DATA, SWR CACHE & CHARTS',
+      sub: '2-Tier SWR & Telemetry',
       color: PAL.sky,
       items: [
         { key: 'supabase', name: 'Supabase' },
         { key: 'postgres', name: 'Postgres' },
         { key: 'nodejs', name: 'Node.js' },
         { key: 'reactquery', name: 'Query' },
-        { key: 'zod', name: 'Zod' },
-        { key: 'reacthookform', name: 'RHF' },
-        { key: 'recharts', name: 'Charts' },
-      ],
-    },
-    {
-      label: 'AI, COMMS & I18N',
-      sub: 'LLM, Mail, QR & Markup',
-      color: PAL.emerald,
-      items: [
-        { key: 'groq', name: 'Groq AI' },
-        { key: 'emailjs', name: 'EmailJS' },
-        { key: 'i18next', name: 'i18next' },
-        { key: 'qrcode', name: 'QR' },
+        { key: 'recharts', name: 'Recharts' },
         { key: 'html', name: 'HTML5' },
         { key: 'css', name: 'CSS3' },
       ],
     },
     {
-      label: 'EDGE, TEST & DEVOPS',
-      sub: 'Deploy, Git & Testing',
+      label: 'AI, SEO, COMMS & I18N',
+      sub: 'Multi-LLM, Mail & QR',
+      color: PAL.emerald,
+      items: [
+        { key: 'groq', name: 'Groq AI' },
+        { key: 'markdown', name: 'Markdown' },
+        { key: 'emailjs', name: 'EmailJS' },
+        { key: 'i18next', name: 'i18next' },
+        { key: 'qrcode', name: 'QR Pass' },
+        { key: 'seo', name: 'JSON-LD' },
+      ],
+    },
+    {
+      label: 'EDGE, WORKERS & QA',
+      sub: 'Cloudflare Edge & Tests',
       color: PAL.indigo,
       items: [
         { key: 'cloudflare', name: 'CF Pages' },
-        { key: 'wrangler', name: 'Wrangler' },
+        { key: 'wrangler', name: 'Workers' },
+        { key: 'vitest', name: 'Vitest' },
         { key: 'git', name: 'Git' },
         { key: 'github', name: 'GitHub' },
         { key: 'vscode', name: 'VS Code' },
-        { key: 'vitest', name: 'Vitest' },
       ],
     },
   ];
@@ -782,7 +799,7 @@ function drawStack(theme, assets) {
 
       const iconNodes = group.items
         .map((it, iIdx) => {
-          const ic = themeIcons[it.key];
+          const ic = themeIcons[it.key] || customV3Icons[it.key];
           const ix = startX + iIdx * cellStep;
           const delay = 0.06 + idx * 0.05 + iIdx * 0.02;
           const svgNode = ic && ic.inner
@@ -844,14 +861,14 @@ function drawQuickStart(theme) {
       tag: '02 · DEV & TEST',
       title: 'Local Dev & Typecheck',
       cmd: 'npm run dev · npm test',
-      detail: 'Vite dev server, Vitest unit tests & tsc check',
+      detail: 'Vite HMR, 39+ Vitest tests & tsconfig.app',
       col: PAL.sky,
     },
     {
       tag: '03 · DEPLOY EDGE',
-      title: 'Cloudflare Pages + Bio',
+      title: 'Cloudflare Pages + Edge',
       cmd: 'npm run deploy:cf',
-      detail: 'vite build + wrangler deploy + bio. CNAME',
+      detail: 'vite build + CF Functions + PWA SW v3',
       col: PAL.emerald,
     },
   ];
@@ -983,55 +1000,55 @@ async function run() {
     {
       slug: 'home',
       route: '/ · HOME',
-      title: 'Home & Hero',
-      desc: '3D Hero banner, Featured Projects, Skills, Honors & Cyber Game.',
-      footerLeft: 'HERO + 5 SECTIONS',
-      footerRight: 'LAZY LOADED',
+      title: 'Home & Welcome',
+      desc: 'Cursive Welcome, 3D Flip Hero, 56+ Skills, Projects & Honors.',
+      footerLeft: 'RIBBON NETWORK',
+      footerRight: 'SWR CACHED',
       url: 'https://mrakha.my.id/',
     },
     {
       slug: 'about',
       route: '/about',
       title: 'About & Telemetry',
-      desc: 'Profile overview, live GitHub contribution calendar & Tech Stack.',
-      footerLeft: 'GITHUB SYNC',
-      footerRight: 'PROFILE',
+      desc: '3D QR Flip Portrait, Career Snapshot, Education & GitHub Stats.',
+      footerLeft: '3D FLIP + GITHUB',
+      footerRight: 'SEO JSON-LD',
       url: 'https://mrakha.my.id/about',
     },
     {
       slug: 'experience',
       route: '/experience',
-      title: 'Experience & Edu',
-      desc: 'Work career timeline, UNSIKA GPA 3.97 & competition dossier.',
-      footerLeft: '3+ YRS EXP',
-      footerRight: 'TIMELINE',
+      title: 'Experience & Comp',
+      desc: 'Symmetrical split-bento Career & National Competition dossier.',
+      footerLeft: 'METLAND + CITIASIA',
+      footerRight: 'SPLIT BENTO',
       url: 'https://mrakha.my.id/experience',
     },
     {
       slug: 'projects',
       route: '/projects',
       title: 'Projects Catalog',
-      desc: '24+ works across Web, Mobile, Business & IoT with live filters.',
+      desc: '24+ works with 2-col Bento detail modal & fullscreen zoom.',
       footerLeft: '24+ PROJECTS',
-      footerRight: '4 CATEGORIES',
+      footerRight: 'CASE MODAL',
       url: 'https://mrakha.my.id/projects',
     },
     {
       slug: 'achievements',
       route: '/achievements',
       title: 'Awards & HAKI',
-      desc: '31 honors, seminar talks, HAKI copyrights & certifications.',
-      footerLeft: '31 HONORS',
-      footerRight: 'VERIFIED',
+      desc: '31+ honors, speaker talks & HAKI with 120fps mobile sheet.',
+      footerLeft: '31+ HONORS',
+      footerRight: '120FPS SHEET',
       url: 'https://mrakha.my.id/achievements',
     },
     {
       slug: 'contact',
       route: '/contact',
       title: 'Contact & Guestbook',
-      desc: 'EmailJS direct inquiry form & Gen-Z Avatar interactive Guestbook.',
+      desc: 'Direct channels, EmailJS + DB inbox & Royal Coura 3D Guestbook.',
       footerLeft: 'EMAILJS + DB',
-      footerRight: 'INTERACTIVE',
+      footerRight: '3D AVATARS',
       url: 'https://mrakha.my.id/contact',
     },
   ];
@@ -1041,15 +1058,23 @@ async function run() {
       slug: 'cms',
       route: 'CMS CRUD',
       title: 'Dynamic Content',
-      desc: 'Manage Projects, Categories, Experience, Education & Honors.',
-      footerLeft: 'SUPABASE DB',
-      footerRight: 'REALTIME',
+      desc: 'Manage Projects, Categories, Career, Competitions, Edu & Honors.',
+      footerLeft: 'SUPABASE CRUD',
+      footerRight: 'CACHE SYNC',
+    },
+    {
+      slug: 'analytics',
+      route: 'EDGE + DB',
+      title: 'Performance & Analytics',
+      desc: 'Cloudflare GraphQL Edge metrics, Web Vitals, DB usage & logs.',
+      footerLeft: 'CF EDGE + RPC',
+      footerRight: 'LIVE TELEMETRY',
     },
     {
       slug: 'maintenance',
       route: 'GATEKEEPER',
-      title: 'Maintenance Mode',
-      desc: 'Confirm On/Off switch, Countdown timer, Preview & Bio scope.',
+      title: 'Maintenance & System',
+      desc: 'Realtime On/Off gate, countdown timer, Bio scope & error pages.',
       footerLeft: 'LIVE CONTROL',
       footerRight: 'FAIL-OPEN',
     },
@@ -1057,32 +1082,24 @@ async function run() {
       slug: 'security',
       route: 'PIN + ALERTS',
       title: 'Security & Watchdog',
-      desc: 'SHA-256 PIN Gate, 24h lockdown & EmailJS intrusion alerts.',
-      footerLeft: 'SHA-256',
+      desc: 'SHA-256 PIN Gate, JWT + RLS, 24h lockdown & intrusion alerts.',
+      footerLeft: 'SHA-256 + RLS',
       footerRight: 'PROTECTED',
     },
     {
-      slug: 'analytics',
-      route: 'TELEMETRY',
-      title: 'Analytics & Logs',
-      desc: 'GA4 traffic visualizations & real-time visitor activity logs.',
-      footerLeft: 'GA4 + LOGS',
-      footerRight: 'AUDITED',
-    },
-    {
       slug: 'cv',
-      route: 'DUAL-LANG',
-      title: 'CV / Resume Setup',
-      desc: 'Manage English & Indonesian resume URLs + PDF storage upload.',
-      footerLeft: 'EN / ID',
-      footerRight: 'PDF UPLOAD',
+      route: 'DOCS + FIN',
+      title: 'CV & Finance Report',
+      desc: 'Dual-lang EN/ID resume PDF storage & Finance analytics report.',
+      footerLeft: 'EN/ID + FINANCE',
+      footerRight: 'STORAGE + KPI',
     },
     {
       slug: 'social',
       route: 'MODERATION',
-      title: 'Social & Guestbook',
-      desc: 'LinkedIn/IG embeds, mobile drag-and-drop & guestbook replies.',
-      footerLeft: 'CURATED',
+      title: 'Inbox & Guestbook',
+      desc: 'Contact message replies, LinkedIn/IG embeds & Royal Coura crown.',
+      footerLeft: 'INBOX + EMBEDS',
       footerRight: 'MODERATION',
     },
   ];
@@ -1120,7 +1137,7 @@ async function run() {
     }
     await writeTile(
       `h-admin-${s}.svg`,
-      drawSectionHeader('02 // ADMIN PORTAL', 'CMS & Security Control', '13 PROTECTED MODULES', theme, PAL.sky)
+      drawSectionHeader('02 // ADMIN PORTAL V3', 'CMS, Edge & Security Control', '16 PROTECTED MODULES', theme, PAL.sky)
     );
     for (let i = 0; i < adminModules.length; i++) {
       await writeTile(`admin-${adminModules[i].slug}-${s}.svg`, drawFeatureCard(adminModules[i], i + 1, theme));
@@ -1164,9 +1181,9 @@ async function run() {
 
   const readme = `<!-- GENERATED by .github/readme/generate.mjs — run: node .github/readme/generate.mjs -->
 
-<div align="center"><a href="https://mrakha.my.id"><img src=".github/readme/cards/hero.svg" width="100%" alt="Rakha's Web Portfolio v2.0"></a></div>
+<div align="center"><a href="https://mrakha.my.id"><img src=".github/readme/cards/hero.svg" width="100%" alt="Rakha's Web Portfolio V3.0"></a></div>
 
-<p align="center"><a href="https://mrakha.my.id"><img src="https://img.shields.io/badge/WEB_APP-mrakha.my.id-2563EB?style=flat-square&labelColor=071B36" alt="Live Portfolio"></a> <a href="https://bio.mrakha.my.id"><img src="https://img.shields.io/badge/BIO_HUB-bio.mrakha.my.id-17ADF2?style=flat-square&labelColor=071B36" alt="Bio Hub"></a> <a href="https://github.com/Couraa0/My-Portofolio"><img src="https://img.shields.io/badge/STACK-React_18_%C2%B7_TS_%C2%B7_Supabase-10B981?style=flat-square&labelColor=071B36" alt="Tech Stack"></a></p>
+<p align="center"><a href="https://github.com/Couraa0/My-Portofolio"><img src="https://img.shields.io/badge/RELEASE-Portfolio_V3.0-0EA5E9?style=flat-square&labelColor=071B36" alt="Portfolio V3.0"></a> <a href="https://mrakha.my.id"><img src="https://img.shields.io/badge/WEB_APP-mrakha.my.id-2563EB?style=flat-square&labelColor=071B36" alt="Live Portfolio"></a> <a href="https://bio.mrakha.my.id"><img src="https://img.shields.io/badge/BIO_HUB-bio.mrakha.my.id-17ADF2?style=flat-square&labelColor=071B36" alt="Bio Hub"></a> <a href="https://github.com/Couraa0/My-Portofolio"><img src="https://img.shields.io/badge/STACK-React_18_%C2%B7_TS_%C2%B7_Supabase_%C2%B7_CF_Edge-10B981?style=flat-square&labelColor=071B36" alt="Tech Stack"></a></p>
 
 <div align="center">${topBento}</div>
 

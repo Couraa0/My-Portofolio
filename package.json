@@ -1,7 +1,7 @@
 {
-  "name": "Rakha_Portfolio-v2.0",
+  "name": "Rakha_Portfolio-v3.0",
   "private": true,
-  "version": "0.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -411,7 +411,7 @@ export default function MaintenancePage({
                     <strong className="text-foreground">Rakha.</strong> · ©{" "}
                     {new Date().getFullYear()} {BIO_PROFILE.name}
                   </span>
-                  <span className="font-mono text-[10px]">Studio v2</span>
+                  <span className="font-mono text-[10px]">Portfolio Studio</span>
                 </div>
               </div>
             </section>

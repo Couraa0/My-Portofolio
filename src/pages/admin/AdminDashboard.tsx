@@ -580,7 +580,7 @@ export default function AdminDashboard() {
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f7f8fa] border border-[#ebecef] text-[11px] font-bold text-[#141417]">
                 <Sparkles size={11} style={{ color: 'var(--a-accent)' }} />
-                CMS v2.0
+                CMS V3.0
               </span>
             </div>
 

@@ -240,7 +240,7 @@ export default function DecryptionGame() {
     setUsedBracketIds(new Set());
     setRemovedWordIds(new Set());
     setLogs([
-      "COURA STUDIO (TM) SECURITY SANDBOX V2.4",
+      "COURA STUDIO (TM) SECURITY SANDBOX",
       "SYSSTATUS: ONLINE [READY]",
       "---------------------------------------------",
       "GUESS THE 7-LETTER PASSCODE OR USE BRACKETS.",

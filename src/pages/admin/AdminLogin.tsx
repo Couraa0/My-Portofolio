@@ -199,7 +199,7 @@ export default function AdminLogin() {
               <div className="login-header text-left">
                 <div className="login-badge-pill">
                   <Sparkles size={12} style={{ color: 'var(--a-accent)' }} />
-                  <span>Coura Studio • v2.0</span>
+                  <span>Coura Studio • V3.0</span>
                 </div>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="login-icon-wrap !mb-0 !w-12 !h-12 !rounded-xl">
@@ -325,7 +325,7 @@ export default function AdminLogin() {
                   <span>Command Center</span>
                 </div>
                 <span className="text-[11px] bg-white/20 text-white font-mono font-bold px-2.5 py-0.5 rounded-full border border-white/35">
-                  v2.0 Active
+                  V3.0 Active
                 </span>
               </div>
 
