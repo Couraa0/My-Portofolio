@@ -16,8 +16,8 @@ const MAX_CHAT_HISTORY = 8;
 
 /**
  * Sanitizes and polishes LLM Markdown replies so chat bubbles always render
- * with clean paragraphs, proper bullet lists, clickable short links, and zero
- * leaked reasoning tags or broken pipe tables.
+ * with clean paragraphs, proper multi-level points & sub-points, clickable
+ * short links, and zero leaked reasoning tags or broken pipe tables.
  */
 export function formatChatbotReply(raw: string): string {
   if (!raw) return "";
@@ -29,15 +29,27 @@ export function formatChatbotReply(raw: string): string {
     .replace(/\r\n/g, "\n")
     .trim();
 
-  // 2. Convert accidental Markdown pipe tables into neat bullet items
+  // 2. Convert accidental Markdown pipe tables AND normalize points & nested sub-points
   const lines = text.split("\n");
   const cleanedLines: string[] = [];
-  for (const line of lines) {
+  let inTopLevelList = false;
+
+  for (const rawLine of lines) {
+    // Expand leading tabs to 4 spaces so CommonMark indentation math stays predictable
+    const line = rawLine.replace(/^\t+/, (tabs) => "    ".repeat(tabs.length));
     const trimmed = line.trim();
+
+    if (!trimmed) {
+      cleanedLines.push("");
+      continue;
+    }
+
     // Skip markdown table divider rows like |---|---|
     if (/^\|?[\s:-]+\|[\s|:-]+$/.test(trimmed)) {
       continue;
     }
+
+    // Convert Markdown pipe table rows into neat main bullet + sub-detail
     if (trimmed.startsWith("|") && trimmed.endsWith("|") && trimmed.split("|").length >= 4) {
       const cells = trimmed
         .slice(1, -1)
@@ -47,9 +59,64 @@ export function formatChatbotReply(raw: string): string {
       if (cells.length >= 2) {
         const [first, ...rest] = cells;
         cleanedLines.push(`* **${first.replace(/\*\*/g, "")}** — ${rest.join(" · ")}`);
+        inTopLevelList = true;
         continue;
       }
     }
+
+    // Normalize Unicode bullet symbols (•, ◦, ▪, ▸, ‣) into CommonMark list markers
+    const unicodeSubBulletMatch = line.match(/^(\s*)[◦▹‣⁃]\s+(.*)$/);
+    if (unicodeSubBulletMatch) {
+      const indent = inTopLevelList || unicodeSubBulletMatch[1].length > 0 ? "    " : "";
+      cleanedLines.push(`${indent}- ${unicodeSubBulletMatch[2]}`);
+      if (!indent) inTopLevelList = true;
+      continue;
+    }
+
+    const unicodeMainBulletMatch = line.match(/^(\s*)[•●▪▸]\s+(.*)$/);
+    if (unicodeMainBulletMatch) {
+      const spaceCount = unicodeMainBulletMatch[1].length;
+      const indent = spaceCount >= 5 ? "        " : spaceCount >= 1 ? "    " : "";
+      cleanedLines.push(`${indent}- ${unicodeMainBulletMatch[2]}`);
+      inTopLevelList = true;
+      continue;
+    }
+
+    // Detect standard Markdown list lines (main points & indented sub-points, including a. / a) sub-items)
+    const listMatch = line.match(/^([ ]*)([-*+]|\d+[.)]|[a-zA-Z][.)])\s+(.*)$/);
+    if (listMatch) {
+      const leadingSpaces = listMatch[1].length;
+      const marker = listMatch[2];
+      const itemBody = listMatch[3];
+      const isAlphaMarker = /^[a-zA-Z][.)]$/.test(marker);
+
+      if (leadingSpaces === 0 && !isAlphaMarker) {
+        // Top-level main point (e.g., "1. Title" or "* Title" or "- Title")
+        const normalizedMarker = /^\d+\)$/.test(marker) ? `${marker.slice(0, -1)}.` : marker;
+        cleanedLines.push(`${normalizedMarker} ${itemBody}`);
+        inTopLevelList = true;
+        continue;
+      }
+
+      if (inTopLevelList || leadingSpaces > 0) {
+        // Sub-point (1-4 spaces -> 4 spaces so CommonMark always nests inside "1. " / "10. "!)
+        // Sub-sub-point (5+ spaces -> 8 spaces)
+        const targetIndent = leadingSpaces >= 5 ? "        " : "    ";
+        if (isAlphaMarker) {
+          cleanedLines.push(`${targetIndent}- **${marker}** ${itemBody}`);
+        } else {
+          const normalizedSubMarker = /^\d+[.)]$/.test(marker)
+            ? `${marker.slice(0, -1)}.`
+            : "-";
+          cleanedLines.push(`${targetIndent}${normalizedSubMarker} ${itemBody}`);
+        }
+        inTopLevelList = true;
+        continue;
+      }
+    }
+
+    // Non-list paragraph resets top-level list tracking
+    inTopLevelList = false;
     cleanedLines.push(line);
   }
   text = cleanedLines.join("\n");
@@ -223,7 +290,7 @@ export default function Chatbot() {
           })),
         ],
         temperature: 0.65,
-        max_tokens: isReasoningModel ? 1500 : 900,
+        max_tokens: isReasoningModel ? 1800 : 1100,
         top_p: 0.9,
         ...(isReasoningModel ? { reasoning_effort: "low" } : {}),
       }),
@@ -637,13 +704,22 @@ export default function Chatbot() {
                               <em className="italic text-foreground/90" {...props} />
                             ),
                             ul: ({ node: _node, ...props }) => (
-                              <ul className="list-disc pl-4 my-2 space-y-1.5" {...props} />
+                              <ul
+                                className="list-disc pl-4 my-2 space-y-1.5 marker:text-[var(--p-accent)] [&_ul]:list-[circle] [&_ul]:mt-1 [&_ul]:mb-0.5 [&_ul]:pl-5 [&_ul]:ml-0.5 [&_ul]:space-y-1 [&_ul]:border-l [&_ul]:border-border/80 [&_ul_ul]:list-[square]"
+                                {...props}
+                              />
                             ),
                             ol: ({ node: _node, ...props }) => (
-                              <ol className="list-decimal pl-4 my-2 space-y-1.5" {...props} />
+                              <ol
+                                className="list-decimal pl-4 my-2 space-y-2 marker:font-bold marker:text-[var(--p-accent-deep)] [&_ul]:list-[circle] [&_ul]:mt-1 [&_ul]:mb-0.5 [&_ul]:pl-5 [&_ul]:ml-0.5 [&_ul]:space-y-1 [&_ul]:border-l [&_ul]:border-border/80 [&_ol]:list-[lower-alpha] [&_ol]:mt-1 [&_ol]:mb-0.5 [&_ol]:pl-5 [&_ol]:ml-0.5 [&_ol]:space-y-1 [&_ol]:border-l [&_ol]:border-border/80"
+                                {...props}
+                              />
                             ),
                             li: ({ node: _node, ...props }) => (
-                              <li className="leading-[1.58] pl-0.5" {...props} />
+                              <li
+                                className="leading-[1.58] pl-0.5 [&>p]:mb-1 [&>p:last-child]:mb-0 [&_li]:text-[12.25px] [&_li]:text-foreground/90"
+                                {...props}
+                              />
                             ),
                             h1: ({ node: _node, ...props }) => (
                               <p className="font-heading font-extrabold text-[13.5px] text-foreground mt-2.5 mb-1 first:mt-0" {...props} />
