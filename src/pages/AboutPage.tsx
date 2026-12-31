@@ -52,11 +52,11 @@ const AboutPage = () => {
         ogType="profile"
         jsonLd={ABOUT_JSON_LD}
       />
-      <div className="page-enter pb-6">
+      <div className="page-enter pb-2">
         <About />
-        <ScrollSectionConnector direction="ltr" variant="double-loop" />
+        <ScrollSectionConnector variant="converge" />
         <SocialFeed />
-        <ScrollSectionConnector direction="rtl" variant="loop" />
+        <ScrollSectionConnector direction="rtl" variant="s-curve" />
         <GithubStats />
         <ScrollSectionConnector direction="ltr" variant="loop" />
         <Stats />

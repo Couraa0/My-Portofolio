@@ -9,6 +9,7 @@ import {
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import SectionHeader from "@/components/common/SectionHeader";
+import { CardPairConnector } from "@/components/common/ScrollSectionConnector";
 import {
   Search,
   ExternalLink,
@@ -469,7 +470,7 @@ export default function Achievements() {
 
         {/* Executive Studio Symmetrical 2-Column Split-View */}
         {!loading && !error && filteredData.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl w-full mx-auto items-stretch">
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 max-w-6xl w-full mx-auto items-stretch">
             {/* LEFT COLUMN: ENCLOSED CREDENTIALS DIRECTORY BENTO CARD */}
             <div className="lg:col-span-5 min-w-0 w-full mx-auto studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[580px]">
               <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
@@ -567,6 +568,9 @@ export default function Achievements() {
                 </span>
               </div>
             </div>
+
+            {/* Card-to-Card Gutter Bridge on Desktop */}
+            <CardPairConnector desktopSplitPct={41.67} hideMobileStem />
 
             {/* RIGHT COLUMN: IDENTICAL HEIGHT CREDENTIAL INSPECTOR BENTO CARD (Desktop Only) */}
             {isDesktop && (

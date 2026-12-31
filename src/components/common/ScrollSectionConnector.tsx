@@ -1,10 +1,18 @@
 import React, { useEffect, useId, useRef } from "react";
 
+export type ConnectorVariant = "s-curve" | "loop" | "converge" | "terminal";
+
 interface ScrollSectionConnectorProps {
-  /** Alternating flow direction so consecutive bridges stitch into one continuous zig-zag thread */
+  /** Flow direction for s-curve and loop variants */
   direction?: "ltr" | "rtl";
-  /** Optional variant with single vs double cursive loop */
-  variant?: "loop" | "double-loop";
+  /**
+   * Architectural connector geometry:
+   * - "s-curve": Clean rounded architectural S-curve connecting Card A -> Card B
+   * - "loop": Clean symmetric S-curve with a single centered ribbon knot
+   * - "converge": Dual-branch merge connecting 2-column cards above into 1 section below
+   * - "terminal": Centered vertical-lock connector plugging final section into Footer (100% full at page bottom)
+   */
+  variant?: ConnectorVariant;
   className?: string;
 }
 
@@ -13,6 +21,7 @@ type SubscriberFn = () => void;
 const subscribers = new Set<SubscriberFn>();
 let sharedRafId: number | null = null;
 let listenersBound = false;
+let bodyResizeObserver: ResizeObserver | null = null;
 
 function notifyAllSubscribers() {
   if (sharedRafId !== null) return;
@@ -28,6 +37,10 @@ function subscribeScrollBridge(fn: SubscriberFn): () => void {
     listenersBound = true;
     window.addEventListener("scroll", notifyAllSubscribers, { passive: true });
     window.addEventListener("resize", notifyAllSubscribers, { passive: true });
+    if (typeof ResizeObserver !== "undefined" && document.body) {
+      bodyResizeObserver = new ResizeObserver(() => notifyAllSubscribers());
+      bodyResizeObserver.observe(document.body);
+    }
   }
   return () => {
     subscribers.delete(fn);
@@ -35,6 +48,10 @@ function subscribeScrollBridge(fn: SubscriberFn): () => void {
       listenersBound = false;
       window.removeEventListener("scroll", notifyAllSubscribers);
       window.removeEventListener("resize", notifyAllSubscribers);
+      if (bodyResizeObserver) {
+        bodyResizeObserver.disconnect();
+        bodyResizeObserver = null;
+      }
       if (sharedRafId !== null) {
         window.cancelAnimationFrame(sharedRafId);
         sharedRafId = null;
@@ -43,92 +60,182 @@ function subscribeScrollBridge(fn: SubscriberFn): () => void {
   };
 }
 
-// Desktop Widescreen Connected Cursive Bridge Paths (viewBox 0 0 1120 76)
-const DESK_PATHS = {
-  "ltr-loop":
-    "M 148 2 C 148 38, 420 38, 538 38 C 584 38, 586 12, 560 12 C 534 12, 536 64, 584 64 C 698 64, 972 38, 972 74",
-  "rtl-loop":
-    "M 972 2 C 972 38, 700 38, 582 38 C 536 38, 534 12, 560 12 C 586 12, 584 64, 536 64 C 422 64, 148 38, 148 74",
-  "ltr-double-loop":
-    "M 132 2 C 132 36, 305 38, 368 38 C 404 38, 404 14, 382 14 C 360 14, 362 60, 408 58 C 504 54, 622 20, 718 18 C 760 18, 760 62, 738 62 C 716 62, 718 38, 758 38 C 836 38, 988 40, 988 74",
-  "rtl-double-loop":
-    "M 988 2 C 988 36, 815 38, 752 38 C 716 38, 716 14, 738 14 C 760 14, 758 60, 712 58 C 616 54, 498 20, 402 18 C 360 18, 360 62, 382 62 C 404 62, 402 38, 362 38 C 284 38, 132 40, 132 74",
+/**
+ * Computes normalized [0..1] scroll-draw progress for a connector element,
+ * with a mathematical bottom-of-page completion guarantee so EVERY connector
+ * (including the lowest ones near the Footer) reaches 100% full (progress = 1)
+ * when the visitor has scrolled to the bottom of the page.
+ */
+function computeConnectorProgress(el: HTMLElement): number {
+  const rect = el.getBoundingClientRect();
+  const vh = Math.max(1, window.innerHeight);
+  const docEl = document.documentElement;
+  const scrollTop = window.scrollY || docEl.scrollTop || 0;
+  const maxScroll = Math.max(0, docEl.scrollHeight - vh);
+
+  // 1. Standard viewport scroll-draw curve (93% vh -> 55% vh)
+  const startY = vh * 0.93;
+  const endY = vh * 0.55;
+  let progress = (startY - rect.top) / Math.max(1, startY - endY);
+
+  // 2. Bottom-of-page 100% full guarantee across the final 240px of page scroll
+  const remaining = Math.max(0, maxScroll - scrollTop);
+  if (maxScroll <= 4) {
+    progress = 1;
+  } else if (remaining <= 240 && rect.top <= vh * 1.05) {
+    const t = Math.max(0, Math.min(1, 1 - Math.max(0, remaining - 2) / 238));
+    // Smoothstep easing so bottom completion glides organically without snapping
+    const smoothBottom = t * t * (3 - 2 * t);
+    progress = Math.max(progress, smoothBottom);
+  }
+
+  return Math.max(0, Math.min(1, progress));
+}
+
+// ── DESKTOP PRECISION ARCHITECTURAL PATHS (viewBox 0 0 1120 68) ──
+// Anchored at exact card column centers: Left Card = 280 (25%), Center = 560 (50%), Right Card = 840 (75%)
+const DESK_GEOMETRY = {
+  "s-curve-ltr": {
+    primary: "M 280 5 C 280 34, 420 34, 560 34 C 700 34, 840 34, 840 63",
+    secondary: null,
+    starts: [{ cx: 280, cy: 5 }],
+    mid: { cx: 560, cy: 34 },
+    end: { cx: 840, cy: 63 },
+  },
+  "s-curve-rtl": {
+    primary: "M 840 5 C 840 34, 700 34, 560 34 C 420 34, 280 34, 280 63",
+    secondary: null,
+    starts: [{ cx: 840, cy: 5 }],
+    mid: { cx: 560, cy: 34 },
+    end: { cx: 280, cy: 63 },
+  },
+  "loop-ltr": {
+    primary:
+      "M 280 5 C 280 34, 455 34, 536 34 C 574 34, 576 13, 560 13 C 544 13, 546 55, 584 55 C 665 55, 840 34, 840 63",
+    secondary: null,
+    starts: [{ cx: 280, cy: 5 }],
+    mid: { cx: 560, cy: 34 },
+    end: { cx: 840, cy: 63 },
+  },
+  "loop-rtl": {
+    primary:
+      "M 840 5 C 840 34, 665 34, 584 34 C 546 34, 544 13, 560 13 C 576 13, 574 55, 536 55 C 455 55, 280 34, 280 63",
+    secondary: null,
+    starts: [{ cx: 840, cy: 5 }],
+    mid: { cx: 560, cy: 34 },
+    end: { cx: 280, cy: 63 },
+  },
+  converge: {
+    primary: "M 280 5 C 280 34, 560 22, 560 42 L 560 63",
+    secondary: "M 840 5 C 840 34, 560 22, 560 42 L 560 63",
+    starts: [
+      { cx: 280, cy: 5 },
+      { cx: 840, cy: 5 },
+    ],
+    mid: { cx: 560, cy: 38 },
+    end: { cx: 560, cy: 63 },
+  },
+  terminal: {
+    primary: "M 380 5 C 380 32, 560 22, 560 42 L 560 63",
+    secondary: "M 740 5 C 740 32, 560 22, 560 42 L 560 63",
+    starts: [
+      { cx: 380, cy: 5 },
+      { cx: 740, cy: 5 },
+    ],
+    mid: { cx: 560, cy: 38 },
+    end: { cx: 560, cy: 63 },
+  },
 } as const;
 
-// Dedicated Mobile Portrait Connected Cursive Bridge Paths (viewBox 0 0 390 62)
-// Bold, legible proportions tailored specifically for 360px-430px phone screens!
-const MOB_PATHS = {
-  "ltr-loop":
-    "M 46 2 C 46 31, 142 31, 184 31 C 210 31, 210 10, 195 10 C 180 10, 180 52, 208 52 C 252 52, 344 31, 344 60",
-  "rtl-loop":
-    "M 344 2 C 344 31, 248 31, 206 31 C 180 31, 180 10, 195 10 C 210 10, 210 52, 182 52 C 138 52, 46 31, 46 60",
-  "ltr-double-loop":
-    "M 38 2 C 38 28, 102 30, 128 30 C 148 30, 148 11, 135 11 C 122 11, 124 48, 152 46 C 188 44, 204 16, 242 15 C 266 15, 266 50, 253 50 C 240 50, 242 31, 266 31 C 302 31, 352 34, 352 60",
-  "rtl-double-loop":
-    "M 352 2 C 352 28, 288 30, 262 30 C 242 30, 242 11, 255 11 C 268 11, 266 48, 238 46 C 202 44, 186 16, 148 15 C 124 15, 124 50, 137 50 C 150 50, 148 31, 124 31 C 88 31, 38 34, 38 60",
+// ── MOBILE PRECISION ARCHITECTURAL PATHS (viewBox 0 0 390 54) ──
+// Clean, compact proportions for 360px-430px screens — zero card overlap!
+const MOB_GEOMETRY = {
+  "s-curve-ltr": {
+    primary: "M 78 5 C 78 27, 136 27, 195 27 C 254 27, 312 27, 312 49",
+    secondary: null,
+    starts: [{ cx: 78, cy: 5 }],
+    mid: { cx: 195, cy: 27 },
+    end: { cx: 312, cy: 49 },
+  },
+  "s-curve-rtl": {
+    primary: "M 312 5 C 312 27, 254 27, 195 27 C 136 27, 78 27, 78 49",
+    secondary: null,
+    starts: [{ cx: 312, cy: 5 }],
+    mid: { cx: 195, cy: 27 },
+    end: { cx: 78, cy: 49 },
+  },
+  "loop-ltr": {
+    primary:
+      "M 74 5 C 74 27, 148 27, 180 27 C 202 27, 203 11, 195 11 C 187 11, 188 43, 210 43 C 242 43, 316 27, 316 49",
+    secondary: null,
+    starts: [{ cx: 74, cy: 5 }],
+    mid: { cx: 195, cy: 27 },
+    end: { cx: 316, cy: 49 },
+  },
+  "loop-rtl": {
+    primary:
+      "M 316 5 C 316 27, 242 27, 210 27 C 188 27, 187 11, 195 11 C 203 11, 202 43, 180 43 C 148 43, 74 27, 74 49",
+    secondary: null,
+    starts: [{ cx: 316, cy: 5 }],
+    mid: { cx: 195, cy: 27 },
+    end: { cx: 74, cy: 49 },
+  },
+  converge: {
+    primary: "M 92 5 C 92 26, 195 18, 195 34 L 195 49",
+    secondary: "M 298 5 C 298 26, 195 18, 195 34 L 195 49",
+    starts: [
+      { cx: 92, cy: 5 },
+      { cx: 298, cy: 5 },
+    ],
+    mid: { cx: 195, cy: 31 },
+    end: { cx: 195, cy: 49 },
+  },
+  terminal: {
+    primary: "M 112 5 C 112 26, 195 18, 195 34 L 195 49",
+    secondary: "M 278 5 C 278 26, 195 18, 195 34 L 195 49",
+    starts: [
+      { cx: 112, cy: 5 },
+      { cx: 278, cy: 5 },
+    ],
+    mid: { cx: 195, cy: 31 },
+    end: { cx: 195, cy: 49 },
+  },
 } as const;
 
 /**
- * Interactive Scroll-Drawn Monoline Bridge connecting consecutive portfolio sections
- * on both Mobile and Desktop at 120fps (zero React state updates during scroll).
+ * Clean, Non-Overlapping Architectural Section & Card Connector.
+ * Renders strictly in the dedicated gap between sections/cards (zero overlap on cards or Footer)
+ * with a precision dotted blueprint track that fills 100% solid with glowing Studio Accent ink as you scroll.
  */
 export const ScrollSectionConnector: React.FC<ScrollSectionConnectorProps> = ({
   direction = "ltr",
-  variant = "loop",
+  variant = "s-curve",
   className = "",
 }) => {
   const gradId = useId().replace(/:/g, "");
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
-  const deskStrokeRef = useRef<SVGPathElement | null>(null);
-  const deskHaloRef = useRef<SVGPathElement | null>(null);
-  const deskStartRef = useRef<SVGCircleElement | null>(null);
+  const deskPrimaryRef = useRef<SVGPathElement | null>(null);
+  const deskSecondaryRef = useRef<SVGPathElement | null>(null);
+  const deskHaloPrimaryRef = useRef<SVGPathElement | null>(null);
+  const deskHaloSecondaryRef = useRef<SVGPathElement | null>(null);
   const deskMidRef = useRef<SVGGElement | null>(null);
-  const deskEndRef = useRef<SVGCircleElement | null>(null);
+  const deskEndRef = useRef<SVGGElement | null>(null);
 
-  const mobStrokeRef = useRef<SVGPathElement | null>(null);
-  const mobHaloRef = useRef<SVGPathElement | null>(null);
-  const mobStartRef = useRef<SVGCircleElement | null>(null);
+  const mobPrimaryRef = useRef<SVGPathElement | null>(null);
+  const mobSecondaryRef = useRef<SVGPathElement | null>(null);
+  const mobHaloPrimaryRef = useRef<SVGPathElement | null>(null);
+  const mobHaloSecondaryRef = useRef<SVGPathElement | null>(null);
   const mobMidRef = useRef<SVGGElement | null>(null);
-  const mobEndRef = useRef<SVGCircleElement | null>(null);
+  const mobEndRef = useRef<SVGGElement | null>(null);
 
-  const pathKey = `${direction}-${variant}` as keyof typeof DESK_PATHS;
-  const deskD = DESK_PATHS[pathKey];
-  const mobD = MOB_PATHS[pathKey];
+  const geoKey =
+    variant === "converge" || variant === "terminal"
+      ? variant
+      : (`${variant}-${direction}` as keyof typeof DESK_GEOMETRY);
 
-  const deskStartX =
-    variant === "double-loop"
-      ? direction === "ltr"
-        ? 132
-        : 988
-      : direction === "ltr"
-        ? 148
-        : 972;
-  const deskEndX =
-    variant === "double-loop"
-      ? direction === "ltr"
-        ? 988
-        : 132
-      : direction === "ltr"
-        ? 972
-        : 148;
-
-  const mobStartX =
-    variant === "double-loop"
-      ? direction === "ltr"
-        ? 38
-        : 352
-      : direction === "ltr"
-        ? 46
-        : 344;
-  const mobEndX =
-    variant === "double-loop"
-      ? direction === "ltr"
-        ? 352
-        : 38
-      : direction === "ltr"
-        ? 344
-        : 46;
+  const desk = DESK_GEOMETRY[geoKey];
+  const mob = MOB_GEOMETRY[geoKey];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -141,34 +248,28 @@ export const ScrollSectionConnector: React.FC<ScrollSectionConnectorProps> = ({
       const el = wrapperRef.current;
       if (!el) return;
 
-      let progress = 1;
-      if (!prefersReducedMotion) {
-        const rect = el.getBoundingClientRect();
-        const vh = Math.max(1, window.innerHeight);
-        // Begins drawing as the connector enters the lower 90% of the viewport
-        // and finishes smoothly by the time it reaches 36% from the top!
-        const startY = vh * 0.9;
-        const endY = vh * 0.36;
-        const raw = (startY - rect.top) / Math.max(1, startY - endY);
-        progress = Math.max(0, Math.min(1, raw));
-      }
-
+      const progress = prefersReducedMotion ? 1 : computeConnectorProgress(el);
       const dashOffset = String(1 - progress);
-      const startOpacity = progress > 0.03 ? "1" : "0.28";
-      const midOpacity = progress >= 0.48 ? "1" : "0.18";
-      const endOpacity = progress >= 0.94 ? "1" : "0.22";
+      const midReached = progress >= 0.5;
+      const endReached = progress >= 0.96;
 
-      if (deskStrokeRef.current) deskStrokeRef.current.style.strokeDashoffset = dashOffset;
-      if (deskHaloRef.current) deskHaloRef.current.style.strokeDashoffset = dashOffset;
-      if (deskStartRef.current) deskStartRef.current.style.opacity = startOpacity;
-      if (deskMidRef.current) deskMidRef.current.style.opacity = midOpacity;
-      if (deskEndRef.current) deskEndRef.current.style.opacity = endOpacity;
+      if (deskPrimaryRef.current) deskPrimaryRef.current.style.strokeDashoffset = dashOffset;
+      if (deskHaloPrimaryRef.current) deskHaloPrimaryRef.current.style.strokeDashoffset = dashOffset;
+      if (deskSecondaryRef.current) deskSecondaryRef.current.style.strokeDashoffset = dashOffset;
+      if (deskHaloSecondaryRef.current) {
+        deskHaloSecondaryRef.current.style.strokeDashoffset = dashOffset;
+      }
+      if (deskMidRef.current) deskMidRef.current.style.opacity = midReached ? "1" : "0.35";
+      if (deskEndRef.current) deskEndRef.current.style.opacity = endReached ? "1" : "0.32";
 
-      if (mobStrokeRef.current) mobStrokeRef.current.style.strokeDashoffset = dashOffset;
-      if (mobHaloRef.current) mobHaloRef.current.style.strokeDashoffset = dashOffset;
-      if (mobStartRef.current) mobStartRef.current.style.opacity = startOpacity;
-      if (mobMidRef.current) mobMidRef.current.style.opacity = midOpacity;
-      if (mobEndRef.current) mobEndRef.current.style.opacity = endOpacity;
+      if (mobPrimaryRef.current) mobPrimaryRef.current.style.strokeDashoffset = dashOffset;
+      if (mobHaloPrimaryRef.current) mobHaloPrimaryRef.current.style.strokeDashoffset = dashOffset;
+      if (mobSecondaryRef.current) mobSecondaryRef.current.style.strokeDashoffset = dashOffset;
+      if (mobHaloSecondaryRef.current) {
+        mobHaloSecondaryRef.current.style.strokeDashoffset = dashOffset;
+      }
+      if (mobMidRef.current) mobMidRef.current.style.opacity = midReached ? "1" : "0.35";
+      if (mobEndRef.current) mobEndRef.current.style.opacity = endReached ? "1" : "0.32";
     };
 
     update();
@@ -180,20 +281,20 @@ export const ScrollSectionConnector: React.FC<ScrollSectionConnectorProps> = ({
       ref={wrapperRef}
       aria-hidden="true"
       data-testid="scroll-section-connector"
-      className={`pointer-events-none select-none relative z-[6] container mx-auto px-3.5 sm:px-6 max-w-6xl -my-1.5 sm:-my-3 ${className}`}
+      className={`pointer-events-none select-none relative z-[5] container mx-auto px-3.5 sm:px-6 max-w-6xl py-0.5 sm:py-1 ${className}`}
     >
-      {/* ═══ DESKTOP SCROLL-DRAWN SECTION CONNECTOR BRIDGE ═══ */}
+      {/* ═══ DESKTOP ARCHITECTURAL CARD/SECTION CONNECTOR ═══ */}
       <svg
-        viewBox="0 0 1120 76"
+        viewBox="0 0 1120 68"
         fill="none"
-        className="hidden sm:block w-full h-12 lg:h-14 overflow-visible"
+        className="hidden sm:block w-full h-11 lg:h-12 overflow-visible"
       >
         <defs>
           <linearGradient
-            id={`desk-bridge-${gradId}`}
-            x1={direction === "ltr" ? "0%" : "100%"}
+            id={`desk-conn-${gradId}`}
+            x1={direction === "rtl" ? "100%" : "0%"}
             y1="0%"
-            x2={direction === "ltr" ? "100%" : "0%"}
+            x2={direction === "rtl" ? "0%" : "100%"}
             y2="100%"
           >
             <stop offset="0%" stopColor="var(--p-accent-light)" />
@@ -202,96 +303,124 @@ export const ScrollSectionConnector: React.FC<ScrollSectionConnectorProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Faint Unfilled Track Guide */}
+        {/* Precision Dotted Blueprint Guide Track */}
         <path
-          d={deskD}
+          d={desk.primary}
           stroke="var(--p-accent)"
-          strokeWidth="1.9"
+          strokeWidth="1.6"
+          strokeDasharray="4 5"
           strokeLinecap="round"
-          opacity={0.13}
+          opacity={0.26}
         />
+        {desk.secondary && (
+          <path
+            d={desk.secondary}
+            stroke="var(--p-accent)"
+            strokeWidth="1.6"
+            strokeDasharray="4 5"
+            strokeLinecap="round"
+            opacity={0.26}
+          />
+        )}
 
-        {/* Soft Vector Glow Halo */}
+        {/* Soft Vector Glow Halo (Zero GPU Filter!) */}
         <path
-          ref={deskHaloRef}
-          d={deskD}
+          ref={deskHaloPrimaryRef}
+          d={desk.primary}
           pathLength={1}
           stroke="var(--p-accent)"
-          strokeWidth="7"
+          strokeWidth="6.5"
           strokeLinecap="round"
-          style={{
-            strokeDasharray: 1,
-            strokeDashoffset: 1,
-            opacity: 0.16,
-          }}
+          style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.14 }}
         />
+        {desk.secondary && (
+          <path
+            ref={deskHaloSecondaryRef}
+            d={desk.secondary}
+            pathLength={1}
+            stroke="var(--p-accent)"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.14 }}
+          />
+        )}
 
-        {/* Crisp Live Scroll-Drawn Connected Stroke */}
+        {/* Solid Scroll-Drawn Accent Ink Line */}
         <path
-          ref={deskStrokeRef}
-          d={deskD}
+          ref={deskPrimaryRef}
+          d={desk.primary}
           pathLength={1}
-          stroke={`url(#desk-bridge-${gradId})`}
-          strokeWidth="2.35"
+          stroke={`url(#desk-conn-${gradId})`}
+          strokeWidth="2.25"
           strokeLinecap="round"
-          style={{
-            strokeDasharray: 1,
-            strokeDashoffset: 1,
-            opacity: 0.86,
-          }}
+          style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.92 }}
         />
+        {desk.secondary && (
+          <path
+            ref={deskSecondaryRef}
+            d={desk.secondary}
+            pathLength={1}
+            stroke={`url(#desk-conn-${gradId})`}
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.92 }}
+          />
+        )}
 
-        {/* Start Socket Ring */}
-        <circle
-          ref={deskStartRef}
-          cx={deskStartX}
-          cy={3}
-          r="4.2"
-          fill="var(--p-surface)"
-          stroke="var(--p-accent)"
-          strokeWidth="2"
-          style={{ opacity: 0.28, transition: "opacity 0.2s ease" }}
-        />
+        {/* Top Origin Port Sockets */}
+        {desk.starts.map((pt, i) => (
+          <g key={i}>
+            <circle
+              cx={pt.cx}
+              cy={pt.cy}
+              r="4.5"
+              fill="var(--p-surface)"
+              stroke="var(--p-accent)"
+              strokeWidth="1.8"
+            />
+            <circle cx={pt.cx} cy={pt.cy} r="1.8" fill="var(--p-accent)" />
+          </g>
+        ))}
 
-        {/* Midpoint Cursive Loop Spark Node */}
-        <g
-          ref={deskMidRef}
-          style={{ opacity: 0.18, transition: "opacity 0.24s ease" }}
-        >
+        {/* Midpoint Junction Node */}
+        <g ref={deskMidRef} style={{ opacity: 0.35, transition: "opacity 0.22s ease" }}>
           <circle
-            cx={560}
-            cy={38}
-            r="6.2"
+            cx={desk.mid.cx}
+            cy={desk.mid.cy}
+            r="6"
             fill="var(--p-surface)"
             stroke="var(--p-accent)"
             strokeWidth="1.8"
           />
-          <circle cx={560} cy={38} r="2.6" fill="var(--p-accent)" />
+          <circle cx={desk.mid.cx} cy={desk.mid.cy} r="2.6" fill="var(--p-accent)" />
         </g>
 
-        {/* End Socket Dot */}
-        <circle
-          ref={deskEndRef}
-          cx={deskEndX}
-          cy={73}
-          r="4.2"
-          fill="var(--p-accent)"
-          style={{ opacity: 0.22, transition: "opacity 0.2s ease" }}
-        />
+        {/* Bottom Destination Port Socket */}
+        <g ref={deskEndRef} style={{ opacity: 0.32, transition: "opacity 0.22s ease" }}>
+          <circle
+            cx={desk.end.cx}
+            cy={desk.end.cy}
+            r="4.8"
+            fill="var(--p-surface)"
+            stroke="var(--p-accent)"
+            strokeWidth="1.9"
+          />
+          <circle cx={desk.end.cx} cy={desk.end.cy} r="2.3" fill="var(--p-accent)" />
+        </g>
       </svg>
 
-      {/* ═══ MOBILE SCROLL-DRAWN SECTION CONNECTOR BRIDGE ═══ */}
+      {/* ═══ MOBILE ARCHITECTURAL CARD/SECTION CONNECTOR ═══ */}
       <svg
-        viewBox="0 0 390 62"
+        viewBox="0 0 390 54"
         fill="none"
-        className="sm:hidden w-full h-10 overflow-visible"
+        className="sm:hidden w-full h-9 overflow-visible"
       >
         <defs>
           <linearGradient
-            id={`mob-bridge-${gradId}`}
-            x1={direction === "ltr" ? "0%" : "100%"}
+            id={`mob-conn-${gradId}`}
+            x1={direction === "rtl" ? "100%" : "0%"}
             y1="0%"
-            x2={direction === "ltr" ? "100%" : "0%"}
+            x2={direction === "rtl" ? "0%" : "100%"}
             y2="100%"
           >
             <stop offset="0%" stopColor="var(--p-accent-light)" />
@@ -300,81 +429,232 @@ export const ScrollSectionConnector: React.FC<ScrollSectionConnectorProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Faint Mobile Track Guide */}
         <path
-          d={mobD}
+          d={mob.primary}
           stroke="var(--p-accent)"
-          strokeWidth="1.8"
+          strokeWidth="1.5"
+          strokeDasharray="3.5 4.5"
           strokeLinecap="round"
-          opacity={0.14}
+          opacity={0.28}
         />
+        {mob.secondary && (
+          <path
+            d={mob.secondary}
+            stroke="var(--p-accent)"
+            strokeWidth="1.5"
+            strokeDasharray="3.5 4.5"
+            strokeLinecap="round"
+            opacity={0.28}
+          />
+        )}
 
-        {/* Mobile Soft Vector Halo */}
         <path
-          ref={mobHaloRef}
-          d={mobD}
+          ref={mobHaloPrimaryRef}
+          d={mob.primary}
           pathLength={1}
           stroke="var(--p-accent)"
-          strokeWidth="6"
+          strokeWidth="5.5"
           strokeLinecap="round"
-          style={{
-            strokeDasharray: 1,
-            strokeDashoffset: 1,
-            opacity: 0.17,
-          }}
+          style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.15 }}
         />
+        {mob.secondary && (
+          <path
+            ref={mobHaloSecondaryRef}
+            d={mob.secondary}
+            pathLength={1}
+            stroke="var(--p-accent)"
+            strokeWidth="5.5"
+            strokeLinecap="round"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.15 }}
+          />
+        )}
 
-        {/* Mobile Crisp Live Scroll-Drawn Stroke */}
         <path
-          ref={mobStrokeRef}
-          d={mobD}
+          ref={mobPrimaryRef}
+          d={mob.primary}
           pathLength={1}
-          stroke={`url(#mob-bridge-${gradId})`}
-          strokeWidth="2.2"
+          stroke={`url(#mob-conn-${gradId})`}
+          strokeWidth="2.1"
           strokeLinecap="round"
-          style={{
-            strokeDasharray: 1,
-            strokeDashoffset: 1,
-            opacity: 0.88,
-          }}
+          style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.94 }}
         />
+        {mob.secondary && (
+          <path
+            ref={mobSecondaryRef}
+            d={mob.secondary}
+            pathLength={1}
+            stroke={`url(#mob-conn-${gradId})`}
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            style={{ strokeDasharray: 1, strokeDashoffset: 1, opacity: 0.94 }}
+          />
+        )}
 
-        <circle
-          ref={mobStartRef}
-          cx={mobStartX}
-          cy={3}
-          r="3.6"
-          fill="var(--p-surface)"
-          stroke="var(--p-accent)"
-          strokeWidth="1.8"
-          style={{ opacity: 0.28, transition: "opacity 0.2s ease" }}
-        />
+        {mob.starts.map((pt, i) => (
+          <g key={i}>
+            <circle
+              cx={pt.cx}
+              cy={pt.cy}
+              r="3.8"
+              fill="var(--p-surface)"
+              stroke="var(--p-accent)"
+              strokeWidth="1.6"
+            />
+            <circle cx={pt.cx} cy={pt.cy} r="1.5" fill="var(--p-accent)" />
+          </g>
+        ))}
 
-        <g
-          ref={mobMidRef}
-          style={{ opacity: 0.18, transition: "opacity 0.24s ease" }}
-        >
+        <g ref={mobMidRef} style={{ opacity: 0.35, transition: "opacity 0.22s ease" }}>
           <circle
-            cx={195}
-            cy={31}
-            r="5.2"
+            cx={mob.mid.cx}
+            cy={mob.mid.cy}
+            r="5"
             fill="var(--p-surface)"
             stroke="var(--p-accent)"
             strokeWidth="1.6"
           />
-          <circle cx={195} cy={31} r="2.2" fill="var(--p-accent)" />
+          <circle cx={mob.mid.cx} cy={mob.mid.cy} r="2.1" fill="var(--p-accent)" />
         </g>
 
-        <circle
-          ref={mobEndRef}
-          cx={mobEndX}
-          cy={59}
-          r="3.6"
-          fill="var(--p-accent)"
-          style={{ opacity: 0.22, transition: "opacity 0.2s ease" }}
-        />
+        <g ref={mobEndRef} style={{ opacity: 0.32, transition: "opacity 0.22s ease" }}>
+          <circle
+            cx={mob.end.cx}
+            cy={mob.end.cy}
+            r="4"
+            fill="var(--p-surface)"
+            stroke="var(--p-accent)"
+            strokeWidth="1.7"
+          />
+          <circle cx={mob.end.cx} cy={mob.end.cy} r="1.9" fill="var(--p-accent)" />
+        </g>
       </svg>
     </div>
+  );
+};
+
+/**
+ * Card-to-Card Paired Connector for 2-Column Bento Grids (`grid-cols-1 lg:grid-cols-12`):
+ * - Desktop (`lg`): Bridges the 20px horizontal gutter right between Left Card and Right Card
+ *   with two port sockets + glowing accent link line (zero overlap on card content!).
+ * - Mobile (`< lg`): Renders a compact vertical scroll-drawn card connector right in the gap
+ *   between the stacked upper card and lower card!
+ */
+export const CardPairConnector: React.FC<{
+  /** Percentage position from left where the desktop 2-column gutter sits (50 for 6/6, 41.67 for 5/7) */
+  desktopSplitPct?: number;
+  /** Hide mobile vertical stem when the second column is hidden on mobile (e.g. desktop-only inspector) */
+  hideMobileStem?: boolean;
+}> = ({ desktopSplitPct = 50, hideMobileStem = false }) => {
+  const mobWrapperRef = useRef<HTMLDivElement | null>(null);
+  const mobPathRef = useRef<SVGPathElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || hideMobileStem) return;
+    const update = () => {
+      const el = mobWrapperRef.current;
+      if (!el || !mobPathRef.current) return;
+      const p = computeConnectorProgress(el);
+      mobPathRef.current.style.strokeDashoffset = String(1 - p);
+    };
+    update();
+    return subscribeScrollBridge(update);
+  }, [hideMobileStem]);
+
+  return (
+    <>
+      {/* Desktop Horizontal Card-to-Card Gutter Bridge */}
+      <div
+        aria-hidden="true"
+        data-testid="card-pair-connector-desktop"
+        style={{ left: `${desktopSplitPct}%` }}
+        className="hidden lg:flex pointer-events-none select-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 z-[12] items-center justify-center"
+      >
+        <svg width="28" height="24" viewBox="0 0 28 24" fill="none" className="overflow-visible">
+          <line
+            x1="3"
+            y1="12"
+            x2="25"
+            y2="12"
+            stroke="var(--p-accent)"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            opacity={0.18}
+          />
+          <line
+            x1="3"
+            y1="12"
+            x2="25"
+            y2="12"
+            stroke="var(--p-accent)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="3"
+            cy="12"
+            r="3.8"
+            fill="var(--p-surface)"
+            stroke="var(--p-accent)"
+            strokeWidth="1.8"
+          />
+          <circle cx="14" cy="12" r="2.3" fill="var(--p-accent)" />
+          <circle
+            cx="25"
+            cy="12"
+            r="3.8"
+            fill="var(--p-surface)"
+            stroke="var(--p-accent)"
+            strokeWidth="1.8"
+          />
+        </svg>
+      </div>
+
+      {/* Mobile Stacked Card-to-Card Vertical Stem Bridge */}
+      {!hideMobileStem && (
+        <div
+          ref={mobWrapperRef}
+          aria-hidden="true"
+          data-testid="card-pair-connector-mobile"
+          className="lg:hidden col-span-1 pointer-events-none select-none flex items-center justify-center -my-1.5 py-0"
+        >
+          <svg width="120" height="26" viewBox="0 0 120 26" fill="none" className="overflow-visible">
+            <path
+              d="M 60 2 L 60 24"
+              stroke="var(--p-accent)"
+              strokeWidth="1.6"
+              strokeDasharray="3 3.5"
+              strokeLinecap="round"
+              opacity={0.3}
+            />
+            <path
+              ref={mobPathRef}
+              d="M 60 2 L 60 24"
+              pathLength={1}
+              stroke="var(--p-accent)"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              style={{ strokeDasharray: 1, strokeDashoffset: 0 }}
+            />
+            <circle
+              cx="60"
+              cy="3"
+              r="3.2"
+              fill="var(--p-surface)"
+              stroke="var(--p-accent)"
+              strokeWidth="1.6"
+            />
+            <circle
+              cx="60"
+              cy="23"
+              r="3.2"
+              fill="var(--p-surface)"
+              stroke="var(--p-accent)"
+              strokeWidth="1.6"
+            />
+          </svg>
+        </div>
+      )}
+    </>
   );
 };
 

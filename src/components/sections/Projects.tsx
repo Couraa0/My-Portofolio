@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
 import { ProjectGridSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getProjects, getProjectCategories, type Project as DBProject } from "@/lib/supabase";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
@@ -194,9 +195,10 @@ const Projects = () => {
           className="mb-4 sm:mb-7"
         />
 
-        {/* Featured Projects Spotlight */}
-        <div className="mb-7 hidden md:block">
+        {/* Featured Projects Spotlight + Connected Bridge */}
+        <div className="mb-3 hidden md:block">
           <FeaturedProjects hideHeader={true} />
+          <ScrollSectionConnector direction="ltr" variant="s-curve" className="mt-2" />
         </div>
 
         {/* Single-Row Studio Capsule Category Filter Bar */}

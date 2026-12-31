@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
 import {
   ArrowRight,
   Briefcase,
@@ -746,7 +747,9 @@ const About = () => {
         )}
 
         {!loading && !error && education.length > 0 && (
-          <div className="mt-7 sm:mt-12 pt-1 sm:pt-2">
+          <>
+            <ScrollSectionConnector variant="converge" className="mt-2 sm:mt-4" />
+            <div className="mt-2 sm:mt-3 pt-1">
             <SectionHeader
               icon={<GraduationCap size={18} />}
               title={t("Education")}
@@ -815,7 +818,8 @@ const About = () => {
                 </AnimatedSection>
               ))}
             </div>
-          </div>
+            </div>
+          </>
         )}
       </div>
     </section>

@@ -15,6 +15,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import ScrollSectionConnector, {
+  CardPairConnector,
+} from "@/components/common/ScrollSectionConnector";
 import { SplitDeckSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useEffect, useState } from "react";
 import {
@@ -152,11 +155,11 @@ const ExperienceComponent = () => {
         )}
 
         {!loading && !error && (
-          <div className="space-y-7 sm:space-y-14">
+          <div className="space-y-3 sm:space-y-5">
             {/* === SECTION 1: PROFESSIONAL EXPERIENCE (SYMMETRICAL 2-COLUMN BENTO) === */}
             {careerExperiences.length > 0 && (
               <AnimatedSection>
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+                <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
                   {/* Left Column: Enclosed Bento Card with Internal Scroll */}
                   <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[540px]">
                     <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
@@ -278,7 +281,8 @@ const ExperienceComponent = () => {
                     </div>
                   </div>
 
-                  {/* Right Column: Identical Height Desktop Role Inspector Bento Card */}
+                    {/* Right Column: Identical Height Desktop Role Inspector Bento Card */}
+                    <CardPairConnector desktopSplitPct={41.67} hideMobileStem />
                   <div className="hidden lg:flex lg:col-span-7 studio-bento-card p-5 sm:p-6 flex-col lg:h-[540px]">
                     <AnimatePresence mode="wait">
                       {activeCareerIndex !== null && careerExperiences[activeCareerIndex] ? (
@@ -313,7 +317,9 @@ const ExperienceComponent = () => {
 
             {/* === SECTION 2: COMPETITIVE EXPERIENCE (SYMMETRICAL 2-COLUMN BENTO) === */}
             {flattenedCompetitions.length > 0 && (
-              <div className="space-y-3.5 sm:space-y-5">
+              <>
+                <ScrollSectionConnector variant="converge" />
+                <div className="space-y-3.5 sm:space-y-5">
                 <AnimatedSection>
                   <div className="flex items-center justify-between gap-2 flex-nowrap">
                     <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -338,7 +344,7 @@ const ExperienceComponent = () => {
                 </AnimatedSection>
 
                 <AnimatedSection delay={0.04}>
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+                  <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
                     {/* Left Column: Enclosed Bento Card with Internal Scroll (Never Chopped Mid-Air) */}
                     <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col lg:h-[540px]">
                       <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
@@ -463,6 +469,7 @@ const ExperienceComponent = () => {
                     </div>
 
                     {/* Right Column: Identical Height Desktop Competition Inspector Bento Card */}
+                    <CardPairConnector desktopSplitPct={41.67} hideMobileStem />
                     <div className="hidden lg:flex lg:col-span-7 studio-bento-card p-5 sm:p-6 flex-col lg:h-[540px]">
                       <AnimatePresence mode="wait">
                         {activeCompIndex !== null && flattenedCompetitions[activeCompIndex] ? (
@@ -495,7 +502,8 @@ const ExperienceComponent = () => {
                     </div>
                   </div>
                 </AnimatedSection>
-              </div>
+                </div>
+              </>
             )}
           </div>
         )}

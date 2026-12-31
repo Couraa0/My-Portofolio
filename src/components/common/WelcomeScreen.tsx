@@ -161,23 +161,23 @@ const DESKTOP_CONNECTED_RIBBONS: ConnectedRibbonSpec[] = [
     width: 1.85,
     opacity: 0.28,
   },
-  // 5. Mid-Canvas Diagonal Silk Thread Weaving Behind "welcome"
+  // 5. Upper-Mid Gentle Framing Arc (Stays Cleanly Outside Central "welcome" Typography!)
   {
-    d: "M -50 510 C 180 455, 310 290, 245 242 C 192 204, 152 288, 224 336 C 325 404, 560 540, 775 438 C 985 338, 1142 198, 1212 262 C 1266 312, 1185 385, 1154 328 C 1120 266, 1315 385, 1500 352",
-    duration: 1.88,
+    d: "M -50 265 C 165 215, 310 145, 480 185 C 660 225, 820 225, 985 182 C 1165 135, 1320 212, 1500 258",
+    duration: 1.82,
     delay: 0.06,
     stroke: "var(--p-accent)",
-    width: 1.65,
-    opacity: 0.2,
+    width: 1.55,
+    opacity: 0.18,
   },
-  // 6. Fine Obsidian Architectural Hairline Counter-Arc
+  // 6. Lower-Mid Gentle Framing Arc (Stays Cleanly Below Subtitle!)
   {
-    d: "M -40 365 C 210 315, 420 565, 720 485 C 1020 405, 1190 585, 1490 520",
+    d: "M -40 638 C 210 688, 450 618, 720 650 C 990 682, 1215 612, 1490 648",
     duration: 1.65,
-    delay: 0.24,
+    delay: 0.22,
     stroke: "#141417",
-    width: 1.25,
-    opacity: 0.11,
+    width: 1.2,
+    opacity: 0.1,
   },
 ];
 

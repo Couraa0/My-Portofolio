@@ -13,7 +13,9 @@ import { SeoMeta } from "@/components/common/SeoMeta";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 import { HeroProfileFlipCard } from "@/components/sections/HeroProfileFlipCard";
 import LazyViewportSection from "@/components/common/LazyViewportSection";
-import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
+import ScrollSectionConnector, {
+  CardPairConnector,
+} from "@/components/common/ScrollSectionConnector";
 import { SectionBlockSkeleton } from "@/components/skeletons/PageSkeletons";
 
 const FeaturedProjects = lazy(() => import("@/components/sections/FeaturedProjects"));
@@ -88,10 +90,13 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Main 12-Column Finexy × Monetra Hero Bento Grid (Symmetrical Desktop Height) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
+          {/* Main 12-Column Finexy × Monetra Hero Bento Grid (Connected Paired Cards) */}
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
             {/* LEFT BENTO CARD: 3D Flip Identity & Multi-QR Pass (Tap or Swipe like Bio Hub) */}
             <HeroProfileFlipCard cvLink={cvLink} />
+
+            {/* Card-to-Card Architectural Bridge (Horizontal on Desktop, Vertical Stem on Mobile) */}
+            <CardPairConnector desktopSplitPct={50} />
 
             {/* RIGHT BENTO CARD: Portfolio & Achievement Carousel Showcase */}
             <motion.div
@@ -106,7 +111,7 @@ const Index = () => {
         </div>
       </section>
 
-      <ScrollSectionConnector direction="ltr" variant="double-loop" />
+      <ScrollSectionConnector variant="converge" />
 
       {/* ═══════════════ SKILLS ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="skills" />}>
@@ -115,7 +120,7 @@ const Index = () => {
         </Suspense>
       </LazyViewportSection>
 
-      <ScrollSectionConnector direction="rtl" variant="loop" />
+      <ScrollSectionConnector direction="ltr" variant="s-curve" />
 
       {/* ═══════════════ FEATURED PROJECTS ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="projects" />}>
@@ -124,7 +129,7 @@ const Index = () => {
         </Suspense>
       </LazyViewportSection>
 
-      <ScrollSectionConnector direction="ltr" variant="double-loop" />
+      <ScrollSectionConnector direction="rtl" variant="loop" />
 
       {/* ═══════════════ ACHIEVEMENTS ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="achievements" />}>
@@ -133,7 +138,7 @@ const Index = () => {
         </Suspense>
       </LazyViewportSection>
 
-      <ScrollSectionConnector direction="rtl" variant="loop" />
+      <ScrollSectionConnector direction="ltr" variant="s-curve" />
 
       {/* ═══════════════ SOCIAL FEED ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="social" />}>
@@ -142,7 +147,7 @@ const Index = () => {
         </Suspense>
       </LazyViewportSection>
 
-      <ScrollSectionConnector direction="ltr" variant="double-loop" />
+      <ScrollSectionConnector direction="rtl" variant="loop" />
 
       {/* ═══════════════ INTERACTIVE DECRYPTOR SANDBOX ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="terminal" />}>

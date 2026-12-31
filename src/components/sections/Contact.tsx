@@ -19,6 +19,9 @@ import {
 } from "lucide-react";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import ScrollSectionConnector, {
+  CardPairConnector,
+} from "@/components/common/ScrollSectionConnector";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -265,7 +268,7 @@ const Contact = () => {
         />
 
         {/* Top 12-Col Bento Workspace: Symmetrical Direct Channels + Public Guestbook */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 max-w-6xl mx-auto items-stretch">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 max-w-6xl mx-auto items-stretch">
           {/* LEFT SIDE: Unified Enclosed Direct Channels Bento Card (2x2 Compact Grid on Mobile, 4 Rows on Desktop) */}
           <div className="lg:col-span-5 studio-bento-card p-3 sm:p-5 flex flex-col justify-between lg:h-[540px]">
             <div className="flex items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border shrink-0">
@@ -341,15 +344,21 @@ const Contact = () => {
             </div>
           </div>
 
+          {/* Card-to-Card Bridge Connecting Direct Channels & Guestbook */}
+          <CardPairConnector desktopSplitPct={41.67} />
+
           {/* RIGHT SIDE: Identical Height Studio Guestbook Bento */}
           <div className="lg:col-span-7 h-[420px] sm:h-[510px] lg:h-[540px]">
             <GuestbookFeed />
           </div>
         </div>
 
+        {/* Connected Bridge Merging Top Dual Cards into Private Email Form */}
+        <ScrollSectionConnector variant="converge" className="mt-1.5 sm:mt-2.5" />
+
         {/* Executive Private Email Form Bento Card */}
         <AnimatedSection delay={0.14}>
-          <div className="mt-4 sm:mt-8 max-w-6xl mx-auto">
+          <div className="mt-1 sm:mt-2 max-w-6xl mx-auto">
             <div className="studio-bento-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
               {/* LEFT INFO PANEL: Matte Obsidian VIP Card */}
               <div className="lg:col-span-5 relative p-4 sm:p-7 bg-[#18181b] text-white flex flex-col justify-between gap-3.5 sm:gap-5 overflow-hidden">

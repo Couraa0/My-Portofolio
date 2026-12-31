@@ -56,7 +56,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative bg-background pt-2 sm:pt-4 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] lg:pb-8 px-3.5 sm:px-6 overflow-hidden">
+    <footer className="relative z-10 pt-1 sm:pt-2 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] lg:pb-8 px-3.5 sm:px-6 overflow-hidden">
       <div className="container mx-auto max-w-6xl px-0">
         <div className="studio-bento-card p-4 sm:p-7">
           {/* Compact Top CTA Strip */}
