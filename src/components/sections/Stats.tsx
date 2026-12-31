@@ -124,7 +124,7 @@ const Stats = () => {
   });
 
   return (
-    <section className="py-4 sm:py-10 relative overflow-hidden bg-background">
+    <section className="py-4 sm:py-10 relative overflow-hidden">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 max-w-6xl mx-auto items-stretch">
           {dynamicStats.map((s, i) => {

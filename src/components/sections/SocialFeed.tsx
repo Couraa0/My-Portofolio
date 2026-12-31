@@ -292,7 +292,7 @@ export default function SocialFeed() {
   return (
     <section
       id="social-feed"
-      className="py-5 sm:py-12 bg-background relative z-10 overflow-hidden text-left"
+      className="py-5 sm:py-12 relative z-10 overflow-hidden text-left"
     >
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader

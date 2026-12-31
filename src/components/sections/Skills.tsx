@@ -237,7 +237,7 @@ const Skills = () => {
       : toolIcons.filter((item) => item.tag === selectedTag);
 
   return (
-    <section id="skills" className="py-5 sm:py-12 bg-background relative overflow-hidden text-left">
+    <section id="skills" className="py-5 sm:py-12 relative overflow-hidden text-left">
       <div className="container mx-auto px-3.5 sm:px-6 relative z-10 max-w-6xl">
         <SectionHeader
           icon={<Cpu size={18} />}

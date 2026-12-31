@@ -90,7 +90,7 @@ export const FeaturedProjects = ({ hideHeader = false, className = "" }: Feature
       className={
         hideHeader
           ? `relative z-10 text-left ${className}`
-          : `py-5 sm:py-12 bg-background relative z-10 overflow-hidden text-left ${className}`
+          : `py-5 sm:py-12 relative z-10 overflow-hidden text-left ${className}`
       }
     >
       <div className={hideHeader ? "w-full" : "container mx-auto px-3.5 sm:px-6 max-w-6xl"}>

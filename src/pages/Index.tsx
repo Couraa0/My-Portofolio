@@ -13,6 +13,7 @@ import { SeoMeta } from "@/components/common/SeoMeta";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 import { HeroProfileFlipCard } from "@/components/sections/HeroProfileFlipCard";
 import LazyViewportSection from "@/components/common/LazyViewportSection";
+import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
 import { SectionBlockSkeleton } from "@/components/skeletons/PageSkeletons";
 
 const FeaturedProjects = lazy(() => import("@/components/sections/FeaturedProjects"));
@@ -37,7 +38,7 @@ const Index = () => {
       />
 
       {/* ═══════════════ EXECUTIVE STUDIO BENTO HERO ═══════════════ */}
-      <section className="relative studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-5 sm:pb-12 bg-background overflow-hidden">
+      <section className="relative studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-5 sm:pb-12 overflow-hidden">
         <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10 w-full">
           {/* Editorial Studio Top Status Strip (Single Horizontal Row on Mobile) */}
           <div className="flex items-center justify-between gap-1.5 sm:gap-2.5 mb-3 sm:mb-4 flex-nowrap">
@@ -105,12 +106,16 @@ const Index = () => {
         </div>
       </section>
 
+      <ScrollSectionConnector direction="ltr" variant="double-loop" />
+
       {/* ═══════════════ SKILLS ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="skills" />}>
         <Suspense fallback={<SectionBlockSkeleton variant="skills" />}>
           <Skills />
         </Suspense>
       </LazyViewportSection>
+
+      <ScrollSectionConnector direction="rtl" variant="loop" />
 
       {/* ═══════════════ FEATURED PROJECTS ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="projects" />}>
@@ -119,6 +124,8 @@ const Index = () => {
         </Suspense>
       </LazyViewportSection>
 
+      <ScrollSectionConnector direction="ltr" variant="double-loop" />
+
       {/* ═══════════════ ACHIEVEMENTS ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="achievements" />}>
         <Suspense fallback={<SectionBlockSkeleton variant="achievements" />}>
@@ -126,12 +133,16 @@ const Index = () => {
         </Suspense>
       </LazyViewportSection>
 
+      <ScrollSectionConnector direction="rtl" variant="loop" />
+
       {/* ═══════════════ SOCIAL FEED ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="social" />}>
         <Suspense fallback={<SectionBlockSkeleton variant="social" />}>
           <SocialFeed />
         </Suspense>
       </LazyViewportSection>
+
+      <ScrollSectionConnector direction="ltr" variant="double-loop" />
 
       {/* ═══════════════ INTERACTIVE DECRYPTOR SANDBOX ═══════════════ */}
       <LazyViewportSection fallback={<SectionBlockSkeleton variant="terminal" />}>

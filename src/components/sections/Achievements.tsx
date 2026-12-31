@@ -341,7 +341,7 @@ export default function Achievements() {
     : 0;
 
   return (
-    <section className="studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 bg-background relative z-10 min-h-screen text-left overflow-x-clip">
+    <section className="studio-page-ambient pt-[84px] sm:pt-24 lg:pt-[104px] pb-8 sm:pb-16 relative z-10 min-h-screen text-left overflow-x-clip">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl relative z-10">
         <SectionHeader
           icon={<Award size={18} />}

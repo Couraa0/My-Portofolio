@@ -501,7 +501,7 @@ export default function DecryptionGame() {
   };
 
   return (
-    <section className="py-5 sm:py-12 bg-background relative z-10 text-left">
+    <section className="py-5 sm:py-12 relative z-10 text-left">
       <div className="container mx-auto px-3.5 sm:px-6 max-w-6xl">
         <SectionHeader
           icon={<Terminal size={18} />}

@@ -2,6 +2,7 @@ import About from "@/components/sections/About";
 import Stats from "@/components/sections/Stats";
 import GithubStats from "@/components/sections/GithubStats";
 import SocialFeed from "@/components/sections/SocialFeed";
+import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
 import { SeoMeta } from "@/components/common/SeoMeta";
 
 const ABOUT_JSON_LD = {
@@ -51,10 +52,13 @@ const AboutPage = () => {
         ogType="profile"
         jsonLd={ABOUT_JSON_LD}
       />
-      <div className="page-enter bg-background pb-6">
+      <div className="page-enter pb-6">
         <About />
+        <ScrollSectionConnector direction="ltr" variant="double-loop" />
         <SocialFeed />
+        <ScrollSectionConnector direction="rtl" variant="loop" />
         <GithubStats />
+        <ScrollSectionConnector direction="ltr" variant="loop" />
         <Stats />
       </div>
     </>

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollProgress from "@/components/common/ScrollProgress";
+import ScrollConnectedLines from "@/components/common/ScrollConnectedLines";
 import CursorSpotlight from "@/components/common/CursorSpotlight";
 import MusicPopup from "@/components/widgets/MusicPopup";
 import MobileBottomBar from "@/components/layout/MobileBottomBar";
@@ -75,6 +76,7 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen relative bg-background text-foreground flex flex-col transition-colors duration-300 overflow-x-clip">
+      <ScrollConnectedLines />
       <CursorSpotlight />
       <ScrollProgress />
 
