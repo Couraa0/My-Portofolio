@@ -4,7 +4,10 @@ import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
-import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
+import ScrollSectionConnector, {
+  CardGridCircuit,
+  CardPairConnector,
+} from "@/components/common/ScrollSectionConnector";
 import {
   ArrowRight,
   Briefcase,
@@ -275,7 +278,7 @@ const About = () => {
         />
 
         {/* 2-Column Executive Studio Bento Layout (Symmetrical Desktop Height, Flush Compact Mobile) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-3.5 sm:gap-5 items-stretch max-w-6xl mx-auto">
+        <div className="relative grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-3.5 sm:gap-5 items-stretch max-w-6xl mx-auto">
           {/* LEFT COLUMN */}
           <AnimatedSection delay={0.05} className="w-full flex flex-col gap-2.5 sm:gap-3.5 h-full">
             {/* 3D Flip Portrait <-> Studio QR Pass */}
@@ -569,6 +572,9 @@ const About = () => {
             </div>
           </AnimatedSection>
 
+          {/* Card-to-Card Bridge Linking Left Profile Column & Right Executive Summary / Career Column */}
+          <CardPairConnector desktopLeftCalc="calc(310px + 0.625rem)" />
+
           {/* RIGHT COLUMN */}
           <div className="flex flex-col gap-4 h-full w-full min-w-0">
             {/* Biography Bento Card */}
@@ -762,8 +768,10 @@ const About = () => {
               className="mb-4 sm:mb-6"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 max-w-6xl mx-auto items-stretch">
-              {education.map((edu, index) => (
+            <div className="relative max-w-6xl mx-auto">
+              <CardGridCircuit compact />
+              <div className="relative z-[2] grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-5 items-stretch">
+                {education.map((edu, index) => (
                 <AnimatedSection key={edu.id} delay={index * 0.06} className="h-full">
                   <div className="studio-bento-card studio-bento-card-hover p-3.5 sm:p-5 flex items-start gap-3 sm:gap-3.5 h-full">
                     <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-[12px] sm:rounded-[15px] bg-white flex items-center justify-center p-1.5 border border-[#ebecef]">
@@ -819,7 +827,8 @@ const About = () => {
                     </div>
                   </div>
                 </AnimatedSection>
-              ))}
+                ))}
+              </div>
             </div>
             </div>
           </>

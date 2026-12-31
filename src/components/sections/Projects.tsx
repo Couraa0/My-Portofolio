@@ -12,7 +12,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
-import ScrollSectionConnector from "@/components/common/ScrollSectionConnector";
+import ScrollSectionConnector, {
+  CardGridCircuit,
+} from "@/components/common/ScrollSectionConnector";
 import { ProjectGridSkeleton } from "@/components/skeletons/PageSkeletons";
 import { getProjects, getProjectCategories } from "@/lib/supabase";
 import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
@@ -258,16 +260,19 @@ const Projects = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25 }}
-              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5"
+              className="relative"
             >
-              {filtered.map((project, i) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  index={i}
-                  onClick={() => setSelectedProject(project)}
-                />
-              ))}
+              <CardGridCircuit />
+              <div className="relative z-[2] grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
+                {filtered.map((project, i) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    index={i}
+                    onClick={() => setSelectedProject(project)}
+                  />
+                ))}
+              </div>
             </motion.div>
           </AnimatePresence>
         )}

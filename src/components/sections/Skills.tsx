@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import AnimatedSection from "@/components/common/AnimatedSection";
 import SectionHeader from "@/components/common/SectionHeader";
+import { CardGridCircuit } from "@/components/common/ScrollSectionConnector";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
@@ -557,10 +558,13 @@ const Skills = () => {
               >
                 {viewMode === "grid" ? (
                   <>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                      {visibleProgramming.map((item, idx) => (
-                        <TechCard key={item.name} item={item} idx={idx} />
-                      ))}
+                    <div className="relative">
+                      <CardGridCircuit />
+                      <div className="relative z-[2] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                        {visibleProgramming.map((item, idx) => (
+                          <TechCard key={item.name} item={item} idx={idx} />
+                        ))}
+                      </div>
                     </div>
                     {selectedTag === "All" && filteredProgramming.length > GRID_ROW_LIMIT && (
                       <div className="flex justify-center mt-5 sm:mt-8">
@@ -599,10 +603,13 @@ const Skills = () => {
               >
                 {viewMode === "grid" ? (
                   <>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                      {visibleTools.map((item, idx) => (
-                        <TechCard key={item.name} item={item} idx={idx} />
-                      ))}
+                    <div className="relative">
+                      <CardGridCircuit />
+                      <div className="relative z-[2] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                        {visibleTools.map((item, idx) => (
+                          <TechCard key={item.name} item={item} idx={idx} />
+                        ))}
+                      </div>
                     </div>
                     {selectedTag === "All" && filteredTools.length > GRID_ROW_LIMIT && (
                       <div className="flex justify-center mt-5 sm:mt-8">
@@ -640,8 +647,10 @@ const Skills = () => {
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-                  {softSkillsData.map((s, i) => (
+                <div className="relative">
+                  <CardGridCircuit />
+                  <div className="relative z-[2] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+                    {softSkillsData.map((s, i) => (
                     <motion.div
                       key={s.name}
                       initial={{ opacity: 0, y: 12 }}
@@ -662,7 +671,8 @@ const Skills = () => {
                         {s.desc}
                       </p>
                     </motion.div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </motion.div>
             )}
