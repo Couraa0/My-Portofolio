@@ -142,9 +142,12 @@ const techHighlights = [
   "Laravel / PHP",
   "React.js",
   "TypeScript",
-  "SQL Server",
+  "Node.js",
+  "SQL Server & SSMS",
+  "DBX",
   "PostgreSQL",
   "Supabase",
+  "Cloudflare",
   "Agile Scrum",
   "LLM / RAG",
 ];
