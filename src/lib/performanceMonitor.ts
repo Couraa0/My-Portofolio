@@ -498,12 +498,11 @@ export function setCloudflareProxyEndpoint(url: string): void {
 export async function fetchCloudflareZoneMetrics(): Promise<CloudflareZoneApiMetrics> {
   const endpoint = getCloudflareProxyEndpoint();
   try {
-    const res = await fetch(endpoint, {
-      headers: { accept: 'application/json' },
-      cache: 'no-store',
-    });
-    const contentType = res.headers.get('content-type') || '';
-    if (!res.ok || !contentType.includes('application/json')) {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
       return {
         configured: false,
         periodLabel: '24 Jam Terakhir',
@@ -514,6 +513,39 @@ export async function fetchCloudflareZoneMetrics(): Promise<CloudflareZoneApiMet
         cachedBandwidthBytes: 0,
         threatsBlocked: 0,
         uniqueVisitors: 0,
+        errorMessage: 'Sesi admin diperlukan untuk membaca metrik Cloudflare.',
+      };
+    }
+
+    const res = await fetch(endpoint, {
+      headers: {
+        accept: 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      cache: 'no-store',
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      let errorMessage: string | undefined;
+      if (contentType.includes('application/json')) {
+        try {
+          const errBody = (await res.json()) as { errorMessage?: string; error?: string };
+          errorMessage = errBody.errorMessage || errBody.error;
+        } catch {
+          // ignore
+        }
+      }
+      return {
+        configured: false,
+        periodLabel: '24 Jam Terakhir',
+        totalRequests: 0,
+        cachedRequests: 0,
+        cacheHitRatioPct: 0,
+        totalBandwidthBytes: 0,
+        cachedBandwidthBytes: 0,
+        threatsBlocked: 0,
+        uniqueVisitors: 0,
+        errorMessage,
       };
     }
 

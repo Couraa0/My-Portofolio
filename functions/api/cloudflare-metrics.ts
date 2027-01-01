@@ -1,27 +1,95 @@
-/**
- * Cloudflare Pages Function / Worker Endpoint: GET /api/cloudflare-metrics
- *
- * Optional server-side proxy for Cloudflare GraphQL Analytics API (zero CORS issues,
- * keeps CF_API_TOKEN secret on Cloudflare Edge).
- *
- * Required Environment Variables in Cloudflare Dashboard (Pages / Workers -> Settings -> Variables):
- *   - CF_API_TOKEN : Cloudflare API Token with "Zone -> Analytics -> Read" permission
- *   - CF_ZONE_ID   : Zone ID of mrakha.my.id
- */
-
 interface Env {
   CF_API_TOKEN?: string;
   CF_ZONE_ID?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
+  VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_ANON_KEY?: string;
+  ADMIN_ALLOWED_EMAIL?: string;
 }
 
-export const onRequestGet = async (context: { env: Env }) => {
+const jsonHeaders = {
+  'content-type': 'application/json;charset=UTF-8',
+  'cache-control': 'no-store',
+  'x-robots-tag': 'noindex, nofollow',
+};
+
+function unauthorized(message = 'Unauthorized'): Response {
+  return new Response(JSON.stringify({ configured: false, error: message }), {
+    status: 401,
+    headers: jsonHeaders,
+  });
+}
+
+function forbidden(message = 'Forbidden'): Response {
+  return new Response(JSON.stringify({ configured: false, error: message }), {
+    status: 403,
+    headers: jsonHeaders,
+  });
+}
+
+async function verifyAdminJwt(request: Request, env: Env): Promise<Response | null> {
+  const authHeader = request.headers.get('authorization') || '';
+  if (!authHeader.toLowerCase().startsWith('bearer ')) {
+    return unauthorized('Unauthorized');
+  }
+
+  const jwt = authHeader.slice(7).trim();
+  if (!jwt || jwt.split('.').length !== 3) {
+    return unauthorized('Invalid token format');
+  }
+
+  const supabaseUrl = (env.SUPABASE_URL || env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+  const supabaseAnonKey = (env.SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY || '').trim();
+
+  // Fail-closed: never serve metrics publicly if server-side auth verifier is missing
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return new Response(
+      JSON.stringify({
+        configured: false,
+        errorMessage: 'SUPABASE_URL dan SUPABASE_ANON_KEY belum diatur di Runtime Variables Worker.',
+      }),
+      { status: 503, headers: jsonHeaders }
+    );
+  }
+
+  try {
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${jwt}`,
+        apikey: supabaseAnonKey,
+      },
+    });
+
+    if (!userRes.ok) {
+      return unauthorized('Invalid or expired session');
+    }
+
+    const user = (await userRes.json()) as { id?: string; email?: string; role?: string };
+    if (!user?.id || user.role !== 'authenticated') {
+      return unauthorized('Authenticated admin session required');
+    }
+
+    const allowedEmail = (env.ADMIN_ALLOWED_EMAIL || '').trim().toLowerCase();
+    if (allowedEmail && (user.email || '').trim().toLowerCase() !== allowedEmail) {
+      return forbidden('Forbidden');
+    }
+
+    return null;
+  } catch {
+    return unauthorized('Auth verification failed');
+  }
+}
+
+export const onRequestGet = async (context: { request: Request; env: Env }) => {
+  const authError = await verifyAdminJwt(context.request, context.env);
+  if (authError) {
+    return authError;
+  }
+
   const token = context.env?.CF_API_TOKEN;
   const zoneId = context.env?.CF_ZONE_ID;
-
-  const jsonHeaders = {
-    'content-type': 'application/json;charset=UTF-8',
-    'cache-control': 'no-store',
-  };
 
   if (!token || !zoneId) {
     return new Response(

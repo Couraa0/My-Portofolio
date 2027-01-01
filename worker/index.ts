@@ -8,6 +8,11 @@ export interface Env {
   ASSETS: AssetsBinding;
   CF_API_TOKEN?: string;
   CF_ZONE_ID?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
+  VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_ANON_KEY?: string;
+  ADMIN_ALLOWED_EMAIL?: string;
 }
 
 export default {
@@ -20,12 +25,12 @@ export default {
           status: 204,
           headers: {
             'access-control-allow-methods': 'GET, OPTIONS',
-            'access-control-allow-headers': 'Content-Type',
+            'access-control-allow-headers': 'Content-Type, Authorization',
           },
         });
       }
       if (request.method === 'GET') {
-        return handleCloudflareMetrics({ env });
+        return handleCloudflareMetrics({ request, env });
       }
       return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
         status: 405,
