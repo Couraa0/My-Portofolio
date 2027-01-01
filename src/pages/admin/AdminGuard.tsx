@@ -1,8 +1,13 @@
 import { Navigate } from 'react-router-dom';
-import { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
+import {
+  clearAdminEmailTrust,
+  clearAdminPinSession,
+  getAdminEmailTrust,
+  isAdminPinVerifiedInSession,
+} from '@/lib/adminSession';
 import { logActivity } from '@/lib/logger';
 import { AdminPageSkeleton } from '@/components/skeletons/PageSkeletons';
 
@@ -11,33 +16,62 @@ interface AdminGuardProps {
 }
 
 export default function AdminGuard({ children }: AdminGuardProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [authState, setAuthState] = useState<
+    'loading' | 'allowed' | 'need-pin' | 'need-email'
+  >('loading');
 
   useEffect(() => {
     const checkAuth = async () => {
-      // First Check
       const { data: { session } } = await supabase.auth.getSession();
 
-      if (session) {
-        setIsAuthenticated(true);
-        // Fallback for UI elements that still read from localStorage
-        localStorage.setItem('admin_authenticated', 'true');
-        localStorage.setItem('admin_email', session.user.email || '');
-      } else {
-        setIsAuthenticated(false);
-        localStorage.removeItem('admin_authenticated');
-        localStorage.removeItem('admin_email');
+      if (!session) {
+        clearAdminEmailTrust();
+        clearAdminPinSession();
+        setAuthState('need-email');
+        return;
       }
+
+      const trust = getAdminEmailTrust();
+      if (!trust.valid) {
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // Ignore sign-out errors during expired trust cleanup
+        }
+        clearAdminEmailTrust();
+        clearAdminPinSession();
+        setAuthState('need-email');
+        return;
+      }
+
+      localStorage.setItem('admin_authenticated', 'true');
+      localStorage.setItem('admin_email', session.user.email || trust.email || '');
+
+      if (!isAdminPinVerifiedInSession()) {
+        setAuthState('need-pin');
+        return;
+      }
+
+      setAuthState('allowed');
     };
 
-    checkAuth();
+    void checkAuth();
 
     // Listen to changes (e.g., user gets logged out in another tab)
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
       if (!session) {
-        localStorage.removeItem('admin_authenticated');
-        localStorage.removeItem('admin_email');
+        clearAdminEmailTrust();
+        clearAdminPinSession();
+        setAuthState('need-email');
+        return;
+      }
+      const trust = getAdminEmailTrust();
+      if (!trust.valid) {
+        setAuthState('need-email');
+      } else if (!isAdminPinVerifiedInSession()) {
+        setAuthState('need-pin');
+      } else {
+        setAuthState('allowed');
       }
     });
 
@@ -46,7 +80,7 @@ export default function AdminGuard({ children }: AdminGuardProps) {
     };
   }, []);
 
-  if (isAuthenticated === null) {
+  if (authState === 'loading') {
     return (
       <>
         <Helmet>
@@ -57,14 +91,18 @@ export default function AdminGuard({ children }: AdminGuardProps) {
     );
   }
 
-  if (!isAuthenticated) {
+  if (authState === 'need-email') {
     logActivity({
       category: 'SECURITY',
       level: 'WARNING',
       action: 'Akses Terlarang: Admin Ditolak (Unauthorized)',
-      details: 'Pengunjung tanpa sesi aktif mencoba mengakses halaman admin terproteksi',
+      details: 'Pengunjung tanpa sesi aktif/trust valid mencoba mengakses halaman admin terproteksi',
       page_url: window.location.pathname,
     });
+    return <Navigate to={`/${ADMIN_PATH}`} replace />;
+  }
+
+  if (authState === 'need-pin') {
     return <Navigate to={`/${ADMIN_PATH}`} replace />;
   }
 

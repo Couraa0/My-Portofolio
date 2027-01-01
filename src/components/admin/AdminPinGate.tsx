@@ -5,22 +5,28 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  Delete,
   Eye,
   EyeOff,
   Fingerprint,
   Lock,
+  LogOut,
   MailCheck,
   Radio,
+  RotateCcw,
   ScanEye,
   ShieldAlert,
   ShieldCheck,
   Siren,
-  Sparkles,
   Unlock,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { getAdminPinStatus, recordAdminPinAttempt } from '@/lib/alerts';
 import { fetchClientIP, logActivity } from '@/lib/logger';
+import {
+  ADMIN_PIN_SESSION_KEY,
+  markAdminPinVerifiedInSession,
+} from '@/lib/adminSession';
 
 const EXPECTED_PIN_HASH = (import.meta.env.VITE_ADMIN_PIN_HASH || '')
   .trim()
@@ -28,7 +34,7 @@ const EXPECTED_PIN_HASH = (import.meta.env.VITE_ADMIN_PIN_HASH || '')
 const ENV_ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN || '').trim();
 
 const PIN_LENGTH = 6;
-export const ADMIN_PIN_SESSION_KEY = 'admin_pin_verified';
+export { ADMIN_PIN_SESSION_KEY };
 
 export type PinEscalationStage = 'safe' | 'warn1' | 'alarm2' | 'lock3' | 'unlocked';
 
@@ -402,7 +408,7 @@ function ThiefCaughtIllustration({
 
   return (
     <div
-      className={`relative w-full rounded-2xl border px-3 pt-9 pb-3 overflow-hidden shadow-inner transition-colors duration-300 ${isUnlocked
+      className={`relative w-full rounded-[22px] border px-3.5 pt-10 pb-3 overflow-hidden shadow-inner transition-colors duration-300 ${isUnlocked
           ? 'border-emerald-400/60 bg-gradient-to-b from-emerald-950 via-slate-900 to-slate-900'
           : isLock3
             ? 'border-red-500 bg-gradient-to-b from-black via-red-950 to-slate-950'
@@ -410,7 +416,7 @@ function ThiefCaughtIllustration({
               ? 'border-red-500/80 bg-gradient-to-b from-red-950 via-rose-950/95 to-slate-950'
               : isWarn1
                 ? 'border-amber-400/70 bg-gradient-to-b from-amber-950 via-slate-900 to-slate-950'
-                : 'border-slate-200/80 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800'
+                : 'border-border/60 bg-gradient-to-b from-[#18181b] via-[#18181b] to-[#27272a]'
         }`}
     >
       {/* Top CCTV Status Strip */}
@@ -533,10 +539,10 @@ function ThiefCaughtIllustration({
       </motion.div>
 
       {/* SVG Scene */}
-      <div className="relative flex items-center justify-center">
+      <div className="relative flex items-center justify-center lg:py-4">
         <svg
           viewBox="0 0 280 140"
-          className="w-full max-w-[260px] h-[112px] sm:h-[126px] select-none"
+          className="w-full max-w-[230px] sm:max-w-[250px] lg:max-w-[340px] h-[94px] sm:h-[112px] lg:h-[172px] select-none"
           aria-label="Ilustrasi keamanan CCTV gerbang admin"
         >
           <defs>
@@ -765,9 +771,11 @@ function ThiefCaughtIllustration({
 export default function AdminPinGate({
   onUnlock,
   onStageChange,
+  onSwitchEmail,
 }: {
   onUnlock: () => void;
   onStageChange?: (stage: PinEscalationStage) => void;
+  onSwitchEmail?: () => void;
 }) {
   // Hydrate initial fail count & lock timer from persistent localStorage so page refresh NEVER resets!
   const [initialStatus] = useState(() => getAdminPinStatus());
@@ -780,6 +788,19 @@ export default function AdminPinGate({
   const [lockSeconds, setLockSeconds] = useState<number>(initialStatus.lockSecondsLeft);
   const [unlocked, setUnlocked] = useState(false);
   const [clientIp, setClientIp] = useState<string>('Mendeteksi...');
+  const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(pointer: coarse)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(pointer: coarse)');
+    const sync = () => setIsTouchDevice(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -902,10 +923,10 @@ export default function AdminPinGate({
   }, [onStageChange]);
 
   useEffect(() => {
-    if (!isLocked && !unlocked) {
+    if (!isLocked && !unlocked && !isTouchDevice) {
       inputRefs.current[0]?.focus();
     }
-  }, [isLocked, unlocked]);
+  }, [isLocked, unlocked, isTouchDevice]);
 
   useEffect(() => {
     void fetchClientIP().then((ip) => setClientIp(ip));
@@ -965,7 +986,7 @@ export default function AdminPinGate({
         setUnlocked(true);
         setWrongCount(0);
         setLockSeconds(0);
-        sessionStorage.setItem(ADMIN_PIN_SESSION_KEY, 'true');
+        markAdminPinVerifiedInSession();
         void recordAdminPinAttempt(true);
         logActivity({
           category: 'SECURITY',
@@ -1059,50 +1080,94 @@ export default function AdminPinGate({
     }
   };
 
+  const handleNumpadPress = (num: string) => {
+    ensureAudioContext();
+    if (isLocked || unlocked || checking) return;
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate?.(10);
+    }
+    const emptyIdx = digits.findIndex((d) => d === '');
+    if (emptyIdx === -1) return;
+    const next = [...digits];
+    next[emptyIdx] = num;
+    setDigits(next);
+    if (next.every((d) => d !== '')) {
+      void submitPin(next.join(''));
+    }
+  };
+
+  const handleNumpadBackspace = () => {
+    ensureAudioContext();
+    if (isLocked || unlocked || checking) return;
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate?.(8);
+    }
+    let lastIdx = -1;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      if (digits[i] !== '') {
+        lastIdx = i;
+        break;
+      }
+    }
+    if (lastIdx === -1) return;
+    const next = [...digits];
+    next[lastIdx] = '';
+    setDigits(next);
+  };
+
+  const handleNumpadClear = () => {
+    ensureAudioContext();
+    if (isLocked || unlocked || checking) return;
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate?.(12);
+    }
+    setDigits(Array(PIN_LENGTH).fill(''));
+  };
+
   const cardSurfaceClass =
     stage === 'unlocked'
-      ? 'bg-gradient-to-b from-emerald-50/95 via-white to-white border-2 border-emerald-400 shadow-2xl shadow-emerald-500/20 text-slate-900'
+      ? 'bg-card border-2 border-emerald-400 shadow-2xl shadow-emerald-500/20 text-foreground'
       : stage === 'lock3'
         ? 'bg-gradient-to-b from-slate-950 via-red-950/95 to-slate-950 border-2 border-red-500 shadow-2xl shadow-red-600/50 text-white'
         : stage === 'alarm2'
           ? 'bg-gradient-to-b from-red-50 via-rose-50/95 to-white border-2 border-red-500 shadow-2xl shadow-red-600/30 text-slate-900'
           : stage === 'warn1'
             ? 'bg-gradient-to-b from-amber-50 via-orange-50/90 to-white border-2 border-amber-400 shadow-2xl shadow-amber-500/20 text-slate-900'
-            : 'bg-white/95 border border-blue-200/90 shadow-2xl shadow-blue-600/15 text-slate-900';
+            : 'bg-card border border-border shadow-[0_24px_64px_-20px_rgba(15,23,42,0.14)] dark:shadow-[0_28px_72px_-18px_rgba(0,0,0,0.72)] text-foreground';
 
   return (
-    <div className="w-full max-w-[480px] mx-auto relative z-10 px-1 sm:px-0">
-      {/* Decorative Floating Side Icons around card on larger screens */}
+    <div className="w-full max-w-[440px] lg:max-w-[920px] mx-auto relative z-10 px-0.5 sm:px-0">
+      {/* Decorative Floating Side Icons around card on tablet only (desktop uses wide dual Bento) */}
       <div
-        className={`hidden md:flex absolute -left-14 top-12 w-10 h-10 rounded-2xl border shadow-md items-center justify-center animate-bounce pointer-events-none ${stage === 'lock3' || stage === 'alarm2'
+        className={`hidden md:flex lg:hidden absolute -left-14 top-16 w-10 h-10 rounded-2xl border shadow-md items-center justify-center animate-bounce pointer-events-none ${stage === 'lock3' || stage === 'alarm2'
             ? 'bg-red-600 border-red-400 text-white'
             : stage === 'warn1'
               ? 'bg-amber-100 border-amber-300 text-amber-700'
-              : 'bg-white/90 border-slate-200/80 text-blue-600'
+              : 'bg-card border-border text-[var(--p-accent)]'
           }`}
       >
         {stage === 'lock3' ? <Siren size={18} /> : <Fingerprint size={18} />}
       </div>
       <div
-        className={`hidden md:flex absolute -right-14 top-20 w-10 h-10 rounded-2xl border shadow-md items-center justify-center pointer-events-none ${stage === 'lock3' || stage === 'alarm2'
+        className={`hidden md:flex lg:hidden absolute -right-14 top-24 w-10 h-10 rounded-2xl border shadow-md items-center justify-center pointer-events-none ${stage === 'lock3' || stage === 'alarm2'
             ? 'bg-red-950 border-red-500 text-red-300 animate-pulse'
-            : 'bg-white/90 border-slate-200/80 text-sky-600'
+            : 'bg-card border-border text-foreground'
           }`}
       >
         <ScanEye size={18} />
       </div>
       <div
-        className={`hidden md:flex absolute -left-12 bottom-16 w-9 h-9 rounded-xl border shadow-md items-center justify-center pointer-events-none ${stage === 'lock3' || stage === 'alarm2'
+        className={`hidden md:flex lg:hidden absolute -left-12 bottom-20 w-9 h-9 rounded-xl border shadow-md items-center justify-center pointer-events-none ${stage === 'lock3' || stage === 'alarm2'
             ? 'bg-red-950 border-red-500 text-red-300'
-            : 'bg-white/90 border-slate-200/80 text-rose-500'
+            : 'bg-card border-border text-rose-500'
           }`}
       >
         <Radio size={16} />
       </div>
       <div
-        className={`hidden md:flex absolute -right-12 bottom-20 w-9 h-9 rounded-xl border shadow-md items-center justify-center pointer-events-none ${stage === 'lock3'
+        className={`hidden md:flex lg:hidden absolute -right-12 bottom-24 w-9 h-9 rounded-xl border shadow-md items-center justify-center pointer-events-none ${stage === 'lock3'
             ? 'bg-red-600 border-red-400 text-white'
-            : 'bg-white/90 border-slate-200/80 text-emerald-600'
+            : 'bg-card border-border text-emerald-500'
           }`}
       >
         <ShieldCheck size={16} />
@@ -1116,8 +1181,40 @@ export default function AdminPinGate({
             : { x: 0 }
         }
         transition={{ duration: 0.42 }}
-        className={`rounded-3xl backdrop-blur-xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 transition-all duration-300 ${cardSurfaceClass}`}
+        className={`rounded-[32px] backdrop-blur-xl p-4 sm:p-5 space-y-3 sm:space-y-3.5 lg:p-0 lg:space-y-0 lg:grid lg:grid-cols-[1.06fr_0.94fr] lg:overflow-hidden transition-all duration-300 ${cardSurfaceClass}`}
       >
+        {/* ── LEFT COLUMN: Mobile Top + Desktop Visual Showcase Panel ── */}
+        <div
+          className={`space-y-3 sm:space-y-3.5 lg:space-y-5 lg:p-9 lg:flex lg:flex-col lg:justify-between relative ${
+            stage === 'lock3'
+              ? 'lg:border-r lg:border-red-500/30'
+              : stage === 'alarm2'
+                ? 'lg:border-r lg:border-red-200'
+                : stage === 'warn1'
+                  ? 'lg:border-r lg:border-amber-200'
+                  : 'lg:bg-secondary/60 lg:border-r lg:border-border'
+          }`}
+        >
+          {/* Mobile-only Switch Account Action (desktop renders inside right panel) */}
+          {stage !== 'lock3' && onSwitchEmail && (
+            <div className="flex lg:hidden items-center justify-end">
+              <button
+                type="button"
+                onClick={onSwitchEmail}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-colors cursor-pointer shrink-0 ${
+                  stage === 'alarm2'
+                    ? 'border-red-300 text-red-700 hover:bg-red-100'
+                    : stage === 'warn1'
+                      ? 'border-amber-300 text-amber-900 hover:bg-amber-100'
+                      : 'border-border bg-secondary text-muted-foreground hover:text-foreground'
+                }`}
+                title="Keluar & ganti akun"
+              >
+                <LogOut size={11} />
+                <span>Ganti Akun</span>
+              </button>
+            </div>
+          )}
         {/* Top Escalation Banner: 1x Amber, 2x Red Siren, 3x Full Police Lockdown */}
         {stage === 'warn1' && (
           <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500 text-slate-950 shadow-sm">
@@ -1181,13 +1278,13 @@ export default function AdminPinGate({
         {/* Mini Security Telemetry Chips */}
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <div
-            className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold transition-colors ${stage === 'lock3'
+            className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-full border text-[10.5px] font-bold transition-colors ${stage === 'lock3'
                 ? 'bg-red-950/90 border-red-500/60 text-red-200'
                 : stage === 'alarm2'
                   ? 'bg-red-100/90 border-red-300 text-red-700'
                   : stage === 'warn1'
                     ? 'bg-amber-100/90 border-amber-300 text-amber-800'
-                    : 'bg-slate-50 border-slate-200/80 text-slate-600'
+                    : 'bg-secondary border-border text-muted-foreground'
               }`}
           >
             <Camera size={12} className="shrink-0" />
@@ -1196,28 +1293,28 @@ export default function AdminPinGate({
             </span>
           </div>
           <div
-            className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold transition-colors ${stage === 'lock3'
+            className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-full border text-[10.5px] font-bold transition-colors ${stage === 'lock3'
                 ? 'bg-red-950/90 border-red-500/60 text-red-200'
                 : stage === 'alarm2'
                   ? 'bg-red-100/90 border-red-300 text-red-700'
                   : stage === 'warn1'
                     ? 'bg-amber-100/90 border-amber-300 text-amber-800'
-                    : 'bg-blue-50/70 border-blue-200/80 text-blue-700'
+                    : 'bg-secondary border-border text-foreground'
               }`}
           >
-            <Fingerprint size={12} className="shrink-0" />
+            <Fingerprint size={12} className="shrink-0" style={stage === 'safe' || stage === 'unlocked' ? { color: 'var(--p-accent)' } : undefined} />
             <span className="truncate">
               {stage === 'lock3' || stage === 'alarm2' ? 'IP Terlacak' : 'Anti-Iseng'}
             </span>
           </div>
           <div
-            className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold transition-colors ${stage === 'lock3'
+            className={`flex items-center justify-center gap-1 py-1.5 px-2 rounded-full border text-[10.5px] font-bold transition-colors ${stage === 'lock3'
                 ? 'bg-red-600 border-red-400 text-white'
                 : stage === 'alarm2'
                   ? 'bg-red-100/90 border-red-300 text-red-700'
                   : stage === 'warn1'
                     ? 'bg-amber-100/90 border-amber-300 text-amber-800'
-                    : 'bg-emerald-50/70 border-emerald-200/80 text-emerald-700'
+                    : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400'
               }`}
           >
             <MailCheck size={12} className="shrink-0" />
@@ -1227,28 +1324,17 @@ export default function AdminPinGate({
           </div>
         </div>
 
-        {/* Badge + Headline */}
+        {/* Headline */}
         <div className="text-center space-y-1.5">
           {stage === 'safe' || stage === 'unlocked' ? (
             <>
-              <div className="flex items-center justify-center">
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider border ${unlocked
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-blue-50 text-blue-700 border-blue-200'
-                    }`}
-                >
-                  {unlocked ? <ShieldCheck size={12} /> : <Sparkles size={12} />}
-                  <span>{unlocked ? 'Gerbang Terverifikasi' : 'Gerbang Anti Orang Iseng'}</span>
-                </span>
-              </div>
-              <h1 className="text-lg sm:text-xl font-extrabold leading-snug text-slate-900">
+              <h1 className="font-heading text-lg sm:text-xl font-extrabold leading-snug text-foreground m-0">
                 {getHeadline()}
               </h1>
-              <p className="text-xs sm:text-[13px] leading-relaxed text-slate-500 max-w-sm mx-auto">
+              <p className="text-xs sm:text-[13px] leading-relaxed text-muted-foreground max-w-sm mx-auto m-0">
                 {unlocked
-                  ? 'Identitas diverifikasi. Membuka form login dashboard admin...'
-                  : 'Area khusus Bos Rakha. Kalau cuma gabut atau pengen ngintip dapur admin, mending putar balik sebelum terekam CCTV!'}
+                  ? 'Akses disetujui. Mengalihkan ke dashboard admin...'
+                  : 'Masukkan kode PIN untuk melanjutkan ke dashboard admin.'}
               </p>
             </>
           ) : (
@@ -1318,8 +1404,90 @@ export default function AdminPinGate({
             </div>
           </div>
         )}
+        </div>
 
-        {/* Stage 3 LOCKED: Panic Intruder Snapshot + Opaque Lockdown Status (No visible timer) */}
+        {/* ── RIGHT COLUMN: Desktop PIN & Numpad Control Panel ── */}
+        <div
+          className={`space-y-3 lg:space-y-5 lg:p-9 lg:flex lg:flex-col lg:justify-between ${
+            stage === 'lock3'
+              ? ''
+              : stage === 'alarm2' || stage === 'warn1'
+                ? ''
+                : 'lg:bg-card'
+          }`}
+        >
+          {/* Desktop-only top header row */}
+          <div className="hidden lg:flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-border bg-secondary"
+              >
+                <Lock
+                  size={16}
+                  style={stage === 'safe' || stage === 'unlocked' ? { color: 'var(--p-accent)' } : undefined}
+                  className={
+                    stage === 'lock3'
+                      ? 'text-red-300'
+                      : stage === 'alarm2'
+                        ? 'text-red-600'
+                        : stage === 'warn1'
+                          ? 'text-amber-600'
+                          : ''
+                  }
+                />
+              </div>
+              <div className="min-w-0">
+                <p
+                  className={`font-heading text-sm font-extrabold m-0 leading-tight truncate ${
+                    stage === 'lock3'
+                      ? 'text-red-100'
+                      : stage === 'alarm2'
+                        ? 'text-red-950'
+                        : stage === 'warn1'
+                          ? 'text-amber-950'
+                          : 'text-foreground'
+                  }`}
+                >
+                  {stage === 'lock3' ? 'Akses Dibekukan' : 'Masukkan PIN'}
+                </p>
+                <p
+                  className={`text-[11px] m-0 truncate ${
+                    stage === 'lock3'
+                      ? 'text-red-300/80'
+                      : stage === 'alarm2'
+                        ? 'text-red-700'
+                        : stage === 'warn1'
+                          ? 'text-amber-800'
+                          : 'text-muted-foreground'
+                  }`}
+                >
+                  {stage === 'lock3'
+                    ? 'Sistem mengunci akses otomatis'
+                    : 'Ketik lewat keyboard atau klik numpad'}
+                </p>
+              </div>
+            </div>
+
+            {stage !== 'lock3' && onSwitchEmail && (
+              <button
+                type="button"
+                onClick={onSwitchEmail}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer shrink-0 ${
+                  stage === 'alarm2'
+                    ? 'border-red-300 text-red-700 hover:bg-red-100'
+                    : stage === 'warn1'
+                      ? 'border-amber-300 text-amber-900 hover:bg-amber-100'
+                      : 'border-border bg-secondary text-muted-foreground hover:text-foreground'
+                }`}
+                title="Keluar & ganti akun"
+              >
+                <LogOut size={12} />
+                <span>Ganti Akun</span>
+              </button>
+            )}
+          </div>
+
+          {/* Stage 3 LOCKED: Panic Intruder Snapshot + Opaque Lockdown Status (No visible timer) */}
         {stage === 'lock3' ? (
           <div className="space-y-3">
             <div className="rounded-2xl bg-black/50 border border-red-500/60 p-3.5 space-y-2.5 shadow-inner">
@@ -1370,7 +1538,7 @@ export default function AdminPinGate({
             </div>
           </div>
         ) : (
-          /* 6-Digit PIN Boxes (hidden during active Stage 3 lockdown) */
+          /* 6-Digit Tactile PIN Slots + Mobile-First Custom Numpad */
           <div className="space-y-3 pt-0.5">
             <div className="flex items-center justify-between px-0.5">
               <span
@@ -1378,29 +1546,36 @@ export default function AdminPinGate({
                     ? 'text-red-700'
                     : stage === 'warn1'
                       ? 'text-amber-800'
-                      : 'text-slate-600'
+                      : 'text-foreground'
                   }`}
               >
                 <Lock
                   size={12}
+                  style={stage === 'safe' || stage === 'unlocked' ? { color: 'var(--p-accent)' } : undefined}
                   className={
                     stage === 'alarm2'
                       ? 'text-red-600'
                       : stage === 'warn1'
                         ? 'text-amber-600'
-                        : 'text-blue-600'
+                        : ''
                   }
                 />
-                <span>Masukkan 6 Digit PIN Rahasia</span>
+                <span>
+                  {checking
+                    ? 'Memverifikasi PIN...'
+                    : unlocked
+                      ? 'PIN Terverifikasi!'
+                      : 'Masukkan 6 Digit PIN'}
+                </span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowPin((s) => !s)}
-                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors cursor-pointer ${stage === 'alarm2'
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${stage === 'alarm2'
                     ? 'text-red-700 hover:bg-red-100'
                     : stage === 'warn1'
                       ? 'text-amber-800 hover:bg-amber-100'
-                      : 'text-blue-600 hover:text-blue-700 hover:bg-blue-50'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                   }`}
               >
                 {showPin ? <EyeOff size={12} /> : <Eye size={12} />}
@@ -1408,107 +1583,229 @@ export default function AdminPinGate({
               </button>
             </div>
 
+            {/* 6 Visual Squircle PIN Slots (keyboard + paste on desktop, readOnly on touch mobile) */}
             <div
-              className="grid grid-cols-6 gap-1.5 sm:gap-2.5"
+              className="grid grid-cols-6 gap-2 sm:gap-2.5"
               onPaste={(e) => {
                 e.preventDefault();
                 const pasted = e.clipboardData.getData('text');
                 handleDigitChange(0, pasted);
               }}
             >
-              {digits.map((digit, idx) => (
-                <input
-                  key={idx}
-                  ref={(el) => {
-                    inputRefs.current[idx] = el;
-                  }}
-                  type={showPin ? 'text' : 'password'}
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  autoComplete={idx === 0 ? 'one-time-code' : 'off'}
-                  maxLength={6}
-                  disabled={unlocked || checking}
-                  value={digit}
-                  onChange={(e) => handleDigitChange(idx, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(idx, e)}
-                  onFocus={(e) => e.currentTarget.select()}
-                  aria-label={`Digit PIN ke-${idx + 1}`}
-                  className={`w-full h-12 sm:h-14 text-center font-mono text-lg sm:text-xl font-extrabold rounded-xl border-2 transition-all outline-none ${unlocked
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
-                      : stage === 'alarm2'
-                        ? digit
-                          ? 'bg-white border-red-500 text-red-700 shadow-sm'
-                          : 'bg-white border-red-300 text-slate-900 focus:border-red-600 focus:ring-4 focus:ring-red-500/20'
-                        : stage === 'warn1'
-                          ? digit
-                            ? 'bg-white border-amber-500 text-amber-800 shadow-sm'
-                            : 'bg-white border-amber-300 text-slate-900 focus:border-amber-600 focus:ring-4 focus:ring-amber-500/20'
-                          : digit
-                            ? 'bg-blue-50/70 border-blue-500 text-slate-900 shadow-sm'
-                            : 'bg-slate-50 border-slate-200 text-slate-900 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15'
-                    }`}
-                />
-              ))}
+              {digits.map((digit, idx) => {
+                const isFilled = digit !== '';
+                const isActiveSlot =
+                  !unlocked &&
+                  !checking &&
+                  (digits.findIndex((d) => d === '') === idx);
+
+                return (
+                  <div
+                    key={idx}
+                    className={`relative h-12 sm:h-[52px] lg:h-[58px] rounded-2xl border-2 flex items-center justify-center transition-all duration-150 ${unlocked
+                        ? 'bg-emerald-500/12 border-emerald-400'
+                        : stage === 'alarm2'
+                          ? isFilled
+                            ? 'bg-white border-red-500 shadow-sm shadow-red-500/20'
+                            : isActiveSlot
+                              ? 'bg-white border-red-400 ring-4 ring-red-500/15'
+                              : 'bg-white/80 border-red-200'
+                          : stage === 'warn1'
+                            ? isFilled
+                              ? 'bg-white border-amber-500 shadow-sm shadow-amber-500/20'
+                              : isActiveSlot
+                                ? 'bg-white border-amber-400 ring-4 ring-amber-500/15'
+                                : 'bg-white/80 border-amber-200'
+                            : isFilled
+                              ? 'bg-card border-[var(--p-accent)] shadow-sm'
+                              : isActiveSlot
+                                ? 'bg-card border-[var(--p-accent)]/60 ring-4 ring-[var(--p-accent-tint)]'
+                                : 'bg-secondary border-border'
+                      }`}
+                  >
+                    {/* Visual dot or digit */}
+                    {isFilled && (
+                      <motion.span
+                        initial={{ scale: 0.4, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 26 }}
+                        className="pointer-events-none select-none flex items-center justify-center"
+                      >
+                        {showPin ? (
+                          <span
+                            className={`font-mono text-lg sm:text-xl font-extrabold ${unlocked
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : stage === 'alarm2'
+                                  ? 'text-red-700'
+                                  : stage === 'warn1'
+                                    ? 'text-amber-800'
+                                    : 'text-foreground'
+                              }`}
+                          >
+                            {digit}
+                          </span>
+                        ) : (
+                          <span
+                            className={`w-3 h-3 rounded-full ${unlocked
+                                ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.55)]'
+                                : stage === 'alarm2'
+                                  ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.45)]'
+                                  : stage === 'warn1'
+                                    ? 'bg-amber-600 shadow-[0_0_10px_rgba(217,119,6,0.4)]'
+                                    : ''
+                              }`}
+                            style={
+                              stage === 'safe'
+                                ? {
+                                    backgroundColor: 'var(--p-accent)',
+                                    boxShadow: '0 0 10px var(--p-accent-glow)',
+                                  }
+                                : undefined
+                            }
+                          />
+                        )}
+                      </motion.span>
+                    )}
+
+                    {/* Transparent input for desktop typing / paste; disabled native keyboard on touch devices */}
+                    <input
+                      ref={(el) => {
+                        inputRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode={isTouchDevice ? 'none' : 'numeric'}
+                      readOnly={isTouchDevice}
+                      pattern="[0-9]*"
+                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                      maxLength={6}
+                      disabled={unlocked || checking}
+                      value={digit}
+                      onChange={(e) => handleDigitChange(idx, e.target.value)}
+                      onKeyDown={(e) => handleKeyDown(idx, e)}
+                      onFocus={(e) => {
+                        if (isTouchDevice) e.currentTarget.blur();
+                        else e.currentTarget.select();
+                      }}
+                      aria-label={`Digit PIN ke-${idx + 1}`}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                  </div>
+                );
+              })}
             </div>
 
-            <button
-              type="button"
-              disabled={pinValue.length < PIN_LENGTH || checking || unlocked}
-              onClick={() => void submitPin(pinValue)}
-              className="login-btn !mt-2 disabled:opacity-55"
-              style={
-                stage === 'alarm2'
-                  ? {
-                    background: 'linear-gradient(135deg, #dc2626 0%, #e11d48 100%)',
-                    boxShadow: '0 6px 18px rgba(220, 38, 38, 0.35)',
-                  }
-                  : stage === 'warn1'
-                    ? {
-                      background: 'linear-gradient(135deg, #d97706 0%, #ea580c 100%)',
-                      boxShadow: '0 6px 18px rgba(217, 119, 6, 0.32)',
-                    }
-                    : undefined
-              }
+            {/* Inline Status Pill while checking / unlocked */}
+            {(checking || unlocked) && (
+              <div
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs font-bold border ${unlocked
+                    ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-secondary border-border text-foreground'
+                  }`}
+              >
+                {checking ? (
+                  <>
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border-2 border-t-transparent animate-spin"
+                      style={{ borderColor: 'var(--p-accent)', borderTopColor: 'transparent' }}
+                    />
+                    <span>Memverifikasi PIN...</span>
+                  </>
+                ) : (
+                  <>
+                    <Unlock size={14} />
+                    <span>Akses Terbuka!</span>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Mobile-First Banking-Style Tactile Numpad */}
+            <div
+              className="grid grid-cols-3 gap-2 pt-1 select-none"
+              role="group"
+              aria-label="Numpad input PIN"
             >
-              {checking ? (
-                <>
-                  <span className="login-spinner" />
-                  <span>Mengecek Niat &amp; PIN Kamu...</span>
-                </>
-              ) : unlocked ? (
-                <>
-                  <Unlock size={17} />
-                  <span>Akses Terbuka!</span>
-                </>
-              ) : stage === 'alarm2' ? (
-                <>
-                  <Siren size={17} />
-                  <span>Coba PIN Terakhir</span>
-                </>
-              ) : stage === 'warn1' ? (
-                <>
-                  <AlertTriangle size={17} />
-                  <span>Coba PIN Lagi</span>
-                </>
-              ) : (
-                <>
-                  <Lock size={17} />
-                  <span>Cek PIN &amp; Buka Gerbang</span>
-                </>
-              )}
-            </button>
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  disabled={checking || unlocked || isLocked}
+                  onClick={() => handleNumpadPress(num)}
+                  className={`h-14 sm:h-12 lg:h-[56px] rounded-2xl border font-heading text-xl sm:text-lg lg:text-xl font-extrabold flex items-center justify-center transition-all duration-100 cursor-pointer active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed touch-manipulation ${
+                    stage === 'alarm2'
+                      ? 'bg-white hover:bg-red-50 active:bg-red-100 border-red-200 text-red-950 shadow-sm'
+                      : stage === 'warn1'
+                        ? 'bg-white hover:bg-amber-50 active:bg-amber-100 border-amber-200 text-amber-950 shadow-sm'
+                        : 'bg-secondary hover:bg-card active:bg-muted border-border text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+                  }`}
+                >
+                  {num}
+                </button>
+              ))}
+
+              {/* Bottom-left: Clear All */}
+              <button
+                type="button"
+                disabled={checking || unlocked || isLocked || pinValue.length === 0}
+                onClick={handleNumpadClear}
+                aria-label="Hapus semua digit PIN"
+                className={`h-14 sm:h-12 lg:h-[56px] rounded-2xl border flex items-center justify-center gap-1 text-xs font-bold transition-all duration-100 cursor-pointer active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed touch-manipulation ${
+                  stage === 'alarm2'
+                    ? 'bg-red-100/70 hover:bg-red-100 border-red-200 text-red-700'
+                    : stage === 'warn1'
+                      ? 'bg-amber-100/70 hover:bg-amber-100 border-amber-200 text-amber-800'
+                      : 'bg-card hover:bg-secondary border-border text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <RotateCcw size={15} />
+                <span className="hidden sm:inline">Reset</span>
+              </button>
+
+              {/* Bottom-center: 0 */}
+              <button
+                type="button"
+                disabled={checking || unlocked || isLocked}
+                onClick={() => handleNumpadPress('0')}
+                className={`h-14 sm:h-12 lg:h-[56px] rounded-2xl border font-heading text-xl sm:text-lg lg:text-xl font-extrabold flex items-center justify-center transition-all duration-100 cursor-pointer active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed touch-manipulation ${
+                  stage === 'alarm2'
+                    ? 'bg-white hover:bg-red-50 active:bg-red-100 border-red-200 text-red-950 shadow-sm'
+                    : stage === 'warn1'
+                      ? 'bg-white hover:bg-amber-50 active:bg-amber-100 border-amber-200 text-amber-950 shadow-sm'
+                      : 'bg-secondary hover:bg-card active:bg-muted border-border text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+                }`}
+              >
+                0
+              </button>
+
+              {/* Bottom-right: Backspace */}
+              <button
+                type="button"
+                disabled={checking || unlocked || isLocked || pinValue.length === 0}
+                onClick={handleNumpadBackspace}
+                aria-label="Hapus satu digit PIN"
+                className={`h-14 sm:h-12 lg:h-[56px] rounded-2xl border flex items-center justify-center transition-all duration-100 cursor-pointer active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed touch-manipulation ${
+                  stage === 'alarm2'
+                    ? 'bg-red-100/70 hover:bg-red-100 border-red-200 text-red-700'
+                    : stage === 'warn1'
+                      ? 'bg-amber-100/70 hover:bg-amber-100 border-amber-200 text-amber-800'
+                      : 'bg-card hover:bg-secondary border-border text-foreground'
+                }`}
+              >
+                <Delete size={19} />
+              </button>
+            </div>
           </div>
         )}
 
         {/* Footer Back Link */}
         <div
-          className={`pt-2 border-t flex items-center justify-between gap-2 text-[11px] ${stage === 'lock3'
+          className={`pt-2.5 border-t flex items-center justify-between gap-2 text-[11px] ${stage === 'lock3'
               ? 'border-red-500/30'
               : stage === 'alarm2'
                 ? 'border-red-200'
                 : stage === 'warn1'
                   ? 'border-amber-200'
-                  : 'border-slate-100'
+                  : 'border-border'
             }`}
         >
           <Link
@@ -1519,13 +1816,13 @@ export default function AdminPinGate({
                   ? 'text-red-700 hover:text-red-900'
                   : stage === 'warn1'
                     ? 'text-amber-800 hover:text-amber-950'
-                    : 'text-slate-500 hover:text-blue-600'
+                    : 'text-muted-foreground hover:text-foreground'
               }`}
           >
             <ArrowLeft size={13} />
-            <span>Salah alamat? Balik ke Portofolio</span>
+            <span>Kembali ke Portofolio</span>
           </Link>
-          {wrongCount > 0 && (
+          {wrongCount > 0 ? (
             <span
               className={`inline-flex items-center gap-1 font-mono font-extrabold shrink-0 ${stage === 'lock3'
                   ? 'text-red-300'
@@ -1537,7 +1834,12 @@ export default function AdminPinGate({
               <ShieldAlert size={12} />
               Salah {wrongCount}x
             </span>
+          ) : (
+            <span className="text-[10px] font-mono text-muted-foreground">
+              © {new Date().getFullYear()} Rakha
+            </span>
           )}
+        </div>
         </div>
       </motion.div>
     </div>

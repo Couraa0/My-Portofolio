@@ -1,6 +1,11 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase, ADMIN_PATH } from '@/lib/supabase';
+import {
+  clearAdminEmailTrust,
+  clearAdminPinSession,
+  getAdminEmailTrust,
+} from '@/lib/adminSession';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { logActivity } from '@/lib/logger';
@@ -487,17 +492,16 @@ export default function AdminLayout() {
       page_url: location.pathname,
     });
 
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      console.error(e);
-    }
-    localStorage.removeItem('admin_authenticated');
-    localStorage.removeItem('admin_email');
-    try {
-      sessionStorage.removeItem('admin_pin_verified');
-    } catch {
-      // Ignore storage errors
+    clearAdminPinSession();
+
+    // Jika trust email 3 hari sudah kedaluwarsa, sign out penuh dari Supabase.
+    if (!getAdminEmailTrust().valid) {
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        console.error(e);
+      }
+      clearAdminEmailTrust();
     }
     navigate(`/${ADMIN_PATH}`);
   };

@@ -36,7 +36,7 @@ export const onRequestGet = async (context: { env: Env }) => {
 
   const sinceIso = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const query = `
-    query GetZonePerformance($zoneTag: string!, $since: Time!) {
+    query GetZonePerformance($zoneTag: String!, $since: Time!) {
       viewer {
         zones(filter: { zoneTag: $zoneTag }) {
           httpRequests1hGroups(limit: 24, filter: { datetime_geq: $since }) {
@@ -80,6 +80,7 @@ export const onRequestGet = async (context: { env: Env }) => {
     }
 
     const payload = (await cfRes.json()) as {
+      errors?: Array<{ message?: string }>;
       data?: {
         viewer?: {
           zones?: Array<{
@@ -97,6 +98,16 @@ export const onRequestGet = async (context: { env: Env }) => {
         };
       };
     };
+
+    if (payload.errors && payload.errors.length > 0) {
+      return new Response(
+        JSON.stringify({
+          configured: false,
+          errorMessage: payload.errors[0]?.message || 'Cloudflare GraphQL returned an error.',
+        }),
+        { status: 200, headers: jsonHeaders }
+      );
+    }
 
     const groups = payload.data?.viewer?.zones?.[0]?.httpRequests1hGroups ?? [];
     let totalRequests = 0;
