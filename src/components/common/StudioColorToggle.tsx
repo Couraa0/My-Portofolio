@@ -71,7 +71,13 @@ export function StudioColorToggle({
           <button
             key={item.id}
             type="button"
-            onClick={() => setAccent(item.id)}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setAccent(item.id, {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2,
+              });
+            }}
             title={`Tema: ${item.label}`}
             aria-label={`Tema ${item.label}`}
             aria-pressed={active}

@@ -4,6 +4,13 @@ export type StudioAccent = "sky" | "coral" | "lime";
 
 export const STUDIO_ACCENT_KEY = "rakha_studio_accent_v2";
 export const STUDIO_ACCENT_EVENT = "studioAccentChange";
+export const STUDIO_ACCENT_TRANSITION_EVENT = "studioAccentTransition";
+
+export interface StudioAccentTransitionDetail {
+  accent: StudioAccent;
+  x: number;
+  y: number;
+}
 
 export const STUDIO_ACCENTS: {
   id: StudioAccent;
@@ -64,18 +71,33 @@ export function useStudioAccent() {
     };
   }, []);
 
-  const setAccent = useCallback((next: StudioAccent) => {
-    setAccentState(next);
-    applyStudioAccentToDom(next);
-    try {
-      localStorage.setItem(STUDIO_ACCENT_KEY, next);
-    } catch {
-      // ignore storage errors
-    }
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent<StudioAccent>(STUDIO_ACCENT_EVENT, { detail: next }));
-    }
-  }, []);
+  const setAccent = useCallback(
+    (next: StudioAccent, origin?: { x: number; y: number }) => {
+      const prev = readStoredStudioAccent();
+      setAccentState(next);
+      applyStudioAccentToDom(next);
+      try {
+        localStorage.setItem(STUDIO_ACCENT_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent<StudioAccent>(STUDIO_ACCENT_EVENT, { detail: next }));
+        if (next !== prev) {
+          window.dispatchEvent(
+            new CustomEvent<StudioAccentTransitionDetail>(STUDIO_ACCENT_TRANSITION_EVENT, {
+              detail: {
+                accent: next,
+                x: origin?.x ?? window.innerWidth / 2,
+                y: origin?.y ?? window.innerHeight * 0.14,
+              },
+            })
+          );
+        }
+      }
+    },
+    []
+  );
 
   return { accent, setAccent };
 }

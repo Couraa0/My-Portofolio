@@ -838,3 +838,158 @@
   will-change: transform, opacity;
   animation: welcomeFadeRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* =========================================================
+   BIO HUB AMBIENT BACKGROUND & THEME SWITCH TRANSITIONS
+   (60fps GPU-only transform & opacity — ultra-light on mobile)
+   ========================================================= */
+@keyframes bioAuraDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(22px, 14px, 0) scale(1.06);
+  }
+}
+
+@keyframes bioAuraDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, -16px, 0) scale(1.05);
+  }
+}
+
+.bio-aura-drift-a {
+  will-change: transform;
+  animation: bioAuraDriftA 18s ease-in-out infinite;
+}
+
+.bio-aura-drift-b {
+  will-change: transform;
+  animation: bioAuraDriftB 22s ease-in-out infinite;
+}
+
+/* Ocean Blue (sky) — Expanding water ripples + cool radial mist */
+@keyframes themeWaveRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.12);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes themeWaterSplash {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.42;
+  }
+  45% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes themeDropDrift {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--dx, 0px), var(--dy, -40px), 0) scale(0.15);
+    opacity: 0;
+  }
+}
+
+/* Sunset Coral (coral) — Warm rising sunrise arc + diagonal solar sheen */
+@keyframes themeSolarArc {
+  0% {
+    transform: translate3d(-50%, 38%, 0) scale(0.85);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.46;
+  }
+  100% {
+    transform: translate3d(-50%, -18%, 0) scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes themeFlareStreak {
+  0% {
+    transform: translate3d(-115%, 0, 0) rotate(-18deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.34;
+  }
+  100% {
+    transform: translate3d(115%, 0, 0) rotate(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes themeEmberRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.18);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Volt Lime (lime) — Crisp diagonal breeze sweep + rotating diamond glints */
+@keyframes themeBreezeSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: translate3d(140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes themeLimePulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.45) rotate(45deg);
+    opacity: 0;
+  }
+}
+
+@keyframes themeDiamondSpin {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(45deg) scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--dx, 32px), var(--dy, -32px), 0) rotate(180deg) scale(0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-aura-drift-a,
+  .bio-aura-drift-b,
+  .studio-theme-fx {
+    animation: none !important;
+    display: none !important;
+  }
+}

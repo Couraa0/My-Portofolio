@@ -18,6 +18,7 @@ import { ADMIN_PATH } from "./lib/supabase";
 import { initGlobalErrorMonitoring } from "@/lib/alerts";
 import { useMaintenance } from "@/hooks/useMaintenance";
 import WelcomeScreen from "@/components/common/WelcomeScreen";
+import StudioThemeTransition from "@/components/common/StudioThemeTransition";
 import {
   PortfolioPageSkeleton,
   BioPageSkeleton,
@@ -207,6 +208,7 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <Sonner />
+            <StudioThemeTransition />
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <PageTracker>
                 <MaintenanceGate>
